@@ -1,0 +1,190 @@
+[
+  {
+    "name": "SwipeActionsMachineProps",
+    "rows": [
+      {
+        "name": "actions",
+        "type": "readonly SwipeAction[]",
+        "source": "swipe-actions.types.ts:23"
+      },
+      {
+        "name": "menuLabel",
+        "type": "string",
+        "notes": "Names the button that opens the same actions as a menu.",
+        "source": "swipe-actions.types.ts:25"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "swipe-actions.types.ts:26"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "swipe-actions.types.ts:27"
+      },
+      {
+        "name": "onOpenChange?",
+        "type": "((details: SwipeActionsOpenChangeDetails) => void)",
+        "source": "swipe-actions.types.ts:28"
+      }
+    ]
+  },
+  {
+    "name": "SwipeActionsComposedProps",
+    "extends": "UseSwipeActionsProps, Omit<PartProps<\"div\", UseSwipeActionsProps>, \"children\">",
+    "rows": [
+      {
+        "name": "children?",
+        "type": "ReactNode",
+        "notes": "The row.",
+        "source": "composed.tsx:21"
+      },
+      {
+        "name": "menuIcon?",
+        "type": "ReactNode",
+        "notes": "The drawing on the menu trigger.",
+        "source": "composed.tsx:23"
+      },
+      {
+        "name": "parts?",
+        "type": "SwipeActionsParts",
+        "source": "composed.tsx:24"
+      }
+    ]
+  },
+  {
+    "name": "SwipeAction",
+    "rows": [
+      {
+        "name": "key",
+        "type": "string",
+        "source": "swipe-actions.types.ts:9"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "swipe-actions.types.ts:10"
+      },
+      {
+        "name": "side",
+        "type": "SwipeActionsSide",
+        "source": "swipe-actions.types.ts:11"
+      },
+      {
+        "name": "destructive?",
+        "type": "boolean",
+        "source": "swipe-actions.types.ts:12"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "swipe-actions.types.ts:13"
+      },
+      {
+        "name": "onSelect?",
+        "type": "(() => void)",
+        "source": "swipe-actions.types.ts:14"
+      }
+    ]
+  },
+  {
+    "name": "SwipeActionsOpenChangeDetails",
+    "rows": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "source": "swipe-actions.types.ts:18"
+      },
+      {
+        "name": "side",
+        "type": "SwipeActionsSide | null",
+        "source": "swipe-actions.types.ts:19"
+      }
+    ]
+  },
+  {
+    "name": "UseSwipeActionsProps",
+    "extends": "swipeActions.SwipeActionsMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "SwipeActionsParts",
+    "rows": [
+      {
+        "name": "content?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:12"
+      },
+      {
+        "name": "group?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:13"
+      },
+      {
+        "name": "trigger?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:14"
+      }
+    ]
+  },
+  {
+    "name": "SwipeActionsSide",
+    "definition": "\"start\" | \"end\"",
+    "rows": []
+  },
+  {
+    "name": "SwipeActionsAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"swipe-actions:root\"]",
+        "notes": "SwipeActionsRoot",
+        "source": "swipe-actions.anatomy.ts:6"
+      },
+      {
+        "name": "content",
+        "type": "[data-part~=\"swipe-actions:content\"]",
+        "notes": "SwipeActionsContent",
+        "source": "swipe-actions.anatomy.ts:7"
+      },
+      {
+        "name": "group",
+        "type": "[data-part~=\"swipe-actions:group\"]",
+        "notes": "SwipeActionsGroup",
+        "source": "swipe-actions.anatomy.ts:8"
+      },
+      {
+        "name": "action",
+        "type": "[data-part~=\"swipe-actions:action\"]",
+        "notes": "SwipeActionsAction",
+        "source": "swipe-actions.anatomy.ts:9"
+      },
+      {
+        "name": "trigger",
+        "type": "[data-part~=\"swipe-actions:trigger\"]",
+        "notes": "",
+        "source": "swipe-actions.anatomy.ts:10"
+      }
+    ]
+  },
+  {
+    "name": "SwipeActionsCssVars",
+    "rows": [
+      {
+        "name": "--sui-swipe-actions-offset",
+        "type": "\"<length>\"",
+        "notes": "How far the content has travelled, positive toward the inline end.",
+        "source": "swipe-actions.anatomy.ts:18",
+        "group": "written"
+      },
+      {
+        "name": "--sui-swipe-actions-size",
+        "type": "\"<length>\"",
+        "notes": "Width of the actions of the side being shown.",
+        "source": "swipe-actions.anatomy.ts:20",
+        "group": "written"
+      }
+    ]
+  }
+]
