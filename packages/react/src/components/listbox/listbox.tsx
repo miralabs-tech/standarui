@@ -14,7 +14,8 @@
 
 import type { Service } from "@standarui/core";
 import * as listbox from "@standarui/core/listbox";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useMemo, useRef } from "react";
+import { composeRefs } from "../../compose-refs";
 import { createPart, type PartProps } from "../../create-part";
 import { useIntentScopeHost } from "../../nav";
 import { normalizeProps, type ReactPropTypes } from "../../normalize-props";
@@ -22,6 +23,7 @@ import { createPartContext } from "../../part-context";
 import { splitProps } from "../../split-props";
 import { type MachineRuntimeProps, useMachine } from "../../use-machine";
 import { useRender } from "../../use-render";
+import { useSafeLayoutEffect } from "../../use-safe-layout-effect";
 
 export type ListboxApi = listbox.ListboxApi<ReactPropTypes>;
 
@@ -244,6 +246,35 @@ export function ListboxItemIndicator(props: PartProps<"span">): ReactNode {
     element: "span",
     props: api.getItemIndicatorProps({ value }),
     elementProps,
+    children,
+  });
+}
+
+export function ListboxIndicator(props: PartProps<"span">): ReactNode {
+  const api = ListboxContext.usePart("ListboxIndicator");
+  if (api.selectionMode === "multiple" || api.orientation === "horizontal") return null;
+  return <ListboxGlide {...props} />;
+}
+
+function ListboxGlide(props: PartProps<"span">): ReactNode {
+  const { render, asChild, children, ref, ...elementProps } = props;
+  const api = ListboxContext.usePart("ListboxIndicator");
+  const node = useRef<HTMLElement | null>(null);
+  const chained = useMemo(() => composeRefs<HTMLElement>(node, ref), [ref]);
+
+  useSafeLayoutEffect(() => {
+    const element = node.current;
+    if (element === null) return;
+    const content = element.closest<HTMLElement>(listbox.parts.content.selector);
+    return listbox.trackIndicator(content, element);
+  }, []);
+
+  return useRender({
+    render,
+    asChild,
+    element: "span",
+    props: api.getIndicatorProps(),
+    elementProps: { ...elementProps, ref: chained },
     children,
   });
 }

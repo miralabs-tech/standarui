@@ -199,6 +199,7 @@ export function connect<T extends PropTypes>(
     value,
     highlightedValue,
     selectionMode: prop("selectionMode"),
+    orientation,
     disabled,
     empty,
     isSelected,
@@ -316,6 +317,15 @@ export function connect<T extends PropTypes>(
         ...parts.itemIndicator.attrs,
         "aria-hidden": ariaAttr(true),
         "data-state": isSelected(indicator.value) ? "selected" : "unselected",
+      }),
+
+    getIndicatorProps: (): T["element"] =>
+      normalize.element({
+        ...parts.indicator.attrs,
+        "aria-hidden": ariaAttr(true),
+        "data-orientation": orientation,
+        "data-immediate": "",
+        hidden: true,
       }),
   };
 }

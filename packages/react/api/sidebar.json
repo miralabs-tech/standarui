@@ -6,13 +6,13 @@
         "name": "label?",
         "type": "string",
         "notes": "The landmark's accessible name.",
-        "source": "sidebar.ts:69"
+        "source": "sidebar.ts:72"
       },
       {
         "name": "presentation?",
         "type": "SidebarPresentation",
         "notes": "Defaults to `\"auto\"`.",
-        "source": "sidebar.ts:71"
+        "source": "sidebar.ts:74"
       }
     ]
   },
@@ -24,63 +24,69 @@
         "name": "label",
         "type": "string",
         "notes": "The landmark's name, and the drawer's. Required: two landmarks must be told apart.",
-        "source": "composed.tsx:82"
+        "source": "composed.tsx:84"
       },
       {
         "name": "presentation?",
         "type": "SidebarMachineProps[\"presentation\"]",
         "notes": "Defaults to `\"auto\"`.",
-        "source": "composed.tsx:84"
+        "source": "composed.tsx:86"
       },
       {
         "name": "header?",
         "type": "ReactNode",
         "notes": "Above the content, outside what scrolls. A string or a number is placed in `SidebarHeaderLabel`, which a rail hides from the eye; anything else is placed as it is, and its text belongs in a `SidebarHeaderLabel` of its own.",
-        "source": "composed.tsx:90"
+        "source": "composed.tsx:92"
       },
       {
         "name": "children?",
         "type": "ReactNode",
         "notes": "The sections, most often `SidebarBlock`s.",
-        "source": "composed.tsx:92"
+        "source": "composed.tsx:94"
       },
       {
         "name": "footer?",
         "type": "ReactNode",
         "notes": "Under the content, outside what scrolls. A string or a number is placed in `SidebarFooterLabel`, as `header` is.",
-        "source": "composed.tsx:97"
+        "source": "composed.tsx:99"
       },
       {
         "name": "open?",
         "type": "boolean",
         "notes": "Controls the drawer. The app owns it, since the trigger is not part of this component.",
-        "source": "composed.tsx:99"
+        "source": "composed.tsx:101"
       },
       {
         "name": "defaultOpen?",
         "type": "boolean",
-        "source": "composed.tsx:100"
+        "source": "composed.tsx:102"
       },
       {
         "name": "onOpenChange?",
         "type": "((details: { readonly open: boolean }) => void)",
-        "source": "composed.tsx:101"
+        "source": "composed.tsx:103"
       },
       {
         "name": "drawerId?",
         "type": "string",
         "notes": "The dialog's id, to pin the drawer's ids for a server render.",
-        "source": "composed.tsx:103"
+        "source": "composed.tsx:105"
       },
       {
         "name": "container?",
         "type": "PortalProps[\"container\"]",
-        "source": "composed.tsx:104"
+        "source": "composed.tsx:106"
       },
       {
         "name": "parts?",
         "type": "SidebarParts",
-        "source": "composed.tsx:105"
+        "source": "composed.tsx:107"
+      },
+      {
+        "name": "indicator?",
+        "type": "boolean",
+        "notes": "The pill that glides to the current entry. Defaults to `true`.",
+        "source": "composed.tsx:109"
       }
     ]
   },
@@ -95,49 +101,54 @@
       {
         "name": "header?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:61"
+        "source": "composed.tsx:62"
       },
       {
         "name": "headerLabel?",
         "type": "PartProps<\"span\">",
         "notes": "Placed when `header` is a string or a number.",
-        "source": "composed.tsx:63"
+        "source": "composed.tsx:64"
       },
       {
         "name": "content?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:64"
+        "source": "composed.tsx:65"
       },
       {
         "name": "footer?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:65"
+        "source": "composed.tsx:66"
       },
       {
         "name": "footerLabel?",
         "type": "PartProps<\"span\">",
         "notes": "Placed when `footer` is a string or a number.",
-        "source": "composed.tsx:67"
+        "source": "composed.tsx:68"
       },
       {
         "name": "portal?",
         "type": "| { readonly container?: PortalProps[\"container\"] | undefined; readonly disabled?: boolean | undefined; }",
-        "source": "composed.tsx:68"
+        "source": "composed.tsx:69"
       },
       {
         "name": "backdrop?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:74"
+        "source": "composed.tsx:75"
       },
       {
         "name": "positioner?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:75"
+        "source": "composed.tsx:76"
       },
       {
         "name": "drawer?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:76"
+        "source": "composed.tsx:77"
+      },
+      {
+        "name": "indicator?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:78"
       }
     ]
   },
@@ -148,97 +159,122 @@
         "name": "root",
         "type": "[data-part~=\"sidebar:root\"]",
         "notes": "SidebarRoot",
-        "source": "sidebar.ts:37"
+        "source": "sidebar.ts:39"
       },
       {
         "name": "header",
         "type": "[data-part~=\"sidebar:header\"]",
         "notes": "SidebarHeader",
-        "source": "sidebar.ts:38"
+        "source": "sidebar.ts:40"
       },
       {
         "name": "headerLabel",
         "type": "[data-part~=\"sidebar:header-label\"]",
         "notes": "SidebarHeaderLabel",
-        "source": "sidebar.ts:39"
+        "source": "sidebar.ts:41"
       },
       {
         "name": "content",
         "type": "[data-part~=\"sidebar:content\"]",
         "notes": "SidebarContent",
-        "source": "sidebar.ts:40"
+        "source": "sidebar.ts:42"
       },
       {
         "name": "section",
         "type": "[data-part~=\"sidebar:section\"]",
         "notes": "SidebarSection",
-        "source": "sidebar.ts:41"
+        "source": "sidebar.ts:43"
       },
       {
         "name": "sectionHeader",
         "type": "[data-part~=\"sidebar:section-header\"]",
         "notes": "SidebarSectionHeader",
-        "source": "sidebar.ts:42"
+        "source": "sidebar.ts:44"
       },
       {
         "name": "group",
         "type": "[data-part~=\"sidebar:group\"]",
         "notes": "SidebarGroup",
-        "source": "sidebar.ts:43"
+        "source": "sidebar.ts:45"
       },
       {
         "name": "item",
         "type": "[data-part~=\"sidebar:item\"]",
         "notes": "SidebarItem",
-        "source": "sidebar.ts:44"
+        "source": "sidebar.ts:46"
       },
       {
         "name": "link",
         "type": "[data-part~=\"sidebar:link\"]",
         "notes": "SidebarLink",
-        "source": "sidebar.ts:45"
+        "source": "sidebar.ts:47"
       },
       {
         "name": "leading",
         "type": "[data-part~=\"sidebar:leading\"]",
         "notes": "SidebarLeading",
-        "source": "sidebar.ts:46"
+        "source": "sidebar.ts:48"
       },
       {
         "name": "label",
         "type": "[data-part~=\"sidebar:label\"]",
         "notes": "SidebarLabel",
-        "source": "sidebar.ts:47"
+        "source": "sidebar.ts:49"
       },
       {
         "name": "trailing",
         "type": "[data-part~=\"sidebar:trailing\"]",
         "notes": "SidebarTrailing",
-        "source": "sidebar.ts:48"
+        "source": "sidebar.ts:50"
       },
       {
         "name": "footer",
         "type": "[data-part~=\"sidebar:footer\"]",
         "notes": "SidebarFooter",
-        "source": "sidebar.ts:49"
+        "source": "sidebar.ts:51"
       },
       {
         "name": "footerLabel",
         "type": "[data-part~=\"sidebar:footer-label\"]",
         "notes": "SidebarFooterLabel",
-        "source": "sidebar.ts:50"
+        "source": "sidebar.ts:52"
       },
       {
         "name": "trigger",
         "type": "[data-part~=\"sidebar:trigger\"]",
         "notes": "SidebarTrigger",
-        "source": "sidebar.ts:51"
+        "source": "sidebar.ts:53"
       },
       {
         "name": "drawer",
         "type": "[data-part~=\"sidebar:drawer\"]",
         "notes": "SidebarDrawer",
-        "source": "sidebar.ts:52"
+        "source": "sidebar.ts:54"
+      },
+      {
+        "name": "indicator",
+        "type": "[data-part~=\"sidebar:indicator\"]",
+        "notes": "SidebarIndicator",
+        "source": "sidebar.ts:55"
+      }
+    ]
+  },
+  {
+    "name": "SidebarCssVars",
+    "rows": [
+      {
+        "name": "--sui-indicator-offset",
+        "type": "\"<length>\"",
+        "notes": "Block-start of the current entry inside the scrolling content.",
+        "source": "sidebar.ts:123",
+        "group": "written"
+      },
+      {
+        "name": "--sui-indicator-size",
+        "type": "\"<length>\"",
+        "notes": "Block size of the current entry.",
+        "source": "sidebar.ts:125",
+        "group": "written"
       }
     ]
   }

@@ -132,3 +132,50 @@ export function getDirAnchorEl(scope: Scope): HTMLElement | null {
 export function hasPart(scope: Scope, part: string): boolean {
   return query(getContentEl(scope), `[data-part~="dialog:${part}"]`) !== null;
 }
+
+function layoutStart(
+  content: HTMLElement,
+  win: Window,
+): { x: number; y: number; ratio: number } | null {
+  const doc = content.ownerDocument;
+  const parent = content.offsetParent as HTMLElement | null;
+  if (parent === null) {
+    if (win.getComputedStyle(content).position !== "fixed") return null;
+    return { x: content.offsetLeft, y: content.offsetTop, ratio: 1 };
+  }
+  if (
+    (parent === doc.body || parent === doc.documentElement) &&
+    win.getComputedStyle(parent).position === "static"
+  ) {
+    return { x: content.offsetLeft - win.scrollX, y: content.offsetTop - win.scrollY, ratio: 1 };
+  }
+  const box = parent.getBoundingClientRect();
+  const measured = parent.offsetWidth === 0 ? 1 : box.width / parent.offsetWidth;
+  const ratio = measured === 0 || Math.abs(measured - 1) < 0.01 ? 1 : measured;
+  return {
+    x: box.left + (parent.clientLeft + content.offsetLeft - parent.scrollLeft) * ratio,
+    y: box.top + (parent.clientTop + content.offsetTop - parent.scrollTop) * ratio,
+    ratio,
+  };
+}
+
+export function writeOrigin(content: HTMLElement, opener: HTMLElement | null): void {
+  const win = content.ownerDocument.defaultView;
+  const start =
+    win !== null &&
+    opener?.isConnected === true &&
+    opener.getClientRects().length > 0 &&
+    win.getComputedStyle(opener).visibility !== "hidden"
+      ? layoutStart(content, win)
+      : null;
+  if (opener === null || start === null) {
+    content.removeAttribute("data-origin");
+    content.style.removeProperty("--sui-transform-origin");
+    return;
+  }
+  const box = opener.getBoundingClientRect();
+  const x = (box.left + box.width / 2 - start.x) / start.ratio;
+  const y = (box.top + box.height / 2 - start.y) / start.ratio;
+  content.style.setProperty("--sui-transform-origin", `${x}px ${y}px`);
+  content.setAttribute("data-origin", "trigger");
+}

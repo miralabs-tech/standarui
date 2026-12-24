@@ -49,6 +49,7 @@ import type { ComposedDecoration, ComposedGroup } from "../../composed";
 import type { PartProps } from "../../create-part";
 import {
   ListboxContent,
+  ListboxIndicator,
   ListboxItem,
   ListboxItemGroup,
   ListboxItemGroupLabel,
@@ -88,6 +89,7 @@ export interface ListboxParts {
   readonly item?: Row<"div"> | undefined;
   readonly itemText?: Row<"span"> | undefined;
   readonly itemIndicator?: Row<"span"> | undefined;
+  readonly indicator?: PartProps<"span"> | undefined;
 }
 
 export interface ListboxComposedProps<Meta = never>
@@ -103,10 +105,12 @@ export interface ListboxComposedProps<Meta = never>
     | ((option: ListboxOption<Meta>, defaults: ReactNode) => ReactNode)
     | undefined;
   readonly parts?: ListboxParts | undefined;
+  /** The pill that glides to the selected row. Defaults to `true`. */
+  readonly indicator?: boolean | undefined;
 }
 
 export function Listbox<Meta = never>(props: ListboxComposedProps<Meta>): ReactNode {
-  const { options, label, renderOption, parts, ...root } = props;
+  const { options, label, renderOption, parts, indicator = true, ...root } = props;
 
   const row = (option: ListboxOption<Meta>): ReactNode => {
     const defaults = (
@@ -146,6 +150,7 @@ export function Listbox<Meta = never>(props: ListboxComposedProps<Meta>): ReactN
             row(entry)
           ),
         )}
+        {indicator ? <ListboxIndicator {...parts?.indicator} /> : null}
       </ListboxContent>
     </ListboxRoot>
   );

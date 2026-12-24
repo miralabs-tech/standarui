@@ -15,6 +15,7 @@ import type { ParityCase } from "../../composed.harness";
 import { Listbox } from "./composed";
 import {
   ListboxContent,
+  ListboxIndicator,
   ListboxItem,
   ListboxItemGroup,
   ListboxItemGroupLabel,
@@ -60,6 +61,7 @@ export const parity: readonly ParityCase[] = [
             <ListboxItemText>Cherry</ListboxItemText>
             <ListboxItemIndicator />
           </ListboxItem>
+          <ListboxIndicator />
         </ListboxContent>
       </ListboxRoot>
     ),
@@ -104,6 +106,7 @@ export const parity: readonly ParityCase[] = [
               <ListboxItemIndicator />
             </ListboxItem>
           </ListboxItemGroup>
+          <ListboxIndicator />
         </ListboxContent>
       </ListboxRoot>
     ),
@@ -133,6 +136,7 @@ export const parity: readonly ParityCase[] = [
               <ListboxItemIndicator />
             </span>
           </ListboxItem>
+          <ListboxIndicator />
         </ListboxContent>
       </ListboxRoot>
     ),

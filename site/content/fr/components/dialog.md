@@ -8,6 +8,8 @@ description: Une surface modale qui piège le focus, bloque le défilement et se
 ```demo dialog-basic
 ```
 
+La surface publie `--sui-transform-origin`, le centre de l'élément qui l'a ouverte, et `data-origin="trigger"` : vous pouvez ainsi la faire grandir depuis ce bouton.
+
 ## Props
 
 ```props dialog

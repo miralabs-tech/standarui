@@ -50,6 +50,7 @@ import {
   getPositionerEl,
   getTriggerEl,
   hasPart,
+  writeOrigin,
 } from "./dialog.dom";
 import type { DialogRole, DialogSchema } from "./dialog.types";
 
@@ -122,7 +123,7 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
   },
 
   refs() {
-    return { finalFocusEl: null };
+    return { finalFocusEl: null, clickedEl: null };
   },
 
   // Pure, so the server renders the markup the client will hydrate into.
@@ -168,6 +169,7 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
     closed: { exit: ["captureFinalFocus"] },
     open: {
       effects: [
+        "trackOrigin",
         "trackSurfaceDir",
         "trackDismissable",
         "lockPageScroll",
@@ -197,7 +199,8 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
     },
 
     actions: {
-      openDialog({ context }) {
+      openDialog({ context, refs, scope }) {
+        if (!context.get("open")) refs.set("clickedEl", getTriggerEl(scope));
         context.set("open", true);
       },
 
@@ -261,6 +264,27 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
        * an effect rather than in `connect`, so the server emits nothing and the
        * first client render has nothing to disagree with.
        */
+      trackOrigin({ computed, refs, scope }) {
+        const content = getContentEl(scope);
+        const win = content?.ownerDocument.defaultView;
+        if (content === null || win === null || win === undefined) return;
+        const active = scope.getActiveElement() as HTMLElement | null;
+        const focused =
+          active !== null && active !== content.ownerDocument.body && !contains(content, active)
+            ? active
+            : null;
+        const opener = refs.get("clickedEl") ?? focused;
+        refs.set("clickedEl", null);
+        const write = (): void =>
+          writeOrigin(content, computed("presentation") === "sheet" ? null : opener);
+        write();
+        const frame = win.requestAnimationFrame(write);
+        return () => {
+          win.cancelAnimationFrame(frame);
+          write();
+        };
+      },
+
       trackSurfaceDir({ prop, context, scope }) {
         context.set("surfaceDir", resolveDir(prop("dir"), getDirAnchorEl(scope)));
       },

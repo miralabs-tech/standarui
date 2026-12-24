@@ -138,6 +138,7 @@ export interface DialogSchema extends MachineSchema {
      * exactly that.
      */
     finalFocusEl: HTMLElement | null;
+    clickedEl: HTMLElement | null;
   };
   event:
     | { type: "TRIGGER.CLICK" }
@@ -161,6 +162,7 @@ export interface DialogSchema extends MachineSchema {
   effect:
     | "trackEnvironment"
     | "trackModality"
+    | "trackOrigin"
     | "trackSurfaceDir"
     | "trackDismissable"
     | "lockPageScroll"

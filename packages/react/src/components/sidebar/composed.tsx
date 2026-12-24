@@ -46,6 +46,7 @@ import {
   SidebarGroup,
   SidebarHeader,
   SidebarHeaderLabel,
+  SidebarIndicator,
   SidebarItem,
   SidebarLabel,
   SidebarLeading,
@@ -74,6 +75,7 @@ export interface SidebarParts {
   readonly backdrop?: PartProps<"div"> | undefined;
   readonly positioner?: PartProps<"div"> | undefined;
   readonly drawer?: PartProps<"div"> | undefined;
+  readonly indicator?: PartProps<"span"> | undefined;
 }
 
 export interface SidebarComposedProps
@@ -103,6 +105,8 @@ export interface SidebarComposedProps
   readonly drawerId?: string | undefined;
   readonly container?: PortalProps["container"] | undefined;
   readonly parts?: SidebarParts | undefined;
+  /** The pill that glides to the current entry. Defaults to `true`. */
+  readonly indicator?: boolean | undefined;
 }
 
 const given = (slot: ReactNode): boolean => slot != null && slot !== false;
@@ -123,6 +127,7 @@ export function Sidebar(props: SidebarComposedProps): ReactNode {
     drawerId,
     container,
     parts,
+    indicator = true,
     ...root
   } = props;
 
@@ -137,7 +142,10 @@ export function Sidebar(props: SidebarComposedProps): ReactNode {
           )}
         </SidebarHeader>
       ) : null}
-      <SidebarContent {...parts?.content}>{children}</SidebarContent>
+      <SidebarContent {...parts?.content}>
+        {children}
+        {indicator ? <SidebarIndicator {...parts?.indicator} /> : null}
+      </SidebarContent>
       {given(footer) ? (
         <SidebarFooter {...parts?.footer}>
           {textual(footer) ? (

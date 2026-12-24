@@ -25,7 +25,8 @@ export type ListboxPart =
   | "itemGroupLabel"
   | "item"
   | "itemText"
-  | "itemIndicator";
+  | "itemIndicator"
+  | "indicator";
 
 export const anatomy: Anatomy<ListboxPart> = createAnatomy("listbox").parts(
   "root",
@@ -36,6 +37,15 @@ export const anatomy: Anatomy<ListboxPart> = createAnatomy("listbox").parts(
   "item",
   "itemText",
   "itemIndicator",
+  "indicator",
 );
 
 export const parts: Record<ListboxPart, AnatomyPart> = anatomy.build();
+
+export interface ListboxCssVars {
+  // --- written ---
+  /** Block-start of the selected item inside the scrolling content. */
+  "--sui-indicator-offset": "<length>";
+  /** Block size of the selected item. */
+  "--sui-indicator-size": "<length>";
+}

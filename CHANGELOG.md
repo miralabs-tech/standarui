@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `listbox` (single selection, vertical) and `sidebar`: a pill that glides to the selected row or the current entry (`ListboxIndicator`, `SidebarIndicator`), rendered by `<Listbox>` and `<Sidebar>` unless `indicator={false}`.
+- `dialog` and `alert-dialog`: `--sui-transform-origin` and `data-origin="trigger"` on the content, so the surface can grow from the element that opened it.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

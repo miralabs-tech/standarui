@@ -14,6 +14,7 @@ import {
   queryItems,
 } from "../../collection/dom-collection";
 import { contains, query } from "../../dom/query";
+import { trackSelectionIndicator } from "../../interaction/selection-indicator";
 import { getPartId } from "../../machine/ids";
 import type { Scope } from "../../machine/scope";
 import type { Orientation } from "../../types";
@@ -123,4 +124,15 @@ export function getPageSize(scope: Scope, orientation: Orientation): number {
   return orientation === "horizontal"
     ? getPageStep(content.clientWidth, rect.width)
     : getPageStep(content.clientHeight, rect.height);
+}
+
+export function trackIndicator(
+  content: HTMLElement | null | undefined,
+  indicator: HTMLElement | null | undefined,
+): VoidFunction {
+  return trackSelectionIndicator(content, indicator, {
+    container: CONTENT_SELECTOR,
+    item: ITEM_SELECTOR,
+    selected: `${ITEM_SELECTOR}[aria-selected="true"]`,
+  });
 }

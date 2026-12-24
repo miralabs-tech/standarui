@@ -29,6 +29,7 @@ export {
   SidebarGroup,
   SidebarHeader,
   SidebarHeaderLabel,
+  SidebarIndicator,
   SidebarItem,
   type SidebarItemProps,
   SidebarLabel,

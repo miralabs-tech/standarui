@@ -11,4 +11,5 @@ export {
   type SidebarPresentation,
   type SidebarRootOptions,
   type SidebarTriggerOptions,
+  trackIndicator,
 } from "./sidebar";

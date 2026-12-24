@@ -12,6 +12,7 @@
  * no part emits an id: a second copy would repeat it.
  */
 
+import { trackSelectionIndicator } from "../../interaction/selection-indicator";
 import { type Anatomy, type AnatomyPart, createAnatomy } from "../../machine/anatomy";
 import type { NormalizeProps, PropTypes } from "../../machine/prop-types";
 
@@ -31,7 +32,8 @@ export type SidebarPart =
   | "footer"
   | "footerLabel"
   | "trigger"
-  | "drawer";
+  | "drawer"
+  | "indicator";
 
 export const anatomy: Anatomy<SidebarPart> = createAnatomy("sidebar").parts(
   "root",
@@ -50,6 +52,7 @@ export const anatomy: Anatomy<SidebarPart> = createAnatomy("sidebar").parts(
   "footerLabel",
   "trigger",
   "drawer",
+  "indicator",
 );
 
 export const parts: Record<SidebarPart, AnatomyPart> = anatomy.build();
@@ -111,6 +114,26 @@ export interface SidebarApi<T extends PropTypes = PropTypes> {
   getFooterLabelProps(): T["element"];
   getTriggerProps(options?: SidebarTriggerOptions): T["button"];
   getDrawerProps(): T["element"];
+  getIndicatorProps(): T["element"];
+}
+
+export interface SidebarCssVars {
+  // --- written ---
+  /** Block-start of the current entry inside the scrolling content. */
+  "--sui-indicator-offset": "<length>";
+  /** Block size of the current entry. */
+  "--sui-indicator-size": "<length>";
+}
+
+export function trackIndicator(
+  content: HTMLElement | null | undefined,
+  indicator: HTMLElement | null | undefined,
+): VoidFunction {
+  return trackSelectionIndicator(content, indicator, {
+    container: parts.content.selector,
+    item: parts.item.selector,
+    selected: `${parts.link.selector}[aria-current="page"]`,
+  });
 }
 
 export function connect<T extends PropTypes>(
@@ -175,5 +198,13 @@ export function connect<T extends PropTypes>(
       });
     },
     getDrawerProps: (): T["element"] => normalize.element({ ...parts.drawer.attrs }),
+    getIndicatorProps: (): T["element"] =>
+      normalize.element({
+        ...parts.indicator.attrs,
+        "aria-hidden": "true",
+        "data-orientation": "vertical",
+        "data-immediate": "",
+        hidden: true,
+      }),
   };
 }
