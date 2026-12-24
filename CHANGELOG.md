@@ -8,6 +8,11 @@ All notable changes to this project are documented in this file. The format foll
 
 - Effects, functions given to the `ref` of any element, each its own `registry:effect` item under `@standarui/core/effects/*`: `magnetic`, `tilt`, `spotlight`, `shake` (with `playShake`), `stagger` and `clip-reveal`, plus `morphView`; the `Effect` type, and an `effects` section in the manifest.
 - `text-shimmer`: `TextShimmer`, a text that shimmers while `active` and stops by itself after `pauseAfter`.
+- `number-ticker`: a number whose digits roll when it changes, built from `Intl.NumberFormat`, announced once it has rested when `announce` is set.
+- `icon-fill`: a meter drawn as a filled drawing uncovered over its outline.
+- `swipe-actions`: a row whose actions appear when swiped with a finger or a pen, with the same actions in a menu.
+- `reorder-list`: a vertical list reordered by a drag handle or by move up and move down buttons.
+- `search-field`: `expandable`, with `expandLabel`, `expanded`, `defaultExpanded`, `onExpandedChange` and an `expandTrigger` part.
 - `listbox` (single selection, vertical) and `sidebar`: a pill that glides to the selected row or the current entry (`ListboxIndicator`, `SidebarIndicator`), rendered by `<Listbox>` and `<Sidebar>` unless `indicator={false}`.
 - `dialog` and `alert-dialog`: `--sui-transform-origin` and `data-origin="trigger"` on the content, so the surface can grow from the element that opened it.
 - `toast`: swipe a toast away with a finger or a pen, towards the side its placement allows; `ToastDismissReason` gains `"swipe"`, the card gets `data-swiping`, `data-swipe-out` and `--sui-toast-swipe-offset`, and `touch-action: pan-y`.

@@ -133,6 +133,10 @@
       "layer": "core",
       "path": "components/hold-button/index.ts"
     },
+    "@standarui/core/icon-fill": {
+      "layer": "core",
+      "path": "components/icon-fill/index.ts"
+    },
     "@standarui/core/icon-swap": {
       "layer": "core",
       "path": "components/icon-swap/index.ts"
@@ -161,6 +165,10 @@
       "layer": "core",
       "path": "components/meter/index.ts"
     },
+    "@standarui/core/number-ticker": {
+      "layer": "core",
+      "path": "components/number-ticker/index.ts"
+    },
     "@standarui/core/pagination": {
       "layer": "core",
       "path": "components/pagination/index.ts"
@@ -180,6 +188,10 @@
     "@standarui/core/reactivity": {
       "layer": "core",
       "path": "reactivity.ts"
+    },
+    "@standarui/core/reorder-list": {
+      "layer": "core",
+      "path": "components/reorder-list/index.ts"
     },
     "@standarui/core/scroll-area": {
       "layer": "core",
@@ -216,6 +228,10 @@
     "@standarui/core/splitter": {
       "layer": "core",
       "path": "components/splitter/index.ts"
+    },
+    "@standarui/core/swipe-actions": {
+      "layer": "core",
+      "path": "components/swipe-actions/index.ts"
     },
     "@standarui/core/switch": {
       "layer": "core",
@@ -345,6 +361,10 @@
       "layer": "react",
       "path": "components/hold-button/index.ts"
     },
+    "@standarui/react/icon-fill": {
+      "layer": "react",
+      "path": "components/icon-fill/index.ts"
+    },
     "@standarui/react/icon-swap": {
       "layer": "react",
       "path": "components/icon-swap/index.ts"
@@ -373,6 +393,10 @@
       "layer": "react",
       "path": "components/meter/index.ts"
     },
+    "@standarui/react/number-ticker": {
+      "layer": "react",
+      "path": "components/number-ticker/index.ts"
+    },
     "@standarui/react/pagination": {
       "layer": "react",
       "path": "components/pagination/index.ts"
@@ -388,6 +412,10 @@
     "@standarui/react/radio-group": {
       "layer": "react",
       "path": "components/radio-group/index.ts"
+    },
+    "@standarui/react/reorder-list": {
+      "layer": "react",
+      "path": "components/reorder-list/index.ts"
     },
     "@standarui/react/scroll-area": {
       "layer": "react",
@@ -424,6 +452,10 @@
     "@standarui/react/splitter": {
       "layer": "react",
       "path": "components/splitter/index.ts"
+    },
+    "@standarui/react/swipe-actions": {
+      "layer": "react",
+      "path": "components/swipe-actions/index.ts"
     },
     "@standarui/react/switch": {
       "layer": "react",
@@ -616,7 +648,7 @@
       "registryDependencies": [
         "nav"
       ],
-      "files": 66
+      "files": 67
     },
     {
       "name": "date-field",
@@ -693,6 +725,15 @@
         "react-base"
       ],
       "files": 9
+    },
+    {
+      "name": "icon-fill",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 5
     },
     {
       "name": "icon-swap",
@@ -780,6 +821,15 @@
       "files": 2
     },
     {
+      "name": "number-ticker",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 10
+    },
+    {
       "name": "pagination",
       "type": "registry:component",
       "registryDependencies": [
@@ -824,6 +874,15 @@
         "nav"
       ],
       "files": 18
+    },
+    {
+      "name": "reorder-list",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 11
     },
     {
       "name": "scroll-area",
@@ -932,6 +991,16 @@
         "core-base"
       ],
       "files": 1
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base",
+        "menu"
+      ],
+      "files": 11
     },
     {
       "name": "switch",

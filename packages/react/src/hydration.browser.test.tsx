@@ -49,12 +49,17 @@ import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "./compo
 import { DistributionBar } from "./components/distribution-bar";
 import { HoldButton } from "./components/hold-button";
 import { IconSwap } from "./components/icon-swap";
+import { IconFill } from "./components/icon-fill";
 import { LinkRoot } from "./components/link";
 import { MeterArc, MeterLabel, MeterRange, MeterRoot, MeterTrack } from "./components/meter";
+import { NumberTicker } from "./components/number-ticker";
 import { PaginationItem, PaginationRoot } from "./components/pagination";
+import { ReorderList } from "./components/reorder-list";
+import { SearchField } from "./components/search-field";
 import { Sidebar, SidebarBlock, SidebarEntry, SidebarTrigger } from "./components/sidebar";
 import { Skeleton, SkeletonBlock } from "./components/skeleton";
 import { Sparkline } from "./components/sparkline";
+import { SwipeActions } from "./components/swipe-actions";
 import { SwitchControl, SwitchRoot, SwitchThumb } from "./components/switch";
 import { Tabs, TabsContent, TabsList, TabsRoot, TabsTrigger } from "./components/tabs";
 import { TextShimmer } from "./components/text-shimmer";
@@ -201,6 +206,24 @@ describe("hydration", () => {
         </MeterRoot>
         <Skeleton loading label="Loading" placeholder={<SkeletonBlock lines={2} />} />
         <TextShimmer active>Thinking</TextShimmer>
+        <NumberTicker value={1234.5} announce />
+        <IconFill value={0.6} label="Storage used" outline="a" fill="b" />
+        <SwipeActions
+          menuLabel="Actions"
+          actions={[{ key: "archive", label: "Archive", side: "start" }]}
+        >
+          Report
+        </SwipeActions>
+        <ReorderList
+          items={["Ada", "Grace"]}
+          getKey={(item) => item}
+          getLabel={(item) => item}
+          moveUpLabel={(name) => `Move ${name} up`}
+          moveDownLabel={(name) => `Move ${name} down`}
+        >
+          {(item) => item}
+        </ReorderList>
+        <SearchField expandable expandLabel="Search" label="Search" />
         <PaginationRoot count={100} pageSize={10} defaultPage={3}>
           <PaginationItem page={3} />
         </PaginationRoot>

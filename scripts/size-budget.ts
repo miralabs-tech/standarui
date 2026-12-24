@@ -223,6 +223,10 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   badge: 0.25 * KB, // measured 0.12
   separator: 0.25 * KB, // measured 0.13
   skeleton: 0.25 * KB, // measured 0.24
+  "icon-fill": 0.25 * KB, // measured 0.21
+  "number-ticker": 0.25 * KB, // measured 0.20
+  "reorder-list": 0.5 * KB, // measured 0.36
+  "swipe-actions": 0.5 * KB, // measured 0.25
   // Three placements with one conditional part each, no loop and no derivation.
   // `meter` is the cheapest because the wave withheld its value caption: making
   // `MeterValueText` useful would have meant changing a shipped part, so the
@@ -1094,6 +1098,34 @@ const budgets: readonly Budget[] = [
     note: "component only — the engine is external",
   },
   {
+    name: "icon-fill",
+    entries: ["components/icon-fill/index.js"],
+    limit: 0.5 * KB, // measured 0.42
+    external: ["../../*"],
+    note: "no machine — an anatomy and three prop getters",
+  },
+  {
+    name: "number-ticker",
+    entries: ["components/number-ticker/index.js"],
+    limit: 1.75 * KB, // measured 1.62
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
+    name: "reorder-list",
+    entries: ["components/reorder-list/index.js"],
+    limit: 3 * KB, // measured 2.91
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
+    name: "swipe-actions",
+    entries: ["components/swipe-actions/index.js"],
+    limit: 2.75 * KB, // measured 2.59
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
     name: "meter",
     entries: ["components/meter/index.js"],
     limit: 3 * KB,
@@ -1597,6 +1629,10 @@ const budgets: readonly Budget[] = [
     { name: "listbox", limit: 1.25 * KB }, // measured 1.19
     "meter",
     "pagination",
+    { name: "icon-fill", limit: 0.5 * KB }, // measured 0.45
+    { name: "number-ticker", limit: 0.75 * KB }, // measured 0.61
+    { name: "reorder-list", limit: 1 * KB }, // measured 0.83
+    { name: "swipe-actions", limit: 1 * KB }, // measured 0.96
     { name: "sparkline", limit: 0.75 * KB },
     { name: "bar-chart", limit: 1.25 * KB },
     { name: "distribution-bar", limit: 1 * KB },

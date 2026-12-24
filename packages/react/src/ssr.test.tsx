@@ -175,6 +175,7 @@ import {
 } from "./components/field";
 import { HoldButton } from "./components/hold-button";
 import { IconSwap } from "./components/icon-swap";
+import { IconFill } from "./components/icon-fill";
 import { InputControl, InputRoot, InputTextarea, InputVisibilityTrigger } from "./components/input";
 import { LinkExternalIcon, LinkExternalLabel, LinkRoot } from "./components/link";
 import {
@@ -227,6 +228,7 @@ import {
   MeterTrack,
   MeterValueText,
 } from "./components/meter";
+import { NumberTicker } from "./components/number-ticker";
 import {
   PaginationContext,
   PaginationEllipsis,
@@ -261,6 +263,7 @@ import {
   RadioGroupLabel,
   RadioGroupRoot,
 } from "./components/radio-group";
+import { ReorderList } from "./components/reorder-list";
 import {
   ScrollArea,
   ScrollAreaContent,
@@ -324,6 +327,7 @@ import {
 } from "./components/slider";
 import { Sparkline } from "./components/sparkline";
 import { Splitter, SplitterHandle, SplitterPanel, SplitterRoot } from "./components/splitter";
+import { SwipeActions } from "./components/swipe-actions";
 import {
   SwitchControl,
   SwitchHiddenInput,
@@ -660,6 +664,20 @@ describe("server rendering", () => {
         <MeterArc segments={5} />
       </MeterRoot>,
     ],
+    ["icon-fill", <IconFill key="if" value={0.5} label="Used" outline="a" fill="b" />],
+    ["number-ticker", <NumberTicker key="nt" value={42} />],
+    [
+      "reorder-list",
+      <ReorderList
+        key="rl"
+        items={["Ada"]}
+        getKey={(item) => item}
+        getLabel={(item) => item}
+        moveUpLabel={(name) => `Move ${name} up`}
+        moveDownLabel={(name) => `Move ${name} down`}
+      />,
+    ],
+    ["swipe-actions", <SwipeActions key="sa" menuLabel="Actions" actions={[]} />],
     [
       "skeleton",
       <SkeletonRoot key="sk" loading>

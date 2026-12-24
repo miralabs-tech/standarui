@@ -37,6 +37,7 @@ import { connect as emptyState } from "./empty-state";
 import { connect as field, machine as fieldMachine } from "./field";
 import { connect as holdButton, machine as holdButtonMachine } from "./hold-button";
 import { connect as iconSwap } from "./icon-swap";
+import { connect as iconFill } from "./icon-fill";
 import { connect as input, machine as inputMachine } from "./input";
 import { connect as link, machine as linkMachine } from "./link";
 import { connect as list } from "./list";
@@ -44,10 +45,12 @@ import { connect as listbox, machine as listboxMachine } from "./listbox";
 import { connect as menu, machine as menuMachine } from "./menu";
 import { connect as meter, machine as meterMachine } from "./meter";
 import { connectWithoutDom, plainNormalizer } from "./node-harness";
+import { connect as numberTicker, machine as numberTickerMachine } from "./number-ticker";
 import { connect as pagination, machine as paginationMachine } from "./pagination";
 import { connect as popover, machine as popoverMachine } from "./popover";
 import { connect as progress, machine as progressMachine } from "./progress";
 import { connect as radioGroup, machine as radioGroupMachine } from "./radio-group";
+import { connect as reorderList, machine as reorderListMachine } from "./reorder-list";
 import { connect as scrollArea, machine as scrollAreaMachine } from "./scroll-area";
 import { connect as searchField, machine as searchFieldMachine } from "./search-field";
 import { connect as select, machine as selectMachine } from "./select";
@@ -57,6 +60,7 @@ import { connect as skeleton, machine as skeletonMachine } from "./skeleton";
 import { connect as slider, machine as sliderMachine } from "./slider";
 import { connect as sparkline, machine as sparklineMachine } from "./sparkline";
 import { connect as splitter, machine as splitterMachine } from "./splitter";
+import { connect as swipeActions, machine as swipeActionsMachine } from "./swipe-actions";
 import { connect as switchControl, machine as switchMachine } from "./switch";
 import { connect as tabs, machine as tabsMachine } from "./tabs";
 import { connect as textShimmer } from "./text-shimmer";
@@ -202,6 +206,10 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   separator: asEntry(null, separator),
   sidebar: asEntry(null, sidebar),
   skeleton: asEntry(skeletonMachine, skeleton),
+  "icon-fill": asEntry(null, iconFill),
+  "number-ticker": asEntry(numberTickerMachine, numberTicker),
+  "reorder-list": asEntry(reorderListMachine, reorderList),
+  "swipe-actions": asEntry(swipeActionsMachine, swipeActions),
   slider: asEntry(sliderMachine, slider),
   sparkline: asEntry(sparklineMachine, sparkline),
   "text-shimmer": asEntry(null, textShimmer),
