@@ -227,6 +227,7 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   "number-ticker": 0.25 * KB, // measured 0.20
   "reorder-list": 0.5 * KB, // measured 0.36
   "swipe-actions": 0.5 * KB, // measured 0.25
+  "tree-view": 0.5 * KB, // measured 0.46
   // Three placements with one conditional part each, no loop and no derivation.
   // `meter` is the cheapest because the wave withheld its value caption: making
   // `MeterValueText` useful would have meant changing a shipped part, so the
@@ -1126,6 +1127,13 @@ const budgets: readonly Budget[] = [
     note: "component only — the engine is external",
   },
   {
+    name: "tree-view",
+    entries: ["components/tree-view/index.js"],
+    limit: 5.75 * KB, // measured 5.56
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
     name: "meter",
     entries: ["components/meter/index.js"],
     limit: 3 * KB,
@@ -1650,6 +1658,7 @@ const budgets: readonly Budget[] = [
     // records into cards — the one wrapper here that owns a list.
     { name: "toast", limit: 1.25 * KB },
     "toolbar",
+    { name: "tree-view", limit: 1 * KB }, // measured 0.97
     // The third named exception, and the same reading as the first two: part
     // count, not logic. Seventeen parts, counting the `<option>` mirror of the
     // hidden select — between the popover's eleven and the menu's twenty.

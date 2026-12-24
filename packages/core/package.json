@@ -72,6 +72,7 @@
     "./toggle-group": "./dist/components/toggle-group/index.js",
     "./toolbar": "./dist/components/toolbar/index.js",
     "./tooltip": "./dist/components/tooltip/index.js",
+    "./tree-view": "./dist/components/tree-view/index.js",
     "./effects/*": "./dist/effects/*.js",
     "./gesture": "./dist/gesture/settle.js",
     "./reactivity": "./dist/reactivity.js",

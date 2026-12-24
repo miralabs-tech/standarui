@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `tree-view`: a tree of rows with expandable branches, single or multiple selection, typeahead, d-pad support and a note shown in place of the children of a branch.
+- `getTreeRows`, `getTreeKeyAction` and `getTreeIntentAction`: the visible rows of a tree and its expand and collapse keys.
+
 ### Fixed
 
 - `standarui init`, `add` and `update` no longer repeat in `dependencies` a package already declared in `peerDependencies`. When the peer range accepts a version lower than the copied code needs, the CLI says so and leaves the range unchanged.

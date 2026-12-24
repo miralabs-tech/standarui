@@ -3872,6 +3872,82 @@
         "UseTooltipProps": []
       },
       "scope": "tooltip"
+    },
+    "tree-view": {
+      "aliases": {
+        "Row": "Omit< PartProps<Element>, \"id\" | \"ref\" | \"aria-labelledby\" | \"aria-describedby\" >",
+        "TreeViewSelectionMode": "\"single\" | \"multiple\""
+      },
+      "api": "tree-view.json",
+      "channels": ["--sui-tree-view-level"],
+      "composed": true,
+      "flows": {
+        "TreeViewActionDetails": "out",
+        "TreeViewExpandedChangeDetails": "out",
+        "TreeViewHighlightChangeDetails": "out",
+        "TreeViewValueChangeDetails": "out"
+      },
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "tree-view:root"
+        },
+        {
+          "key": "label",
+          "part": "tree-view:label"
+        },
+        {
+          "key": "content",
+          "part": "tree-view:content"
+        },
+        {
+          "key": "item",
+          "part": "tree-view:item"
+        },
+        {
+          "key": "itemIndicator",
+          "part": "tree-view:item-indicator"
+        },
+        {
+          "key": "itemText",
+          "part": "tree-view:item-text"
+        },
+        {
+          "key": "note",
+          "part": "tree-view:note"
+        }
+      ],
+      "props": {
+        "Row": [],
+        "TreeViewActionDetails": ["value"],
+        "TreeViewComposedProps": ["items", "parts?", "renderItem?"],
+        "TreeViewEntry": ["busy?", "children?", "disabled?", "label", "note?", "value"],
+        "TreeViewExpandedChangeDetails": ["expanded"],
+        "TreeViewHighlightChangeDetails": ["value"],
+        "TreeViewMachineProps": [
+          "defaultExpanded?",
+          "defaultValue?",
+          "dir?",
+          "disabled?",
+          "expanded?",
+          "intents?",
+          "label?",
+          "onAction?",
+          "onExpandedChange?",
+          "onHighlightChange?",
+          "onValueChange?",
+          "selectOnHighlight?",
+          "selectionMode?",
+          "typeahead?",
+          "value?"
+        ],
+        "TreeViewParts": ["content?", "item?", "itemIndicator?", "itemText?", "label?", "note?"],
+        "TreeViewSelectionMode": [],
+        "TreeViewValueChangeDetails": ["value"],
+        "UseTreeViewProps": []
+      },
+      "scope": "tree-view"
     }
   },
   "effects": {
