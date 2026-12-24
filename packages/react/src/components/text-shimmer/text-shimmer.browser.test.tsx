@@ -1,11 +1,19 @@
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { expectNoAxeViolations, mount, unmountAll } from "../../render-harness";
+import { commands } from "vitest/browser";
+import { expectNoAxeViolations, mount, unmountAll, waitFor } from "../../render-harness";
 import { TextShimmer } from "./text-shimmer";
 
-afterEach(() => {
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
+  }
+}
+
+afterEach(async () => {
   unmountAll();
   vi.useRealTimers();
+  await commands.emulateReducedMotion(null);
 });
 
 const root = (container: HTMLElement): HTMLElement => container.firstElementChild as HTMLElement;
@@ -42,6 +50,34 @@ describe("TextShimmer", () => {
     );
     expect(vi.getTimerCount()).toBe(0);
     expect(root(handle.container).getAttribute("data-state")).toBe("active");
+  });
+
+  it.each(["reduced", "none"])("stays still under data-motion=%s, and follows it", async (mode) => {
+    const handle = mount(
+      <div data-motion={mode}>
+        <TextShimmer active>Thinking</TextShimmer>
+      </div>,
+    );
+    const host = root(handle.container);
+    const node = host.firstElementChild as HTMLElement;
+    expect(node.getAttribute("data-state")).toBe("still");
+    host.removeAttribute("data-motion");
+    await waitFor(() => expect(node.getAttribute("data-state")).toBe("active"));
+    host.setAttribute("data-motion", mode);
+    await waitFor(() => expect(node.getAttribute("data-state")).toBe("still"));
+  });
+
+  it("stays still under the reduced motion media query, which data-motion=full vetoes", async () => {
+    await commands.emulateReducedMotion("reduce");
+    const handle = mount(<TextShimmer active>Thinking</TextShimmer>);
+    const node = root(handle.container);
+    expect(node.getAttribute("data-state")).toBe("still");
+    await commands.emulateReducedMotion(null);
+    await waitFor(() => expect(node.getAttribute("data-state")).toBe("active"));
+    await commands.emulateReducedMotion("reduce");
+    await waitFor(() => expect(node.getAttribute("data-state")).toBe("still"));
+    node.setAttribute("data-motion", "full");
+    await waitFor(() => expect(node.getAttribute("data-state")).toBe("active"));
   });
 
   it("has no axe violation", async () => {

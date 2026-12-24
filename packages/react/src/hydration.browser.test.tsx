@@ -215,6 +215,17 @@ describe("hydration", () => {
     expect(hydrationErrors()).toEqual([]);
   });
 
+  it("hydrates a shimmer under reduced motion, stilled after the first render", async () => {
+    const { host } = await hydrate(
+      <div data-motion="reduced">
+        <TextShimmer active>Thinking</TextShimmer>
+      </div>,
+    );
+
+    expect(hydrationErrors()).toEqual([]);
+    expect(host.querySelector("span")?.getAttribute("data-state")).toBe("still");
+  });
+
   it("hydrates elements carrying effects, which install afterwards", async () => {
     const { host } = await hydrate(
       <div ref={stagger}>
