@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- `standarui init`, `add` and `update` no longer repeat in `dependencies` a package already declared in `peerDependencies`. When the peer range accepts a version lower than the copied code needs, the CLI says so and leaves the range unchanged.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added

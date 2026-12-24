@@ -11,7 +11,10 @@ function minVersion(range: string): number[] | undefined {
   return [Number(match[1]), Number(match[2] ?? 0), Number(match[3] ?? 0)];
 }
 
-function isLower(a: number[], b: number[]): boolean {
+function isLower(presentRange: string, wantedRange: string): boolean {
+  const a = minVersion(presentRange);
+  const b = minVersion(wantedRange);
+  if (a === undefined || b === undefined) return false;
   for (let i = 0; i < 3; i += 1) {
     if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0);
   }
@@ -21,16 +24,21 @@ function isLower(a: number[], b: number[]): boolean {
 export function mergeDependencies(
   pkg: PackageJson,
   wanted: Readonly<Record<string, string>>,
-): { pkg: PackageJson; changed: string[] } {
+): { pkg: PackageJson; changed: string[]; lowPeers: string[] } {
   const next = structuredClone(pkg);
+  const peers = (next.peerDependencies ?? {}) as Record<string, string>;
   const changed: string[] = [];
+  const lowPeers: string[] = [];
   for (const name of Object.keys(wanted).sort()) {
     const range = wanted[name] as string;
+    const isPeer = Object.hasOwn(peers, name);
+    if (isPeer && isLower(peers[name] as string, range)) lowPeers.push(name);
     const section = SECTIONS.find((key) => {
       const entries = next[key] as Record<string, string> | undefined;
       return entries !== undefined && Object.hasOwn(entries, name);
     });
     if (section === undefined) {
+      if (isPeer) continue;
       const entries = (next.dependencies ?? {}) as Record<string, string>;
       entries[name] = range;
       next.dependencies = entries;
@@ -38,9 +46,7 @@ export function mergeDependencies(
       continue;
     }
     const entries = next[section] as Record<string, string>;
-    const present = minVersion(entries[name] as string);
-    const incoming = minVersion(range);
-    if (present !== undefined && incoming !== undefined && isLower(present, incoming)) {
+    if (isLower(entries[name] as string, range)) {
       entries[name] = range;
       changed.push(name);
     }
@@ -53,7 +59,7 @@ export function mergeDependencies(
         .map((key) => [key, dependencies[key]]),
     );
   }
-  return { pkg: next, changed };
+  return { pkg: next, changed, lowPeers };
 }
 
 export function detectInstaller(cwd: string): string {
