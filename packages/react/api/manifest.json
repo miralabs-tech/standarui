@@ -3316,6 +3316,73 @@
       },
       "scope": "splitter"
     },
+    "steps": {
+      "aliases": {
+        "StepState": "\"pending\" | \"current\" | \"done\" | \"failed\"",
+        "StepsEntry": "UseStepsProps[\"steps\"][number] & ComposedDecoration<Meta>"
+      },
+      "api": "steps.json",
+      "channels": ["--sui-steps-ratio"],
+      "composed": true,
+      "flows": {
+        "StepState": "both",
+        "StepsStateDetails": "out"
+      },
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "steps:root"
+        },
+        {
+          "key": "status",
+          "part": "steps:status"
+        },
+        {
+          "key": "list",
+          "part": "steps:list"
+        },
+        {
+          "key": "item",
+          "part": "steps:item"
+        },
+        {
+          "key": "marker",
+          "part": "steps:marker"
+        },
+        {
+          "key": "itemLabel",
+          "part": "steps:item-label"
+        },
+        {
+          "key": "itemValue",
+          "part": "steps:item-value"
+        },
+        {
+          "key": "itemState",
+          "part": "steps:item-state"
+        }
+      ],
+      "props": {
+        "StepState": [],
+        "StepsComposedProps": ["parts?", "renderStep?", "steps"],
+        "StepsEntry": [],
+        "StepsMachineProps": ["dir?", "label", "locale?", "positionText", "stateText", "steps"],
+        "StepsParts": [
+          "item?",
+          "itemLabel?",
+          "itemState?",
+          "itemValue?",
+          "list?",
+          "marker?",
+          "status?"
+        ],
+        "StepsStateDetails": ["label", "position", "state", "total"],
+        "StepsStep": ["key", "label", "state", "value?"],
+        "UseStepsProps": []
+      },
+      "scope": "steps"
+    },
     "swipe-actions": {
       "aliases": {
         "SwipeActionsSide": "\"start\" | \"end\""

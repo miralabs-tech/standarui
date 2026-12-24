@@ -229,6 +229,10 @@
       "layer": "core",
       "path": "components/splitter/index.ts"
     },
+    "@standarui/core/steps": {
+      "layer": "core",
+      "path": "components/steps/index.ts"
+    },
     "@standarui/core/swipe-actions": {
       "layer": "core",
       "path": "components/swipe-actions/index.ts"
@@ -456,6 +460,10 @@
     "@standarui/react/splitter": {
       "layer": "react",
       "path": "components/splitter/index.ts"
+    },
+    "@standarui/react/steps": {
+      "layer": "react",
+      "path": "components/steps/index.ts"
     },
     "@standarui/react/swipe-actions": {
       "layer": "react",
@@ -999,6 +1007,15 @@
         "core-base"
       ],
       "files": 1
+    },
+    {
+      "name": "steps",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 7
     },
     {
       "name": "swipe-actions",

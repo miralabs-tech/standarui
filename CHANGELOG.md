@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `steps`: shows where a piece of work stands, as a list of steps with their state and a status announced when it changes.
 - `tree-view`: a tree of rows with expandable branches, single or multiple selection, typeahead, d-pad support and a note shown in place of the children of a branch.
 - `getTreeRows`, `getTreeKeyAction` and `getTreeIntentAction`: the visible rows of a tree and its expand and collapse keys.
 
