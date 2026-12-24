@@ -3205,7 +3205,7 @@
     },
     "toast": {
       "aliases": {
-        "ToastDismissReason": "\"timeout\" | \"close-trigger\" | \"escape\" | \"back\" | \"programmatic\" | \"action\"",
+        "ToastDismissReason": "\"timeout\" | \"close-trigger\" | \"escape\" | \"back\" | \"swipe\" | \"programmatic\" | \"action\"",
         "ToastPlacement": "\"top\" | \"top-start\" | \"top-end\" | \"bottom\" | \"bottom-start\" | \"bottom-end\"",
         "ToastStatus": "\"visible\" | \"dismissing\"",
         "ToastSubscriber": "(toasts: readonly ToastRecord[]) => void",
@@ -3213,10 +3213,16 @@
       },
       "api": "toast.json",
       "channels": [
+        "--sui-duration-200",
+        "--sui-duration-300",
+        "--sui-ease-in",
+        "--sui-spring-smooth",
+        "--sui-spring-smooth-duration",
         "--sui-toast-count",
         "--sui-toast-index",
         "--sui-toast-offset",
-        "--sui-toast-stack-size"
+        "--sui-toast-stack-size",
+        "--sui-toast-swipe-offset"
       ],
       "composed": true,
       "flows": {

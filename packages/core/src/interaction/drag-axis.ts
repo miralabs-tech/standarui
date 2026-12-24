@@ -57,6 +57,8 @@ export interface DragAxisOptions {
    */
   readonly canStart?: ((event: PointerEvent) => boolean) | undefined;
   readonly isDisabled?: (() => boolean) | undefined;
+  /** A second pointer going down anywhere in the document cancels the gesture. */
+  readonly cancelOnSecondPointer?: boolean | undefined;
   readonly onDragStart?: ((event: DragAxisEvent) => void) | undefined;
   readonly onDrag?: ((event: DragAxisEvent) => void) | undefined;
   readonly onDragEnd?: ((event: DragAxisEvent) => void) | undefined;
@@ -238,6 +240,18 @@ export function trackDragAxis(
         addDomEvent(doc, "pointerup", onUp, { capture: true }),
         addDomEvent(doc, "pointercancel", onCancel, { capture: true }),
       ];
+      if (options.cancelOnSecondPointer === true) {
+        off.push(
+          addDomEvent(
+            doc,
+            "pointerdown",
+            (next: PointerEvent) => {
+              if (next.pointerId !== pointerId) cancel();
+            },
+            { capture: true },
+          ),
+        );
+      }
       unlisten = () => {
         for (const dispose of off) dispose();
       };
