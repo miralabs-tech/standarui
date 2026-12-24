@@ -33,6 +33,7 @@ const PART_NAMES: readonly SidebarPart[] = [
   "footerLabel",
   "trigger",
   "drawer",
+  "indicator",
 ];
 
 const kebab = (name: string): string =>
@@ -59,6 +60,7 @@ function getters(api: SidebarApi<Plain>): Record<SidebarPart, Record<string, unk
     footerLabel: api.getFooterLabelProps(),
     trigger: api.getTriggerProps(),
     drawer: api.getDrawerProps(),
+    indicator: api.getIndicatorProps(),
   };
 }
 

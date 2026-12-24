@@ -24,6 +24,7 @@ import {
   SidebarGroup,
   SidebarHeader,
   SidebarHeaderLabel,
+  SidebarIndicator,
   SidebarItem,
   SidebarLabel,
   SidebarLeading,
@@ -99,6 +100,7 @@ const PLAIN_BODY: ReactNode = (
           </SidebarItem>
         </SidebarGroup>
       </SidebarSection>
+      <SidebarIndicator />
     </SidebarContent>
     <SidebarFooter>
       <SidebarFooterLabel>v1</SidebarFooterLabel>
@@ -116,7 +118,9 @@ const RICH_HEADER: ReactNode = (
 const RICH_BODY: ReactNode = (
   <>
     <SidebarHeader>{RICH_HEADER}</SidebarHeader>
-    <SidebarContent />
+    <SidebarContent>
+      <SidebarIndicator />
+    </SidebarContent>
     <SidebarFooter>
       <button type="button">Sync</button>
     </SidebarFooter>
@@ -181,9 +185,17 @@ export const parity: readonly ParityCase[] = [
     parts: (
       <>
         <SidebarRoot id="fixed" label="Library" presentation="drawer">
-          <SidebarContent />
+          <SidebarContent>
+            <SidebarIndicator />
+          </SidebarContent>
         </SidebarRoot>
-        {drawerOf("Library", "drawer", <SidebarContent />)}
+        {drawerOf(
+          "Library",
+          "drawer",
+          <SidebarContent>
+            <SidebarIndicator />
+          </SidebarContent>,
+        )}
       </>
     ),
   },
@@ -230,7 +242,9 @@ export const parity: readonly ParityCase[] = [
               {3}
             </SidebarHeaderLabel>
           </SidebarHeader>
-          <SidebarContent />
+          <SidebarContent>
+            <SidebarIndicator />
+          </SidebarContent>
           <SidebarFooter>
             <SidebarFooterLabel id="counted:footer-label" className="note">
               {0}
@@ -246,7 +260,9 @@ export const parity: readonly ParityCase[] = [
                 {3}
               </SidebarHeaderLabel>
             </SidebarHeader>
-            <SidebarContent />
+            <SidebarContent>
+              <SidebarIndicator />
+            </SidebarContent>
             <SidebarFooter>
               <SidebarFooterLabel id="counted:footer-label" className="note">
                 {0}

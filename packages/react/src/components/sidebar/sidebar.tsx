@@ -35,6 +35,7 @@ import { normalizeProps, type ReactPropTypes } from "../../normalize-props";
 import { splitProps } from "../../split-props";
 import { useInputModality } from "../../use-input-modality";
 import { useRender } from "../../use-render";
+import { useSafeLayoutEffect } from "../../use-safe-layout-effect";
 import { CollapsibleRoot, type CollapsibleRootProps } from "../collapsible/collapsible";
 import { useDialogContext } from "../dialog/dialog";
 
@@ -156,6 +157,28 @@ export function SidebarContent(props: PartProps<"div">): ReactNode {
     element: "div",
     props: api.getContentProps(),
     elementProps,
+    children,
+  });
+}
+
+export function SidebarIndicator(props: PartProps<"span">): ReactNode {
+  const { render, asChild, children, ref, ...elementProps } = props;
+  const node = useRef<HTMLElement | null>(null);
+  const chained = useMemo(() => composeRefs<HTMLElement>(node, ref), [ref]);
+
+  useSafeLayoutEffect(() => {
+    const element = node.current;
+    if (element === null) return;
+    const content = element.closest<HTMLElement>(sidebar.parts.content.selector);
+    return sidebar.trackIndicator(content, element);
+  }, []);
+
+  return useRender({
+    render,
+    asChild,
+    element: "span",
+    props: api.getIndicatorProps(),
+    elementProps: { ...elementProps, ref: chained },
     children,
   });
 }
