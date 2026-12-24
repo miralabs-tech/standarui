@@ -473,9 +473,9 @@ describe("color-picker — the fields and the format", () => {
     input.dispatchEvent(new Event("change", { bubbles: true }));
     expect(harness.api().getChannelInputProps({ channel: "hex" }).value).toBe("#zz");
 
-    // The layer listens on the document in capture, so the veto lives there:
-    // a `stopPropagation` from the field could never get in front of it.
-    document.dispatchEvent(
+    // Where a real key press lands: the field prevents the default before the
+    // layer, on the document in the bubble phase, reads it.
+    input.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
     );
     expect(harness.api().open).toBe(true);

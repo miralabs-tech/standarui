@@ -6,9 +6,11 @@
  * by the stack, not by `contains`, so a portalled child never dismisses its own
  * parent. And the trigger is excluded by default: without that, clicking a trigger
  * to close would dismiss on pointerdown and reopen on the click that follows.
+ * Escape is read in the bubble phase, so a field with its own use for the key
+ * prevents the default first.
  */
 
-import { addDomEvent } from "../dom/event";
+import { addDomEvent, isComposingEvent } from "../dom/event";
 import { contains } from "../dom/query";
 import { trackInteractOutside } from "./interact-outside";
 import { type DismissReason, getLayerStack, type Layer, type LayerType } from "./layer-stack";
@@ -80,14 +82,14 @@ export function trackDismissableLayer(
   });
 
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (event.key !== "Escape" || event.defaultPrevented || isComposingEvent(event)) return;
     if (options.isDisabled?.() === true || !stack.isTopMost(options.id)) return;
     options.onEscapeKeyDown?.(event);
     if (event.defaultPrevented || options.dismissOnEscape === false) return;
     layer.dismiss("escape");
   };
 
-  const disposeEscape = addDomEvent(doc, "keydown", onKeyDown, { capture: true });
+  const disposeEscape = addDomEvent(doc, "keydown", onKeyDown);
 
   return () => {
     disposeEscape();

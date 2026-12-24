@@ -653,6 +653,7 @@ export const machine: Machine<DatePickerSchema> = createMachine<DatePickerSchema
           // layer whether or not the pad ever walked into it, and a picker with
           // something opened over it must not answer for that layer's B.
           if (!prop("closeOnEscape") || !stack.isTopMost(id)) return false;
+          if (event.source === "keyboard") return "native";
           send({ type: "CONTENT.DISMISS", reason: "back" });
           return true;
         });

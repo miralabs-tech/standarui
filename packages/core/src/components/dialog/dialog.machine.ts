@@ -426,6 +426,8 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
             // B and Escape share one lock: a dialog Escape cannot close must not
             // close to a gamepad either.
             if (!prop("closeOnEscape") || !stack.isTopMost(id)) return false;
+            // The key goes on to the field, which may use it, then to the dismissable layer.
+            if (event.source === "keyboard") return "native";
             send({ type: "CONTENT.DISMISS", reason: "back" });
             return true;
           },

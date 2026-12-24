@@ -23,7 +23,6 @@ import { getLayerStack } from "../../interaction/layer-stack";
 import type { EffectCleanup, MachineParams } from "../../machine/types";
 import { focusElement, getFirstTabbable } from "../../nav";
 import { trackPosition } from "../../positioner/track-position";
-import type { ColorChannel } from "../../utils/color";
 import {
   getBackdropId,
   getCancelTriggerId,
@@ -52,24 +51,9 @@ export function trackSurfaceDir({ prop, context, computed, scope }: Params): Eff
   context.set("surfaceDir", resolveDir(prop("dir"), getTriggerEl(scope) ?? getRootEl(scope)));
 }
 
-export function trackDismissable({ prop, context, computed, scope, send }: Params): EffectCleanup {
+export function trackDismissable({ prop, computed, scope, send }: Params): EffectCleanup {
   if (computed("presentation") === "inline") return;
   return trackDismissableLayer(getContentEl(scope), {
-    /**
-     * The first Escape inside a channel field reverts what was typed; the second
-     * one closes the surface. The veto has to live here and not on the field: the
-     * layer listens on the *document in capture*, so a `stopPropagation` from the
-     * target could never get there first.
-     */
-    onEscapeKeyDown(event) {
-      const active = scope.getActiveElement();
-      const part = active?.getAttribute("data-part") ?? "";
-      if (!part.split(" ").includes("color-picker:channel-input")) return;
-      const channel = active?.getAttribute("data-channel") ?? null;
-      if (channel === null || context.get("inputDrafts")[channel] === undefined) return;
-      event.preventDefault();
-      send({ type: "INPUT.REVERT", channel: channel as ColorChannel });
-    },
     id: getContentId(scope),
     type: "dialog",
     modal: computed("isModal"),
@@ -185,7 +169,7 @@ export function hideOutside({ prop, computed, scope }: Params): EffectCleanup {
  * B closes the surface — but only while nothing is held: the engage scope is
  * pushed above this one and consumes `back` first, which is what lets a gamepad
  * back out of a channel without losing the panel. A keyboard `back` is left to
- * the dismissable layer, whose Escape veto reverts a typed draft first.
+ * the field, which reverts a typed draft, and then to the dismissable layer.
  */
 export function captureSurfaceIntents({ prop, computed, scope, send }: Params): EffectCleanup {
   if (computed("presentation") === "inline") return;
@@ -196,8 +180,9 @@ export function captureSurfaceIntents({ prop, computed, scope, send }: Params): 
   const stack = getLayerStack(content.ownerDocument);
 
   return host.pushScope((event) => {
-    if (event.intent !== "back" || event.source === "keyboard") return false;
+    if (event.intent !== "back") return false;
     if (!prop("closeOnEscape") || !stack.isTopMost(id)) return false;
+    if (event.source === "keyboard") return "native";
     send({ type: "CONTENT.DISMISS", reason: "back" });
     return true;
   });

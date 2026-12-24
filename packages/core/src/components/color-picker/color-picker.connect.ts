@@ -813,13 +813,8 @@ export function connect<T extends PropTypes>(
             return;
           }
           if (event.key === "Escape") {
-            // The first Escape reverts the field, the second closes the surface.
-            // The *veto* over the close lives in the dismissable layer's
-            // `onEscapeKeyDown` — that listener is on the document in capture and
-            // nothing here could get in front of it. This is the revert itself,
-            // and it is what answers in `presentation="inline"`, where there is no
-            // layer at all. Idempotent, so running twice costs nothing.
-            event.stopPropagation();
+            if (draft === undefined) return;
+            event.preventDefault();
             send({ type: "INPUT.REVERT", channel });
             return;
           }

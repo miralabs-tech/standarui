@@ -1130,9 +1130,9 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
         return host.pushScope((event) => {
           if (event.intent === "back") {
             if (!prop("closeOnEscape") || !stack.isTopMost(id)) return false;
-            // Through the layer — the top one, checked above — which counts it: see
-            // `LayerStack.dismissals`. Under a `NavProvider` Escape arrives here as
-            // `back` too, so a held Tab is dropped for both only on this road.
+            if (event.source === "keyboard") return "native";
+            // Through the layer — the top one, checked above — which counts it, as for
+            // its own Escape: see `LayerStack.dismissals`.
             stack.dismissTop("back");
             return true;
           }

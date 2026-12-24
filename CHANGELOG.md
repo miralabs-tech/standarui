@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- Inside a dialog or another layer, Escape first goes to the field that uses it (it clears a search field or restores a number field's text) and closes the layer on the next press. With a `NavProvider`, `onDismiss` now reports `escape` for the key instead of `back`.
 - `standarui init`, `add` and `update` no longer repeat in `dependencies` a package already declared in `peerDependencies`. When the peer range accepts a version lower than the copied code needs, the CLI says so and leaves the range unchanged.
 - Firefox: a `tabs` or `toggle-group` strip asked to reveal another segment while an earlier reveal has not started yet rests on the last one asked, instead of a few pixels away on a busy page.
 
