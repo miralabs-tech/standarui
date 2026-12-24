@@ -17,10 +17,10 @@ export function connect<T extends PropTypes>(
   const { locale = "en-US", steps = [] } = props;
   const total = steps.length;
   const done = steps.filter((step) => step.state === "done").length;
-  const position = Math.min(done + 1, total);
   const first = (state: StepState) => steps.find((step) => step.state === state);
   const active = first("current") ?? first("failed");
   const spoken = active ?? first("pending") ?? steps[total - 1];
+  const position = spoken === undefined ? 0 : steps.indexOf(spoken) + 1;
   const find = (key: string) => steps.find((step) => step.key === key);
 
   const currentValue = (step: StepsStep | undefined): number | null => {

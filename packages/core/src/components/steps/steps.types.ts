@@ -36,7 +36,7 @@ export interface StepsItemProps {
 }
 
 export interface StepsApi<T extends PropTypes = PropTypes> {
-  /** Done steps plus one, capped at the total. */
+  /** 1-based, of the step the status names; 0 when there is no step. */
   readonly position: number;
   readonly total: number;
   readonly statusText: string;

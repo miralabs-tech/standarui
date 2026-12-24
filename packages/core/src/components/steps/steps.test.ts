@@ -29,8 +29,9 @@ describe("steps", () => {
     ["one current", ["done", "current", "pending"], "2/3 L1 current", "current"],
     ["several current", ["done", "current", "current"], "2/3 L1 current", "current"],
     ["failed", ["done", "failed", "pending"], "2/3 L1 failed", "failed"],
-    ["current before failed", ["failed", "current"], "1/2 L1 current", "failed"],
-    ["failed before pending", ["pending", "failed"], "1/2 L1 failed", "failed"],
+    ["current before failed", ["failed", "current"], "2/2 L1 current", "failed"],
+    ["failed before pending", ["pending", "failed"], "2/2 L1 failed", "failed"],
+    ["a later step done first", ["current", "done", "pending"], "1/3 L0 current", "current"],
     ["all done", ["done", "done", "done"], "3/3 L2 done", "done"],
   ])("speaks of the right step: %s", (_, states, text, state) => {
     const result = api(steps(...states));
