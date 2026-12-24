@@ -71,6 +71,7 @@ const ATTRIBUTE_NAMES: Readonly<Record<string, string>> = {
   strokeLinejoin: "stroke-linejoin",
   strokeWidth: "stroke-width",
   tabIndex: "tabindex",
+  vectorEffect: "vector-effect",
 };
 
 /**
