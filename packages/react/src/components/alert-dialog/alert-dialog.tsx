@@ -1,8 +1,13 @@
 /**
  * The alert dialog: the dialog machine with `role="alertdialog"` and two action
  * buttons. Not a fork, and not a wrapper that reimplements anything — the surface,
- * the scrim, the positioner, the touch sheet, the focus trap, the scroll lock, the
- * layer stack and the gamepad scope are the dialog's, unchanged.
+ * the scrim, the positioner, the focus trap, the scroll lock, the layer stack and
+ * the gamepad scope are the dialog's, unchanged.
+ *
+ * Nothing here draws a sheet: `presentation="auto"` only writes
+ * `data-presentation` (`sheet` in touch density, else `center`), and the
+ * stylesheet decides whether an alert is ever drawn as one. Many platforms draw
+ * every alert as a centred card; `presentation="center"` pins that.
  *
  * The one behaviour an alert adds lives in the machine rather than here: focus
  * opens on the cancel button instead of the first tabbable, because the APG asks

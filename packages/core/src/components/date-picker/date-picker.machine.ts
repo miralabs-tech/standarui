@@ -492,7 +492,7 @@ export const machine: Machine<DatePickerSchema> = createMachine<DatePickerSchema
           // trigger for the same reason when it is placed there (R62).
           exclude: () => [
             getRootEl(scope),
-            scope.getById(getCancelTriggerId(scope)),
+            scope.getById<HTMLElement>(getCancelTriggerId(scope)),
             getCloseTriggerEl(scope),
             ...(prop("persistentElements")?.() ?? []),
           ],
@@ -621,7 +621,7 @@ export const machine: Machine<DatePickerSchema> = createMachine<DatePickerSchema
           [
             getContentEl(scope),
             getPositionerEl(scope),
-            scope.getById(getBackdropId(scope)),
+            scope.getById<HTMLElement>(getBackdropId(scope)),
             ...(prop("persistentElements")?.() ?? []),
           ],
           { inert: true },

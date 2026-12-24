@@ -28,7 +28,12 @@ import { trackInlineScrollbar } from "../../interaction/inline-scrollbar";
 import { scrollIntoInlineView, trackInlineScrollEdges } from "../../interaction/scroll-edges";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine, MachineParams } from "../../machine/types";
-import { focusElement, getInputModality, trackInputModality } from "../../nav";
+import {
+  focusElement,
+  getInputModality,
+  isFocusVisibleModality,
+  trackInputModality,
+} from "../../nav";
 import type { InputModality } from "../../types";
 import { measureIndicator } from "../../utils/indicator-rect";
 import {
@@ -162,7 +167,7 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
   on: {
     "ITEM.CLICK": { guard: "isInteractive", actions: ["selectItem", "revealItem"] },
     "VALUE.SET": { actions: ["setValue"] },
-    "ITEM.FOCUS": { actions: ["setFocusedValue"] },
+    "ITEM.FOCUS": { actions: ["setFocusedValue", "revealFocused"] },
     "ITEM.BLUR": { actions: ["clearFocus"] },
     "ITEM.NAVIGATE": { guard: "isInteractive", actions: ["navigate"] },
     "ITEMS.SYNC": { actions: ["syncItems", "remeasureIndicator"] },
@@ -228,6 +233,19 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
         if (prop("orientation") === "vertical") return;
         const item = getItemEl(scope, event.value);
         if (item !== null) scrollIntoInlineView(getRootEl(scope), item);
+      },
+
+      revealFocused({ context, prop, scope, event }) {
+        if (event.type !== "ITEM.FOCUS" || prop("orientation") === "vertical") return;
+        const source = context.get("focusSource");
+        if (source === null || !isFocusVisibleModality(source)) return;
+        const item = getItemEl(scope, event.value);
+        if (item === null) return;
+        // One frame later: WebKit's own focus scroll runs after this handler and leaves a smooth
+        // scroll started here a pixel or two short.
+        scope.getWin().requestAnimationFrame(() => {
+          if (scope.getActiveElement() === item) scrollIntoInlineView(getRootEl(scope), item);
+        });
       },
 
       navigate({ context, prop, scope, event, send }) {

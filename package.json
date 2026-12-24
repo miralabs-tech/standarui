@@ -18,7 +18,8 @@
     "docs:api": "bun run scripts/generate-api-reference.ts",
     "registry:build": "bun run scripts/registry-build.ts",
     "manifest:diff": "bun run scripts/manifest-diff.ts",
-    "typecheck": "tsc --noEmit && bun run --filter './packages/*' --if-present typecheck",
+    "typecheck": "tsc --noEmit && bun run --filter './packages/*' --if-present typecheck && bun run typecheck:ts5.9",
+    "typecheck:ts5.9": "node node_modules/typescript-5.9/bin/tsc --noEmit -p packages/react/tsconfig.registry.json",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
@@ -47,6 +48,7 @@
     "react-dom": "^19.2.8",
     "tsdown": "0.22.14",
     "typescript": "^7.0.2",
+    "typescript-5.9": "npm:typescript@5.9.3",
     "unrun": "^0.3.1",
     "vitest": "^4.1.11"
   }

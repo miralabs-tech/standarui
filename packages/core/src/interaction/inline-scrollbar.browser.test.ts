@@ -155,6 +155,33 @@ describe("trackInlineScrollbar — dragging the thumb", () => {
     thumb.dispatchEvent(pen);
     expect(pen.defaultPrevented).toBe(true);
   });
+
+  it.each(["ltr", "rtl"] as const)(
+    "holds a strip still scrolling where the thumb was grabbed (%s)",
+    async (dir) => {
+      const { scroller, thumb } = scene(dir);
+      const range = scroller.scrollWidth - scroller.clientWidth;
+      scroller.scrollTo({ left: dir === "rtl" ? -range : range, behavior: "smooth" });
+      await vi.waitFor(() => expect(Math.abs(scroller.scrollLeft)).toBeGreaterThan(20), {
+        interval: 1,
+      });
+      await frame();
+
+      thumb.dispatchEvent(pointer("pointerdown", 50));
+      const held = scroller.scrollLeft;
+      const later: number[] = [];
+      for (let index = 0; index < 6; index += 1) {
+        await frame();
+        later.push(scroller.scrollLeft);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      later.push(scroller.scrollLeft);
+      thumb.dispatchEvent(pointer("pointerup", 50));
+
+      expect(Math.abs(held)).toBeLessThan(range);
+      for (const read of later) expect(Math.abs(read - held)).toBeLessThanOrEqual(0.5);
+    },
+  );
 });
 
 describe("trackInlineScrollbar — a wheel over the thumb", () => {

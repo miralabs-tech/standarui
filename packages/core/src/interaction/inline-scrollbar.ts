@@ -79,7 +79,12 @@ export function trackInlineScrollbar(
     });
   };
 
-  const halt = (): void => scroller.scrollBy({ left: 0, behavior: "smooth" });
+  // Gecko lands a smooth `scrollBy(0)` a frame or more later and ignores an instant scroll to
+  // where it already is: only a real move stops the animation before the next read.
+  const halt = (): void => {
+    const at = scroller.scrollLeft;
+    for (const left of [at - 1, at + 1, at]) scroller.scrollTo({ left, behavior: "instant" });
+  };
 
   let rtl = false;
   let start = 0;

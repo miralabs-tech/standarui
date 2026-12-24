@@ -28,7 +28,13 @@ import { trackInlineScrollbar } from "../../interaction/inline-scrollbar";
 import { scrollIntoInlineView, trackInlineScrollEdges } from "../../interaction/scroll-edges";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine, MachineParams } from "../../machine/types";
-import { focusElement, getInputModality, getTabbables, trackInputModality } from "../../nav";
+import {
+  focusElement,
+  getInputModality,
+  getTabbables,
+  isFocusVisibleModality,
+  trackInputModality,
+} from "../../nav";
 import type { InputModality } from "../../types";
 import { getIndicatorMetrics } from "../../utils/indicator-rect";
 import {
@@ -165,8 +171,8 @@ export const machine: Machine<TabsSchema> = createMachine<TabsSchema>({
     // Two branches rather than a conditional second action: a transition takes one
     // guard, and `isAutomatic` folds the interactivity test in for that reason.
     "TRIGGER.FOCUS": [
-      { guard: "isAutomatic", actions: ["setFocusedValue", "selectValue"] },
-      { actions: ["setFocusedValue"] },
+      { guard: "isAutomatic", actions: ["setFocusedValue", "revealFocused", "selectValue"] },
+      { actions: ["setFocusedValue", "revealFocused"] },
     ],
     "TRIGGER.BLUR": { actions: ["clearFocus"] },
     "TRIGGER.NAVIGATE": { guard: "isInteractive", actions: ["navigate"] },
@@ -218,6 +224,21 @@ export const machine: Machine<TabsSchema> = createMachine<TabsSchema>({
         // the source follows a keyboard user across the list, while a mouse merely
         // crossing the page never touches it.
         context.set("focusSource", getInputModality(scope.getDoc()));
+      },
+
+      revealFocused({ context, prop, refs, scope, event }) {
+        if (event.type !== "TRIGGER.FOCUS" || prop("orientation") === "vertical") return;
+        const source = context.get("focusSource");
+        if (source === null || !isFocusVisibleModality(source)) return;
+        const trigger = getTriggerEl(scope, event.value);
+        if (trigger === null || refs.get("reveal")?.target === trigger) return;
+        // One frame later: WebKit's own focus scroll runs after this handler and leaves a smooth
+        // scroll started here a pixel or two short.
+        scope.getWin().requestAnimationFrame(() => {
+          if (scope.getActiveElement() === trigger) {
+            scrollIntoInlineView(getListEl(scope), trigger);
+          }
+        });
       },
 
       clearFocus({ context }) {
@@ -302,8 +323,8 @@ export const machine: Machine<TabsSchema> = createMachine<TabsSchema>({
           return;
         }
         if (hadFocus) {
-          focusElement(target);
           params.refs.set("reveal", { target, count: triggers.length });
+          focusElement(target);
         }
         if (wasSelected) commitValue(params, target.dataset.value ?? null);
       },

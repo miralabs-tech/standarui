@@ -82,7 +82,7 @@ export function trackDismissable({ prop, context, computed, scope, send }: Param
     exclude: () => [
       getTriggerEl(scope),
       getFormatSelectEl(scope),
-      scope.getById(getCancelTriggerId(scope)),
+      scope.getById<HTMLElement>(getCancelTriggerId(scope)),
       ...(prop("persistentElements")?.() ?? []),
     ],
     onDismiss: (reason) => send({ type: "CONTENT.DISMISS", reason }),
@@ -174,7 +174,7 @@ export function hideOutside({ prop, computed, scope }: Params): EffectCleanup {
     [
       getContentEl(scope),
       getPositionerEl(scope),
-      scope.getById(getBackdropId(scope)),
+      scope.getById<HTMLElement>(getBackdropId(scope)),
       ...(prop("persistentElements")?.() ?? []),
     ],
     { inert: true },

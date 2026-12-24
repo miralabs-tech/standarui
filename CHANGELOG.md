@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- `bun run typecheck` also checks the sources the registry copies with TypeScript 5.9.
+
+### Fixed
+
+- The color-picker and date-picker sources compile under TypeScript 5.9.
+- Firefox: grabbing the thumb of a strip that is still scrolling starts from where the strip is.
+- `tabs` and `toggle-group`: a segment cut by the edge is brought into view when the focus reaches it by keyboard or gamepad.
+
 ## [0.2.0] - 2026-11-17
 
 ### Added

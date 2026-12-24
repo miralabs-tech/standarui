@@ -147,6 +147,7 @@ export interface TabsSchema extends MachineSchema {
     | "selectValue"
     | "setValue"
     | "setFocusedValue"
+    | "revealFocused"
     | "clearFocus"
     | "navigate"
     | "stepValue"

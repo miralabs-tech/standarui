@@ -1,6 +1,8 @@
 /**
- * `<AlertDialog>` — one grammar, two presentations (D10), and the alias is the
- * machine's `role` and nothing else.
+ * `<AlertDialog>` — the alias is the machine's `role` and nothing else. The
+ * presentation is only written as `data-presentation` (`sheet` in touch density
+ * under `auto`, else `center`): the stylesheet decides whether an alert is ever
+ * drawn as a sheet, and `presentation="center"` pins it.
  *
  * `AlertDialogRoot` is `DialogRoot` with `role="alertdialog"` pinned, and every
  * other alert part is a dialog part re-exported under an alert name so a consumer
