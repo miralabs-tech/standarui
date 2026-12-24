@@ -756,22 +756,22 @@
   fill: var(--sui-color-accent);
 }
 
-[data-part~="distribution-bar:segment"][data-index="1"],
-[data-part~="distribution-bar:legend-marker"][data-index="1"] {
-  opacity: 0.6;
+[data-part~="distribution-bar:segment"][data-index="1"] {
+  fill: color-mix(in srgb, var(--sui-color-accent) 60%, var(--sui-color-bg));
 }
 
-[data-part~="distribution-bar:segment"][data-index="2"],
-[data-part~="distribution-bar:legend-marker"][data-index="2"] {
-  opacity: 0.3;
+[data-part~="distribution-bar:segment"][data-index="2"] {
+  fill: color-mix(in srgb, var(--sui-color-accent) 30%, var(--sui-color-bg));
 }
 
 [data-part~="distribution-bar:legend-marker"][data-index="1"] {
   border-radius: var(--sui-radius-full);
+  background: color-mix(in srgb, var(--sui-color-accent) 60%, var(--sui-color-bg));
 }
 
 [data-part~="distribution-bar:legend-marker"][data-index="2"] {
   border-radius: 0;
+  background: color-mix(in srgb, var(--sui-color-accent) 30%, var(--sui-color-bg));
 }
 
 [data-part~="distribution-bar:legend-value"] {
