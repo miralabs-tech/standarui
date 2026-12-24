@@ -462,6 +462,7 @@ export const machine: Machine<PopoverSchema> = createMachine<PopoverSchema>({
         return host.pushScope((event) => {
           if (event.intent !== "back") return false;
           if (!prop("closeOnEscape") || !stack.isTopMost(id)) return false;
+          if (event.source === "keyboard") return "native";
           send({ type: "CONTENT.DISMISS", reason: "back" });
           return true;
         });

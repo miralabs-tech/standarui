@@ -302,6 +302,37 @@ describe("trackDismissableLayer", () => {
     expect(onOuter).not.toHaveBeenCalled();
   });
 
+  it("leaves an Escape its target prevented", () => {
+    const { content } = scene();
+    const onDismiss = vi.fn();
+    cleanups.push(trackDismissableLayer(content, { id: "p", type: "popover", onDismiss }));
+    const inside = content.querySelector("#inside") as HTMLElement;
+    inside.addEventListener("keydown", (event) => event.preventDefault());
+
+    inside.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+
+  it("leaves an Escape that belongs to an IME composition", () => {
+    const { content } = scene();
+    const onDismiss = vi.fn();
+    cleanups.push(trackDismissableLayer(content, { id: "p", type: "popover", onDismiss }));
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+
   it("does not dismiss a parent when its portalled child is clicked", () => {
     const { content } = scene();
     const host = mount(`<div id="nested"><button id="in-nested"></button></div>`);

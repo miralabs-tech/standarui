@@ -997,6 +997,7 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
         return host.pushScope((event) => {
           if (event.intent === "back") {
             if (!prop("closeOnEscape") || !stack.isTopMost(id)) return false;
+            if (event.source === "keyboard") return "native";
             send({ type: "CONTENT.DISMISS", reason: "back" });
             return true;
           }

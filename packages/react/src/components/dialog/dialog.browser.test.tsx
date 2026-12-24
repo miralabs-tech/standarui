@@ -26,6 +26,8 @@ import {
   waitFor,
 } from "../../render-harness";
 import { ButtonRoot } from "../button/button";
+import { NumberField } from "../number-field/composed";
+import { SearchField } from "../search-field/composed";
 import {
   DialogBackdrop,
   DialogCloseTrigger,
@@ -474,6 +476,106 @@ describe("dialog — the gamepad, through the provider", () => {
     await realKey("{Enter}");
 
     expect(clicks()).toBe(1);
+  });
+});
+
+describe("dialog — Escape goes to the field first", () => {
+  let input: InputSystem | null = null;
+
+  function Capture(): ReactNode {
+    const system = useInputSystem();
+    useEffect(() => {
+      input = system;
+    }, [system]);
+    return null;
+  }
+
+  afterEach(() => {
+    input = null;
+  });
+
+  async function open(provider: boolean, props: SceneProps): Promise<void> {
+    const scene = <Scene {...props} />;
+    mount(
+      provider ? (
+        <NavProvider>
+          <Capture />
+          {scene}
+        </NavProvider>
+      ) : (
+        scene
+      ),
+    );
+    await settle();
+  }
+
+  async function openAndFocus(selector: string): Promise<HTMLInputElement> {
+    fire(() => part("trigger").click());
+    await settle();
+    await waitFor(() => expect(part("content").contains(document.activeElement)).toBe(true));
+    const control = document.querySelector<HTMLInputElement>(selector) as HTMLInputElement;
+    fire(() => control.focus());
+    return control;
+  }
+
+  for (const provider of [false, true]) {
+    const where = provider ? "under a NavProvider" : "without a provider";
+
+    it(`empties a search field before closing, ${where}`, async () => {
+      const onDismiss = vi.fn();
+      await open(provider, {
+        onDismiss,
+        body: <SearchField label="Search files" defaultValue="report" />,
+      });
+      const control = await openAndFocus('[data-part~="search-field:control"]');
+
+      await realKey("{Escape}");
+      expect(control.value).toBe("");
+      expect(query("content")).not.toBeNull();
+      expect(onDismiss).not.toHaveBeenCalled();
+
+      await realKey("{Escape}");
+      expect(onDismiss).toHaveBeenCalledExactlyOnceWith({ reason: "escape" });
+      await waitFor(() => expect(query("content")).toBeNull());
+    });
+
+    it(`restores a number field's text before closing, ${where}`, async () => {
+      const onDismiss = vi.fn();
+      await open(provider, {
+        onDismiss,
+        body: <NumberField aria-label="Amount" defaultValue={5} />,
+      });
+      const control = await openAndFocus('[data-part~="number-field:control"]');
+      fire(() => control.select());
+      await realKey("12");
+      expect(control.value).toBe("12");
+
+      await realKey("{Escape}");
+      expect(control.value).toBe("5");
+      expect(query("content")).not.toBeNull();
+      expect(onDismiss).not.toHaveBeenCalled();
+
+      await realKey("{Escape}");
+      expect(onDismiss).toHaveBeenCalledExactlyOnceWith({ reason: "escape" });
+      await waitFor(() => expect(query("content")).toBeNull());
+    });
+  }
+
+  it("keeps a keyboard Escape from the app scope underneath", async () => {
+    const onDismiss = vi.fn();
+    const seen: string[] = [];
+    await open(true, { onDismiss });
+    const dispose = input?.pushScope((event) => {
+      seen.push(event.intent);
+      return false;
+    });
+    await openAndFocus("input");
+
+    await realKey("{Escape}");
+
+    expect(onDismiss).toHaveBeenCalledExactlyOnceWith({ reason: "escape" });
+    expect(seen).not.toContain("back");
+    dispose?.();
   });
 });
 

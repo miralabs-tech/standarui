@@ -136,8 +136,8 @@ export function connect<T extends PropTypes>(
 
     if (event.defaultPrevented) return;
 
-    // Escape belongs to the dismissable layer, which listens on the document in
-    // capture and only answers for the top-most layer.
+    // Escape belongs to the dismissable layer, which listens on the document and
+    // only answers for the top-most layer.
     if (key === "Escape") return;
 
     if (key === "Enter") {
