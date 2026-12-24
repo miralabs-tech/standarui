@@ -31,7 +31,7 @@ function Tasks({
   readonly disabled?: boolean;
   readonly announce?: boolean;
   readonly apply?: "refused" | "later";
-  readonly motion?: "full";
+  readonly motion?: "full" | undefined;
 }) {
   const [items, setItems] = useState(initial);
   return (
