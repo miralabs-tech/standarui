@@ -45,6 +45,7 @@ import { connect as listbox, machine as listboxMachine } from "./listbox";
 import { connect as menu, machine as menuMachine } from "./menu";
 import { connect as meter, machine as meterMachine } from "./meter";
 import { connectWithoutDom, plainNormalizer } from "./node-harness";
+import { connect as numberField, machine as numberFieldMachine } from "./number-field";
 import { connect as numberTicker, machine as numberTickerMachine } from "./number-ticker";
 import { connect as pagination, machine as paginationMachine } from "./pagination";
 import { connect as popover, machine as popoverMachine } from "./popover";
@@ -209,6 +210,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   sidebar: asEntry(null, sidebar),
   skeleton: asEntry(skeletonMachine, skeleton),
   "icon-fill": asEntry(null, iconFill),
+  "number-field": asEntry(numberFieldMachine, numberField),
   "number-ticker": asEntry(numberTickerMachine, numberTicker),
   "reorder-list": asEntry(reorderListMachine, reorderList),
   "swipe-actions": asEntry(swipeActionsMachine, swipeActions),

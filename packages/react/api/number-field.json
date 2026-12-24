@@ -1,0 +1,194 @@
+[
+  {
+    "name": "NumberFieldMachineProps",
+    "rows": [
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "number-field.types.ts:11"
+      },
+      {
+        "name": "value?",
+        "type": "number | null",
+        "source": "number-field.types.ts:12"
+      },
+      {
+        "name": "defaultValue?",
+        "type": "number | null",
+        "source": "number-field.types.ts:13"
+      },
+      {
+        "name": "min?",
+        "type": "number",
+        "source": "number-field.types.ts:14"
+      },
+      {
+        "name": "max?",
+        "type": "number",
+        "source": "number-field.types.ts:15"
+      },
+      {
+        "name": "step?",
+        "type": "number",
+        "notes": "Default 1.",
+        "source": "number-field.types.ts:17"
+      },
+      {
+        "name": "largeStep?",
+        "type": "number",
+        "notes": "What PageUp and PageDown move by. Default ten times `step`.",
+        "source": "number-field.types.ts:19"
+      },
+      {
+        "name": "locale?",
+        "type": "string",
+        "notes": "Default `\"en-US\"`.",
+        "source": "number-field.types.ts:21"
+      },
+      {
+        "name": "formatOptions?",
+        "type": "Intl.NumberFormatOptions",
+        "notes": "Passed to `Intl.NumberFormat`.",
+        "source": "number-field.types.ts:23"
+      },
+      {
+        "name": "placeholder?",
+        "type": "string",
+        "source": "number-field.types.ts:24"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "number-field.types.ts:25"
+      },
+      {
+        "name": "readOnly?",
+        "type": "boolean",
+        "source": "number-field.types.ts:26"
+      },
+      {
+        "name": "required?",
+        "type": "boolean",
+        "source": "number-field.types.ts:27"
+      },
+      {
+        "name": "invalid?",
+        "type": "boolean",
+        "source": "number-field.types.ts:28"
+      },
+      {
+        "name": "name?",
+        "type": "string",
+        "source": "number-field.types.ts:29"
+      },
+      {
+        "name": "form?",
+        "type": "string",
+        "source": "number-field.types.ts:30"
+      },
+      {
+        "name": "describedBy?",
+        "type": "string",
+        "notes": "Ids of the text describing this control — a `field` supplies them.",
+        "source": "number-field.types.ts:32"
+      },
+      {
+        "name": "intents?",
+        "type": "IntentScopeHost | null",
+        "notes": "The intent bus the gamepad hold pushes its scope onto. `null` disables the pad.",
+        "source": "number-field.types.ts:34"
+      },
+      {
+        "name": "onValueChange?",
+        "type": "((details: NumberFieldValueChangeDetails) => void)",
+        "source": "number-field.types.ts:35"
+      }
+    ]
+  },
+  {
+    "name": "NumberFieldComposedProps",
+    "extends": "UseNumberFieldProps, Omit<PartProps<\"div\", UseNumberFieldProps>, \"children\">",
+    "rows": [
+      {
+        "name": "parts?",
+        "type": "NumberFieldParts",
+        "source": "composed.tsx:22"
+      }
+    ]
+  },
+  {
+    "name": "NumberFieldValueChangeDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "number | null",
+        "source": "number-field.types.ts:7"
+      }
+    ]
+  },
+  {
+    "name": "UseNumberFieldProps",
+    "extends": "numberField.NumberFieldMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "NumberFieldParts",
+    "rows": [
+      {
+        "name": "control?",
+        "type": "PartProps<\"input\">",
+        "source": "composed.tsx:13"
+      },
+      {
+        "name": "incrementTrigger?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:14"
+      },
+      {
+        "name": "decrementTrigger?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:15"
+      },
+      {
+        "name": "hiddenInput?",
+        "type": "PartProps<\"input\">",
+        "source": "composed.tsx:16"
+      }
+    ]
+  },
+  {
+    "name": "NumberFieldAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"number-field:root\"]",
+        "notes": "NumberFieldRoot",
+        "source": "number-field.anatomy.ts:11"
+      },
+      {
+        "name": "control",
+        "type": "[data-part~=\"number-field:control\"]",
+        "notes": "NumberFieldControl",
+        "source": "number-field.anatomy.ts:12"
+      },
+      {
+        "name": "incrementTrigger",
+        "type": "[data-part~=\"number-field:increment-trigger\"]",
+        "notes": "NumberFieldIncrementTrigger",
+        "source": "number-field.anatomy.ts:13"
+      },
+      {
+        "name": "decrementTrigger",
+        "type": "[data-part~=\"number-field:decrement-trigger\"]",
+        "notes": "NumberFieldDecrementTrigger",
+        "source": "number-field.anatomy.ts:14"
+      },
+      {
+        "name": "hiddenInput",
+        "type": "[data-part~=\"number-field:hidden-input\"]",
+        "notes": "NumberFieldHiddenInput",
+        "source": "number-field.anatomy.ts:15"
+      }
+    ]
+  }
+]

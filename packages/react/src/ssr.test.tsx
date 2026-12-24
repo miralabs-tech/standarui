@@ -228,6 +228,7 @@ import {
   MeterTrack,
   MeterValueText,
 } from "./components/meter";
+import { NumberField } from "./components/number-field";
 import { NumberTicker } from "./components/number-ticker";
 import {
   PaginationContext,
@@ -667,6 +668,7 @@ describe("server rendering", () => {
       </MeterRoot>,
     ],
     ["icon-fill", <IconFill key="if" value={0.5} label="Used" outline="a" fill="b" />],
+    ["number-field", <NumberField key="nf" aria-label="Quantity" name="q" defaultValue={2} />],
     ["number-ticker", <NumberTicker key="nt" value={42} />],
     [
       "reorder-list",

@@ -1848,3 +1848,67 @@
     transition: rotate 150ms ease;
   }
 }
+
+/* Number field. */
+
+[data-demo="number-field"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sui-space-3);
+  font-family: var(--sui-font-family);
+  font-size: var(--sui-font-size);
+}
+
+[data-part~="number-field:root"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sui-space-2);
+}
+
+[data-part~="number-field:control"] {
+  width: 8rem;
+  height: var(--sui-control-height);
+  padding-inline: var(--sui-space-3);
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-bg);
+  color: var(--sui-color-fg);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-part~="number-field:control"][data-focus-visible],
+[data-part~="number-field:control"][data-engaged] {
+  outline: 2px solid var(--sui-color-accent);
+  outline-offset: 2px;
+}
+
+[data-part~="number-field:control"][data-invalid] {
+  border-color: #b3261e;
+}
+
+[data-part~="number-field:decrement-trigger"] {
+  order: -1;
+}
+
+[data-part~="number-field:increment-trigger"],
+[data-part~="number-field:decrement-trigger"] {
+  display: inline-grid;
+  place-items: center;
+  width: var(--sui-control-height);
+  height: var(--sui-control-height);
+  padding: 0;
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-surface);
+  color: var(--sui-color-fg);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+[data-part~="number-field:increment-trigger"]:is(:disabled, [data-at-limit]),
+[data-part~="number-field:decrement-trigger"]:is(:disabled, [data-at-limit]) {
+  opacity: 0.4;
+  cursor: default;
+}

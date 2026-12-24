@@ -52,6 +52,7 @@ import { IconFill } from "./components/icon-fill";
 import { IconSwap } from "./components/icon-swap";
 import { LinkRoot } from "./components/link";
 import { MeterArc, MeterLabel, MeterRange, MeterRoot, MeterTrack } from "./components/meter";
+import { NumberField } from "./components/number-field";
 import { NumberTicker } from "./components/number-ticker";
 import { PaginationItem, PaginationRoot } from "./components/pagination";
 import { ReorderList } from "./components/reorder-list";
@@ -217,6 +218,7 @@ describe("hydration", () => {
           positionText={({ label }) => label}
           stateText={(state) => state}
         />
+        <NumberField aria-label="Price" locale="de" name="price" defaultValue={1234.5} />
         <NumberTicker value={1234.5} announce />
         <IconFill value={0.6} label="Storage used" outline="a" fill="b" />
         <SwipeActions
