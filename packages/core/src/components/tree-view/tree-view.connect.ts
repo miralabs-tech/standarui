@@ -41,8 +41,8 @@ export function connect<T extends PropTypes>(
 
   function isTabStop(item: TreeViewItemProps, itemDisabled: boolean): boolean {
     if (itemCount !== -1) return item.value === tabbableValue;
-    // Before the collection is read (server render), the tree must still be reachable.
-    if (value.length > 0) return item.value === value[0];
+    // Before the collection is read (server render), the first row: the selected one may be
+    // inside a collapsed branch, and the tree must be reachable.
     return item.level === 1 && item.position === 1 && !itemDisabled;
   }
 

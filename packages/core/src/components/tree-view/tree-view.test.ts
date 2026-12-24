@@ -22,8 +22,8 @@ function tabStops(props: { defaultValue?: readonly string[] }): string[] {
 }
 
 describe("tree-view without a document", () => {
-  it("holds one tab stop before the collection is read", () => {
+  it("holds one tab stop, on the first row, before the collection is read", () => {
     expect(tabStops({})).toEqual(["src"]);
-    expect(tabStops({ defaultValue: ["main"] })).toEqual(["main"]);
+    expect(tabStops({ defaultValue: ["main"] })).toEqual(["src"]);
   });
 });

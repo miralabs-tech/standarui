@@ -1746,6 +1746,11 @@
   color: var(--sui-color-muted);
 }
 
+[data-part~="tree-view:note"]::before {
+  content: "";
+  width: 1rem;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-part~="tree-view:item-indicator"]::before {
     transition: rotate 150ms ease;

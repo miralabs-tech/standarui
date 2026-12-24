@@ -1073,9 +1073,13 @@ describe("server rendering", () => {
       { value: "src", label: "src", children: [{ value: "main", label: "main.ts" }] },
       { value: "readme", label: "README.md" },
     ];
-    for (const value of [[], ["readme"]]) {
+    for (const [expanded, value] of [
+      [["src"], []],
+      [["src"], ["readme"]],
+      [[], ["main"]],
+    ]) {
       const html = renderToString(
-        <TreeView label="Files" items={items} defaultExpanded={["src"]} defaultValue={value} />,
+        <TreeView label="Files" items={items} defaultExpanded={expanded} defaultValue={value} />,
       );
       expect(html.match(/tabindex="0"/g)).toHaveLength(1);
       expect(danglingIdRefs(html)).toEqual([]);
