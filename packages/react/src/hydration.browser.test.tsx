@@ -60,12 +60,14 @@ import { SearchField } from "./components/search-field";
 import { Sidebar, SidebarBlock, SidebarEntry, SidebarTrigger } from "./components/sidebar";
 import { Skeleton, SkeletonBlock } from "./components/skeleton";
 import { Sparkline } from "./components/sparkline";
+import { Steps } from "./components/steps";
 import { SwipeActions } from "./components/swipe-actions";
 import { SwitchControl, SwitchRoot, SwitchThumb } from "./components/switch";
 import { Tabs, TabsContent, TabsList, TabsRoot, TabsTrigger } from "./components/tabs";
 import { TextShimmer } from "./components/text-shimmer";
 import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "./components/toggle-group";
 import { ToolbarItem, ToolbarRoot } from "./components/toolbar";
+import { TreeView } from "./components/tree-view";
 import { composeRefs } from "./compose-refs";
 
 const hosts: HTMLElement[] = [];
@@ -207,6 +209,15 @@ describe("hydration", () => {
         </MeterRoot>
         <Skeleton loading label="Loading" placeholder={<SkeletonBlock lines={2} />} />
         <TextShimmer active>Thinking</TextShimmer>
+        <Steps
+          label="Delivery"
+          steps={[
+            { key: "commit", label: "Commit", state: "done" },
+            { key: "dry", label: "Dry run", state: "current", value: 0.4 },
+          ]}
+          positionText={({ label }) => label}
+          stateText={(state) => state}
+        />
         <NumberField aria-label="Price" locale="de" name="price" defaultValue={1234.5} />
         <NumberTicker value={1234.5} announce />
         <IconFill value={0.6} label="Storage used" outline="a" fill="b" />
@@ -226,6 +237,11 @@ describe("hydration", () => {
           {(item) => item}
         </ReorderList>
         <SearchField expandable expandLabel="Search" label="Search" />
+        <TreeView
+          label="Files"
+          defaultExpanded={["src"]}
+          items={[{ value: "src", label: "src", children: [], note: "Empty folder" }]}
+        />
         <PaginationRoot count={100} pageSize={10} defaultPage={3}>
           <PaginationItem page={3} />
         </PaginationRoot>

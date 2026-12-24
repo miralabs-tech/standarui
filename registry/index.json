@@ -233,6 +233,10 @@
       "layer": "core",
       "path": "components/splitter/index.ts"
     },
+    "@standarui/core/steps": {
+      "layer": "core",
+      "path": "components/steps/index.ts"
+    },
     "@standarui/core/swipe-actions": {
       "layer": "core",
       "path": "components/swipe-actions/index.ts"
@@ -268,6 +272,10 @@
     "@standarui/core/tooltip": {
       "layer": "core",
       "path": "components/tooltip/index.ts"
+    },
+    "@standarui/core/tree-view": {
+      "layer": "core",
+      "path": "components/tree-view/index.ts"
     },
     "@standarui/react": {
       "layer": "react",
@@ -461,6 +469,10 @@
       "layer": "react",
       "path": "components/splitter/index.ts"
     },
+    "@standarui/react/steps": {
+      "layer": "react",
+      "path": "components/steps/index.ts"
+    },
     "@standarui/react/swipe-actions": {
       "layer": "react",
       "path": "components/swipe-actions/index.ts"
@@ -496,6 +508,10 @@
     "@standarui/react/tooltip": {
       "layer": "react",
       "path": "components/tooltip/index.ts"
+    },
+    "@standarui/react/tree-view": {
+      "layer": "react",
+      "path": "components/tree-view/index.ts"
     },
     "@standarui/react/virtualizer": {
       "layer": "react",
@@ -656,7 +672,7 @@
       "registryDependencies": [
         "nav"
       ],
-      "files": 67
+      "files": 68
     },
     {
       "name": "date-field",
@@ -1010,6 +1026,15 @@
       "files": 1
     },
     {
+      "name": "steps",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 7
+    },
+    {
       "name": "swipe-actions",
       "type": "registry:component",
       "registryDependencies": [
@@ -1098,6 +1123,15 @@
         "react-base"
       ],
       "files": 10
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 9
     }
   ]
 }

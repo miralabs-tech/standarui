@@ -61,6 +61,7 @@ import { connect as skeleton, machine as skeletonMachine } from "./skeleton";
 import { connect as slider, machine as sliderMachine } from "./slider";
 import { connect as sparkline, machine as sparklineMachine } from "./sparkline";
 import { connect as splitter, machine as splitterMachine } from "./splitter";
+import { connect as steps } from "./steps";
 import { connect as swipeActions, machine as swipeActionsMachine } from "./swipe-actions";
 import { connect as switchControl, machine as switchMachine } from "./switch";
 import { connect as tabs, machine as tabsMachine } from "./tabs";
@@ -70,6 +71,7 @@ import { connect as toggle, machine as toggleMachine } from "./toggle";
 import { connect as toggleGroup, machine as toggleGroupMachine } from "./toggle-group";
 import { connect as toolbar, machine as toolbarMachine } from "./toolbar";
 import { connect as tooltip, machine as tooltipMachine } from "./tooltip";
+import { connect as treeView, machine as treeViewMachine } from "./tree-view";
 
 interface RootProps {
   getRootProps(): Record<string, unknown>;
@@ -213,6 +215,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   "reorder-list": asEntry(reorderListMachine, reorderList),
   "swipe-actions": asEntry(swipeActionsMachine, swipeActions),
   slider: asEntry(sliderMachine, slider),
+  steps: asEntry(null, steps),
   sparkline: asEntry(sparklineMachine, sparkline),
   "text-shimmer": asEntry(null, textShimmer),
   splitter: {
@@ -240,6 +243,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   },
   toggle: asEntry(toggleMachine, toggle),
   "toggle-group": asEntry(toggleGroupMachine, toggleGroup),
+  "tree-view": asEntry(treeViewMachine, treeView),
   toolbar: asEntry(toolbarMachine, toolbar),
   // Third of the three surfaces with no `root`, and the smallest: a trigger and
   // a portalled surface, nothing above them.

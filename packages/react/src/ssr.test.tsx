@@ -328,6 +328,7 @@ import {
 } from "./components/slider";
 import { Sparkline } from "./components/sparkline";
 import { Splitter, SplitterHandle, SplitterPanel, SplitterRoot } from "./components/splitter";
+import { Steps } from "./components/steps";
 import { SwipeActions } from "./components/swipe-actions";
 import {
   SwitchControl,
@@ -381,6 +382,7 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "./components/tooltip";
+import { TreeView } from "./components/tree-view";
 
 /**
  * Every id an `aria-*` IDREF attribute points at has to exist in the same markup.
@@ -681,6 +683,16 @@ describe("server rendering", () => {
     ],
     ["swipe-actions", <SwipeActions key="sa" menuLabel="Actions" actions={[]} />],
     [
+      "steps",
+      <Steps
+        key="st"
+        label="Delivery"
+        steps={[{ key: "push", label: "Push", state: "current" }]}
+        positionText={({ label }) => label}
+        stateText={(state) => state}
+      />,
+    ],
+    [
       "skeleton",
       <SkeletonRoot key="sk" loading>
         <SkeletonContent>Ada</SkeletonContent>
@@ -810,6 +822,7 @@ describe("server rendering", () => {
         </ListboxContent>
       </ListboxRoot>,
     ],
+    ["tree-view", <TreeView key="tv" label="Files" items={[{ value: "src", label: "src" }]} />],
     [
       "avatar",
       <AvatarRoot key="av">
@@ -1066,6 +1079,24 @@ describe("server rendering", () => {
     expect(html).not.toContain("aria-labelledby");
     // `aria-controls` is posed only while open, and the surface it names is here.
     expect(danglingIdRefs(html)).toEqual([]);
+  });
+
+  it("renders tree-view with one reachable tab stop", () => {
+    const items = [
+      { value: "src", label: "src", children: [{ value: "main", label: "main.ts" }] },
+      { value: "readme", label: "README.md" },
+    ];
+    for (const [expanded, value] of [
+      [["src"], []],
+      [["src"], ["readme"]],
+      [[], ["main"]],
+    ]) {
+      const html = renderToString(
+        <TreeView label="Files" items={items} defaultExpanded={expanded} defaultValue={value} />,
+      );
+      expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+      expect(danglingIdRefs(html)).toEqual([]);
+    }
   });
 
   it("renders scroll-area with its parts, no tab stop before a measure and no inline style", () => {

@@ -65,6 +65,7 @@
     "./slider": "./dist/components/slider/index.js",
     "./sparkline": "./dist/components/sparkline/index.js",
     "./splitter": "./dist/components/splitter/index.js",
+    "./steps": "./dist/components/steps/index.js",
     "./swipe-actions": "./dist/components/swipe-actions/index.js",
     "./switch": "./dist/components/switch/index.js",
     "./tabs": "./dist/components/tabs/index.js",
@@ -74,6 +75,7 @@
     "./toggle-group": "./dist/components/toggle-group/index.js",
     "./toolbar": "./dist/components/toolbar/index.js",
     "./tooltip": "./dist/components/tooltip/index.js",
+    "./tree-view": "./dist/components/tree-view/index.js",
     "./virtualizer": "./dist/use-virtualizer.js",
     "./package.json": "./package.json",
     "./api/*.json": "./api/*.json"
