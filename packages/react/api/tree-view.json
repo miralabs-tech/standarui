@@ -1,0 +1,293 @@
+[
+  {
+    "name": "TreeViewMachineProps",
+    "rows": [
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "notes": "Left unset, the resolved page direction governs.",
+        "source": "tree-view.types.ts:29"
+      },
+      {
+        "name": "label?",
+        "type": "string",
+        "notes": "The accessible name when no `label` part is rendered.",
+        "source": "tree-view.types.ts:31"
+      },
+      {
+        "name": "selectionMode?",
+        "type": "TreeViewSelectionMode",
+        "source": "tree-view.types.ts:32"
+      },
+      {
+        "name": "selectOnHighlight?",
+        "type": "boolean",
+        "notes": "The selection follows the focus. Resolved default: on in single mode, off in multiple.",
+        "source": "tree-view.types.ts:34"
+      },
+      {
+        "name": "typeahead?",
+        "type": "boolean",
+        "source": "tree-view.types.ts:35"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "tree-view.types.ts:36"
+      },
+      {
+        "name": "intents?",
+        "type": "IntentScopeHost | null",
+        "source": "tree-view.types.ts:37"
+      },
+      {
+        "name": "value?",
+        "type": "readonly string[]",
+        "source": "tree-view.types.ts:39"
+      },
+      {
+        "name": "defaultValue?",
+        "type": "readonly string[]",
+        "source": "tree-view.types.ts:40"
+      },
+      {
+        "name": "onValueChange?",
+        "type": "((details: TreeViewValueChangeDetails) => void)",
+        "source": "tree-view.types.ts:41"
+      },
+      {
+        "name": "expanded?",
+        "type": "readonly string[]",
+        "source": "tree-view.types.ts:42"
+      },
+      {
+        "name": "defaultExpanded?",
+        "type": "readonly string[]",
+        "source": "tree-view.types.ts:43"
+      },
+      {
+        "name": "onExpandedChange?",
+        "type": "((details: TreeViewExpandedChangeDetails) => void)",
+        "source": "tree-view.types.ts:44"
+      },
+      {
+        "name": "onHighlightChange?",
+        "type": "((details: TreeViewHighlightChangeDetails) => void)",
+        "source": "tree-view.types.ts:45"
+      },
+      {
+        "name": "onAction?",
+        "type": "((details: TreeViewActionDetails) => void)",
+        "notes": "Enter or a plain click on a row.",
+        "source": "tree-view.types.ts:47"
+      }
+    ]
+  },
+  {
+    "name": "TreeViewComposedProps",
+    "extends": "UseTreeViewProps, Omit<PartProps<\"div\", UseTreeViewProps>, \"children\">",
+    "rows": [
+      {
+        "name": "items",
+        "type": "readonly TreeViewEntry<Meta>[]",
+        "source": "composed.tsx:43"
+      },
+      {
+        "name": "renderItem?",
+        "type": "((item: TreeViewEntry<Meta>, defaults: ReactNode) => ReactNode)",
+        "source": "composed.tsx:44"
+      },
+      {
+        "name": "parts?",
+        "type": "TreeViewParts",
+        "source": "composed.tsx:45"
+      }
+    ]
+  },
+  {
+    "name": "TreeViewSelectionMode",
+    "definition": "\"single\" | \"multiple\"",
+    "rows": []
+  },
+  {
+    "name": "TreeViewValueChangeDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "readonly string[]",
+        "source": "tree-view.types.ts:12"
+      }
+    ]
+  },
+  {
+    "name": "TreeViewExpandedChangeDetails",
+    "rows": [
+      {
+        "name": "expanded",
+        "type": "readonly string[]",
+        "source": "tree-view.types.ts:16"
+      }
+    ]
+  },
+  {
+    "name": "TreeViewHighlightChangeDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string | null",
+        "source": "tree-view.types.ts:20"
+      }
+    ]
+  },
+  {
+    "name": "TreeViewActionDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string",
+        "source": "tree-view.types.ts:24"
+      }
+    ]
+  },
+  {
+    "name": "UseTreeViewProps",
+    "extends": "treeView.TreeViewMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "TreeViewEntry",
+    "extends": "ComposedDecoration<Meta>",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string",
+        "source": "composed.tsx:17"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "composed.tsx:18"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "composed.tsx:19"
+      },
+      {
+        "name": "children?",
+        "type": "readonly TreeViewEntry<Meta>[]",
+        "source": "composed.tsx:20"
+      },
+      {
+        "name": "busy?",
+        "type": "boolean",
+        "source": "composed.tsx:21"
+      },
+      {
+        "name": "note?",
+        "type": "string",
+        "notes": "Shown in place of the children while the branch is expanded and has none.",
+        "source": "composed.tsx:23"
+      }
+    ]
+  },
+  {
+    "name": "TreeViewParts",
+    "rows": [
+      {
+        "name": "label?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:32"
+      },
+      {
+        "name": "content?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:33"
+      },
+      {
+        "name": "item?",
+        "type": "Row<\"div\">",
+        "source": "composed.tsx:34"
+      },
+      {
+        "name": "itemIndicator?",
+        "type": "Row<\"span\">",
+        "source": "composed.tsx:35"
+      },
+      {
+        "name": "itemText?",
+        "type": "Row<\"span\">",
+        "source": "composed.tsx:36"
+      },
+      {
+        "name": "note?",
+        "type": "Row<\"div\">",
+        "source": "composed.tsx:37"
+      }
+    ]
+  },
+  {
+    "name": "Row",
+    "definition": "Omit< PartProps<Element>, \"id\" | \"ref\" | \"aria-labelledby\" | \"aria-describedby\" >",
+    "rows": []
+  },
+  {
+    "name": "TreeViewAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"tree-view:root\"]",
+        "notes": "TreeViewRoot",
+        "source": "tree-view.anatomy.ts:13"
+      },
+      {
+        "name": "label",
+        "type": "[data-part~=\"tree-view:label\"]",
+        "notes": "TreeViewLabel",
+        "source": "tree-view.anatomy.ts:14"
+      },
+      {
+        "name": "content",
+        "type": "[data-part~=\"tree-view:content\"]",
+        "notes": "TreeViewContent",
+        "source": "tree-view.anatomy.ts:15"
+      },
+      {
+        "name": "item",
+        "type": "[data-part~=\"tree-view:item\"]",
+        "notes": "TreeViewItem",
+        "source": "tree-view.anatomy.ts:16"
+      },
+      {
+        "name": "itemIndicator",
+        "type": "[data-part~=\"tree-view:item-indicator\"]",
+        "notes": "TreeViewItemIndicator",
+        "source": "tree-view.anatomy.ts:17"
+      },
+      {
+        "name": "itemText",
+        "type": "[data-part~=\"tree-view:item-text\"]",
+        "notes": "TreeViewItemText",
+        "source": "tree-view.anatomy.ts:18"
+      },
+      {
+        "name": "note",
+        "type": "[data-part~=\"tree-view:note\"]",
+        "notes": "TreeViewNote",
+        "source": "tree-view.anatomy.ts:19"
+      }
+    ]
+  },
+  {
+    "name": "TreeViewCssVars",
+    "rows": [
+      {
+        "name": "--sui-tree-view-level",
+        "type": "\"<integer>\"",
+        "notes": "Depth of a row or a note, 1-based, for the indentation.",
+        "source": "tree-view.anatomy.ts:27",
+        "group": "written"
+      }
+    ]
+  }
+]

@@ -269,6 +269,10 @@
       "layer": "core",
       "path": "components/tooltip/index.ts"
     },
+    "@standarui/core/tree-view": {
+      "layer": "core",
+      "path": "components/tree-view/index.ts"
+    },
     "@standarui/react": {
       "layer": "react",
       "path": "index.ts"
@@ -497,6 +501,10 @@
       "layer": "react",
       "path": "components/tooltip/index.ts"
     },
+    "@standarui/react/tree-view": {
+      "layer": "react",
+      "path": "components/tree-view/index.ts"
+    },
     "@standarui/react/virtualizer": {
       "layer": "react",
       "path": "use-virtualizer.ts"
@@ -656,7 +664,7 @@
       "registryDependencies": [
         "nav"
       ],
-      "files": 67
+      "files": 68
     },
     {
       "name": "date-field",
@@ -1098,6 +1106,15 @@
         "react-base"
       ],
       "files": 10
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 9
     }
   ]
 }

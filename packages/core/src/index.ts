@@ -33,6 +33,13 @@ export {
   toggle,
 } from "./collection/selection";
 export {
+  getTreeIntentAction,
+  getTreeKeyAction,
+  getTreeRows,
+  type TreeAction,
+  type TreeRow,
+} from "./collection/tree";
+export {
   createVirtualIndex,
   type VirtualIndex,
   type VirtualIndexOptions,

@@ -66,6 +66,7 @@ import { Tabs, TabsContent, TabsList, TabsRoot, TabsTrigger } from "./components
 import { TextShimmer } from "./components/text-shimmer";
 import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "./components/toggle-group";
 import { ToolbarItem, ToolbarRoot } from "./components/toolbar";
+import { TreeView } from "./components/tree-view";
 import { composeRefs } from "./compose-refs";
 
 const hosts: HTMLElement[] = [];
@@ -234,6 +235,11 @@ describe("hydration", () => {
           {(item) => item}
         </ReorderList>
         <SearchField expandable expandLabel="Search" label="Search" />
+        <TreeView
+          label="Files"
+          defaultExpanded={["src"]}
+          items={[{ value: "src", label: "src", children: [], note: "Empty folder" }]}
+        />
         <PaginationRoot count={100} pageSize={10} defaultPage={3}>
           <PaginationItem page={3} />
         </PaginationRoot>
