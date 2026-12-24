@@ -1190,7 +1190,7 @@
         "DialogRole": "\"dialog\" | \"alertdialog\""
       },
       "api": "dialog.json",
-      "channels": ["--sui-scrollbar-width"],
+      "channels": ["--sui-scrollbar-width", "--sui-transform-origin"],
       "composed": true,
       "flows": {
         "DialogDismissDetails": "out",
@@ -1690,6 +1690,7 @@
         "Row": "Omit< PartProps<Element>, \"id\" | \"ref\" | \"aria-labelledby\" | \"aria-describedby\" >"
       },
       "api": "listbox.json",
+      "channels": ["--sui-indicator-offset", "--sui-indicator-size"],
       "composed": true,
       "flows": {
         "ListboxHighlightChangeDetails": "out",
@@ -1729,10 +1730,14 @@
         {
           "key": "itemIndicator",
           "part": "listbox:item-indicator"
+        },
+        {
+          "key": "indicator",
+          "part": "listbox:indicator"
         }
       ],
       "props": {
-        "ListboxComposedProps": ["options", "parts?", "renderOption?"],
+        "ListboxComposedProps": ["indicator?", "options", "parts?", "renderOption?"],
         "ListboxEntry": [],
         "ListboxHighlightChangeDetails": ["value"],
         "ListboxMachineProps": [
@@ -1757,6 +1762,7 @@
         "ListboxOption": ["disabled?", "label", "value"],
         "ListboxParts": [
           "content?",
+          "indicator?",
           "item?",
           "itemGroup?",
           "itemGroupLabel?",
@@ -2672,6 +2678,7 @@
         "SidebarPresentation": "\"auto\" | \"inline\" | \"drawer\""
       },
       "api": "sidebar.json",
+      "channels": ["--sui-indicator-offset", "--sui-indicator-size"],
       "composed": true,
       "flows": {},
       "imports": ["collapsible", "dialog", "drawer"],
@@ -2739,6 +2746,10 @@
         {
           "key": "drawer",
           "part": "sidebar:drawer"
+        },
+        {
+          "key": "indicator",
+          "part": "sidebar:indicator"
         }
       ],
       "props": {
@@ -2749,6 +2760,7 @@
           "drawerId?",
           "footer?",
           "header?",
+          "indicator?",
           "label",
           "onOpenChange?",
           "open?",
@@ -2764,6 +2776,7 @@
           "footerLabel?",
           "header?",
           "headerLabel?",
+          "indicator?",
           "portal?",
           "positioner?"
         ],

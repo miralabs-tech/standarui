@@ -1025,9 +1025,9 @@ const budgets: readonly Budget[] = [
   {
     name: "sidebar",
     entries: ["components/sidebar/index.js"],
-    limit: 0.75 * KB, // measured 0.65
+    limit: 1 * KB, // measured 0.79
     external: ["../../*"],
-    note: "no machine — an anatomy and sixteen prop getters",
+    note: "no machine — an anatomy and seventeen prop getters",
   },
   {
     name: "pagination",
@@ -1525,7 +1525,7 @@ const budgets: readonly Budget[] = [
     "empty-state",
     "link",
     "list",
-    "listbox",
+    { name: "listbox", limit: 1.25 * KB }, // measured 1.19
     "meter",
     "pagination",
     { name: "sparkline", limit: 0.75 * KB },
@@ -1536,7 +1536,7 @@ const budgets: readonly Budget[] = [
     // only closes on a plain activation, the two development warnings, the
     // disclosure that renames a pinned id in the drawer's copy, and the modality
     // that the root keeps alive for a page of bare parts.
-    { name: "sidebar", limit: 2 * KB }, // measured 1.93 on 2026-11-13 (R129)
+    { name: "sidebar", limit: 2.25 * KB }, // measured 2.05
     "search-field",
     "skeleton",
     // The fourth named exception, and the same reading again: part count, not
@@ -1797,7 +1797,8 @@ const families: readonly Budget[] = [
     ],
     // measured 8.26, was 8.21 before the two fixes.
     // 2026-09-15: 8.07, same removal as the `drawer` line above (C29).
-    limit: 8.5 * KB,
+    // measured 8.84 with the dialog's origin.
+    limit: 9 * KB,
     external: ["../../*"],
     note: "one draggable sheet as one payload — dialog, decorator, gesture, settle",
   },
