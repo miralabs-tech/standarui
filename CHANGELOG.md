@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- `standarui update <item...>` also updates the installed registry dependencies of the named items that are older than the registry's, marked `(dependency)` in the plan.
+- `standarui add` names the installed items behind the registry and prints the `update` command for them.
+
+### Fixed
+
+- `standarui update` looks a bare dependency of a third-party item up in `@standarui`, as `add` does.
+
 ## [0.2.1] - 2026-12-24
 
 ### Changed

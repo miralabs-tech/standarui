@@ -18,7 +18,7 @@ Chaque commande sort avec 0 en cas de succès et 1 en cas d'erreur. `update` sor
 
 ## add
 
-`standarui add <item...>` copie les items et ceux dont ils dépendent (`dialog` apporte `alert-dialog`). Au moins un nom est requis.
+`standarui add <item...>` copie les items et ceux dont ils dépendent (`dialog` apporte `alert-dialog`). Au moins un nom est requis. Un item déjà installé reste tel quel ; si le registre en propose une version plus récente, `add` le signale et vous donne la commande `update` à lancer.
 
 - `--overwrite` : remplace les fichiers et items déjà présents.
 - `--registry <source>` : URL de base ou dossier de registre local remplaçant `@standarui`.
@@ -34,7 +34,7 @@ Un nom nu (`select`) est un item de `@standarui`. `@acme/fancy-button` est l'ite
 
 ## update
 
-`standarui update [item...]` planifie une fusion à trois voies entre vos fichiers, la base que vous avez copiée et le registre, avec `git merge-file`. Il a besoin de git. Sans `--write`, rien n'est écrit.
+`standarui update [item...]` planifie une fusion à trois voies entre vos fichiers, la base que vous avez copiée et le registre, avec `git merge-file`. Il a besoin de git. Sans `--write`, rien n'est écrit. Si vous nommez un item, les items installés dont il dépend et dont la version est plus ancienne que celle du registre sont aussi mis à jour, avec la mention `(dependency)` dans le plan.
 
 - `--write` : sauvegarde d'abord, fusionne, écrit des marqueurs de conflit quand la fusion n'est pas propre, avance la base.
 - `--no-typecheck` : ne lance pas le typecheck de l'app après l'écriture.

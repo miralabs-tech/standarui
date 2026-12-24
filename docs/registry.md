@@ -235,7 +235,9 @@ Then `standarui add @acme/fancy-button`.
 registry with the base (its changes), and reports API changes from the saved
 manifest. `standarui update` plans a three-way merge of the same three versions;
 with `--write` it backs up first, merges, writes conflict markers where the
-merge is not clean, and moves the base forward.
+merge is not clean, and moves the base forward. `standarui update <item...>` also
+takes the installed registry dependencies of those items that are older than the
+registry's.
 
 ## Security notes
 

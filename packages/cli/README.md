@@ -75,7 +75,7 @@ Writes `standarui.json` (an existing one is kept), then adds `nav`, `core-base` 
 
 ### `standarui add <item...>`
 
-Copies the items, and the items they depend on, into the app. At least one name is required.
+Copies the items, and the items they depend on, into the app. At least one name is required. An item already installed is left as it is; when the registry has a newer version of it, `add` names it and prints the `update` command.
 
 | Option | Meaning |
 | --- | --- |
@@ -95,7 +95,7 @@ Shows your edits, the registry's changes since you copied, and the API changes r
 
 ### `standarui update [item...]`
 
-Plans a three-way merge of your files, the base you copied and the registry, with `git merge-file`. Without `--write` it writes nothing.
+Plans a three-way merge of your files, the base you copied and the registry, with `git merge-file`. Without `--write` it writes nothing. Naming an item also brings the installed items it depends on that are older than the registry's, marked `(dependency)` in the plan.
 
 | Option | Meaning |
 | --- | --- |
