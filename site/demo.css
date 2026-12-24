@@ -665,16 +665,10 @@
 [data-part~="bar-chart:category-label"] {
   position: relative;
   grid-area: 2 / 2;
-  justify-self: start;
+  justify-self: left;
   left: var(--sui-bar-chart-category-x);
   transform: translateX(-50%);
   opacity: 0.7;
-}
-
-[data-part~="bar-chart:root"][dir="rtl"] [data-part~="bar-chart:category-label"] {
-  justify-self: end;
-  left: calc(var(--sui-bar-chart-category-x) - 100%);
-  transform: translateX(50%);
 }
 
 [data-part~="bar-chart:category-label"][data-active] {
@@ -760,8 +754,6 @@
 
 [data-part~="distribution-bar:segment"] {
   fill: var(--sui-color-accent);
-  stroke: var(--sui-color-bg);
-  stroke-width: 2px;
 }
 
 [data-part~="distribution-bar:segment"][data-index="1"],
