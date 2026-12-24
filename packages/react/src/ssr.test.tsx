@@ -327,6 +327,7 @@ import {
 } from "./components/slider";
 import { Sparkline } from "./components/sparkline";
 import { Splitter, SplitterHandle, SplitterPanel, SplitterRoot } from "./components/splitter";
+import { Steps } from "./components/steps";
 import { SwipeActions } from "./components/swipe-actions";
 import {
   SwitchControl,
@@ -678,6 +679,16 @@ describe("server rendering", () => {
       />,
     ],
     ["swipe-actions", <SwipeActions key="sa" menuLabel="Actions" actions={[]} />],
+    [
+      "steps",
+      <Steps
+        key="st"
+        label="Delivery"
+        steps={[{ key: "push", label: "Push", state: "current" }]}
+        positionText={({ label }) => label}
+        stateText={(state) => state}
+      />,
+    ],
     [
       "skeleton",
       <SkeletonRoot key="sk" loading>
