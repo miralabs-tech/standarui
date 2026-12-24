@@ -69,6 +69,10 @@
       "layer": "core",
       "path": "components/color-picker/eyedropper.ts"
     },
+    "@standarui/core/combobox": {
+      "layer": "core",
+      "path": "components/combobox/index.ts"
+    },
     "@standarui/core/date-field": {
       "layer": "core",
       "path": "components/date-field/index.ts"
@@ -340,6 +344,10 @@
     "@standarui/react/color-picker": {
       "layer": "react",
       "path": "components/color-picker/index.ts"
+    },
+    "@standarui/react/combobox": {
+      "layer": "react",
+      "path": "components/combobox/index.ts"
     },
     "@standarui/react/date-field": {
       "layer": "react",
@@ -667,12 +675,21 @@
       "files": 14
     },
     {
+      "name": "combobox",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 10
+    },
+    {
       "name": "core-base",
       "type": "registry:base",
       "registryDependencies": [
         "nav"
       ],
-      "files": 68
+      "files": 69
     },
     {
       "name": "date-field",

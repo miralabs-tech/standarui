@@ -1008,6 +1008,151 @@
       },
       "scope": "color-picker"
     },
+    "combobox": {
+      "aliases": {
+        "ComboboxEntry": "ComboboxOption<Meta> | ComposedGroup<ComboboxOption<Meta>>",
+        "ComboboxOption": "OptionItem & ComposedDecoration<Meta>"
+      },
+      "api": "combobox.json",
+      "channels": [
+        "--sui-anchor-height",
+        "--sui-anchor-width",
+        "--sui-available-height",
+        "--sui-available-width",
+        "--sui-transform-origin"
+      ],
+      "composed": true,
+      "flows": {
+        "ComboboxOpenChangeDetails": "out",
+        "ComboboxQueryChangeDetails": "out",
+        "ComboboxValueChangeDetails": "out"
+      },
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "combobox:root"
+        },
+        {
+          "key": "control",
+          "part": "combobox:control"
+        },
+        {
+          "key": "trigger",
+          "part": "combobox:trigger"
+        },
+        {
+          "key": "hiddenInput",
+          "part": "combobox:hidden-input"
+        },
+        {
+          "key": "positioner",
+          "part": "combobox:positioner"
+        },
+        {
+          "key": "content",
+          "part": "combobox:content"
+        },
+        {
+          "key": "list",
+          "part": "combobox:list"
+        },
+        {
+          "key": "itemGroup",
+          "part": "combobox:item-group"
+        },
+        {
+          "key": "itemGroupLabel",
+          "part": "combobox:item-group-label"
+        },
+        {
+          "key": "item",
+          "part": "combobox:item"
+        },
+        {
+          "key": "itemIndicator",
+          "part": "combobox:item-indicator"
+        },
+        {
+          "key": "itemText",
+          "part": "combobox:item-text"
+        },
+        {
+          "key": "empty",
+          "part": "combobox:empty"
+        }
+      ],
+      "props": {
+        "ComboboxComposedProps": [
+          "container?",
+          "emptyLabel?",
+          "filter?",
+          "options",
+          "parts?",
+          "renderOption?"
+        ],
+        "ComboboxEntry": [],
+        "ComboboxMachineProps": [
+          "allowCustomValue?",
+          "boundary?",
+          "busy?",
+          "defaultOpen?",
+          "defaultValue?",
+          "describedBy?",
+          "dir?",
+          "disabled?",
+          "filter?",
+          "flip?",
+          "form?",
+          "gap?",
+          "getResultsText?",
+          "intents?",
+          "invalid?",
+          "label?",
+          "loopFocus?",
+          "matchWidth?",
+          "name?",
+          "offset?",
+          "onOpenChange?",
+          "onQueryChange?",
+          "onValueChange?",
+          "open?",
+          "options?",
+          "padding?",
+          "parentId?",
+          "placeholder?",
+          "placement?",
+          "readOnly?",
+          "required?",
+          "shift?",
+          "strategy?",
+          "value?",
+          "valueLabel?"
+        ],
+        "ComboboxOpenChangeDetails": ["open"],
+        "ComboboxOption": [],
+        "ComboboxParts": [
+          "content?",
+          "control?",
+          "empty?",
+          "hiddenInput?",
+          "item?",
+          "itemGroup?",
+          "itemGroupLabel?",
+          "itemIndicator?",
+          "itemText?",
+          "list?",
+          "portal?",
+          "positioner?",
+          "trigger?"
+        ],
+        "ComboboxPortalProps": ["children?"],
+        "ComboboxQueryChangeDetails": ["query"],
+        "ComboboxValueChangeDetails": ["value"],
+        "UseComboboxProps": []
+      },
+      "scope": "combobox"
+    },
     "date-field": {
       "aliases": {
         "DateGranularity": "\"day\" | \"hour\" | \"minute\" | \"second\"",

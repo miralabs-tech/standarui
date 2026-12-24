@@ -121,6 +121,7 @@ import {
   ColorPickerTitle,
   ColorPickerTransparencyGrid,
 } from "./components/color-picker";
+import { Combobox } from "./components/combobox";
 import {
   DateFieldControl,
   DateFieldDecrementTrigger,
@@ -669,6 +670,10 @@ describe("server rendering", () => {
     ],
     ["icon-fill", <IconFill key="if" value={0.5} label="Used" outline="a" fill="b" />],
     ["number-field", <NumberField key="nf" aria-label="Quantity" name="q" defaultValue={2} />],
+    [
+      "combobox",
+      <Combobox key="cb" aria-label="Fruit" name="f" options={[{ value: "a", label: "Apple" }]} />,
+    ],
     ["number-ticker", <NumberTicker key="nt" value={42} />],
     [
       "reorder-list",

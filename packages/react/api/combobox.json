@@ -1,0 +1,482 @@
+[
+  {
+    "name": "ComboboxMachineProps",
+    "rows": [
+      {
+        "name": "options?",
+        "type": "readonly OptionEntry[]",
+        "notes": "Options and groups of options, in the order they are shown.",
+        "source": "combobox.types.ts:23"
+      },
+      {
+        "name": "filter?",
+        "type": "((option: OptionItem, query: string) => boolean) | null",
+        "notes": "Replaces the built-in filter, which looks for every typed word in the label and the keywords, whatever the case and the accents. `null` shows `options` as given, for an app that searches by itself from `onQueryChange`.",
+        "source": "combobox.types.ts:29"
+      },
+      {
+        "name": "onQueryChange?",
+        "type": "((details: ComboboxQueryChangeDetails) => void)",
+        "notes": "The text the options are filtered by: what was typed since the list opened.",
+        "source": "combobox.types.ts:31"
+      },
+      {
+        "name": "busy?",
+        "type": "boolean",
+        "notes": "The app is still searching: nothing is announced nor highlighted on its own.",
+        "source": "combobox.types.ts:33"
+      },
+      {
+        "name": "value?",
+        "type": "string | null",
+        "source": "combobox.types.ts:35"
+      },
+      {
+        "name": "defaultValue?",
+        "type": "string | null",
+        "source": "combobox.types.ts:36"
+      },
+      {
+        "name": "onValueChange?",
+        "type": "((details: ComboboxValueChangeDetails) => void)",
+        "source": "combobox.types.ts:37"
+      },
+      {
+        "name": "valueLabel?",
+        "type": "string",
+        "notes": "The text of `value` while no option carries it.",
+        "source": "combobox.types.ts:39"
+      },
+      {
+        "name": "allowCustomValue?",
+        "type": "boolean",
+        "notes": "Accepts a text that is not an option; it becomes the value.",
+        "source": "combobox.types.ts:41"
+      },
+      {
+        "name": "open?",
+        "type": "boolean",
+        "source": "combobox.types.ts:43"
+      },
+      {
+        "name": "defaultOpen?",
+        "type": "boolean",
+        "source": "combobox.types.ts:44"
+      },
+      {
+        "name": "onOpenChange?",
+        "type": "((details: ComboboxOpenChangeDetails) => void)",
+        "source": "combobox.types.ts:45"
+      },
+      {
+        "name": "placement?",
+        "type": "Placement",
+        "notes": "Default `\"bottom-start\"`.",
+        "source": "combobox.types.ts:48"
+      },
+      {
+        "name": "gap?",
+        "type": "number",
+        "source": "combobox.types.ts:49"
+      },
+      {
+        "name": "offset?",
+        "type": "number",
+        "source": "combobox.types.ts:50"
+      },
+      {
+        "name": "flip?",
+        "type": "boolean",
+        "source": "combobox.types.ts:51"
+      },
+      {
+        "name": "shift?",
+        "type": "boolean",
+        "source": "combobox.types.ts:52"
+      },
+      {
+        "name": "padding?",
+        "type": "number",
+        "source": "combobox.types.ts:53"
+      },
+      {
+        "name": "matchWidth?",
+        "type": "boolean",
+        "notes": "The list is at least as wide as the field. On by default.",
+        "source": "combobox.types.ts:55"
+      },
+      {
+        "name": "strategy?",
+        "type": "\"absolute\" | \"fixed\"",
+        "source": "combobox.types.ts:56"
+      },
+      {
+        "name": "boundary?",
+        "type": "(() => Rect)",
+        "source": "combobox.types.ts:57"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "notes": "Left unset, the resolved page direction governs.",
+        "source": "combobox.types.ts:60"
+      },
+      {
+        "name": "loopFocus?",
+        "type": "boolean",
+        "notes": "Arrows wrap at both ends. On by default.",
+        "source": "combobox.types.ts:62"
+      },
+      {
+        "name": "label?",
+        "type": "string",
+        "notes": "The accessible name when no `<label>` names the control.",
+        "source": "combobox.types.ts:64"
+      },
+      {
+        "name": "placeholder?",
+        "type": "string",
+        "source": "combobox.types.ts:65"
+      },
+      {
+        "name": "describedBy?",
+        "type": "string",
+        "notes": "Ids of the text describing this control — a `field` supplies them.",
+        "source": "combobox.types.ts:67"
+      },
+      {
+        "name": "getResultsText?",
+        "type": "((count: number) => string)",
+        "notes": "What a screen reader hears when typing changes the results. In English by default.",
+        "source": "combobox.types.ts:69"
+      },
+      {
+        "name": "name?",
+        "type": "string",
+        "source": "combobox.types.ts:71"
+      },
+      {
+        "name": "form?",
+        "type": "string",
+        "source": "combobox.types.ts:72"
+      },
+      {
+        "name": "required?",
+        "type": "boolean",
+        "source": "combobox.types.ts:73"
+      },
+      {
+        "name": "invalid?",
+        "type": "boolean",
+        "source": "combobox.types.ts:74"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "combobox.types.ts:75"
+      },
+      {
+        "name": "readOnly?",
+        "type": "boolean",
+        "source": "combobox.types.ts:76"
+      },
+      {
+        "name": "parentId?",
+        "type": "string",
+        "notes": "The layer this one opened from — adapters default it from their layer context.",
+        "source": "combobox.types.ts:79"
+      },
+      {
+        "name": "intents?",
+        "type": "IntentScopeHost | null",
+        "notes": "The intent bus the gamepad drives the list through. `null` disables the pad.",
+        "source": "combobox.types.ts:81"
+      }
+    ]
+  },
+  {
+    "name": "ComboboxComposedProps",
+    "extends": "Omit<UseComboboxProps, \"options\" | \"filter\">, Omit<PartProps<\"div\", UseComboboxProps>, \"children\">",
+    "rows": [
+      {
+        "name": "options",
+        "type": "readonly ComboboxEntry<Meta>[]",
+        "source": "composed.tsx:56"
+      },
+      {
+        "name": "filter?",
+        "type": "((option: ComboboxOption<Meta>, query: string) => boolean) | null",
+        "source": "composed.tsx:57"
+      },
+      {
+        "name": "emptyLabel?",
+        "type": "ReactNode",
+        "source": "composed.tsx:58"
+      },
+      {
+        "name": "container?",
+        "type": "PortalProps[\"container\"]",
+        "source": "composed.tsx:59"
+      },
+      {
+        "name": "renderOption?",
+        "type": "| ((option: ComboboxOption<Meta>, defaults: ReactNode) => ReactNode)",
+        "source": "composed.tsx:60"
+      },
+      {
+        "name": "parts?",
+        "type": "ComboboxParts",
+        "source": "composed.tsx:63"
+      }
+    ]
+  },
+  {
+    "name": "ComboboxQueryChangeDetails",
+    "rows": [
+      {
+        "name": "query",
+        "type": "string",
+        "source": "combobox.types.ts:18"
+      }
+    ]
+  },
+  {
+    "name": "ComboboxValueChangeDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string | null",
+        "source": "combobox.types.ts:10"
+      }
+    ]
+  },
+  {
+    "name": "ComboboxOpenChangeDetails",
+    "rows": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "source": "combobox.types.ts:14"
+      }
+    ]
+  },
+  {
+    "name": "UseComboboxProps",
+    "extends": "combobox.ComboboxMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "ComboboxEntry",
+    "definition": "ComboboxOption<Meta> | ComposedGroup<ComboboxOption<Meta>>",
+    "rows": []
+  },
+  {
+    "name": "ComboboxOption",
+    "definition": "OptionItem & ComposedDecoration<Meta>",
+    "rows": []
+  },
+  {
+    "name": "ComboboxParts",
+    "rows": [
+      {
+        "name": "control?",
+        "type": "PartProps<\"input\">",
+        "source": "composed.tsx:33"
+      },
+      {
+        "name": "trigger?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:34"
+      },
+      {
+        "name": "hiddenInput?",
+        "type": "PartProps<\"input\">",
+        "source": "composed.tsx:35"
+      },
+      {
+        "name": "portal?",
+        "type": "ComboboxPortalProps",
+        "source": "composed.tsx:36"
+      },
+      {
+        "name": "positioner?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:37"
+      },
+      {
+        "name": "content?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:38"
+      },
+      {
+        "name": "list?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:39"
+      },
+      {
+        "name": "itemGroup?",
+        "type": "Omit<PartProps<\"div\">, \"id\">",
+        "source": "composed.tsx:40"
+      },
+      {
+        "name": "itemGroupLabel?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:41"
+      },
+      {
+        "name": "item?",
+        "type": "| Omit< PartProps<\"div\">, \"id\" | \"ref\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-controls\" >",
+        "source": "composed.tsx:42"
+      },
+      {
+        "name": "itemIndicator?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:48"
+      },
+      {
+        "name": "itemText?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:49"
+      },
+      {
+        "name": "empty?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:50"
+      }
+    ]
+  },
+  {
+    "name": "ComboboxPortalProps",
+    "extends": "Omit<PortalProps, \"children\">",
+    "rows": [
+      {
+        "name": "children?",
+        "type": "ReactNode",
+        "source": "combobox.tsx:165"
+      }
+    ]
+  },
+  {
+    "name": "ComboboxAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"combobox:root\"]",
+        "notes": "ComboboxRoot",
+        "source": "combobox.anatomy.ts:19"
+      },
+      {
+        "name": "control",
+        "type": "[data-part~=\"combobox:control\"]",
+        "notes": "ComboboxControl",
+        "source": "combobox.anatomy.ts:20"
+      },
+      {
+        "name": "trigger",
+        "type": "[data-part~=\"combobox:trigger\"]",
+        "notes": "ComboboxTrigger",
+        "source": "combobox.anatomy.ts:21"
+      },
+      {
+        "name": "hiddenInput",
+        "type": "[data-part~=\"combobox:hidden-input\"]",
+        "notes": "ComboboxHiddenInput",
+        "source": "combobox.anatomy.ts:22"
+      },
+      {
+        "name": "positioner",
+        "type": "[data-part~=\"combobox:positioner\"]",
+        "notes": "ComboboxPositioner",
+        "source": "combobox.anatomy.ts:23"
+      },
+      {
+        "name": "content",
+        "type": "[data-part~=\"combobox:content\"]",
+        "notes": "ComboboxContent",
+        "source": "combobox.anatomy.ts:24"
+      },
+      {
+        "name": "list",
+        "type": "[data-part~=\"combobox:list\"]",
+        "notes": "ComboboxList",
+        "source": "combobox.anatomy.ts:25"
+      },
+      {
+        "name": "itemGroup",
+        "type": "[data-part~=\"combobox:item-group\"]",
+        "notes": "ComboboxItemGroup",
+        "source": "combobox.anatomy.ts:26"
+      },
+      {
+        "name": "itemGroupLabel",
+        "type": "[data-part~=\"combobox:item-group-label\"]",
+        "notes": "ComboboxItemGroupLabel",
+        "source": "combobox.anatomy.ts:27"
+      },
+      {
+        "name": "item",
+        "type": "[data-part~=\"combobox:item\"]",
+        "notes": "ComboboxItem",
+        "source": "combobox.anatomy.ts:28"
+      },
+      {
+        "name": "itemIndicator",
+        "type": "[data-part~=\"combobox:item-indicator\"]",
+        "notes": "ComboboxItemIndicator",
+        "source": "combobox.anatomy.ts:29"
+      },
+      {
+        "name": "itemText",
+        "type": "[data-part~=\"combobox:item-text\"]",
+        "notes": "ComboboxItemText",
+        "source": "combobox.anatomy.ts:30"
+      },
+      {
+        "name": "empty",
+        "type": "[data-part~=\"combobox:empty\"]",
+        "notes": "ComboboxEmpty",
+        "source": "combobox.anatomy.ts:31"
+      }
+    ]
+  },
+  {
+    "name": "ComboboxCssVars",
+    "rows": [
+      {
+        "name": "--sui-transform-origin",
+        "type": "\"<position>\"",
+        "notes": "Where the surface grows from, so a scale-in starts at the field.",
+        "source": "combobox.anatomy.ts:39",
+        "group": "written"
+      },
+      {
+        "name": "--sui-anchor-width",
+        "type": "\"<length>\"",
+        "notes": "Width of the field the surface is placed against.",
+        "source": "combobox.anatomy.ts:41",
+        "group": "written"
+      },
+      {
+        "name": "--sui-anchor-height",
+        "type": "\"<length>\"",
+        "notes": "Height of the field the surface is placed against.",
+        "source": "combobox.anatomy.ts:43",
+        "group": "written"
+      },
+      {
+        "name": "--sui-available-width",
+        "type": "\"<length>\"",
+        "notes": "Room left for the surface's width inside the boundary.",
+        "source": "combobox.anatomy.ts:45",
+        "group": "written"
+      },
+      {
+        "name": "--sui-available-height",
+        "type": "\"<length>\"",
+        "notes": "Room left for the surface's height inside the boundary.",
+        "source": "combobox.anatomy.ts:47",
+        "group": "written"
+      }
+    ]
+  }
+]
