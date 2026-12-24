@@ -1,0 +1,156 @@
+[
+  {
+    "name": "SkeletonMachineProps",
+    "rows": [
+      {
+        "name": "loading",
+        "type": "boolean",
+        "source": "skeleton.types.ts:14"
+      },
+      {
+        "name": "delay?",
+        "type": "number",
+        "notes": "Milliseconds a load has to last before the placeholder shows. Default 200.",
+        "source": "skeleton.types.ts:16"
+      },
+      {
+        "name": "minDuration?",
+        "type": "number",
+        "notes": "Milliseconds the placeholder stays once shown. Default 400.",
+        "source": "skeleton.types.ts:18"
+      },
+      {
+        "name": "label?",
+        "type": "string",
+        "notes": "Announced while the placeholder shows. Without it nothing is announced.",
+        "source": "skeleton.types.ts:20"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "skeleton.types.ts:21"
+      },
+      {
+        "name": "onVisibleChange?",
+        "type": "((details: SkeletonVisibleChangeDetails) => void)",
+        "source": "skeleton.types.ts:22"
+      }
+    ]
+  },
+  {
+    "name": "SkeletonComposedProps",
+    "extends": "UseSkeletonProps, Omit<PartProps<\"div\", UseSkeletonProps>, \"children\" | \"placeholder\">",
+    "rows": [
+      {
+        "name": "placeholder?",
+        "type": "ReactNode",
+        "notes": "The stand-in drawn while loading, usually a few `SkeletonBlock`.",
+        "source": "composed.tsx:23"
+      },
+      {
+        "name": "children?",
+        "type": "ReactNode | (() => ReactNode)",
+        "notes": "The content. A function is only called once `ready`.",
+        "source": "composed.tsx:25"
+      },
+      {
+        "name": "parts?",
+        "type": "SkeletonParts",
+        "source": "composed.tsx:26"
+      }
+    ]
+  },
+  {
+    "name": "SkeletonVisibleChangeDetails",
+    "rows": [
+      {
+        "name": "visible",
+        "type": "boolean",
+        "source": "skeleton.types.ts:10"
+      }
+    ]
+  },
+  {
+    "name": "UseSkeletonProps",
+    "extends": "skeleton.SkeletonMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "SkeletonParts",
+    "rows": [
+      {
+        "name": "content?",
+        "type": "Omit<SkeletonContentProps, \"children\">",
+        "source": "composed.tsx:14"
+      },
+      {
+        "name": "placeholder?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:15"
+      },
+      {
+        "name": "status?",
+        "type": "SkeletonStatusProps",
+        "source": "composed.tsx:16"
+      }
+    ]
+  },
+  {
+    "name": "SkeletonContentProps",
+    "extends": "Omit<PartProps<\"div\">, \"children\" | \"asChild\">",
+    "rows": [
+      {
+        "name": "children?",
+        "type": "ReactNode | (() => ReactNode)",
+        "notes": "A function is only called once `ready`, when the data it reads exists.",
+        "source": "skeleton.tsx:74"
+      }
+    ]
+  },
+  {
+    "name": "SkeletonStatusProps",
+    "definition": "Omit<PartProps<\"span\">, \"children\" | \"asChild\">",
+    "rows": []
+  },
+  {
+    "name": "SkeletonAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"skeleton:root\"]",
+        "notes": "SkeletonRoot",
+        "source": "skeleton.anatomy.ts:6"
+      },
+      {
+        "name": "placeholder",
+        "type": "[data-part~=\"skeleton:placeholder\"]",
+        "notes": "SkeletonPlaceholder",
+        "source": "skeleton.anatomy.ts:7"
+      },
+      {
+        "name": "status",
+        "type": "[data-part~=\"skeleton:status\"]",
+        "notes": "SkeletonStatus",
+        "source": "skeleton.anatomy.ts:8"
+      },
+      {
+        "name": "content",
+        "type": "[data-part~=\"skeleton:content\"]",
+        "notes": "SkeletonContent",
+        "source": "skeleton.anatomy.ts:9"
+      },
+      {
+        "name": "block",
+        "type": "[data-part~=\"skeleton:block\"]",
+        "notes": "SkeletonBlock",
+        "source": "skeleton.anatomy.ts:10"
+      },
+      {
+        "name": "line",
+        "type": "[data-part~=\"skeleton:line\"]",
+        "notes": "",
+        "source": "skeleton.anatomy.ts:11"
+      }
+    ]
+  }
+]

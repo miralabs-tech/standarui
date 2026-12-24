@@ -1,4 +1,5 @@
 export type {
+  MeterArcOptions,
   MeterMachineProps,
   MeterValence,
   MeterValueChangeDetails,
@@ -6,6 +7,8 @@ export type {
 export { Meter, type MeterComposedProps, type MeterParts } from "./composed";
 export {
   type MeterApi,
+  MeterArc,
+  type MeterArcProps,
   MeterLabel,
   MeterRange,
   MeterRoot,

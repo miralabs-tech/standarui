@@ -39,9 +39,10 @@ import { ButtonRoot } from "./components/button";
 import { CheckboxControl, CheckboxRoot } from "./components/checkbox";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "./components/collapsible";
 import { LinkRoot } from "./components/link";
-import { MeterLabel, MeterRange, MeterRoot, MeterTrack } from "./components/meter";
+import { MeterArc, MeterLabel, MeterRange, MeterRoot, MeterTrack } from "./components/meter";
 import { PaginationItem, PaginationRoot } from "./components/pagination";
 import { Sidebar, SidebarBlock, SidebarEntry, SidebarTrigger } from "./components/sidebar";
+import { Skeleton, SkeletonBlock } from "./components/skeleton";
 import { SwitchControl, SwitchRoot, SwitchThumb } from "./components/switch";
 import { Tabs, TabsContent, TabsList, TabsRoot, TabsTrigger } from "./components/tabs";
 import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "./components/toggle-group";
@@ -164,7 +165,9 @@ describe("hydration", () => {
           <MeterTrack>
             <MeterRange />
           </MeterTrack>
+          <MeterArc />
         </MeterRoot>
+        <Skeleton loading label="Loading" placeholder={<SkeletonBlock lines={2} />} />
         <PaginationRoot count={100} pageSize={10} defaultPage={3}>
           <PaginationItem page={3} />
         </PaginationRoot>

@@ -214,7 +214,14 @@ import {
   MenuTrigger,
   MenuTriggerItem,
 } from "./components/menu";
-import { MeterLabel, MeterRange, MeterRoot, MeterTrack, MeterValueText } from "./components/meter";
+import {
+  MeterArc,
+  MeterLabel,
+  MeterRange,
+  MeterRoot,
+  MeterTrack,
+  MeterValueText,
+} from "./components/meter";
 import {
   PaginationContext,
   PaginationEllipsis,
@@ -297,6 +304,7 @@ import {
   SidebarTrailing,
   SidebarTrigger,
 } from "./components/sidebar";
+import { SkeletonContent, SkeletonPlaceholder, SkeletonRoot } from "./components/skeleton";
 import {
   SliderControl,
   SliderHiddenInput,
@@ -608,7 +616,15 @@ describe("server rendering", () => {
           <MeterRange />
         </MeterTrack>
         <MeterValueText />
+        <MeterArc segments={5} />
       </MeterRoot>,
+    ],
+    [
+      "skeleton",
+      <SkeletonRoot key="sk" loading>
+        <SkeletonContent>Ada</SkeletonContent>
+        <SkeletonPlaceholder />
+      </SkeletonRoot>,
     ],
     [
       // `defaultPage` inside the truncation window: the markup must arrive with

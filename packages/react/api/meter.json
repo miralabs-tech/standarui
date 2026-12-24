@@ -5,73 +5,73 @@
       {
         "name": "dir?",
         "type": "Direction",
-        "source": "meter.types.ts:38"
+        "source": "meter.types.ts:39"
       },
       {
         "name": "value?",
         "type": "number",
         "notes": "Controlled. Never null: a meter always has a value.",
-        "source": "meter.types.ts:40"
+        "source": "meter.types.ts:41"
       },
       {
         "name": "defaultValue?",
         "type": "number",
         "notes": "Uncontrolled. Defaults to `min`, not 0 — a range [2, 8] starts at 2.",
-        "source": "meter.types.ts:42"
+        "source": "meter.types.ts:43"
       },
       {
         "name": "min?",
         "type": "number",
-        "source": "meter.types.ts:43"
+        "source": "meter.types.ts:44"
       },
       {
         "name": "max?",
         "type": "number",
-        "source": "meter.types.ts:44"
+        "source": "meter.types.ts:45"
       },
       {
         "name": "low?",
         "type": "number",
         "notes": "Low bound of the middle region. Absent along with `high` → no valence.",
-        "source": "meter.types.ts:46"
+        "source": "meter.types.ts:47"
       },
       {
         "name": "high?",
         "type": "number",
-        "source": "meter.types.ts:47"
+        "source": "meter.types.ts:48"
       },
       {
         "name": "optimum?",
         "type": "number",
         "notes": "The ideal point. Effective default: `(min + max) / 2`, like `<meter>`.",
-        "source": "meter.types.ts:49"
+        "source": "meter.types.ts:50"
       },
       {
         "name": "orientation?",
         "type": "Orientation",
-        "source": "meter.types.ts:50"
+        "source": "meter.types.ts:51"
       },
       {
         "name": "locale?",
         "type": "string",
-        "source": "meter.types.ts:51"
+        "source": "meter.types.ts:52"
       },
       {
         "name": "formatOptions?",
         "type": "Intl.NumberFormatOptions",
         "notes": "Passed to `Intl.NumberFormat` for the value text. Percent by default.",
-        "source": "meter.types.ts:53"
+        "source": "meter.types.ts:54"
       },
       {
         "name": "valenceLabels?",
         "type": "MeterValenceLabels",
         "notes": "The only channel the valence has to assistive technology — see the type.",
-        "source": "meter.types.ts:55"
+        "source": "meter.types.ts:56"
       },
       {
         "name": "onValueChange?",
         "type": "((details: MeterValueChangeDetails) => void)",
-        "source": "meter.types.ts:56"
+        "source": "meter.types.ts:57"
       }
     ]
   },
@@ -103,7 +103,7 @@
       {
         "name": "value",
         "type": "number",
-        "source": "meter.types.ts:6"
+        "source": "meter.types.ts:7"
       }
     ]
   },
@@ -169,6 +169,18 @@
         "type": "[data-part~=\"meter:value-text\"]",
         "notes": "MeterValueText",
         "source": "meter.anatomy.ts:10"
+      },
+      {
+        "name": "arc",
+        "type": "[data-part~=\"meter:arc\"]",
+        "notes": "MeterArc",
+        "source": "meter.anatomy.ts:11"
+      },
+      {
+        "name": "segment",
+        "type": "[data-part~=\"meter:segment\"]",
+        "notes": "",
+        "source": "meter.anatomy.ts:12"
       }
     ]
   },
@@ -179,7 +191,7 @@
         "name": "--sui-meter-percent",
         "type": "\"<percentage>\"",
         "notes": "Where the value sits between the minimum and the maximum.",
-        "source": "meter.anatomy.ts:18",
+        "source": "meter.anatomy.ts:20",
         "group": "written"
       }
     ]

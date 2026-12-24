@@ -1827,6 +1827,14 @@
         {
           "key": "valueText",
           "part": "meter:value-text"
+        },
+        {
+          "key": "arc",
+          "part": "meter:arc"
+        },
+        {
+          "key": "segment",
+          "part": "meter:segment"
         }
       ],
       "props": {
@@ -2600,6 +2608,60 @@
         "SidebarPresentation": []
       },
       "scope": "sidebar"
+    },
+    "skeleton": {
+      "aliases": {
+        "SkeletonStatusProps": "Omit<PartProps<\"span\">, \"children\" | \"asChild\">"
+      },
+      "api": "skeleton.json",
+      "composed": true,
+      "flows": {
+        "SkeletonVisibleChangeDetails": "out"
+      },
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "skeleton:root"
+        },
+        {
+          "key": "placeholder",
+          "part": "skeleton:placeholder"
+        },
+        {
+          "key": "status",
+          "part": "skeleton:status"
+        },
+        {
+          "key": "content",
+          "part": "skeleton:content"
+        },
+        {
+          "key": "block",
+          "part": "skeleton:block"
+        },
+        {
+          "key": "line",
+          "part": "skeleton:line"
+        }
+      ],
+      "props": {
+        "SkeletonComposedProps": ["children?", "parts?", "placeholder?"],
+        "SkeletonContentProps": ["children?"],
+        "SkeletonMachineProps": [
+          "delay?",
+          "dir?",
+          "label?",
+          "loading",
+          "minDuration?",
+          "onVisibleChange?"
+        ],
+        "SkeletonParts": ["content?", "placeholder?", "status?"],
+        "SkeletonStatusProps": [],
+        "SkeletonVisibleChangeDetails": ["visible"],
+        "UseSkeletonProps": []
+      },
+      "scope": "skeleton"
     },
     "slider": {
       "aliases": {
