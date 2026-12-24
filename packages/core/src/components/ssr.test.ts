@@ -17,6 +17,7 @@ import { describe, expect, it } from "vitest";
 import { connect as accordion, machine as accordionMachine } from "./accordion";
 import { connect as avatar, machine as avatarMachine } from "./avatar";
 import { connect as badge } from "./badge";
+import { connect as barChart, machine as barChartMachine } from "./bar-chart";
 import { connect as breadcrumb, machine as breadcrumbMachine } from "./breadcrumb";
 import { connect as button, machine as buttonMachine } from "./button";
 import { connect as calendar, machine as calendarMachine } from "./calendar";
@@ -29,6 +30,7 @@ import { connect as colorPicker, machine as colorPickerMachine } from "./color-p
 import { connect as dateField, machine as dateFieldMachine } from "./date-field";
 import { connect as datePicker, machine as datePickerMachine } from "./date-picker";
 import { connect as dialog, machine as dialogMachine } from "./dialog";
+import { connect as distributionBar, machine as distributionBarMachine } from "./distribution-bar";
 import { connect as drawer, machine as drawerMachine } from "./drawer";
 import { connect as emptyState } from "./empty-state";
 import { connect as field, machine as fieldMachine } from "./field";
@@ -50,6 +52,7 @@ import { connect as separator } from "./separator";
 import { connect as sidebar } from "./sidebar";
 import { connect as skeleton, machine as skeletonMachine } from "./skeleton";
 import { connect as slider, machine as sliderMachine } from "./slider";
+import { connect as sparkline, machine as sparklineMachine } from "./sparkline";
 import { connect as splitter, machine as splitterMachine } from "./splitter";
 import { connect as switchControl, machine as switchMachine } from "./switch";
 import { connect as tabs, machine as tabsMachine } from "./tabs";
@@ -102,6 +105,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   accordion: asEntry(accordionMachine, accordion),
   avatar: asEntry(avatarMachine, avatar),
   badge: asEntry(null, badge),
+  "bar-chart": asEntry(barChartMachine, barChart),
   breadcrumb: asEntry(breadcrumbMachine, breadcrumb),
   button: asEntry(buttonMachine, button),
   // The page is derived from the anchor rather than stored, so a server that has
@@ -133,6 +137,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   // The dialog's shape again, and here it is not a quirk but the design: three of
   // the drawer's four parts are co-identities laid on a dialog's own elements, so
   // the surface is the only thing there is to connect.
+  "distribution-bar": asEntry(distributionBarMachine, distributionBar),
   drawer: {
     machine: drawerMachine,
     part: "content",
@@ -191,6 +196,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   sidebar: asEntry(null, sidebar),
   skeleton: asEntry(skeletonMachine, skeleton),
   slider: asEntry(sliderMachine, slider),
+  sparkline: asEntry(sparklineMachine, sparkline),
   splitter: {
     machine: splitterMachine,
     part: "panel",

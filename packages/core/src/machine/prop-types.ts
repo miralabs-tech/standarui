@@ -189,6 +189,11 @@ export interface SVGProps extends CommonProps {
   strokeWidth?: string | number | undefined;
   xmlns?: string | undefined;
   focusable?: boolean | undefined;
+  x?: string | number | undefined;
+  y?: string | number | undefined;
+  overflow?: "visible" | "hidden" | undefined;
+  preserveAspectRatio?: string | undefined;
+  vectorEffect?: "non-scaling-stroke" | undefined;
 }
 
 export interface CircleProps extends SVGProps {

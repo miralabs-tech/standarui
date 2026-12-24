@@ -8,6 +8,9 @@ All notable changes to this project are documented in this file. The format foll
 
 - `skeleton`: a placeholder handed over to its content, with a delay before it shows and a minimum time on screen.
 - `meter`: `MeterArc`, a segmented arc, and `getArcGeometry`.
+- `sparkline`: a series drawn as bars or as a line, one image named and described.
+- `bar-chart`: grouped bars with a value axis, a tooltip, a legend, and keyboard and gamepad movement between bars.
+- `distribution-bar`: one stacked bar with its legend.
 
 ### Changed
 

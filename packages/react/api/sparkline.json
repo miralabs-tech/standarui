@@ -1,0 +1,129 @@
+[
+  {
+    "name": "SparklineMachineProps",
+    "rows": [
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "The chart's accessible name. A chart without one is an accessibility error.",
+        "source": "sparkline.types.ts:9"
+      },
+      {
+        "name": "description?",
+        "type": "string",
+        "notes": "Replaces the default description, which lists the values.",
+        "source": "sparkline.types.ts:11"
+      },
+      {
+        "name": "values",
+        "type": "readonly (number | null)[]",
+        "notes": "`null` and non-finite values are gaps.",
+        "source": "sparkline.types.ts:13"
+      },
+      {
+        "name": "variant?",
+        "type": "SparklineVariant",
+        "notes": "Defaults to `bars`.",
+        "source": "sparkline.types.ts:15"
+      },
+      {
+        "name": "min?",
+        "type": "number",
+        "notes": "Defaults to 0, or the smallest value when it is negative.",
+        "source": "sparkline.types.ts:17"
+      },
+      {
+        "name": "max?",
+        "type": "number",
+        "notes": "Defaults to the largest value, or 0 when every value is negative.",
+        "source": "sparkline.types.ts:19"
+      },
+      {
+        "name": "gap?",
+        "type": "number",
+        "notes": "The space between bars as a fraction of the step, 0.4 by default. A bar of a non-zero value is never shorter than 2% of the box, whatever the scale says.",
+        "source": "sparkline.types.ts:24"
+      },
+      {
+        "name": "locale?",
+        "type": "string",
+        "source": "sparkline.types.ts:25"
+      },
+      {
+        "name": "formatOptions?",
+        "type": "Intl.NumberFormatOptions",
+        "source": "sparkline.types.ts:26"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "sparkline.types.ts:27"
+      }
+    ]
+  },
+  {
+    "name": "SparklineComposedProps",
+    "extends": "UseSparklineProps, Omit<PartProps<\"svg\", UseSparklineProps>, \"children\">",
+    "rows": [
+      {
+        "name": "parts?",
+        "type": "SparklineParts",
+        "source": "composed.tsx:19"
+      }
+    ]
+  },
+  {
+    "name": "SparklineVariant",
+    "definition": "\"bars\" | \"line\"",
+    "rows": []
+  },
+  {
+    "name": "UseSparklineProps",
+    "extends": "sparkline.SparklineMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "SparklineParts",
+    "rows": [
+      {
+        "name": "bar?",
+        "type": "PartProps<\"rect\">",
+        "source": "composed.tsx:12"
+      },
+      {
+        "name": "line?",
+        "type": "PartProps<\"path\">",
+        "source": "composed.tsx:13"
+      }
+    ]
+  },
+  {
+    "name": "SparklineAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"sparkline:root\"]",
+        "notes": "SparklineRoot",
+        "source": "sparkline.anatomy.ts:6"
+      },
+      {
+        "name": "bar",
+        "type": "[data-part~=\"sparkline:bar\"]",
+        "notes": "SparklineBar",
+        "source": "sparkline.anatomy.ts:7"
+      },
+      {
+        "name": "line",
+        "type": "[data-part~=\"sparkline:line\"]",
+        "notes": "SparklineLine",
+        "source": "sparkline.anatomy.ts:8"
+      },
+      {
+        "name": "description",
+        "type": "[data-part~=\"sparkline:description\"]",
+        "notes": "SparklineDescription",
+        "source": "sparkline.anatomy.ts:9"
+      }
+    ]
+  }
+]

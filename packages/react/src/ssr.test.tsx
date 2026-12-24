@@ -38,6 +38,7 @@ import {
 } from "./components/alert-dialog";
 import { AvatarFallback, AvatarImage, AvatarRoot } from "./components/avatar";
 import { BadgeRoot } from "./components/badge";
+import { BarChart } from "./components/bar-chart";
 import {
   BreadcrumbEllipsis,
   BreadcrumbEllipsisTrigger,
@@ -148,6 +149,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./components/dialog";
+import { DistributionBar } from "./components/distribution-bar";
 import {
   DrawerBackdrop,
   DrawerContent,
@@ -317,6 +319,7 @@ import {
   SliderTrack,
   SliderValueText,
 } from "./components/slider";
+import { Sparkline } from "./components/sparkline";
 import { Splitter, SplitterHandle, SplitterPanel, SplitterRoot } from "./components/splitter";
 import {
   SwitchControl,
@@ -607,6 +610,25 @@ describe("server rendering", () => {
         <EmptyStateDescription>Try again.</EmptyStateDescription>
         <EmptyStateActions />
       </EmptyStateRoot>,
+    ],
+    ["sparkline", <Sparkline key="sp" label="Week" values={[4, 7, 5]} />],
+    [
+      "bar-chart",
+      <BarChart
+        key="bch"
+        label="Tasks"
+        data={[{ day: "Mon", done: 4 }]}
+        category="day"
+        series={[{ key: "done", label: "Done" }]}
+      />,
+    ],
+    [
+      "distribution-bar",
+      <DistributionBar
+        key="db"
+        label="Patients"
+        segments={[{ key: "stable", label: "Stable", value: 3 }]}
+      />,
     ],
     [
       "meter",

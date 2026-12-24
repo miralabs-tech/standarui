@@ -149,6 +149,106 @@
       },
       "scope": "badge"
     },
+    "bar-chart": {
+      "aliases": {
+        "BarChartCategoryKey": "[keyof Row] extends [never] ? string : { [K in keyof Row]-?: Row[K] extends string | number ? K : never; }[keyof Row] & string",
+        "BarChartValueKey": "[keyof Row] extends [never] ? string : { [K in keyof Row]-?: Row[K] extends number | null | undefined ? K : never; }[keyof Row] & string"
+      },
+      "api": "bar-chart.json",
+      "channels": [
+        "--sui-bar-chart-category-x",
+        "--sui-bar-chart-tick-y",
+        "--sui-bar-chart-tooltip-x",
+        "--sui-bar-chart-tooltip-y"
+      ],
+      "composed": true,
+      "flows": {
+        "BarChartActiveDetails": "out"
+      },
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "bar-chart:root"
+        },
+        {
+          "key": "plot",
+          "part": "bar-chart:plot"
+        },
+        {
+          "key": "description",
+          "part": "bar-chart:description"
+        },
+        {
+          "key": "gridline",
+          "part": "bar-chart:gridline"
+        },
+        {
+          "key": "group",
+          "part": "bar-chart:group"
+        },
+        {
+          "key": "bar",
+          "part": "bar-chart:bar"
+        },
+        {
+          "key": "axis",
+          "part": "bar-chart:axis"
+        },
+        {
+          "key": "tickLabel",
+          "part": "bar-chart:tick-label"
+        },
+        {
+          "key": "categoryLabel",
+          "part": "bar-chart:category-label"
+        },
+        {
+          "key": "tooltip",
+          "part": "bar-chart:tooltip"
+        },
+        {
+          "key": "legend",
+          "part": "bar-chart:legend"
+        },
+        {
+          "key": "legendItem",
+          "part": "bar-chart:legend-item"
+        },
+        {
+          "key": "legendMarker",
+          "part": "bar-chart:legend-marker"
+        }
+      ],
+      "props": {
+        "BarChartActiveDetails": ["index", "seriesKey"],
+        "BarChartCategoryKey": [],
+        "BarChartComposedProps": ["axis?", "legend?", "parts?"],
+        "BarChartMachineProps": [
+          "barGap?",
+          "category",
+          "data",
+          "description?",
+          "dir?",
+          "formatOptions?",
+          "groupGap?",
+          "intents?",
+          "label",
+          "locale?",
+          "max?",
+          "min?",
+          "onActiveChange?",
+          "series",
+          "tickCount?"
+        ],
+        "BarChartParts": ["bar?", "gridline?", "legend?", "plot?", "tooltip?"],
+        "BarChartSeries": ["key", "label"],
+        "BarChartValueKey": [],
+        "Row": ["day", "done", "note", "planned"],
+        "UseBarChartProps": []
+      },
+      "scope": "bar-chart"
+    },
     "breadcrumb": {
       "aliases": {},
       "api": "breadcrumb.json",
@@ -1195,6 +1295,68 @@
         "UseDialogProps": []
       },
       "scope": "dialog"
+    },
+    "distribution-bar": {
+      "aliases": {},
+      "api": "distribution-bar.json",
+      "channels": ["--sui-distribution-bar-size", "--sui-distribution-bar-start"],
+      "composed": true,
+      "flows": {},
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "distribution-bar:root"
+        },
+        {
+          "key": "track",
+          "part": "distribution-bar:track"
+        },
+        {
+          "key": "segment",
+          "part": "distribution-bar:segment"
+        },
+        {
+          "key": "description",
+          "part": "distribution-bar:description"
+        },
+        {
+          "key": "legend",
+          "part": "distribution-bar:legend"
+        },
+        {
+          "key": "legendItem",
+          "part": "distribution-bar:legend-item"
+        },
+        {
+          "key": "legendMarker",
+          "part": "distribution-bar:legend-marker"
+        },
+        {
+          "key": "legendLabel",
+          "part": "distribution-bar:legend-label"
+        },
+        {
+          "key": "legendValue",
+          "part": "distribution-bar:legend-value"
+        }
+      ],
+      "props": {
+        "DistributionBarComposedProps": ["parts?"],
+        "DistributionBarMachineProps": [
+          "description?",
+          "dir?",
+          "formatOptions?",
+          "label",
+          "locale?",
+          "segments",
+          "total?"
+        ],
+        "DistributionBarParts": ["legend?", "legendItem?", "segment?", "track?"],
+        "DistributionBarSegment": ["key", "label", "value"],
+        "UseDistributionBarProps": []
+      },
+      "scope": "distribution-bar"
     },
     "drawer": {
       "aliases": {
@@ -2772,6 +2934,52 @@
         "UseSliderProps": []
       },
       "scope": "slider"
+    },
+    "sparkline": {
+      "aliases": {
+        "SparklineVariant": "\"bars\" | \"line\""
+      },
+      "api": "sparkline.json",
+      "composed": true,
+      "flows": {},
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "sparkline:root"
+        },
+        {
+          "key": "bar",
+          "part": "sparkline:bar"
+        },
+        {
+          "key": "line",
+          "part": "sparkline:line"
+        },
+        {
+          "key": "description",
+          "part": "sparkline:description"
+        }
+      ],
+      "props": {
+        "SparklineComposedProps": ["parts?"],
+        "SparklineMachineProps": [
+          "description?",
+          "dir?",
+          "formatOptions?",
+          "gap?",
+          "label",
+          "locale?",
+          "max?",
+          "min?",
+          "values",
+          "variant?"
+        ],
+        "SparklineParts": ["bar?", "line?"],
+        "SparklineVariant": [],
+        "UseSparklineProps": []
+      },
+      "scope": "sparkline"
     },
     "splitter": {
       "aliases": {

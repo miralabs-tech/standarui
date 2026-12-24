@@ -21,6 +21,10 @@
       "layer": "core",
       "path": "components/badge/index.ts"
     },
+    "@standarui/core/bar-chart": {
+      "layer": "core",
+      "path": "components/bar-chart/index.ts"
+    },
     "@standarui/core/breadcrumb": {
       "layer": "core",
       "path": "components/breadcrumb/index.ts"
@@ -72,6 +76,10 @@
     "@standarui/core/dialog": {
       "layer": "core",
       "path": "components/dialog/index.ts"
+    },
+    "@standarui/core/distribution-bar": {
+      "layer": "core",
+      "path": "components/distribution-bar/index.ts"
     },
     "@standarui/core/drawer": {
       "layer": "core",
@@ -161,6 +169,10 @@
       "layer": "core",
       "path": "components/slider/index.ts"
     },
+    "@standarui/core/sparkline": {
+      "layer": "core",
+      "path": "components/sparkline/index.ts"
+    },
     "@standarui/core/splitter": {
       "layer": "core",
       "path": "components/splitter/index.ts"
@@ -213,6 +225,10 @@
       "layer": "react",
       "path": "components/badge/index.ts"
     },
+    "@standarui/react/bar-chart": {
+      "layer": "react",
+      "path": "components/bar-chart/index.ts"
+    },
     "@standarui/react/breadcrumb": {
       "layer": "react",
       "path": "components/breadcrumb/index.ts"
@@ -260,6 +276,10 @@
     "@standarui/react/dialog": {
       "layer": "react",
       "path": "components/dialog/index.ts"
+    },
+    "@standarui/react/distribution-bar": {
+      "layer": "react",
+      "path": "components/distribution-bar/index.ts"
     },
     "@standarui/react/drawer": {
       "layer": "react",
@@ -341,6 +361,10 @@
       "layer": "react",
       "path": "components/slider/index.ts"
     },
+    "@standarui/react/sparkline": {
+      "layer": "react",
+      "path": "components/sparkline/index.ts"
+    },
     "@standarui/react/splitter": {
       "layer": "react",
       "path": "components/splitter/index.ts"
@@ -415,6 +439,15 @@
         "react-base"
       ],
       "files": 5
+    },
+    {
+      "name": "bar-chart",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 10
     },
     {
       "name": "breadcrumb",
@@ -505,7 +538,7 @@
       "registryDependencies": [
         "nav"
       ],
-      "files": 62
+      "files": 63
     },
     {
       "name": "date-field",
@@ -534,6 +567,15 @@
         "core-base",
         "react-base",
         "alert-dialog"
+      ],
+      "files": 9
+    },
+    {
+      "name": "distribution-bar",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
       ],
       "files": 9
     },
@@ -736,6 +778,15 @@
         "react-base"
       ],
       "files": 10
+    },
+    {
+      "name": "sparkline",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 9
     },
     {
       "name": "splitter",

@@ -35,14 +35,17 @@ import {
 } from "./components/accordion";
 import { AvatarFallback, AvatarImage, AvatarRoot } from "./components/avatar";
 import { BadgeRoot } from "./components/badge";
+import { BarChart } from "./components/bar-chart";
 import { ButtonRoot } from "./components/button";
 import { CheckboxControl, CheckboxRoot } from "./components/checkbox";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "./components/collapsible";
+import { DistributionBar } from "./components/distribution-bar";
 import { LinkRoot } from "./components/link";
 import { MeterArc, MeterLabel, MeterRange, MeterRoot, MeterTrack } from "./components/meter";
 import { PaginationItem, PaginationRoot } from "./components/pagination";
 import { Sidebar, SidebarBlock, SidebarEntry, SidebarTrigger } from "./components/sidebar";
 import { Skeleton, SkeletonBlock } from "./components/skeleton";
+import { Sparkline } from "./components/sparkline";
 import { SwitchControl, SwitchRoot, SwitchThumb } from "./components/switch";
 import { Tabs, TabsContent, TabsList, TabsRoot, TabsTrigger } from "./components/tabs";
 import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "./components/toggle-group";
@@ -160,6 +163,18 @@ describe("hydration", () => {
           <AvatarImage alt="" />
           <AvatarFallback>AL</AvatarFallback>
         </AvatarRoot>
+        <Sparkline label="Week" values={[4, null, 5]} />
+        <Sparkline label="Trend" variant="line" values={[4, 7, 5]} />
+        <BarChart
+          label="Tasks"
+          data={[{ day: "Mon", done: 4 }]}
+          category="day"
+          series={[{ key: "done", label: "Done" }]}
+        />
+        <DistributionBar
+          label="Patients"
+          segments={[{ key: "stable", label: "Stable", value: 3 }]}
+        />
         <MeterRoot value={40} low={30} high={70}>
           <MeterLabel>Battery</MeterLabel>
           <MeterTrack>
