@@ -1,7 +1,7 @@
 import { act } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   expectNoAxeViolations,
   fire,
@@ -68,22 +68,27 @@ function list(props: Partial<ListboxComposedProps>): React.ReactElement {
 
 describe("listbox indicator", () => {
   it("is placed at once, glides on a change and snaps on a rapid one", async () => {
+    // The rule is a duration: read from a clock the test holds, not from a loaded machine.
+    let now = 1000;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+    onTestFinished(() => clock.mockRestore());
     const view = mount(list({ value: ["a"] }));
     const indicator = box(view.container, "listbox");
     expectOn(indicator, row(view.container, "a"));
     expect(indicator.hasAttribute("data-immediate")).toBe(true);
-    await pause(200);
 
+    now += 1000;
     view.render(list({ value: ["c"] }));
     await waitFor(() => expect(indicator.hasAttribute("data-immediate")).toBe(false));
     expect(indicator.getAnimations().length).toBeGreaterThan(0);
     expectOn(indicator, row(view.container, "c"));
 
+    now += 149;
     view.render(list({ value: ["b"] }));
     await waitFor(() => expect(indicator.hasAttribute("data-immediate")).toBe(true));
     expectOn(indicator, row(view.container, "b"));
 
-    await pause(200);
+    now += 150;
     view.render(list({ value: ["a"] }));
     await waitFor(() => expect(indicator.hasAttribute("data-immediate")).toBe(false));
     expectOn(indicator, row(view.container, "a"));
