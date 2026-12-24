@@ -35,6 +35,7 @@ export interface ReactPropTypes extends PropTypes {
   svg: JSX.IntrinsicElements["svg"];
   circle: JSX.IntrinsicElements["circle"];
   path: JSX.IntrinsicElements["path"];
+  line: JSX.IntrinsicElements["line"];
 }
 
 /** Custom properties keep their dashes; React applies them verbatim. */

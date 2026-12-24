@@ -1,6 +1,6 @@
 import { type Anatomy, type AnatomyPart, createAnatomy } from "../../machine/anatomy";
 
-export type MeterPart = "root" | "label" | "track" | "range" | "valueText";
+export type MeterPart = "root" | "label" | "track" | "range" | "valueText" | "arc" | "segment";
 
 export const anatomy: Anatomy<MeterPart> = createAnatomy("meter").parts(
   "root",
@@ -8,6 +8,8 @@ export const anatomy: Anatomy<MeterPart> = createAnatomy("meter").parts(
   "track",
   "range",
   "valueText",
+  "arc",
+  "segment",
 );
 
 export const parts: Record<MeterPart, AnatomyPart> = anatomy.build();

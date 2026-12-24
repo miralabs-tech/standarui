@@ -48,6 +48,7 @@ import { connect as searchField, machine as searchFieldMachine } from "./search-
 import { connect as select, machine as selectMachine } from "./select";
 import { connect as separator } from "./separator";
 import { connect as sidebar } from "./sidebar";
+import { connect as skeleton, machine as skeletonMachine } from "./skeleton";
 import { connect as slider, machine as sliderMachine } from "./slider";
 import { connect as splitter, machine as splitterMachine } from "./splitter";
 import { connect as switchControl, machine as switchMachine } from "./switch";
@@ -188,6 +189,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   },
   separator: asEntry(null, separator),
   sidebar: asEntry(null, sidebar),
+  skeleton: asEntry(skeletonMachine, skeleton),
   slider: asEntry(sliderMachine, slider),
   splitter: {
     machine: splitterMachine,

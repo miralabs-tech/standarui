@@ -51,6 +51,7 @@
     "./select": "./dist/components/select/index.js",
     "./separator": "./dist/components/separator/index.js",
     "./sidebar": "./dist/components/sidebar/index.js",
+    "./skeleton": "./dist/components/skeleton/index.js",
     "./slider": "./dist/components/slider/index.js",
     "./splitter": "./dist/components/splitter/index.js",
     "./switch": "./dist/components/switch/index.js",
