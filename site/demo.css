@@ -1300,41 +1300,47 @@
   color: var(--sui-color-fg);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-magnetic] {
-    translate: var(--sui-magnetic-x, 0px) var(--sui-magnetic-y, 0px);
-    transition: translate 200ms ease-out;
-  }
+[data-magnetic] {
+  translate: var(--sui-magnetic-x, 0px) var(--sui-magnetic-y, 0px);
+  transition: translate 200ms ease-out;
+}
 
-  [data-demo="tilt"] > div {
-    rotate: var(--sui-tilt, 0deg);
-  }
+[data-demo="tilt"] > div {
+  rotate: var(--sui-tilt, 0deg);
+}
 
-  [data-shake] {
-    animation: sui-demo-shake 320ms ease-in-out;
-  }
+[data-shake] {
+  animation: sui-demo-shake 320ms ease-in-out;
+}
 
-  [data-stagger="in"] > [style*="--sui-stagger-index"] {
-    animation: sui-demo-arrive 320ms ease-out both;
-    animation-delay: calc(var(--sui-stagger-index) * 50ms);
-  }
+[data-stagger="in"] > [style*="--sui-stagger-index"] {
+  animation: sui-demo-arrive 320ms ease-out both;
+  animation-delay: calc(var(--sui-stagger-index) * 50ms);
+}
 
-  [data-reveal="in"] {
-    animation: sui-demo-reveal 400ms ease-out;
-  }
+[data-reveal="in"] {
+  animation: sui-demo-reveal 400ms ease-out;
+}
 
-  [data-part~="text-shimmer:root"][data-state="active"] {
-    background:
-      linear-gradient(
-        100deg,
-        color-mix(in srgb, currentcolor 45%, transparent) 35%,
-        currentcolor 50%,
-        color-mix(in srgb, currentcolor 45%, transparent) 65%
-      )
-      0 0 / 200% 100%;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: sui-demo-shimmer 1.6s linear infinite;
+[data-part~="text-shimmer:root"][data-state="active"]:not(:where([data-motion="reduced"], [data-motion="none"]) *) {
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, currentcolor 45%, transparent) 35%,
+      currentcolor 50%,
+      color-mix(in srgb, currentcolor 45%, transparent) 65%
+    )
+    0 0 / 200% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: sui-demo-shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-part~="text-shimmer:root"][data-state="active"]:not(:where([data-motion="full"]) *) {
+    background: none;
+    -webkit-text-fill-color: currentcolor;
+    animation: none;
   }
 }
 

@@ -16,7 +16,7 @@ import { TextShimmer } from "@/standarui/react/components/text-shimmer";
 
 ## Feuille de style
 
-Gardez le mouvement sous `prefers-reduced-motion: no-preference` :
+Quand les animations sont réduites, par `data-motion` ou par la media query, le composant dit `still`. Le HTML du serveur ne peut pas le savoir : coupez donc aussi l'animation sous `prefers-reduced-motion: reduce` :
 
 ```css
 [data-part~="text-shimmer:root"][data-state="active"] {
@@ -38,6 +38,14 @@ Gardez le mouvement sous `prefers-reduced-motion: no-preference` :
   }
   to {
     background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-part~="text-shimmer:root"] {
+    background: none;
+    -webkit-text-fill-color: currentcolor;
+    animation: none;
   }
 }
 ```
