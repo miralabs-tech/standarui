@@ -12,16 +12,16 @@
 
 import * as button from "@standarui/core/button";
 import { isValidElement, type ReactNode } from "react";
-import type { PartProps } from "../../create-part";
+import { createPart, type PartProps } from "../../create-part";
 import { normalizeProps, type ReactPropTypes } from "../../normalize-props";
-import { createPartContext } from "../../part-context";
+import { createPartContext, type PartContext } from "../../part-context";
 import { splitProps } from "../../split-props";
 import { type MachineRuntimeProps, useMachine } from "../../use-machine";
 import { type RenderProp, useRender } from "../../use-render";
 
 export type ButtonApi = button.ButtonApi<ReactPropTypes>;
 
-const ButtonContext = createPartContext<ButtonApi>("Button");
+export const ButtonContext: PartContext<ButtonApi> = createPartContext<ButtonApi>("Button");
 
 export interface UseButtonProps extends button.ButtonMachineProps, MachineRuntimeProps {}
 
@@ -44,6 +44,11 @@ const MACHINE_PROPS = [
   "focusableWhenDisabled",
   "nativeButton",
   "onPress",
+  "action",
+  "doneText",
+  "doneDuration",
+  "loadingDelay",
+  "loadingMinDuration",
 ] as const;
 
 export interface ButtonRootProps extends UseButtonProps, PartProps<"button", UseButtonProps> {}
@@ -96,3 +101,25 @@ export function ButtonLoadingIndicator(props: ButtonLoadingIndicatorProps): Reac
     children,
   });
 }
+
+export type ButtonLabelProps = PartProps<"span">;
+
+export const ButtonLabel: (props: ButtonLabelProps) => ReactNode = createPart<ButtonApi, "span">(
+  ButtonContext,
+  {
+    name: "ButtonLabel",
+    element: "span",
+    props: (api) => api.getLabelProps(),
+  },
+);
+
+export type ButtonDoneLabelProps = PartProps<"span">;
+
+export const ButtonDoneLabel: (props: ButtonDoneLabelProps) => ReactNode = createPart<
+  ButtonApi,
+  "span"
+>(ButtonContext, {
+  name: "ButtonDoneLabel",
+  element: "span",
+  props: (api) => api.getDoneLabelProps(),
+});

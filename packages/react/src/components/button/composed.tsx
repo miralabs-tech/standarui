@@ -16,7 +16,8 @@
 
 import type { ReactNode } from "react";
 import type { PartProps } from "../../create-part";
-import { ButtonLoadingIndicator, ButtonRoot, type UseButtonProps } from "./button";
+import { ButtonDoneLabel, ButtonLabel, ButtonRoot, type UseButtonProps } from "./button";
+import { BusyIndicator, DoneMark } from "./composed-parts";
 
 export interface ButtonComposedProps
   extends UseButtonProps,
@@ -31,17 +32,32 @@ export interface ButtonComposedProps
 
 export function Button(props: ButtonComposedProps): ReactNode {
   const { children, icon, accessory, ...rest } = props;
-
-  return (
-    <ButtonRoot {...rest}>
+  const label = (
+    <>
       {icon}
       {children}
       {accessory}
+    </>
+  );
+
+  return (
+    <ButtonRoot {...rest}>
+      {rest.doneText === undefined ? (
+        label
+      ) : (
+        <>
+          <ButtonLabel>{label}</ButtonLabel>
+          <ButtonDoneLabel>
+            <DoneMark />
+            {rest.doneText}
+          </ButtonDoneLabel>
+        </>
+      )}
       {/* Last, and the order is not layout: the indicator is `position: absolute;
           inset: 0` over the whole root, so where it sits among the children moves
           nothing on screen. Last is where the `States` story puts it, and it keeps
           the label first in the DOM for anything reading the source order. */}
-      {rest.loading === true ? <ButtonLoadingIndicator /> : null}
+      <BusyIndicator />
     </ButtonRoot>
   );
 }

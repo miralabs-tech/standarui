@@ -8,6 +8,7 @@ export type {
   ButtonPressDetails,
   ButtonSchema,
   ButtonSize,
+  ButtonStatus,
   ButtonVariant,
   ResolvedButtonMachineProps,
 } from "./button.types";

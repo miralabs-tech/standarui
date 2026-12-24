@@ -1,6 +1,7 @@
 import type { PropTypes } from "../../machine/prop-types";
 import type { MachineSchema } from "../../machine/types";
 import type { Direction, InputModality } from "../../types";
+import type { Deferral } from "../../utils/deferral";
 
 /** Button styles (CDC §4.5, research/components.md T1). */
 export type ButtonVariant = "filled" | "tinted" | "gray" | "plain" | "glass";
@@ -10,6 +11,8 @@ export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 export interface ButtonPressDetails {
   readonly originalEvent: Event;
 }
+
+export type ButtonStatus = "idle" | "pending" | "done";
 
 export interface ButtonMachineProps {
   readonly dir?: Direction | undefined;
@@ -39,6 +42,16 @@ export interface ButtonMachineProps {
    */
   readonly nativeButton?: boolean | undefined;
   readonly onPress?: ((details: ButtonPressDetails) => void) | undefined;
+  /** Runs after `onPress`. A thenable keeps the button pending until it settles. */
+  readonly action?: ((details: ButtonPressDetails) => unknown) | undefined;
+  /** Announced politely when an `action` succeeds. */
+  readonly doneText?: string | undefined;
+  /** Milliseconds `done` lasts. Default 1500. */
+  readonly doneDuration?: number | undefined;
+  /** Milliseconds of work before the indicator shows. Default 200. */
+  readonly loadingDelay?: number | undefined;
+  /** Milliseconds the indicator stays once shown. Default 400, or 0 without a delay. */
+  readonly loadingMinDuration?: number | undefined;
 }
 
 /** What the machine sees once the defaults are applied. */
@@ -50,33 +63,53 @@ export interface ResolvedButtonMachineProps extends ButtonMachineProps {
   readonly loading: boolean;
   readonly focusableWhenDisabled: boolean;
   readonly nativeButton: boolean;
+  readonly doneDuration: number;
+  readonly loadingDelay: number;
+  readonly loadingMinDuration: number;
 }
 
 export interface ButtonSchema extends MachineSchema {
   state: "idle" | "focused";
   props: ResolvedButtonMachineProps;
-  context: { pressed: boolean; focusSource: InputModality | null };
+  context: {
+    pressed: boolean;
+    focusSource: InputModality | null;
+    status: ButtonStatus;
+    working: boolean;
+    indicator: boolean;
+  };
+  refs: { run: number; deferral: Deferral | undefined; cancelDone: VoidFunction | undefined };
   event:
     | { type: "ROOT.CLICK"; originalEvent: Event }
     | { type: "ROOT.PRESS"; originalEvent: Event }
     | { type: "ROOT.PRESS_START" }
     | { type: "ROOT.PRESS_END" }
     | { type: "ROOT.FOCUS" }
-    | { type: "ROOT.BLUR" };
+    | { type: "ROOT.BLUR" }
+    | { type: "LOADING.CHANGE" }
+    | { type: "INDICATOR.CHANGE" }
+    | { type: "ACTION.SETTLE"; ok: boolean }
+    | { type: "DONE.ELAPSED" };
   action:
     | "invokeOnPress"
     | "setPressed"
     | "clearPressed"
     | "captureFocusSource"
     | "clearFocusSource"
-    | "announceLoading";
+    | "announceLoading"
+    | "syncIndicator"
+    | "settleAction"
+    | "finishDone";
   guard: "isInteractive";
-  effect: "trackModality" | "trackPointerPress";
+  effect: "trackModality" | "trackPointerPress" | "trackWork";
 }
 
 export interface ButtonApi<T extends PropTypes = PropTypes> {
   readonly disabled: boolean;
+  /** True while `loading` is on or an `action` has not settled. */
   readonly loading: boolean;
+  /** Where the current `action` stands; `loading` alone leaves it `idle`. */
+  readonly status: ButtonStatus;
   /** True between press-start and press-end — what drives the press motion. */
   readonly pressed: boolean;
   /** The modality focus arrived under, or `null` while this is not focused. */
@@ -85,4 +118,6 @@ export interface ButtonApi<T extends PropTypes = PropTypes> {
   readonly focusVisible: boolean;
   getRootProps(): T["button"];
   getLoadingIndicatorProps(): T["element"];
+  getLabelProps(): T["element"];
+  getDoneLabelProps(): T["element"];
 }

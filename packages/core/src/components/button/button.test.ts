@@ -50,7 +50,7 @@ describe("button without a DOM", () => {
   });
 
   it("treats loading as a refusal, not only as a decoration", () => {
-    const api = build({ loading: true }).api();
+    const api = build({ loading: true, loadingDelay: 0 }).api();
 
     expect(api.getRootProps()["aria-busy"]).toBe("true");
     expect(api.getRootProps()["aria-disabled"]).toBe("true");
