@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 
 - `skeleton`: a placeholder handed over to its content, with a delay before it shows and a minimum time on screen.
@@ -63,7 +65,8 @@ First release. Only the CLI is published, as `@standarx/ui` (its command is `sta
 - Third-party registries by namespace, with headers that read `${VAR}` from the environment and are sent only to their own registry.
 - [docs/registry.md](./docs/registry.md): the registry format, how to declare or publish a third-party registry, the lockfile and the security notes.
 
-[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/miralabs-tech/standarui/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/miralabs-tech/standarui/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/miralabs-tech/standarui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/miralabs-tech/standarui/releases/tag/v0.1.0
