@@ -59,6 +59,7 @@ import { SearchField } from "./components/search-field";
 import { Sidebar, SidebarBlock, SidebarEntry, SidebarTrigger } from "./components/sidebar";
 import { Skeleton, SkeletonBlock } from "./components/skeleton";
 import { Sparkline } from "./components/sparkline";
+import { Steps } from "./components/steps";
 import { SwipeActions } from "./components/swipe-actions";
 import { SwitchControl, SwitchRoot, SwitchThumb } from "./components/switch";
 import { Tabs, TabsContent, TabsList, TabsRoot, TabsTrigger } from "./components/tabs";
@@ -206,6 +207,15 @@ describe("hydration", () => {
         </MeterRoot>
         <Skeleton loading label="Loading" placeholder={<SkeletonBlock lines={2} />} />
         <TextShimmer active>Thinking</TextShimmer>
+        <Steps
+          label="Delivery"
+          steps={[
+            { key: "commit", label: "Commit", state: "done" },
+            { key: "dry", label: "Dry run", state: "current", value: 0.4 },
+          ]}
+          positionText={({ label }) => label}
+          stateText={(state) => state}
+        />
         <NumberTicker value={1234.5} announce />
         <IconFill value={0.6} label="Storage used" outline="a" fill="b" />
         <SwipeActions

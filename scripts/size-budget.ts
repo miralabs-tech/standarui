@@ -227,6 +227,7 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   "number-ticker": 0.25 * KB, // measured 0.20
   "reorder-list": 0.5 * KB, // measured 0.36
   "swipe-actions": 0.5 * KB, // measured 0.25
+  steps: 0.5 * KB, // measured 0.35
   // Three placements with one conditional part each, no loop and no derivation.
   // `meter` is the cheapest because the wave withheld its value caption: making
   // `MeterValueText` useful would have meant changing a shipped part, so the
@@ -1119,6 +1120,13 @@ const budgets: readonly Budget[] = [
     note: "component only — the engine is external",
   },
   {
+    name: "steps",
+    entries: ["components/steps/index.js"],
+    limit: 1 * KB, // measured 0.88
+    external: ["../../*"],
+    note: "no machine — an anatomy and the prop getters",
+  },
+  {
     name: "swipe-actions",
     entries: ["components/swipe-actions/index.js"],
     limit: 2.75 * KB, // measured 2.59
@@ -1633,6 +1641,7 @@ const budgets: readonly Budget[] = [
     { name: "number-ticker", limit: 0.75 * KB }, // measured 0.61
     { name: "reorder-list", limit: 1 * KB }, // measured 0.83
     { name: "swipe-actions", limit: 1 * KB }, // measured 0.96
+    { name: "steps", limit: 0.75 * KB }, // measured 0.69
     { name: "sparkline", limit: 0.75 * KB },
     { name: "bar-chart", limit: 1.25 * KB },
     { name: "distribution-bar", limit: 1 * KB },

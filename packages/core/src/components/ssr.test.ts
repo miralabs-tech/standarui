@@ -60,6 +60,7 @@ import { connect as skeleton, machine as skeletonMachine } from "./skeleton";
 import { connect as slider, machine as sliderMachine } from "./slider";
 import { connect as sparkline, machine as sparklineMachine } from "./sparkline";
 import { connect as splitter, machine as splitterMachine } from "./splitter";
+import { connect as steps } from "./steps";
 import { connect as swipeActions, machine as swipeActionsMachine } from "./swipe-actions";
 import { connect as switchControl, machine as switchMachine } from "./switch";
 import { connect as tabs, machine as tabsMachine } from "./tabs";
@@ -211,6 +212,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   "reorder-list": asEntry(reorderListMachine, reorderList),
   "swipe-actions": asEntry(swipeActionsMachine, swipeActions),
   slider: asEntry(sliderMachine, slider),
+  steps: asEntry(null, steps),
   sparkline: asEntry(sparklineMachine, sparkline),
   "text-shimmer": asEntry(null, textShimmer),
   splitter: {

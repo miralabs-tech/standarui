@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `steps`: shows where a piece of work stands, as a list of steps with their state and a status announced when it changes.
+
 ### Fixed
 
 - `standarui init`, `add` and `update` no longer repeat in `dependencies` a package already declared in `peerDependencies`. When the peer range accepts a version lower than the copied code needs, the CLI says so and leaves the range unchanged.
