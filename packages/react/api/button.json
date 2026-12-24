@@ -5,56 +5,86 @@
       {
         "name": "dir?",
         "type": "Direction",
-        "source": "button.types.ts:15"
+        "source": "button.types.ts:18"
       },
       {
         "name": "type?",
         "type": "\"button\" | \"submit\" | \"reset\"",
-        "source": "button.types.ts:16"
+        "source": "button.types.ts:19"
       },
       {
         "name": "variant?",
         "type": "ButtonVariant",
-        "source": "button.types.ts:17"
+        "source": "button.types.ts:20"
       },
       {
         "name": "size?",
         "type": "ButtonSize",
-        "source": "button.types.ts:18"
+        "source": "button.types.ts:21"
       },
       {
         "name": "disabled?",
         "type": "boolean",
-        "source": "button.types.ts:19"
+        "source": "button.types.ts:22"
       },
       {
         "name": "loading?",
         "type": "boolean",
         "notes": "Busy: activation is refused, the label keeps its width and `aria-busy` says so.",
-        "source": "button.types.ts:23"
+        "source": "button.types.ts:26"
       },
       {
         "name": "loadingText?",
         "type": "string",
         "notes": "Announced politely when `loading` turns on. Without it nothing is announced — a spinner appearing is not news a screen reader has to interrupt for.",
-        "source": "button.types.ts:28"
+        "source": "button.types.ts:31"
       },
       {
         "name": "focusableWhenDisabled?",
         "type": "boolean",
         "notes": "Keeps the control focusable while disabled: `aria-disabled` instead of the native attribute. Off by default — a disabled button has no reason to stay in the tab order unless it is a toolbar item (APG).",
-        "source": "button.types.ts:34"
+        "source": "button.types.ts:37"
       },
       {
         "name": "nativeButton?",
         "type": "boolean",
         "notes": "False when the root is not a real `<button>` (a substituted `<div>`, a card). The adapter sets it from what it renders; it decides who activates the control — the browser's click, or the press primitive's synthesised keyboard.",
-        "source": "button.types.ts:40"
+        "source": "button.types.ts:43"
       },
       {
         "name": "onPress?",
         "type": "((details: ButtonPressDetails) => void)",
-        "source": "button.types.ts:41"
+        "source": "button.types.ts:44"
+      },
+      {
+        "name": "action?",
+        "type": "((details: ButtonPressDetails) => unknown)",
+        "notes": "Runs after `onPress`. A thenable keeps the button pending until it settles.",
+        "source": "button.types.ts:46"
+      },
+      {
+        "name": "doneText?",
+        "type": "string",
+        "notes": "Announced politely when an `action` succeeds.",
+        "source": "button.types.ts:48"
+      },
+      {
+        "name": "doneDuration?",
+        "type": "number",
+        "notes": "Milliseconds `done` lasts. Default 1500.",
+        "source": "button.types.ts:50"
+      },
+      {
+        "name": "loadingDelay?",
+        "type": "number",
+        "notes": "Milliseconds of work before the indicator shows. Default 200.",
+        "source": "button.types.ts:52"
+      },
+      {
+        "name": "loadingMinDuration?",
+        "type": "number",
+        "notes": "Milliseconds the indicator stays once shown. Default 400, or 0 without a delay.",
+        "source": "button.types.ts:54"
       }
     ]
   },
@@ -66,19 +96,19 @@
         "name": "children?",
         "type": "ReactNode",
         "notes": "The label. Text, and text is the only thing that names a button.",
-        "source": "composed.tsx:25"
+        "source": "composed.tsx:26"
       },
       {
         "name": "icon?",
         "type": "ReactNode",
         "notes": "The leading glyph — an inline SVG, never a text character.",
-        "source": "composed.tsx:27"
+        "source": "composed.tsx:28"
       },
       {
         "name": "accessory?",
         "type": "ReactNode",
         "notes": "The trailing one: a chevron, a shortcut, a count.",
-        "source": "composed.tsx:29"
+        "source": "composed.tsx:30"
       }
     ]
   },
@@ -98,7 +128,7 @@
       {
         "name": "originalEvent",
         "type": "Event",
-        "source": "button.types.ts:11"
+        "source": "button.types.ts:12"
       }
     ]
   },
@@ -121,6 +151,18 @@
         "type": "[data-part~=\"button:loading-indicator\"]",
         "notes": "ButtonLoadingIndicator",
         "source": "button.anatomy.ts:7"
+      },
+      {
+        "name": "label",
+        "type": "[data-part~=\"button:label\"]",
+        "notes": "ButtonLabel",
+        "source": "button.anatomy.ts:8"
+      },
+      {
+        "name": "doneLabel",
+        "type": "[data-part~=\"button:done-label\"]",
+        "notes": "ButtonDoneLabel",
+        "source": "button.anatomy.ts:9"
       }
     ]
   }

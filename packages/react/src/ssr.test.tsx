@@ -47,7 +47,7 @@ import {
   BreadcrumbList,
   BreadcrumbRoot,
 } from "./components/breadcrumb";
-import { ButtonRoot } from "./components/button";
+import { Button, ButtonRoot } from "./components/button";
 import {
   CalendarCaption,
   CalendarCell,
@@ -74,6 +74,7 @@ import {
   CardRoot,
   CardTitle,
 } from "./components/card";
+import { CheckMark } from "./components/check-mark";
 import {
   CheckboxControl,
   CheckboxHiddenInput,
@@ -172,6 +173,8 @@ import {
   FieldRequiredIndicator,
   FieldRoot,
 } from "./components/field";
+import { HoldButton } from "./components/hold-button";
+import { IconSwap } from "./components/icon-swap";
 import { InputControl, InputRoot, InputTextarea, InputVisibilityTrigger } from "./components/input";
 import { LinkExternalIcon, LinkExternalLabel, LinkRoot } from "./components/link";
 import {
@@ -426,6 +429,15 @@ describe("server rendering", () => {
         Save
       </ButtonRoot>,
     ],
+    [
+      "button",
+      <Button key="ba" action={() => undefined} doneText="Saved">
+        Save
+      </Button>,
+    ],
+    ["check-mark", <CheckMark key="cm" drawn label="Saved" />],
+    ["hold-button", <HoldButton key="hb">Delete</HoldButton>],
+    ["icon-swap", <IconSwap key="is" from="a" to="b" />],
     [
       "toggle",
       <ToggleRoot key="t" defaultPressed>

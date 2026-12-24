@@ -319,15 +319,28 @@
         {
           "key": "loadingIndicator",
           "part": "button:loading-indicator"
+        },
+        {
+          "key": "label",
+          "part": "button:label"
+        },
+        {
+          "key": "doneLabel",
+          "part": "button:done-label"
         }
       ],
       "props": {
         "ButtonComposedProps": ["accessory?", "children?", "icon?"],
         "ButtonMachineProps": [
+          "action?",
           "dir?",
           "disabled?",
+          "doneDuration?",
+          "doneText?",
           "focusableWhenDisabled?",
           "loading?",
+          "loadingDelay?",
+          "loadingMinDuration?",
           "loadingText?",
           "nativeButton?",
           "onPress?",
@@ -513,6 +526,29 @@
         "CardVariant": []
       },
       "scope": "card"
+    },
+    "check-mark": {
+      "aliases": {},
+      "api": "check-mark.json",
+      "composed": true,
+      "flows": {},
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "check-mark:root"
+        },
+        {
+          "key": "path",
+          "part": "check-mark:path"
+        }
+      ],
+      "props": {
+        "CheckMarkComposedProps": ["label?"],
+        "CheckMarkMachineProps": ["drawn?", "label?"],
+        "CheckMarkRootProps": []
+      },
+      "scope": "check-mark"
     },
     "checkbox": {
       "aliases": {
@@ -1511,6 +1547,73 @@
         "UseFieldProps": []
       },
       "scope": "field"
+    },
+    "hold-button": {
+      "aliases": {},
+      "api": "hold-button.json",
+      "channels": ["--sui-hold-button-duration", "--sui-hold-button-release"],
+      "composed": true,
+      "flows": {},
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "hold-button:root"
+        },
+        {
+          "key": "gauge",
+          "part": "hold-button:gauge"
+        },
+        {
+          "key": "label",
+          "part": "hold-button:label"
+        }
+      ],
+      "props": {
+        "HoldButtonComposedProps": ["children?"],
+        "HoldButtonMachineProps": [
+          "armedDuration?",
+          "confirmAgainText?",
+          "confirmedDuration?",
+          "dir?",
+          "disabled?",
+          "duration?",
+          "focusableWhenDisabled?",
+          "nativeButton?",
+          "onConfirm?",
+          "releaseDuration?"
+        ],
+        "HoldButtonRootProps": [],
+        "UseHoldButtonProps": []
+      },
+      "scope": "hold-button"
+    },
+    "icon-swap": {
+      "aliases": {},
+      "api": "icon-swap.json",
+      "composed": true,
+      "flows": {},
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "icon-swap:root"
+        },
+        {
+          "key": "from",
+          "part": "icon-swap:from"
+        },
+        {
+          "key": "to",
+          "part": "icon-swap:to"
+        }
+      ],
+      "props": {
+        "IconSwapComposedProps": ["from?", "to?"],
+        "IconSwapMachineProps": ["swapped?"],
+        "IconSwapRootProps": []
+      },
+      "scope": "icon-swap"
     },
     "input": {
       "aliases": {

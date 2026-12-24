@@ -1,0 +1,53 @@
+[
+  {
+    "name": "CheckMarkMachineProps",
+    "rows": [
+      {
+        "name": "drawn?",
+        "type": "boolean",
+        "notes": "Whether the check is drawn.",
+        "source": "check-mark.ts:15"
+      },
+      {
+        "name": "label?",
+        "type": "string",
+        "notes": "Names the mark as an image. Without it the mark is hidden from assistive technology.",
+        "source": "check-mark.ts:17"
+      }
+    ]
+  },
+  {
+    "name": "CheckMarkComposedProps",
+    "extends": "Omit<CheckMarkRootProps, \"children\">",
+    "rows": [
+      {
+        "name": "label?",
+        "type": "string",
+        "notes": "Names the mark as an image.",
+        "source": "composed.tsx:6"
+      }
+    ]
+  },
+  {
+    "name": "CheckMarkRootProps",
+    "extends": "checkMark.CheckMarkMachineProps, PartProps<\"svg\", checkMark.CheckMarkMachineProps>",
+    "rows": []
+  },
+  {
+    "name": "CheckMarkAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"check-mark:root\"]",
+        "notes": "CheckMarkRoot",
+        "source": "check-mark.ts:7"
+      },
+      {
+        "name": "path",
+        "type": "[data-part~=\"check-mark:path\"]",
+        "notes": "CheckMarkPath",
+        "source": "check-mark.ts:7"
+      }
+    ]
+  }
+]

@@ -22,6 +22,7 @@ import { connect as breadcrumb, machine as breadcrumbMachine } from "./breadcrum
 import { connect as button, machine as buttonMachine } from "./button";
 import { connect as calendar, machine as calendarMachine } from "./calendar";
 import { connect as card } from "./card";
+import { connect as checkMark } from "./check-mark";
 import { connect as checkbox, machine as checkboxMachine } from "./checkbox";
 import { connect as checkboxGroup, machine as checkboxGroupMachine } from "./checkbox-group";
 import { connect as clipboard, machine as clipboardMachine } from "./clipboard";
@@ -34,6 +35,8 @@ import { connect as distributionBar, machine as distributionBarMachine } from ".
 import { connect as drawer, machine as drawerMachine } from "./drawer";
 import { connect as emptyState } from "./empty-state";
 import { connect as field, machine as fieldMachine } from "./field";
+import { connect as holdButton, machine as holdButtonMachine } from "./hold-button";
+import { connect as iconSwap } from "./icon-swap";
 import { connect as input, machine as inputMachine } from "./input";
 import { connect as link, machine as linkMachine } from "./link";
 import { connect as list } from "./list";
@@ -108,6 +111,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   "bar-chart": asEntry(barChartMachine, barChart),
   breadcrumb: asEntry(breadcrumbMachine, breadcrumb),
   button: asEntry(buttonMachine, button),
+  "check-mark": asEntry(null, checkMark),
   // The page is derived from the anchor rather than stored, so a server that has
   // read no clock still renders a whole month — `data-today` is what waits for the
   // first client `ENVIRONMENT.SYNC`, not the grid.
@@ -149,6 +153,8 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   },
   "empty-state": asEntry(null, emptyState),
   field: asEntry(fieldMachine, field),
+  "hold-button": asEntry(holdButtonMachine, holdButton),
+  "icon-swap": asEntry(null, iconSwap),
   input: asEntry(inputMachine, input),
   link: asEntry(linkMachine, link),
   list: asEntry(null, list),

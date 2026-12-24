@@ -11,6 +11,14 @@ All notable changes to this project are documented in this file. The format foll
 - `toast`: swipe a toast away with a finger or a pen, towards the side its placement allows; `ToastDismissReason` gains `"swipe"`, the card gets `data-swiping`, `data-swipe-out` and `--sui-toast-swipe-offset`, and `touch-action: pan-y`.
 - `drawer`: a drag past the highest detent, or below the lowest one when the drawer is not dismissible, follows with a growing resistance; a hard stop under reduced motion.
 - `trackDragAxis`: `cancelOnSecondPointer`.
+- `button`: `action`, a pending state that lasts until the returned promise settles, then `done` with `doneText` and `doneDuration`; `status`, `data-status`, `data-done`, and the `label` and `done-label` parts.
+- `check-mark`: a check path that a stylesheet can draw.
+- `icon-swap`: two stacked icons, one shown at a time.
+- `hold-button`: a button that confirms after being held, with a second activation for those who cannot hold.
+
+### Changed
+
+- `button`: the loading indicator and `data-loading` appear after `loadingDelay` (200 ms) and stay at least `loadingMinDuration` (400 ms); `aria-busy` and the refusal stay immediate. `loadingDelay={0}` keeps the previous behaviour.
 
 ## [0.3.0] - 2026-12-24
 

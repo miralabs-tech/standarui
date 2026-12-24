@@ -103,7 +103,10 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   // either composed module.
   //
   // No collection: `<Button>` — four nodes, three slots, one conditional part.
-  button: 0.25 * KB, // measured 0.20
+  button: 0.5 * KB, // measured 0.39
+  "check-mark": 0.25 * KB, // measured 0.15
+  "hold-button": 0.25 * KB, // measured 0.19
+  "icon-swap": 0.25 * KB, // measured 0.19
   // A collection: `<Select>` — fifteen nodes, two loops over the consumer's
   // entries, the group translation and `renderOption`.
   select: 0.75 * KB, // measured 0.63
@@ -1056,6 +1059,34 @@ const budgets: readonly Budget[] = [
     note: "overlay AND collection — the menu's class; the form mirror is the extra",
   },
   {
+    name: "check-mark",
+    entries: ["components/check-mark/index.js"],
+    limit: 0.5 * KB, // measured 0.42
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
+    name: "icon-swap",
+    entries: ["components/icon-swap/index.js"],
+    limit: 0.5 * KB, // measured 0.29
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
+    name: "hold-button",
+    entries: ["components/hold-button/index.js"],
+    limit: 2 * KB, // measured 1.90
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
+    name: "deferral",
+    entries: ["utils/deferral.js"],
+    limit: 0.5 * KB,
+    external: ["../dom/*"],
+    note: "one consumer today (button) — budgeted so it cannot hide",
+  },
+  {
     name: "skeleton",
     entries: ["components/skeleton/index.js"],
     limit: 1.5 * KB, // measured 1.36
@@ -1470,6 +1501,9 @@ const budgets: readonly Budget[] = [
   // external; both are budgeted above.
   ...[
     "button",
+    { name: "check-mark", limit: 0.5 * KB }, // measured 0.42
+    { name: "hold-button", limit: 0.75 * KB }, // measured 0.61
+    { name: "icon-swap", limit: 0.5 * KB }, // measured 0.42
     "toggle",
     "toggle-group",
     "checkbox",

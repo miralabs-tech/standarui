@@ -332,7 +332,7 @@ describe("add with installed items behind the registry", () => {
     ]);
     expect(result.err).toBe("");
     expect(result.code).toBe(0);
-    expect(result.out).toContain("items: button");
+    expect(result.out).toContain("items: check-mark, button");
     expect(result.out.endsWith(notice)).toBe(true);
     expect(coreBase()).toEqual(before);
   });

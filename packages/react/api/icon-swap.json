@@ -1,0 +1,59 @@
+[
+  {
+    "name": "IconSwapMachineProps",
+    "rows": [
+      {
+        "name": "swapped?",
+        "type": "boolean",
+        "notes": "Shows the `to` icon instead of the `from` one.",
+        "source": "icon-swap.ts:19"
+      }
+    ]
+  },
+  {
+    "name": "IconSwapComposedProps",
+    "extends": "Omit<IconSwapRootProps, \"children\">",
+    "rows": [
+      {
+        "name": "from?",
+        "type": "ReactNode",
+        "notes": "The icon shown until `swapped`.",
+        "source": "composed.tsx:6"
+      },
+      {
+        "name": "to?",
+        "type": "ReactNode",
+        "notes": "The icon shown once `swapped`.",
+        "source": "composed.tsx:8"
+      }
+    ]
+  },
+  {
+    "name": "IconSwapRootProps",
+    "extends": "iconSwap.IconSwapMachineProps, PartProps<\"span\", iconSwap.IconSwapMachineProps>",
+    "rows": []
+  },
+  {
+    "name": "IconSwapAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"icon-swap:root\"]",
+        "notes": "IconSwapRoot",
+        "source": "icon-swap.ts:8"
+      },
+      {
+        "name": "from",
+        "type": "[data-part~=\"icon-swap:from\"]",
+        "notes": "IconSwapFrom",
+        "source": "icon-swap.ts:9"
+      },
+      {
+        "name": "to",
+        "type": "[data-part~=\"icon-swap:to\"]",
+        "notes": "IconSwapTo",
+        "source": "icon-swap.ts:10"
+      }
+    ]
+  }
+]

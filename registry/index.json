@@ -41,6 +41,10 @@
       "layer": "core",
       "path": "components/card/index.ts"
     },
+    "@standarui/core/check-mark": {
+      "layer": "core",
+      "path": "components/check-mark/index.ts"
+    },
     "@standarui/core/checkbox": {
       "layer": "core",
       "path": "components/checkbox/index.ts"
@@ -96,6 +100,14 @@
     "@standarui/core/gesture": {
       "layer": "core",
       "path": "gesture/settle.ts"
+    },
+    "@standarui/core/hold-button": {
+      "layer": "core",
+      "path": "components/hold-button/index.ts"
+    },
+    "@standarui/core/icon-swap": {
+      "layer": "core",
+      "path": "components/icon-swap/index.ts"
     },
     "@standarui/core/input": {
       "layer": "core",
@@ -245,6 +257,10 @@
       "layer": "react",
       "path": "components/card/index.ts"
     },
+    "@standarui/react/check-mark": {
+      "layer": "react",
+      "path": "components/check-mark/index.ts"
+    },
     "@standarui/react/checkbox": {
       "layer": "react",
       "path": "components/checkbox/index.ts"
@@ -292,6 +308,14 @@
     "@standarui/react/field": {
       "layer": "react",
       "path": "components/field/index.ts"
+    },
+    "@standarui/react/hold-button": {
+      "layer": "react",
+      "path": "components/hold-button/index.ts"
+    },
+    "@standarui/react/icon-swap": {
+      "layer": "react",
+      "path": "components/icon-swap/index.ts"
     },
     "@standarui/react/input": {
       "layer": "react",
@@ -463,9 +487,10 @@
       "type": "registry:component",
       "registryDependencies": [
         "core-base",
-        "react-base"
+        "react-base",
+        "check-mark"
       ],
-      "files": 9
+      "files": 10
     },
     {
       "name": "calendar",
@@ -478,6 +503,15 @@
     },
     {
       "name": "card",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 5
+    },
+    {
+      "name": "check-mark",
       "type": "registry:component",
       "registryDependencies": [
         "core-base",
@@ -538,7 +572,7 @@
       "registryDependencies": [
         "nav"
       ],
-      "files": 65
+      "files": 66
     },
     {
       "name": "date-field",
@@ -606,6 +640,24 @@
         "react-base"
       ],
       "files": 9
+    },
+    {
+      "name": "hold-button",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 9
+    },
+    {
+      "name": "icon-swap",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 5
     },
     {
       "name": "input",
