@@ -13,14 +13,26 @@ export interface ResolvedItem {
 }
 
 export interface ResolveOptions {
-  readonly installed: ReadonlySet<string>;
-  readonly overwrite: boolean;
   readonly defaultRegistry: string;
   readonly load: (ref: ItemRef) => Promise<RegistryItem>;
 }
 
 export function refKey(ref: ItemRef, defaultRegistry: string): string {
   return ref.registry === defaultRegistry ? ref.name : `${ref.registry}/${ref.name}`;
+}
+
+export function isOlder(version: string, than: string): boolean {
+  const split = (value: string): [number[], string] => {
+    const [, core = "", pre = ""] = /^([^-+]*)(?:-([^+]*))?/.exec(value) ?? [];
+    return [core.split(".").map(Number), pre];
+  };
+  const [core, pre] = split(version);
+  const [otherCore, otherPre] = split(than);
+  for (const [index, part] of otherCore.entries()) {
+    if (core[index] !== part) return (core[index] ?? 0) < part;
+  }
+  if (pre === "" || otherPre === "") return pre !== "" && otherPre === "";
+  return pre.localeCompare(otherPre, "en", { numeric: true }) < 0;
 }
 
 export async function resolveItems(
@@ -34,7 +46,6 @@ export async function resolveItems(
     const key = refKey(ref, options.defaultRegistry);
     if (visited.has(key)) return;
     visited.add(key);
-    if (!options.overwrite && options.installed.has(key)) return;
     const item = await options.load(ref);
     for (const dependency of item.registryDependencies) {
       await visit(parseRef(dependency, options.defaultRegistry));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RegistryItem } from "./registry-types";
-import { type ItemRef, resolveItems } from "./resolve";
+import { type ItemRef, isOlder, resolveItems } from "./resolve";
 
 const DEFAULT = "@standarui";
 
@@ -25,10 +25,8 @@ const items: Record<string, RegistryItem> = {
   "acme/bare": item("acme/bare", ["select", "@acme/card"]),
 };
 
-function options(installed: string[] = [], overwrite = false): Parameters<typeof resolveItems>[1] {
+function options(): Parameters<typeof resolveItems>[1] {
   return {
-    installed: new Set(installed),
-    overwrite,
     defaultRegistry: DEFAULT,
     load: async (ref: ItemRef) => {
       const found = items[ref.registry === DEFAULT ? ref.name : `acme/${ref.name}`];
@@ -56,21 +54,6 @@ describe("resolveItems", () => {
     expect(new Set(resolved).size).toBe(resolved.length);
   });
 
-  it("skips items already installed and their dependencies", async () => {
-    expect(names(await resolveItems(["select"], options(["core-base", "react-base"])))).toEqual([
-      "select",
-    ]);
-    expect(await resolveItems(["select"], options(["select"]))).toEqual([]);
-  });
-
-  it("reinstalls installed items with overwrite", async () => {
-    expect(names(await resolveItems(["select"], options(["select", "core-base"], true)))).toEqual([
-      "core-base",
-      "react-base",
-      "select",
-    ]);
-  });
-
   it("follows a namespaced item and its qualified dependencies", async () => {
     expect(names(await resolveItems(["@acme/card"], options()))).toEqual([
       "core-base",
@@ -89,5 +72,22 @@ describe("resolveItems", () => {
       ["@acme", "card"],
       ["@acme", "bare"],
     ]);
+  });
+});
+
+describe("isOlder", () => {
+  it.each([
+    ["0.2.9", "0.2.10"],
+    ["1.0.0-alpha.9", "1.0.0-alpha.15"],
+    ["1.0.0-alpha.15", "1.0.0"],
+    ["0.9.0", "1.0.0-alpha.1"],
+  ])("finds %s older than %s, and not the reverse", (older, newer) => {
+    expect(isOlder(older, newer)).toBe(true);
+    expect(isOlder(newer, older)).toBe(false);
+  });
+
+  it("does not find an equal version older", () => {
+    expect(isOlder("0.2.1", "0.2.1")).toBe(false);
+    expect(isOlder("1.0.0-alpha.9", "1.0.0-alpha.9")).toBe(false);
   });
 });

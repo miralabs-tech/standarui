@@ -25,7 +25,7 @@ import {
 import { backupDirName, classifyFile, type FileStatus } from "./plan";
 import { createRegistryClient, type RegistryApi } from "./registry";
 import type { RegistryLayer } from "./registry-types";
-import { resolveItems } from "./resolve";
+import { isOlder, type ResolvedItem, resolveItems } from "./resolve";
 import { loadTargets, lockedKeys, type TargetItem } from "./targets";
 
 export interface UpdateOptions {
@@ -50,6 +50,7 @@ interface PlannedChange {
 interface ItemPlan {
   readonly target: TargetItem;
   readonly isNew: boolean;
+  readonly isDependency: boolean;
   readonly from: string | undefined;
   readonly changes: readonly PlannedChange[];
 }
@@ -60,12 +61,6 @@ function readIfExists(file: string): string | undefined {
 
 function relative(cwd: string, file: string): string {
   return path.relative(cwd, file).split(path.sep).join("/");
-}
-
-function qualify(dependency: string, parent: string): string {
-  return dependency.startsWith("@") || parent === DEFAULT_REGISTRY
-    ? dependency
-    : `${parent}/${dependency}`;
 }
 
 function breakingChanges(
@@ -107,25 +102,33 @@ export async function runUpdate(
   const client = createRegistryClient(context, config, options.version, options.registry);
   const targets = await loadTargets(cwd, config, client, lockedKeys(lock, options.items));
 
-  const created = await resolveItems(
-    targets.flatMap(({ ref, item }) =>
-      item.registryDependencies.map((name) => qualify(name, ref.registry)),
-    ),
+  const closure = await resolveItems(
+    targets.map(({ key }) => key),
     {
-      installed: new Set(Object.keys(lock.items)),
-      overwrite: false,
       defaultRegistry: DEFAULT_REGISTRY,
       load: (ref) => client.loadItem(ref.registry, ref.name),
     },
   );
+  const named = new Set(targets.map(({ key }) => key));
+  const stale = closure.filter(({ key, item }) => {
+    const installed = lock.items[key];
+    return installed !== undefined && !named.has(key) && isOlder(installed.version, item.version);
+  });
+  const created = closure.filter(({ key }) => lock.items[key] === undefined);
   const planFiles = createFilePlanner(cwd, config, client);
+  const plan = async ({ key, ref, item }: ResolvedItem): Promise<TargetItem> => ({
+    key,
+    ref,
+    item,
+    files: await planFiles(key, item),
+  });
+  const dependencyTargets: TargetItem[] = [];
+  for (const entry of stale) dependencyTargets.push(await plan(entry));
   const added: TargetItem[] = [];
-  for (const { key, ref, item } of created) {
-    added.push({ key, ref, item, files: await planFiles(key, item) });
-  }
+  for (const entry of created) added.push(await plan(entry));
 
   const plans: ItemPlan[] = [];
-  for (const target of [...targets, ...added]) {
+  for (const target of [...targets, ...dependencyTargets, ...added]) {
     const locked = lock.items[target.key]?.files ?? {};
     const byKey = new Map<string, PlannedFile>(target.files.map((file) => [file.lockKey, file]));
     const changes: PlannedChange[] = [];
@@ -150,6 +153,7 @@ export async function runUpdate(
     plans.push({
       target,
       isNew: lock.items[target.key] === undefined,
+      isDependency: dependencyTargets.includes(target),
       from: lock.items[target.key]?.version,
       changes,
     });
@@ -177,8 +181,9 @@ export async function runUpdate(
   const counts = new Map<FileStatus, number>();
   for (const plan of plans) {
     const { key, item } = plan.target;
+    const mark = plan.isDependency ? " (dependency)" : "";
     context.out(
-      `## ${plan.isNew ? `${key} (new, ${item.version})` : `${key} ${plan.from} -> ${item.version}`}`,
+      `## ${plan.isNew ? `${key} (new, ${item.version})` : `${key} ${plan.from} -> ${item.version}${mark}`}`,
     );
     for (const change of plan.changes) {
       counts.set(change.status, (counts.get(change.status) ?? 0) + 1);

@@ -14,7 +14,7 @@ import {
 } from "./files";
 import { LOCK_FILE, lockedFiles, readLockfile, serializeLockfile } from "./lockfile";
 import { createRegistryClient } from "./registry";
-import { resolveItems } from "./resolve";
+import { isOlder, resolveItems } from "./resolve";
 
 export interface InstallOptions {
   readonly overwrite: boolean;
@@ -33,14 +33,30 @@ export async function installItems(
   const lock = readLockfile(cwd);
   const client = createRegistryClient(context, config, options.version, options.registry);
 
-  const resolved = await resolveItems(names, {
-    installed: new Set(Object.keys(lock.items)),
-    overwrite: options.overwrite,
+  const closure = await resolveItems(names, {
     defaultRegistry: DEFAULT_REGISTRY,
     load: (ref) => client.loadItem(ref.registry, ref.name),
   });
+  const resolved = options.overwrite
+    ? closure
+    : closure.filter(({ key }) => lock.items[key] === undefined);
+  const stale = options.overwrite
+    ? []
+    : closure.flatMap(({ key, item }) => {
+        const from = lock.items[key]?.version;
+        return from !== undefined && isOlder(from, item.version)
+          ? [{ key, from, to: item.version }]
+          : [];
+      });
+  const reportStale = (): void => {
+    if (stale.length === 0) return;
+    const behind = stale.map(({ key, from, to }) => `${key} ${from} -> ${to}`).join(", ");
+    context.out(`Installed items behind the registry: ${behind}`);
+    context.out(`  Update them with: standarui update ${stale.map(({ key }) => key).join(" ")}`);
+  };
   if (resolved.length === 0) {
     context.out("Nothing to add: every requested item is already installed.");
+    reportStale();
     return;
   }
 
@@ -103,4 +119,5 @@ export async function installItems(
     context.out("Styles files copied (import them in your app):");
     for (const file of styles) context.out(`  ${file}`);
   }
+  reportStale();
 }

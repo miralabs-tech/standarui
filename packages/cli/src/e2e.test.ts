@@ -143,6 +143,16 @@ describe("init then add against the committed registry", () => {
     expect(logs.join("\n")).toContain("Nothing to add");
   });
 
+  it("replaces an installed dependency with --overwrite", async () => {
+    const file = "src/standarui/core/a11y/visually-hidden.ts";
+    const original = read(file);
+    writeFileSync(path.join(app, file), "export const mine = 1;\n");
+    expect(
+      await run(["add", "select", "--overwrite", "--no-install", "--registry", registry]),
+    ).toBe(0);
+    expect(read(file)).toBe(original);
+  });
+
   it("refuses to overwrite a file it did not write, with exit 1", async () => {
     const target = path.join(app, "src/standarui/core/components/button/button.machine.ts");
     mkdirSync(path.dirname(target), { recursive: true });

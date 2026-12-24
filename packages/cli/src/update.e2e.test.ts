@@ -22,6 +22,9 @@ const ANATOMY = "core/components/select/select.anatomy.ts";
 const ORIGINAL = "No `root`, the same divergence as";
 const UPSTREAM = "Without a `root`, the same divergence as";
 const LOCAL = "Lacking a `root`, the same divergence as";
+const VISUALLY_HIDDEN = "core/a11y/visually-hidden.ts";
+const CORE_ORIGINAL = "The clip-rect recipe";
+const CORE_UPSTREAM = "The clipped-rect recipe";
 const BASE = (
   JSON.parse(readFileSync(path.join(registry, "items", "select.json"), "utf8")) as {
     version: string;
@@ -31,7 +34,12 @@ const NEXT = BASE.replace(/\d+$/, (patch) => String(Number(patch) + 1));
 
 let workdir = "";
 let registryV2 = "";
-const apps: Record<"clean" | "conflict", string> = { clean: "", conflict: "" };
+const apps: Record<"clean" | "conflict" | "stale" | "newer", string> = {
+  clean: "",
+  conflict: "",
+  stale: "",
+  newer: "",
+};
 
 interface Run {
   readonly code: number;
@@ -73,19 +81,24 @@ function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-function buildRegistryV2(target: string): void {
-  cpSync(registry, target, { recursive: true });
-  const itemFile = path.join(target, "items", "select.json");
+function bumpItem(target: string, name: string, key: string, from: string, to: string): void {
+  const itemFile = path.join(target, "items", `${name}.json`);
   const item = JSON.parse(readFileSync(itemFile, "utf8")) as {
     version: string;
     files: { layer: string; path: string; sha256: string; content: string }[];
   };
   item.version = NEXT;
-  const file = item.files.find((entry) => `${entry.layer}/${entry.path}` === ANATOMY);
-  if (file === undefined) throw new Error("select.anatomy.ts is not in the select item");
-  file.content = file.content.replace(ORIGINAL, UPSTREAM);
+  const file = item.files.find((entry) => `${entry.layer}/${entry.path}` === key);
+  if (file === undefined) throw new Error(`${key} is not in the ${name} item`);
+  file.content = file.content.replace(from, to);
   file.sha256 = sha256(file.content);
   writeFileSync(itemFile, json(item));
+}
+
+function buildRegistryV2(target: string): void {
+  cpSync(registry, target, { recursive: true });
+  bumpItem(target, "select", ANATOMY, ORIGINAL, UPSTREAM);
+  bumpItem(target, "core-base", VISUALLY_HIDDEN, CORE_ORIGINAL, CORE_UPSTREAM);
 
   const manifestFile = path.join(target, "manifest.json");
   const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as {
@@ -120,7 +133,7 @@ function buildRegistryV2(target: string): void {
   );
 }
 
-async function createApp(name: string): Promise<string> {
+async function createApp(name: string, source = registry): Promise<string> {
   const app = path.join(workdir, name);
   mkdirSync(path.join(app, "src"), { recursive: true });
   writeFileSync(
@@ -147,8 +160,8 @@ async function createApp(name: string): Promise<string> {
   );
   writeFileSync(path.join(app, "src", "app.tsx"), "export const App = () => <main />;\n");
   symlinkSync(path.join(repo, "node_modules"), path.join(app, "node_modules"), "junction");
-  const init = await run(app, ["init", "--yes", "--no-install", "--registry", registry]);
-  const add = await run(app, ["add", "select", "--no-install", "--registry", registry]);
+  const init = await run(app, ["init", "--yes", "--no-install", "--registry", source]);
+  const add = await run(app, ["add", "select", "--no-install", "--registry", source]);
   expect([init.code, add.code]).toEqual([0, 0]);
   return app;
 }
@@ -161,6 +174,8 @@ beforeAll(async () => {
   buildRegistryV2(registryV2);
   apps.clean = await createApp("clean");
   apps.conflict = await createApp("conflict");
+  apps.stale = await createApp("stale");
+  apps.newer = await createApp("newer", registryV2);
   writeFileSync(
     anatomyOf(apps.clean),
     `${readFileSync(anatomyOf(apps.clean), "utf8")}export const localTweak = 1;\n`,
@@ -207,6 +222,8 @@ describe("update without --write", () => {
     expect(result.code).toBe(0);
     expect(snapshot(apps.clean)).toEqual(before);
     expect(result.out).toContain(`select ${BASE} -> ${NEXT}`);
+    expect(result.out).toContain(`## core-base ${BASE} -> ${NEXT} (dependency)`);
+    expect(result.out).not.toContain("## react-base");
     expect(result.out).toMatch(
       /merge\s+src\/standarui\/core\/components\/select\/select\.anatomy\.ts/,
     );
@@ -265,6 +282,10 @@ describe("update --write", () => {
     ) as Lockfile;
     expect(lock.items.select?.version).toBe(NEXT);
     expect(lock.items.select?.files[ANATOMY]).toBe(sha256(base));
+    expect(lock.items["core-base"]?.version).toBe(NEXT);
+    expect(readFileSync(path.join(apps.clean, "src/standarui", VISUALLY_HIDDEN), "utf8")).toContain(
+      CORE_UPSTREAM,
+    );
   });
 
   it("leaves markers on a conflict, backs up the local version and exits 1", async () => {
@@ -287,5 +308,65 @@ describe("update --write", () => {
     const backups = readdirSync(path.join(apps.conflict, ".standarui/backup"));
     const backup = path.join(apps.conflict, ".standarui/backup", backups[0] as string);
     expect(readFileSync(path.join(backup, ANATOMY), "utf8")).toBe(localBefore);
+  });
+});
+
+describe("add with installed items behind the registry", () => {
+  const notice = [
+    `Installed items behind the registry: core-base ${BASE} -> ${NEXT}`,
+    "  Update them with: standarui update core-base",
+  ].join("\n");
+  const coreBase = (): Record<string, string> => ({
+    ...snapshot(path.join(apps.stale, "src/standarui/core/a11y")),
+    ...snapshot(path.join(apps.stale, ".standarui/base/core/a11y")),
+  });
+
+  it("adds the new item, leaves the installed ones and says how to update them", async () => {
+    const before = coreBase();
+    const result = await run(apps.stale, [
+      "add",
+      "button",
+      "--no-install",
+      "--registry",
+      registryV2,
+    ]);
+    expect(result.err).toBe("");
+    expect(result.code).toBe(0);
+    expect(result.out).toContain("items: button");
+    expect(result.out.endsWith(notice)).toBe(true);
+    expect(coreBase()).toEqual(before);
+  });
+
+  it("says it too when there is nothing to add", async () => {
+    const result = await run(apps.stale, [
+      "add",
+      "select",
+      "--no-install",
+      "--registry",
+      registryV2,
+    ]);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain("Nothing to add");
+    expect(result.out).toContain(
+      [
+        `Installed items behind the registry: core-base ${BASE} -> ${NEXT}, select ${BASE} -> ${NEXT}`,
+        "  Update them with: standarui update core-base select",
+      ].join("\n"),
+    );
+  });
+});
+
+describe("installed items ahead of the registry", () => {
+  it("are neither brought back by update nor called behind by add", async () => {
+    const update = await run(apps.newer, ["update", "select", "--registry", registry]);
+    expect(update.err).toBe("");
+    expect(update.code).toBe(0);
+    expect(update.out).toContain(`## select ${NEXT} -> ${BASE}`);
+    expect(update.out).not.toContain("## core-base");
+
+    const add = await run(apps.newer, ["add", "button", "--no-install", "--registry", registry]);
+    expect(add.err).toBe("");
+    expect(add.code).toBe(0);
+    expect(add.out).not.toContain("behind the registry");
   });
 });

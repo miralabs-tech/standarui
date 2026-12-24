@@ -18,7 +18,7 @@ Every command exits 0 on success and 1 on an error. `update` also exits 1 when f
 
 ## add
 
-`standarui add <item...>` copies the items and the items they depend on (`dialog` brings `alert-dialog`). At least one name is required.
+`standarui add <item...>` copies the items and the items they depend on (`dialog` brings `alert-dialog`). At least one name is required. An item already installed is left as it is; when the registry has a newer version of it, `add` names it and prints the `update` command.
 
 - `--overwrite`: replace files and items already present.
 - `--registry <source>`: base URL or local registry folder replacing `@standarui`.
@@ -34,7 +34,7 @@ A bare name (`select`) is an item of `@standarui`. `@acme/fancy-button` is the i
 
 ## update
 
-`standarui update [item...]` plans a three-way merge of your files, the base you copied and the registry, with `git merge-file`. It needs git. Without `--write` nothing is written.
+`standarui update [item...]` plans a three-way merge of your files, the base you copied and the registry, with `git merge-file`. It needs git. Without `--write` nothing is written. Naming an item also brings the installed items it depends on that are older than the registry's, marked `(dependency)` in the plan.
 
 - `--write`: back up first, merge, write conflict markers where the merge is not clean, move the base forward.
 - `--no-typecheck`: do not run the app's typecheck after writing.
