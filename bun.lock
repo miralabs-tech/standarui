@@ -27,21 +27,21 @@
     },
     "packages/cli": {
       "name": "@standarx/ui",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "bin": {
         "standarui": "./dist/cli.js",
       },
     },
     "packages/core": {
       "name": "@standarui/core",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "peerDependencies": {
         "@standarx/nav": "^0.4.1",
       },
     },
     "packages/react": {
       "name": "@standarui/react",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@standarui/core": "workspace:^",
       },
