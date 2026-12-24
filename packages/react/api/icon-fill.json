@@ -1,0 +1,123 @@
+[
+  {
+    "name": "IconFillMachineProps",
+    "rows": [
+      {
+        "name": "value",
+        "type": "number",
+        "source": "icon-fill.ts:23"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "The accessible name of the meter.",
+        "source": "icon-fill.ts:25"
+      },
+      {
+        "name": "min?",
+        "type": "number",
+        "notes": "Default 0.",
+        "source": "icon-fill.ts:27"
+      },
+      {
+        "name": "max?",
+        "type": "number",
+        "notes": "Default 1.",
+        "source": "icon-fill.ts:29"
+      },
+      {
+        "name": "locale?",
+        "type": "string",
+        "notes": "Default `\"en-US\"`.",
+        "source": "icon-fill.ts:31"
+      },
+      {
+        "name": "formatOptions?",
+        "type": "Intl.NumberFormatOptions",
+        "notes": "Passed to `Intl.NumberFormat` for the value text. Percent by default.",
+        "source": "icon-fill.ts:33"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "icon-fill.ts:34"
+      }
+    ]
+  },
+  {
+    "name": "IconFillComposedProps",
+    "extends": "UseIconFillProps, Omit<PartProps<\"span\", UseIconFillProps>, \"children\" | \"fill\">",
+    "rows": [
+      {
+        "name": "outline",
+        "type": "ReactNode",
+        "source": "composed.tsx:13"
+      },
+      {
+        "name": "fill",
+        "type": "ReactNode",
+        "source": "composed.tsx:14"
+      },
+      {
+        "name": "parts?",
+        "type": "IconFillParts",
+        "source": "composed.tsx:15"
+      }
+    ]
+  },
+  {
+    "name": "UseIconFillProps",
+    "extends": "iconFill.IconFillMachineProps",
+    "rows": []
+  },
+  {
+    "name": "IconFillParts",
+    "rows": [
+      {
+        "name": "outline?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:6"
+      },
+      {
+        "name": "fill?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:7"
+      }
+    ]
+  },
+  {
+    "name": "IconFillAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"icon-fill:root\"]",
+        "notes": "IconFillRoot",
+        "source": "icon-fill.ts:9"
+      },
+      {
+        "name": "outline",
+        "type": "[data-part~=\"icon-fill:outline\"]",
+        "notes": "IconFillOutline",
+        "source": "icon-fill.ts:10"
+      },
+      {
+        "name": "fill",
+        "type": "[data-part~=\"icon-fill:fill\"]",
+        "notes": "IconFillFill",
+        "source": "icon-fill.ts:11"
+      }
+    ]
+  },
+  {
+    "name": "IconFillCssVars",
+    "rows": [
+      {
+        "name": "--sui-icon-fill",
+        "type": "\"<percentage>\"",
+        "notes": "How much of the filled drawing is uncovered.",
+        "source": "icon-fill.ts:19",
+        "group": "written"
+      }
+    ]
+  }
+]
