@@ -295,8 +295,12 @@ describe("toast swipe — who can be swiped", () => {
 });
 
 describe("toast swipe — the clock", () => {
+  // The real mouse stays where an earlier file of the same page left it: resting on the
+  // region, it would hold the clock on its own.
+  const props = { pauseOnInteraction: false };
+
   it("is held during the gesture and runs again after", async () => {
-    const scene = render({ toaster: { duration: 80 } });
+    const scene = render({ toaster: { duration: 80 }, props });
     const card = scene.card(scene.create());
     hold(card, 30);
     await wait(150);
@@ -306,7 +310,7 @@ describe("toast swipe — the clock", () => {
   });
 
   it("is released when the swiped toast is removed mid-gesture, the last one included", async () => {
-    const scene = render({ toaster: { duration: 80 } });
+    const scene = render({ toaster: { duration: 80 }, props });
     const id = scene.create();
     const card = scene.card(id);
     hold(card, 30);
