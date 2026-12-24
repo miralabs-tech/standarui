@@ -204,6 +204,14 @@ export function createRegistryClient(
     return checkIndex(parse(await read(target, definition), registry), registry);
   };
 
+  const loaded = new Map<string, Promise<RegistryItem>>();
+  const fetchItem = async (registry: string, name: string): Promise<RegistryItem> => {
+    const definition = definitionOf(registry);
+    const target = itemPlace(definition, name, context.cwd);
+    const where = `${registry}/${name}`;
+    return checkItem(parse(await read(target, definition), where), where);
+  };
+
   return {
     loadIndex,
     async loadApi(registry) {
@@ -218,11 +226,11 @@ export function createRegistryClient(
         renames: await read(sibling(target, index.renames), definition),
       };
     },
-    async loadItem(registry, name) {
-      const definition = definitionOf(registry);
-      const target = itemPlace(definition, name, context.cwd);
-      const where = `${registry}/${name}`;
-      return checkItem(parse(await read(target, definition), where), where);
+    loadItem(registry, name) {
+      const key = `${registry}/${name}`;
+      const pending = loaded.get(key) ?? fetchItem(registry, name);
+      loaded.set(key, pending);
+      return pending;
     },
   };
 }

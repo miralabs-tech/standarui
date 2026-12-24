@@ -257,6 +257,18 @@ describe("a third-party registry behind a header", () => {
     for (const file of files) expect(readFileSync(file, "utf8"), file).not.toContain(TOKEN);
   });
 
+  it("looks a bare dependency up in @standarui on update", async () => {
+    reset();
+    const code = await run(["update", "@acme/fancy-button", "--registry", registry], {
+      ACME_TOKEN: TOKEN,
+    });
+    expect(errors).toEqual([]);
+    expect(code).toBe(0);
+    expect(requestedUrls.every((url) => url === "/r/fancy-button.json")).toBe(true);
+    expect(output()).toContain("## @acme/fancy-button 1.0.0 -> 1.0.0");
+    expect(output()).not.toContain("@acme/button");
+  });
+
   it("typechecks the copied sources", () => {
     const result = spawnSync(process.execPath, [tsc, "--noEmit", "-p", app], {
       encoding: "utf8",
