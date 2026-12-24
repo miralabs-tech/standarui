@@ -1075,7 +1075,7 @@ const budgets: readonly Budget[] = [
   {
     name: "hold-button",
     entries: ["components/hold-button/index.js"],
-    limit: 2 * KB, // measured 1.90
+    limit: 2 * KB, // measured 1.98
     external: ["../../*"],
     note: "component only — the engine is external",
   },
