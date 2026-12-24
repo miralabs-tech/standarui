@@ -85,6 +85,19 @@ describe("the registry items", () => {
     expect(reactBase?.files.map((file) => file.path)).not.toContain("checkbox-group-context.tsx");
   });
 
+  it("gives each effect its own item, out of the bases", () => {
+    const effects = items.filter((entry) => entry.type === "registry:effect");
+    expect(effects.map((entry) => entry.name)).toContain("magnetic");
+    for (const entry of effects) {
+      expect(entry.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+        `core:effects/${entry.name}.ts`,
+      ]);
+      expect(entry.registryDependencies).toEqual(["core-base"]);
+    }
+    expect(new Set(items.map((entry) => entry.name)).size).toBe(items.length);
+    expect(collectRegistry(root).importsOfEffects).toEqual([]);
+  });
+
   it("leaves checkbox-group depending on checkbox through the component graph", () => {
     const group = items.find((entry) => entry.name === "checkbox-group");
     expect(group?.registryDependencies).toContain("checkbox");

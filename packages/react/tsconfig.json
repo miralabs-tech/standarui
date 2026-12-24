@@ -20,6 +20,7 @@
       "@standarui/core/color-picker/eyedropper": [
         "../../packages/core/src/components/color-picker/eyedropper.ts"
       ],
+      "@standarui/core/effects/*": ["../../packages/core/src/effects/*.ts"],
       "@standarui/core/*": ["../../packages/core/src/components/*/index.ts"]
     }
   },

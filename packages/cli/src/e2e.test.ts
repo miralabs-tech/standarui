@@ -167,6 +167,41 @@ describe("init then add against the committed registry", () => {
   });
 });
 
+describe("an effect", () => {
+  const file = "src/standarui/core/effects/magnetic.ts";
+
+  it("adds one file, rewrites nothing to the workspace and typechecks", async () => {
+    expect(await run(["add", "magnetic", "--no-install", "--registry", registry])).toBe(0);
+    expect(read(file)).toContain("createMagnetic");
+    expect(read(file)).not.toContain("@standarui/");
+    writeFileSync(
+      path.join(app, "src", "effect.ts"),
+      'import { magnetic } from "@/standarui/core/effects/magnetic";\nexport const ref = magnetic;\n',
+    );
+    const result = spawnSync(process.execPath, [tsc, "--noEmit", "-p", app], {
+      encoding: "utf8",
+    });
+    expect(`${result.stdout}${result.stderr}`).toBe("");
+  });
+
+  it("is shown by diff and kept by update", async () => {
+    writeFileSync(path.join(app, file), `${read(file)}export const mine = 1;\n`);
+    logs.length = 0;
+    expect(await run(["diff", "magnetic", "--registry", registry])).toBe(0);
+    expect(logs.join("\n")).toContain("## magnetic");
+    expect(await run(["update", "magnetic", "--no-install", "--registry", registry])).toBe(0);
+    expect(read(file)).toContain("export const mine = 1;");
+  });
+
+  it("is not copied with core-base", () => {
+    const lock = JSON.parse(read("standarui.lock.json")) as Lockfile;
+    const base = Object.keys(lock.items["core-base"]?.files ?? {});
+    expect(base.length).toBeGreaterThan(0);
+    expect(base.filter((key) => key.includes("/effects/"))).toEqual([]);
+    expect(walk(path.join(app, "src/standarui/core/effects"))).toHaveLength(1);
+  });
+});
+
 describe("usage", () => {
   it("exits 1 on an unknown command and 0 on --version", async () => {
     expect(await run(["nope"])).toBe(1);

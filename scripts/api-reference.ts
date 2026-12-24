@@ -826,6 +826,17 @@ export function sharedReactCssVars(): ApiTable[] {
   return tables;
 }
 
+/** One entry per `effects/<name>.ts`: its exported interfaces, in source order. */
+export function collectEffects(): { effect: string; tables: ApiTable[] }[] {
+  return filesIn(path.join(root, "packages/core/src/effects")).map((file) => {
+    const source = readFileSync(file, "utf8");
+    const interfaces = declarations(source, file, "TSInterfaceDeclaration").found.map(
+      (entry) => readInterface(source, file, entry.name) as ApiInterface,
+    );
+    return { effect: path.basename(file, ".ts"), tables: toTables(interfaces) };
+  });
+}
+
 export function collect(): ComponentApi[] {
   // The union of both packages, not the core's list: `alert-dialog` is a React
   // composed layer over the dialog machine and has no core folder at all, so
