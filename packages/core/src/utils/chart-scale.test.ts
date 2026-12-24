@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { joinList, niceTicks, positionPercent } from "./chart-scale";
+import { createListJoin, niceTicks, positionPercent } from "./chart-scale";
 
 describe("niceTicks", () => {
   it.each([
@@ -30,8 +30,8 @@ describe("positionPercent", () => {
   });
 });
 
-describe("joinList", () => {
+describe("createListJoin", () => {
   it("adds no conjunction in English", () => {
-    expect(joinList("en-US", ["a", "b", "c"])).toBe("a, b, c");
+    expect(createListJoin("en-US")(["a", "b", "c"])).toBe("a, b, c");
   });
 });

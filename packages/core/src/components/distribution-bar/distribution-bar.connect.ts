@@ -1,6 +1,11 @@
 import type { NormalizeProps, PropTypes } from "../../machine/prop-types";
 import type { Service } from "../../machine/types";
-import { finiteOrNull, formatNumber, joinList, toPercent } from "../../utils/chart-scale";
+import {
+  createListJoin,
+  createNumberFormat,
+  finiteOrNull,
+  toPercent,
+} from "../../utils/chart-scale";
 import { parts } from "./distribution-bar.anatomy";
 import { getDescriptionId, getRootId } from "./distribution-bar.dom";
 import type {
@@ -33,19 +38,19 @@ export function connect<T extends PropTypes>(
   });
   const drawn = entries.filter((entry) => entry.size > 0);
   const find = (key: string) => entries.find((entry) => entry.key === key);
-  const format = (value: number): string => formatNumber(locale, prop("formatOptions"), value);
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const format = createNumberFormat(locale, prop("formatOptions"));
 
-  const description =
-    prop("description") ??
-    joinList(
-      locale,
+  function describeSegments(): string {
+    const percent = createNumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+    return createListJoin(locale)(
       entries.flatMap((entry) =>
         entry.value === null
           ? []
-          : [`${entry.label} ${format(entry.value)} (${percent.format(entry.share)})`],
+          : [`${entry.label} ${format(entry.value)} (${percent(entry.share)})`],
       ),
     );
+  }
+  const description = prop("description") ?? describeSegments();
 
   const itemAttrs = (key: string) => ({
     "data-key": key,

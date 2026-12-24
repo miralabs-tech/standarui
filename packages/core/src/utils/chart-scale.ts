@@ -39,15 +39,15 @@ export function niceTicks(min: number, max: number, count = 3): number[] {
   return ticks;
 }
 
-export function formatNumber(
+export function createNumberFormat(
   locale: string,
   options: Intl.NumberFormatOptions,
-  value: number,
-): string {
-  return new Intl.NumberFormat(locale, options).format(value);
+): (value: number) => string {
+  return new Intl.NumberFormat(locale, options).format;
 }
 
 /** `unit` and `short`, so no locale adds a conjunction between two readings. */
-export function joinList(locale: string, items: readonly string[]): string {
-  return new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(items);
+export function createListJoin(locale: string): (items: readonly string[]) => string {
+  const list = new Intl.ListFormat(locale, { type: "unit", style: "short" });
+  return (items) => list.format(items);
 }

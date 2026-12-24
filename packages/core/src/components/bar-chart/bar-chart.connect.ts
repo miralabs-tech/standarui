@@ -5,9 +5,9 @@ import type { Service } from "../../machine/types";
 import { isFocusVisibleModality } from "../../nav";
 import {
   clampTo,
+  createListJoin,
+  createNumberFormat,
   finiteOrNull,
-  formatNumber,
-  joinList,
   niceTicks,
   positionPercent,
   toPercent,
@@ -46,7 +46,12 @@ export function connect<T extends PropTypes>(
   const series = prop("series");
   const shape = { data, series };
   const rtl = (prop("dir") ?? context.get("dir")) === "rtl";
-  const format = (value: number): string => formatNumber(locale, prop("formatOptions"), value);
+  const format = createNumberFormat(locale, prop("formatOptions"));
+  let listJoin: ((items: readonly string[]) => string) | undefined;
+  const join = (items: readonly string[]): string => {
+    listJoin ??= createListJoin(locale);
+    return listJoin(items);
+  };
 
   let lowest = 0;
   let highest = 0;
@@ -71,12 +76,15 @@ export function connect<T extends PropTypes>(
   const step = data.length === 0 ? 0 : 100 / data.length;
   const slot = series.length === 0 ? 0 : (step * (1 - groupGap)) / series.length;
   const mirror = (x: number): number => (rtl ? 100 - x : x);
+  const base = positionPercent(clampTo(0, low, high), low, high);
+  const category = prop("category");
 
   const getCategory = (index: number): string => {
     const row = data[index] as Readonly<Record<string, unknown>> | undefined;
-    return String(row?.[prop("category")] ?? "");
+    return String(row?.[category] ?? "");
   };
-  const seriesIndex = (key: string): number => series.findIndex((entry) => entry.key === key);
+  const positions = new Map(series.map((entry, position) => [entry.key, position]));
+  const seriesIndex = (key: string): number => positions.get(key) ?? -1;
   const getSeriesLabel = (key: string): string => series[seriesIndex(key)]?.label ?? "";
   const refOf = ({ index, seriesKey }: BarChartBarProps): BarChartBarRef => ({
     index,
@@ -88,7 +96,6 @@ export function connect<T extends PropTypes>(
   });
 
   function geometry(bar: BarChartBarRef, value: number) {
-    const base = positionPercent(clampTo(0, low, high), low, high);
     const reach = Math.abs(positionPercent(value, low, high) - base);
     const height = Math.max(reach, MIN_BAR);
     const y = clampTo(value < 0 ? 100 - base : 100 - base - height, 0, 100 - height);
@@ -120,13 +127,7 @@ export function connect<T extends PropTypes>(
       : null;
 
   const description =
-    prop("description") ??
-    (series.length > 1
-      ? joinList(
-          locale,
-          series.map((entry) => entry.label),
-        )
-      : "");
+    prop("description") ?? (series.length > 1 ? join(series.map((entry) => entry.label)) : "");
 
   const is = (a: BarChartBarRef | null, b: BarChartBarRef): boolean =>
     a !== null && a.index === b.index && a.series === b.series;
@@ -177,18 +178,18 @@ export function connect<T extends PropTypes>(
       const bar = refOf(barProps);
       const value = readValue(shape, bar) ?? 0;
       const box = geometry(bar, value);
-      const category = getCategory(bar.index);
+      const group = getCategory(bar.index);
       const name =
         series.length > 1
-          ? [category, getSeriesLabel(barProps.seriesKey), format(value)]
-          : [category, format(value)];
+          ? [group, series[bar.series]?.label ?? "", format(value)]
+          : [group, format(value)];
 
       return normalize.svg({
         ...parts.bar.attrs,
         ...seriesAttrs(barProps.seriesKey),
         id: getBarId(scope, bar),
         role: "img",
-        "aria-label": joinList(locale, name),
+        "aria-label": join(name),
         tabIndex: is(tabbable, bar) ? 0 : -1,
         "data-index": bar.index,
         "data-negative": dataAttr(value < 0),

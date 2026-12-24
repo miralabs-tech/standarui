@@ -2,9 +2,9 @@ import type { NormalizeProps, PropTypes } from "../../machine/prop-types";
 import type { Service } from "../../machine/types";
 import {
   clampTo,
+  createListJoin,
+  createNumberFormat,
   finiteOrNull,
-  formatNumber,
-  joinList,
   positionPercent,
   toPercent,
 } from "../../utils/chart-scale";
@@ -32,12 +32,11 @@ export function connect<T extends PropTypes>(
   const gap = clampTo(finiteOrNull(prop("gap")) ?? 0.4, 0, 0.9);
   const step = values.length === 0 ? 0 : 100 / values.length;
   const lastBar = values.reduce<number>((last, value, i) => (value === null ? last : i), -1);
-  const description =
-    prop("description") ??
-    joinList(
-      prop("locale"),
-      present.map((value) => formatNumber(prop("locale"), prop("formatOptions"), value)),
+  const describeValues = (): string =>
+    createListJoin(prop("locale"))(
+      present.map(createNumberFormat(prop("locale"), prop("formatOptions"))),
     );
+  const description = prop("description") ?? describeValues();
   const stateAttrs = { "data-variant": variant };
 
   function linePath(): string {
