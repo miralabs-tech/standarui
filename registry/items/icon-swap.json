@@ -1,0 +1,42 @@
+{
+  "$schema": "../schema.json",
+  "name": "icon-swap",
+  "type": "registry:component",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base",
+    "react-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "components/icon-swap/icon-swap.ts",
+      "sha256": "208a1aeba1c673c263df5e77138716c5014ff273cab9eef12b9fe9fdb7990e90",
+      "content": "import { dataAttr } from \"../../dom/attrs\";\nimport { type Anatomy, type AnatomyPart, createAnatomy } from \"../../machine/anatomy\";\nimport type { NormalizeProps, PropTypes } from \"../../machine/prop-types\";\n\nexport type IconSwapPart = \"root\" | \"from\" | \"to\";\n\nexport const anatomy: Anatomy<IconSwapPart> = createAnatomy(\"icon-swap\").parts(\n  \"root\",\n  \"from\",\n  \"to\",\n);\n\nexport const parts: Record<IconSwapPart, AnatomyPart> = anatomy.build();\n\nexport type IconSwapState = \"from\" | \"to\";\n\nexport interface IconSwapMachineProps {\n  /** Shows the `to` icon instead of the `from` one. */\n  readonly swapped?: boolean | undefined;\n}\n\nexport interface IconSwapApi<T extends PropTypes = PropTypes> {\n  readonly state: IconSwapState;\n  getRootProps(): T[\"element\"];\n  getFromProps(): T[\"element\"];\n  getToProps(): T[\"element\"];\n}\n\nexport function connect<T extends PropTypes>(\n  props: IconSwapMachineProps,\n  normalize: NormalizeProps<T>,\n): IconSwapApi<T> {\n  const state: IconSwapState = props.swapped === true ? \"to\" : \"from\";\n\n  const icon = (name: IconSwapState): T[\"element\"] =>\n    normalize.element({\n      ...parts[name].attrs,\n      \"aria-hidden\": \"true\",\n      \"data-active\": dataAttr(state === name),\n    });\n\n  return {\n    state,\n    getRootProps: (): T[\"element\"] =>\n      normalize.element({ ...parts.root.attrs, \"aria-hidden\": \"true\", \"data-state\": state }),\n    getFromProps: (): T[\"element\"] => icon(\"from\"),\n    getToProps: (): T[\"element\"] => icon(\"to\"),\n  };\n}\n"
+    },
+    {
+      "layer": "core",
+      "path": "components/icon-swap/index.ts",
+      "sha256": "9f0cacbd65ee39e683923d5113c679277a71e815ad67e20d0664c01589d52f64",
+      "content": "export {\n  anatomy,\n  connect,\n  type IconSwapApi,\n  type IconSwapMachineProps,\n  type IconSwapPart,\n  type IconSwapState,\n  parts,\n} from \"./icon-swap\";\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/icon-swap/composed.tsx",
+      "sha256": "08a362281ff32c785764f16a3f05075365cb4f3e1cda89c16b517d87c2d32434",
+      "content": "import type { ReactNode } from \"react\";\nimport { IconSwapFrom, IconSwapRoot, type IconSwapRootProps, IconSwapTo } from \"./icon-swap\";\n\nexport interface IconSwapComposedProps extends Omit<IconSwapRootProps, \"children\"> {\n  /** The icon shown until `swapped`. */\n  readonly from?: ReactNode;\n  /** The icon shown once `swapped`. */\n  readonly to?: ReactNode;\n}\n\nexport function IconSwap(props: IconSwapComposedProps): ReactNode {\n  const { from, to, ...rest } = props;\n\n  return (\n    <IconSwapRoot {...rest}>\n      <IconSwapFrom>{from}</IconSwapFrom>\n      <IconSwapTo>{to}</IconSwapTo>\n    </IconSwapRoot>\n  );\n}\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/icon-swap/icon-swap.tsx",
+      "sha256": "837cea816d960b6e7ea4e219531c8881713399cee0486033f024950241c5499e",
+      "content": "import * as iconSwap from \"@standarui/core/icon-swap\";\nimport type { ReactNode } from \"react\";\nimport { createPart, type PartProps } from \"../../create-part\";\nimport { normalizeProps, type ReactPropTypes } from \"../../normalize-props\";\nimport { createPartContext } from \"../../part-context\";\nimport { splitProps } from \"../../split-props\";\nimport { useRender } from \"../../use-render\";\n\nexport type IconSwapApi = iconSwap.IconSwapApi<ReactPropTypes>;\n\nconst IconSwapContext = createPartContext<IconSwapApi>(\"IconSwap\");\n\nexport function useIconSwap(props: iconSwap.IconSwapMachineProps): IconSwapApi {\n  return iconSwap.connect(props, normalizeProps);\n}\n\nconst MACHINE_PROPS = [\"swapped\"] as const;\n\nexport interface IconSwapRootProps\n  extends iconSwap.IconSwapMachineProps,\n    PartProps<\"span\", iconSwap.IconSwapMachineProps> {}\n\nexport function IconSwapRoot(props: IconSwapRootProps): ReactNode {\n  const [ownProps, rest] = splitProps(props, MACHINE_PROPS);\n  const { render, asChild, children, ...elementProps } = rest;\n  const api = useIconSwap(ownProps);\n\n  return (\n    <IconSwapContext.Provider value={api}>\n      {useRender({\n        render,\n        asChild,\n        element: \"span\",\n        props: api.getRootProps(),\n        elementProps,\n        children,\n      })}\n    </IconSwapContext.Provider>\n  );\n}\n\nexport type IconSwapFromProps = PartProps<\"span\">;\n\nexport const IconSwapFrom: (props: IconSwapFromProps) => ReactNode = createPart<\n  IconSwapApi,\n  \"span\"\n>(IconSwapContext, {\n  name: \"IconSwapFrom\",\n  element: \"span\",\n  props: (api) => api.getFromProps(),\n});\n\nexport type IconSwapToProps = PartProps<\"span\">;\n\nexport const IconSwapTo: (props: IconSwapToProps) => ReactNode = createPart<IconSwapApi, \"span\">(\n  IconSwapContext,\n  {\n    name: \"IconSwapTo\",\n    element: \"span\",\n    props: (api) => api.getToProps(),\n  },\n);\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/icon-swap/index.ts",
+      "sha256": "5caab20b5145e3104e44be64c7c2c5d88a1f2a06d12fdda1208350fbc1dc62bc",
+      "content": "export type { IconSwapMachineProps, IconSwapState } from \"@standarui/core/icon-swap\";\nexport { IconSwap, type IconSwapComposedProps } from \"./composed\";\nexport {\n  type IconSwapApi,\n  IconSwapFrom,\n  type IconSwapFromProps,\n  IconSwapRoot,\n  type IconSwapRootProps,\n  IconSwapTo,\n  type IconSwapToProps,\n  useIconSwap,\n} from \"./icon-swap\";\n"
+    }
+  ]
+}

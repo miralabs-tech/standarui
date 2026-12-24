@@ -1,0 +1,42 @@
+{
+  "$schema": "../schema.json",
+  "name": "check-mark",
+  "type": "registry:component",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base",
+    "react-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "components/check-mark/check-mark.ts",
+      "sha256": "e86c8d62b975bb6d9c7d3a45a70ec907e8db9f1447017b7cc27e78119637329c",
+      "content": "import { ariaAttr } from \"../../dom/attrs\";\nimport { type Anatomy, type AnatomyPart, createAnatomy } from \"../../machine/anatomy\";\nimport type { NormalizeProps, PropTypes } from \"../../machine/prop-types\";\n\nexport type CheckMarkPart = \"root\" | \"path\";\n\nexport const anatomy: Anatomy<CheckMarkPart> = createAnatomy(\"check-mark\").parts(\"root\", \"path\");\n\nexport const parts: Record<CheckMarkPart, AnatomyPart> = anatomy.build();\n\nexport type CheckMarkState = \"drawn\" | \"blank\";\n\nexport interface CheckMarkMachineProps {\n  /** Whether the check is drawn. */\n  readonly drawn?: boolean | undefined;\n  /** Names the mark as an image. Without it the mark is hidden from assistive technology. */\n  readonly label?: string | undefined;\n}\n\nexport interface CheckMarkApi<T extends PropTypes = PropTypes> {\n  readonly state: CheckMarkState;\n  getRootProps(): T[\"svg\"];\n  getPathProps(): T[\"path\"];\n}\n\nexport function connect<T extends PropTypes>(\n  props: CheckMarkMachineProps,\n  normalize: NormalizeProps<T>,\n): CheckMarkApi<T> {\n  const state: CheckMarkState = props.drawn === true ? \"drawn\" : \"blank\";\n  const named = props.label !== undefined;\n\n  return {\n    state,\n    getRootProps: (): T[\"svg\"] =>\n      normalize.svg({\n        ...parts.root.attrs,\n        viewBox: \"0 0 24 24\",\n        width: \"1em\",\n        height: \"1em\",\n        fill: \"none\",\n        focusable: false,\n        role: named ? \"img\" : undefined,\n        \"aria-label\": props.label,\n        \"aria-hidden\": ariaAttr(!named),\n        \"data-state\": state,\n      }),\n    getPathProps: (): T[\"path\"] =>\n      normalize.path({\n        ...parts.path.attrs,\n        d: \"M5 12.5l4.5 4.5L19 7.5\",\n        pathLength: 1,\n        stroke: \"currentColor\",\n        strokeWidth: 2,\n        strokeLinecap: \"round\",\n        strokeLinejoin: \"round\",\n        \"data-state\": state,\n      }),\n  };\n}\n"
+    },
+    {
+      "layer": "core",
+      "path": "components/check-mark/index.ts",
+      "sha256": "a8a83e68e9c6672cdba7b542eabe0fdfd1229b079dbbf804e8c8879b493786dd",
+      "content": "export {\n  anatomy,\n  type CheckMarkApi,\n  type CheckMarkMachineProps,\n  type CheckMarkPart,\n  type CheckMarkState,\n  connect,\n  parts,\n} from \"./check-mark\";\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/check-mark/check-mark.tsx",
+      "sha256": "2abe3ee6555931161506b24f6722822c27f42e6318f7dbd1bb8ef96d15f071ec",
+      "content": "import * as checkMark from \"@standarui/core/check-mark\";\nimport type { ReactNode } from \"react\";\nimport { createPart, type PartProps } from \"../../create-part\";\nimport { normalizeProps, type ReactPropTypes } from \"../../normalize-props\";\nimport { createPartContext } from \"../../part-context\";\nimport { splitProps } from \"../../split-props\";\nimport { useRender } from \"../../use-render\";\n\nexport type CheckMarkApi = checkMark.CheckMarkApi<ReactPropTypes>;\n\nconst CheckMarkContext = createPartContext<CheckMarkApi>(\"CheckMark\");\n\nexport function useCheckMark(props: checkMark.CheckMarkMachineProps): CheckMarkApi {\n  return checkMark.connect(props, normalizeProps);\n}\n\nconst MACHINE_PROPS = [\"drawn\", \"label\"] as const;\n\nexport interface CheckMarkRootProps\n  extends checkMark.CheckMarkMachineProps,\n    PartProps<\"svg\", checkMark.CheckMarkMachineProps> {}\n\nexport function CheckMarkRoot(props: CheckMarkRootProps): ReactNode {\n  const [ownProps, rest] = splitProps(props, MACHINE_PROPS);\n  const { render, asChild, children, ...elementProps } = rest;\n  const api = useCheckMark(ownProps);\n\n  return (\n    <CheckMarkContext.Provider value={api}>\n      {useRender({\n        render,\n        asChild,\n        element: \"svg\",\n        props: api.getRootProps(),\n        elementProps,\n        children,\n      })}\n    </CheckMarkContext.Provider>\n  );\n}\n\nexport type CheckMarkPathProps = PartProps<\"path\">;\n\nexport const CheckMarkPath: (props: CheckMarkPathProps) => ReactNode = createPart<\n  CheckMarkApi,\n  \"path\"\n>(CheckMarkContext, {\n  name: \"CheckMarkPath\",\n  element: \"path\",\n  props: (api) => api.getPathProps(),\n});\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/check-mark/composed.tsx",
+      "sha256": "1fdd78d747dece0c6c0dfe7f6eee29636b40fe366678e2577541995b942c1028",
+      "content": "import type { ReactNode } from \"react\";\nimport { CheckMarkPath, CheckMarkRoot, type CheckMarkRootProps } from \"./check-mark\";\n\nexport interface CheckMarkComposedProps extends Omit<CheckMarkRootProps, \"children\"> {\n  /** Names the mark as an image. */\n  readonly label?: string | undefined;\n}\n\nexport function CheckMark(props: CheckMarkComposedProps): ReactNode {\n  return (\n    <CheckMarkRoot {...props}>\n      <CheckMarkPath />\n    </CheckMarkRoot>\n  );\n}\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/check-mark/index.ts",
+      "sha256": "b3c24db6df5db675a9dc4e6066113931effbdf560bd5ab33f62a7bd3be8f5b61",
+      "content": "export type { CheckMarkMachineProps, CheckMarkState } from \"@standarui/core/check-mark\";\nexport {\n  type CheckMarkApi,\n  CheckMarkPath,\n  type CheckMarkPathProps,\n  CheckMarkRoot,\n  type CheckMarkRootProps,\n  useCheckMark,\n} from \"./check-mark\";\nexport { CheckMark, type CheckMarkComposedProps } from \"./composed\";\n"
+    }
+  ]
+}

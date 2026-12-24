@@ -8,6 +8,11 @@ description: A native button with a loading state that keeps its width and annou
 ```demo button-basic
 ```
 
+Give `action` a function that returns a promise and the button stays pending until it settles, then `done` for `doneDuration`, announcing `doneText`. A rejection returns it to idle and still reaches `unhandledrejection`. The indicator appears only after `loadingDelay` and then stays at least `loadingMinDuration`; the refusal is immediate. With `doneText`, stack the `label` and `done-label` parts in one grid cell, and hide them with `opacity` so the accessible name stays.
+
+```demo button-action
+```
+
 ## Props
 
 ```props button

@@ -36,10 +36,13 @@ import {
 import { AvatarFallback, AvatarImage, AvatarRoot } from "./components/avatar";
 import { BadgeRoot } from "./components/badge";
 import { BarChart } from "./components/bar-chart";
-import { ButtonRoot } from "./components/button";
+import { Button, ButtonRoot } from "./components/button";
+import { CheckMark } from "./components/check-mark";
 import { CheckboxControl, CheckboxRoot } from "./components/checkbox";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "./components/collapsible";
 import { DistributionBar } from "./components/distribution-bar";
+import { HoldButton } from "./components/hold-button";
+import { IconSwap } from "./components/icon-swap";
 import { LinkRoot } from "./components/link";
 import { MeterArc, MeterLabel, MeterRange, MeterRoot, MeterTrack } from "./components/meter";
 import { PaginationItem, PaginationRoot } from "./components/pagination";
@@ -104,6 +107,12 @@ describe("hydration", () => {
     await hydrate(
       <div>
         <ButtonRoot>Save</ButtonRoot>
+        <Button loading action={() => undefined} doneText="Saved">
+          Publish
+        </Button>
+        <CheckMark drawn label="Saved" />
+        <IconSwap from="a" to="b" />
+        <HoldButton>Delete</HoldButton>
         <CheckboxRoot defaultChecked>
           <CheckboxControl />
         </CheckboxRoot>

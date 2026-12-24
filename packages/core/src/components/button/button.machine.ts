@@ -17,13 +17,97 @@
  */
 
 import { getLiveAnnouncer } from "../../a11y/live-announcer";
+import { timeout } from "../../dom/raf";
 import { trackPress } from "../../interaction/press";
 import { createMachine } from "../../machine/create-machine";
-import type { Machine } from "../../machine/types";
+import type { Machine, MachineParams } from "../../machine/types";
 import { getInputModality, trackInputModality } from "../../nav";
 import type { InputModality } from "../../types";
+import { createDeferral } from "../../utils/deferral";
 import { getRootEl } from "./button.dom";
-import type { ButtonSchema } from "./button.types";
+import type { ButtonSchema, ButtonStatus } from "./button.types";
+
+type Params = MachineParams<ButtonSchema>;
+
+function windowOf({ scope }: Params): Window | null {
+  return getRootEl(scope)?.ownerDocument?.defaultView ?? null;
+}
+
+function isBusy({ prop, context }: Params): boolean {
+  return prop("loading") || context.get("working");
+}
+
+function announce({ scope }: Params, text: string | undefined): void {
+  if (text === undefined) return;
+  getLiveAnnouncer(scope.getDoc()).announce(text, "polite");
+}
+
+function cancelDone({ refs }: Params): void {
+  refs.get("cancelDone")?.();
+  refs.set("cancelDone", undefined);
+}
+
+function syncIndicator(params: Params): void {
+  const { context, prop, refs, send } = params;
+  const deferral = refs.get("deferral");
+  if (deferral === undefined) return;
+  const busy = isBusy(params);
+  if (busy) {
+    deferral.start(windowOf(params), {
+      delay: prop("loadingDelay"),
+      minDuration: prop("loadingMinDuration"),
+    });
+  } else {
+    deferral.end();
+  }
+  context.set("indicator", deferral.shown());
+  if (busy || deferral.shown() || context.get("status") !== "pending") return;
+
+  context.set("status", "done");
+  announce(params, prop("doneText"));
+  const win = windowOf(params);
+  cancelDone(params);
+  if (win !== null) {
+    refs.set(
+      "cancelDone",
+      timeout(win, () => send({ type: "DONE.ELAPSED" }), prop("doneDuration")),
+    );
+  }
+}
+
+function runAction(params: Params, originalEvent: Event): void {
+  const { context, prop, refs, send } = params;
+  const action = prop("action");
+  if (action === undefined) return;
+
+  cancelDone(params);
+  context.set("status", "idle");
+  const result = action({ originalEvent }) as PromiseLike<unknown> | undefined;
+  const run = refs.get("run") + 1;
+  refs.set("run", run);
+  context.set("status", "pending");
+
+  if (typeof result?.then !== "function") {
+    syncIndicator(params);
+    return;
+  }
+
+  context.set("working", true);
+  context.set("pressed", false);
+  if (!prop("loading")) announce(params, prop("loadingText"));
+  syncIndicator(params);
+
+  const settle = (ok: boolean): void => {
+    if (refs.get("run") === run) send({ type: "ACTION.SETTLE", ok });
+  };
+  Promise.resolve(result).then(
+    () => settle(true),
+    (error: unknown) => {
+      settle(false);
+      throw error;
+    },
+  );
+}
 
 export const machine: Machine<ButtonSchema> = createMachine<ButtonSchema>({
   props({ props }) {
@@ -35,31 +119,47 @@ export const machine: Machine<ButtonSchema> = createMachine<ButtonSchema>({
       loading: false,
       focusableWhenDisabled: false,
       nativeButton: true,
+      doneDuration: 1500,
+      loadingDelay: 200,
       ...props,
+      loadingMinDuration: props.loadingMinDuration ?? (props.loadingDelay === 0 ? 0 : 400),
     };
   },
 
-  context({ bindable }) {
+  context({ bindable, prop }) {
     return {
+      status: bindable<ButtonStatus>(() => ({ defaultValue: "idle" })),
+      working: bindable<boolean>(() => ({ defaultValue: false })),
+      indicator: bindable<boolean>(() => ({
+        defaultValue: prop("loading") && prop("loadingDelay") <= 0,
+      })),
       pressed: bindable<boolean>(() => ({ defaultValue: false })),
       focusSource: bindable<InputModality | null>(() => ({ defaultValue: null })),
     };
+  },
+
+  refs() {
+    return { run: 0, deferral: undefined, cancelDone: undefined };
   },
 
   initialState() {
     return "idle";
   },
 
-  effects: ["trackModality", "trackPointerPress"],
+  effects: ["trackModality", "trackPointerPress", "trackWork"],
 
-  watch({ prop, track, action }) {
+  watch({ prop, track, send }) {
     track(
       () => [prop("loading")],
-      () => action(["announceLoading", "clearPressed"]),
+      () => send({ type: "LOADING.CHANGE" }),
     );
   },
 
   on: {
+    "LOADING.CHANGE": { actions: ["announceLoading", "clearPressed", "syncIndicator"] },
+    "INDICATOR.CHANGE": { actions: ["syncIndicator"] },
+    "ACTION.SETTLE": { actions: ["settleAction"] },
+    "DONE.ELAPSED": { actions: ["finishDone"] },
     "ROOT.CLICK": { guard: "isInteractive", actions: ["invokeOnPress"] },
     "ROOT.PRESS": { guard: "isInteractive", actions: ["invokeOnPress"] },
     "ROOT.PRESS_START": { guard: "isInteractive", actions: ["setPressed"] },
@@ -77,17 +177,20 @@ export const machine: Machine<ButtonSchema> = createMachine<ButtonSchema>({
 
   implementations: {
     guards: {
-      isInteractive: ({ prop }) => !prop("disabled") && !prop("loading"),
+      isInteractive: (params) => !params.prop("disabled") && !isBusy(params),
     },
 
     actions: {
-      invokeOnPress({ prop, event }) {
+      invokeOnPress(params) {
+        const { prop, event } = params;
         // A real button is activated by its own click, a substituted element by the
         // press primitive. Accepting both would double-fire on touch, where the
         // compatibility click follows the pointer sequence.
         const expected = prop("nativeButton") ? "ROOT.CLICK" : "ROOT.PRESS";
         if (event.type !== expected) return;
-        prop("onPress")?.({ originalEvent: event.originalEvent });
+        const { originalEvent } = event as { originalEvent: Event };
+        prop("onPress")?.({ originalEvent });
+        runAction(params, originalEvent);
       },
       setPressed({ context }) {
         context.set("pressed", true);
@@ -101,10 +204,19 @@ export const machine: Machine<ButtonSchema> = createMachine<ButtonSchema>({
       clearFocusSource({ context }) {
         context.set("focusSource", null);
       },
-      announceLoading({ prop, scope }) {
-        const text = prop("loadingText");
-        if (!prop("loading") || text === undefined) return;
-        getLiveAnnouncer(scope.getDoc()).announce(text, "polite");
+      announceLoading(params) {
+        if (params.prop("loading")) announce(params, params.prop("loadingText"));
+      },
+      syncIndicator,
+      settleAction(params) {
+        const { context, event } = params;
+        if (event.type !== "ACTION.SETTLE") return;
+        context.set("working", false);
+        if (!event.ok) context.set("status", "idle");
+        syncIndicator(params);
+      },
+      finishDone({ context }) {
+        context.set("status", "idle");
       },
     },
 
@@ -116,9 +228,28 @@ export const machine: Machine<ButtonSchema> = createMachine<ButtonSchema>({
         return trackInputModality(scope.getDoc());
       },
 
-      trackPointerPress({ scope, prop, send }) {
+      trackWork(params) {
+        const { context, refs, send } = params;
+        refs.set(
+          "deferral",
+          createDeferral(() => send({ type: "INDICATOR.CHANGE" })),
+        );
+        syncIndicator(params);
+        return () => {
+          refs.set("run", refs.get("run") + 1);
+          refs.get("deferral")?.dispose();
+          refs.set("deferral", undefined);
+          cancelDone(params);
+          context.set("working", false);
+          context.set("status", "idle");
+          context.set("indicator", false);
+        };
+      },
+
+      trackPointerPress(params) {
+        const { scope, prop, send } = params;
         return trackPress(getRootEl(scope), {
-          isDisabled: () => prop("disabled") || prop("loading"),
+          isDisabled: () => prop("disabled") || isBusy(params),
           // Off for a real button: see the note at the top of the file.
           keyboard: !prop("nativeButton"),
           onPressStart: () => send({ type: "ROOT.PRESS_START" }),

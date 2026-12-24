@@ -144,7 +144,7 @@ describe("button — service to DOM", () => {
 
   it("refuses to activate while loading, and says busy", () => {
     const onPress = vi.fn();
-    const harness = render({ loading: true, onPress });
+    const harness = render({ loading: true, loadingDelay: 0, onPress });
 
     expect(harness.part("root").getAttribute("aria-busy")).toBe("true");
     expect(harness.part("root").getAttribute("data-loading")).toBe("");

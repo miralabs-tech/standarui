@@ -1,0 +1,128 @@
+[
+  {
+    "name": "HoldButtonMachineProps",
+    "rows": [
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "hold-button.types.ts:10"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "hold-button.types.ts:11"
+      },
+      {
+        "name": "focusableWhenDisabled?",
+        "type": "boolean",
+        "notes": "Keeps the control focusable while disabled, with `aria-disabled`.",
+        "source": "hold-button.types.ts:13"
+      },
+      {
+        "name": "nativeButton?",
+        "type": "boolean",
+        "notes": "False when the root is not a real `<button>`.",
+        "source": "hold-button.types.ts:15"
+      },
+      {
+        "name": "duration?",
+        "type": "number",
+        "notes": "Milliseconds the hold has to last. Default 2000.",
+        "source": "hold-button.types.ts:17"
+      },
+      {
+        "name": "releaseDuration?",
+        "type": "number",
+        "notes": "Milliseconds the gauge takes to empty. Default 200.",
+        "source": "hold-button.types.ts:19"
+      },
+      {
+        "name": "confirmedDuration?",
+        "type": "number",
+        "notes": "Milliseconds `confirmed` lasts. Default 600.",
+        "source": "hold-button.types.ts:21"
+      },
+      {
+        "name": "armedDuration?",
+        "type": "number",
+        "notes": "Milliseconds a second activation is waited for when the control cannot be held. Default 5000.",
+        "source": "hold-button.types.ts:23"
+      },
+      {
+        "name": "confirmAgainText?",
+        "type": "string",
+        "notes": "Announced when an activation that cannot be held arms the button.",
+        "source": "hold-button.types.ts:25"
+      },
+      {
+        "name": "onConfirm?",
+        "type": "(() => void)",
+        "source": "hold-button.types.ts:26"
+      }
+    ]
+  },
+  {
+    "name": "HoldButtonComposedProps",
+    "extends": "Omit<HoldButtonRootProps, \"children\">",
+    "rows": [
+      {
+        "name": "children?",
+        "type": "ReactNode",
+        "notes": "The label, and the control's accessible name.",
+        "source": "composed.tsx:11"
+      }
+    ]
+  },
+  {
+    "name": "HoldButtonRootProps",
+    "extends": "UseHoldButtonProps, PartProps<\"button\", UseHoldButtonProps>",
+    "rows": []
+  },
+  {
+    "name": "UseHoldButtonProps",
+    "extends": "holdButton.HoldButtonMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "HoldButtonAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"hold-button:root\"]",
+        "notes": "HoldButtonRoot",
+        "source": "hold-button.anatomy.ts:6"
+      },
+      {
+        "name": "gauge",
+        "type": "[data-part~=\"hold-button:gauge\"]",
+        "notes": "HoldButtonGauge",
+        "source": "hold-button.anatomy.ts:7"
+      },
+      {
+        "name": "label",
+        "type": "[data-part~=\"hold-button:label\"]",
+        "notes": "HoldButtonLabel",
+        "source": "hold-button.anatomy.ts:8"
+      }
+    ]
+  },
+  {
+    "name": "HoldButtonCssVars",
+    "rows": [
+      {
+        "name": "--sui-hold-button-duration",
+        "type": "\"<time>\"",
+        "notes": "How long the hold lasts: the gauge's filling transition.",
+        "source": "hold-button.anatomy.ts:16",
+        "group": "written"
+      },
+      {
+        "name": "--sui-hold-button-release",
+        "type": "\"<time>\"",
+        "notes": "How long the gauge takes to empty after a release.",
+        "source": "hold-button.anatomy.ts:18",
+        "group": "written"
+      }
+    ]
+  }
+]

@@ -25,7 +25,10 @@ export function connect<T extends PropTypes>(
   const { context, prop, state, send, scope } = service;
 
   const disabled = prop("disabled");
-  const loading = prop("loading");
+  const loading = prop("loading") || context.get("working");
+  const status = context.get("status");
+  // `loadingDelay: 0` has to be true of the server render too, before any effect runs.
+  const indicator = context.get("indicator") || (prop("loading") && prop("loadingDelay") <= 0);
   const nativeButton = prop("nativeButton");
   const focusableWhenDisabled = prop("focusableWhenDisabled");
   const pressed = context.get("pressed");
@@ -49,6 +52,7 @@ export function connect<T extends PropTypes>(
   return {
     disabled,
     loading,
+    status,
     pressed,
     focusSource,
     focusVisible,
@@ -67,7 +71,9 @@ export function connect<T extends PropTypes>(
         "data-variant": prop("variant"),
         "data-size": prop("size"),
         "data-disabled": dataAttr(disabled),
-        "data-loading": dataAttr(loading),
+        "data-loading": dataAttr(indicator),
+        "data-status": status,
+        "data-done": dataAttr(status === "done"),
         "data-pressed": dataAttr(pressed),
         "data-focus-visible": dataAttr(focusVisible),
         "data-focus-source": focusSource ?? undefined,
@@ -100,8 +106,14 @@ export function connect<T extends PropTypes>(
         // `aria-busy` on the root already carries the state; the spinner itself is
         // decoration, and announcing it twice is worse than not at all.
         "aria-hidden": ariaAttr(true),
-        "data-loading": dataAttr(loading),
-        hidden: !loading,
+        "data-loading": dataAttr(indicator),
+        hidden: !indicator,
       }),
+
+    getLabelProps: (): T["element"] => normalize.element({ ...parts.label.attrs }),
+
+    // Always hidden: the button's name stays its label, the outcome is announced.
+    getDoneLabelProps: (): T["element"] =>
+      normalize.element({ ...parts.doneLabel.attrs, "aria-hidden": "true" }),
   };
 }

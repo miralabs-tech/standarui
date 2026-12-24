@@ -154,7 +154,7 @@ describe("ButtonRoot", () => {
 
   it("shows the loading indicator only while busy, and says so", () => {
     const handle = mount(
-      <ButtonRoot>
+      <ButtonRoot loadingDelay={0}>
         Save
         <ButtonLoadingIndicator />
       </ButtonRoot>,
@@ -166,7 +166,7 @@ describe("ButtonRoot", () => {
     expect(indicator?.hidden).toBe(true);
 
     handle.render(
-      <ButtonRoot loading>
+      <ButtonRoot loading loadingDelay={0}>
         Save
         <ButtonLoadingIndicator />
       </ButtonRoot>,

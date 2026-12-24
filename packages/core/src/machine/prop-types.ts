@@ -207,6 +207,7 @@ export interface CircleProps extends SVGProps {
 
 export interface PathProps extends SVGProps {
   d?: string | undefined;
+  pathLength?: number | undefined;
   strokeLinecap?: "butt" | "round" | "square" | undefined;
   strokeLinejoin?: "miter" | "round" | "bevel" | undefined;
 }
