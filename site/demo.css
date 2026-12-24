@@ -564,3 +564,224 @@
     opacity: 0;
   }
 }
+
+/* Charts. A second series is striped and a third dotted, so hue is not alone. */
+
+[data-demo="sparkline"] {
+  display: flex;
+  gap: var(--sui-space-4);
+}
+
+[data-part~="sparkline:root"] {
+  width: 10rem;
+  height: 2.5rem;
+  overflow: visible;
+}
+
+[data-part~="sparkline:bar"] {
+  fill: var(--sui-color-muted);
+  rx: 2px;
+}
+
+[data-part~="sparkline:bar"][data-last] {
+  fill: var(--sui-color-accent);
+}
+
+[data-part~="sparkline:line"] {
+  stroke: var(--sui-color-accent);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-part~="bar-chart:root"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  grid-template-rows: 12rem auto auto;
+  row-gap: var(--sui-space-2);
+  width: min(28rem, 100%);
+  font-family: var(--sui-font-family);
+  font-size: 0.8125rem;
+}
+
+[data-part~="bar-chart:axis"] {
+  position: relative;
+  grid-area: 1 / 1;
+  opacity: 0.7;
+}
+
+[data-part~="bar-chart:tick-label"] {
+  position: absolute;
+  top: var(--sui-bar-chart-tick-y);
+  inset-inline-end: var(--sui-space-2);
+  transform: translateY(-50%);
+}
+
+[data-part~="bar-chart:plot"] {
+  grid-area: 1 / 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+[data-part~="bar-chart:gridline"] {
+  stroke: var(--sui-color-border);
+  stroke-width: 1px;
+  stroke-dasharray: 2 4;
+}
+
+[data-part~="bar-chart:gridline"][data-zero] {
+  stroke: var(--sui-color-muted);
+  stroke-dasharray: none;
+}
+
+[data-part~="bar-chart:bar"] {
+  fill: var(--sui-color-accent);
+  rx: 3px;
+}
+
+[data-part~="bar-chart:bar"][data-series="1"] {
+  fill: color-mix(in srgb, var(--sui-color-accent) 30%, var(--sui-color-bg));
+  stroke: var(--sui-color-accent);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 2;
+}
+
+[data-part~="bar-chart:bar"][data-active] {
+  filter: brightness(1.15);
+}
+
+[data-part~="bar-chart:bar"]:focus {
+  outline: none;
+}
+
+[data-part~="bar-chart:bar"][data-focus-visible] {
+  stroke: currentColor;
+  stroke-width: 2.5px;
+  stroke-dasharray: none;
+}
+
+[data-part~="bar-chart:category-label"] {
+  position: relative;
+  grid-area: 2 / 2;
+  justify-self: start;
+  left: var(--sui-bar-chart-category-x);
+  transform: translateX(-50%);
+  opacity: 0.7;
+}
+
+[data-part~="bar-chart:root"][dir="rtl"] [data-part~="bar-chart:category-label"] {
+  justify-self: end;
+  left: calc(var(--sui-bar-chart-category-x) - 100%);
+  transform: translateX(50%);
+}
+
+[data-part~="bar-chart:category-label"][data-active] {
+  opacity: 1;
+  font-weight: 600;
+}
+
+[data-part~="bar-chart:tooltip"] {
+  position: absolute;
+  grid-area: 1 / 2 / 2 / 3;
+  left: var(--sui-bar-chart-tooltip-x);
+  top: var(--sui-bar-chart-tooltip-y);
+  z-index: 1;
+  width: max-content;
+  transform: translate(-50%, calc(-100% - 6px));
+  padding: var(--sui-space-1) var(--sui-space-2);
+  border-radius: var(--sui-radius-sm);
+  border: 1px solid var(--sui-color-muted);
+  background: var(--sui-color-fg);
+  color: var(--sui-color-bg);
+}
+
+[data-part~="bar-chart:tooltip"][data-negative] {
+  transform: translate(-50%, 6px);
+}
+
+[data-part~="bar-chart:tooltip"][data-state="closed"] {
+  visibility: hidden;
+}
+
+[data-part~="bar-chart:legend"],
+[data-part~="distribution-bar:legend"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sui-space-2) var(--sui-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-part~="bar-chart:legend"] {
+  grid-area: 3 / 2;
+  justify-content: center;
+}
+
+[data-part~="bar-chart:legend-item"],
+[data-part~="distribution-bar:legend-item"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sui-space-2);
+  margin: 0;
+}
+
+[data-part~="bar-chart:legend-marker"],
+[data-part~="distribution-bar:legend-marker"] {
+  box-sizing: border-box;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  background: var(--sui-color-accent);
+}
+
+[data-part~="bar-chart:legend-marker"][data-series="1"] {
+  border: 1.5px dashed var(--sui-color-accent);
+  background: color-mix(in srgb, var(--sui-color-accent) 30%, var(--sui-color-bg));
+}
+
+[data-part~="distribution-bar:root"] {
+  display: grid;
+  gap: var(--sui-space-3);
+  width: min(28rem, 100%);
+  font-family: var(--sui-font-family);
+  font-size: 0.8125rem;
+}
+
+[data-part~="distribution-bar:track"] {
+  width: 100%;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--sui-radius-full);
+  background: var(--sui-color-border);
+}
+
+[data-part~="distribution-bar:segment"] {
+  fill: var(--sui-color-accent);
+  stroke: var(--sui-color-bg);
+  stroke-width: 2px;
+}
+
+[data-part~="distribution-bar:segment"][data-index="1"],
+[data-part~="distribution-bar:legend-marker"][data-index="1"] {
+  opacity: 0.6;
+}
+
+[data-part~="distribution-bar:segment"][data-index="2"],
+[data-part~="distribution-bar:legend-marker"][data-index="2"] {
+  opacity: 0.3;
+}
+
+[data-part~="distribution-bar:legend-marker"][data-index="1"] {
+  border-radius: var(--sui-radius-full);
+}
+
+[data-part~="distribution-bar:legend-marker"][data-index="2"] {
+  border-radius: 0;
+}
+
+[data-part~="distribution-bar:legend-value"] {
+  opacity: 0.7;
+}

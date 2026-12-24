@@ -225,6 +225,9 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   // `MeterValueText` useful would have meant changing a shipped part, so the
   // layer places label, track and range and nothing else (2026-09-10).
   meter: 0.25 * KB, // measured 0.22
+  sparkline: 0.5 * KB, // measured 0.25
+  "bar-chart": 0.5 * KB, // measured 0.46
+  "distribution-bar": 0.5 * KB, // measured 0.33
   avatar: 0.25 * KB, // measured 0.23
   // The trailing glyph and the sr-only wording are two independent conditionals,
   // and both are gated on the consumer's content rather than on `external` —
@@ -1060,6 +1063,27 @@ const budgets: readonly Budget[] = [
     note: "component only — the engine is external",
   },
   {
+    name: "sparkline",
+    entries: ["components/sparkline/index.js"],
+    limit: 1.5 * KB,
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
+    name: "bar-chart",
+    entries: ["components/bar-chart/index.js"],
+    limit: 4 * KB,
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
+    name: "distribution-bar",
+    entries: ["components/distribution-bar/index.js"],
+    limit: 1.5 * KB,
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
     name: "empty-state",
     entries: ["components/empty-state/index.js"],
     limit: 1 * KB,
@@ -1504,6 +1528,9 @@ const budgets: readonly Budget[] = [
     "listbox",
     "meter",
     "pagination",
+    { name: "sparkline", limit: 0.75 * KB },
+    { name: "bar-chart", limit: 1.25 * KB },
+    { name: "distribution-bar", limit: 1 * KB },
     // Raised 1 → 2 kB on 2026-11-10, measured 1.83 (it read 0.93 before the review
     // of #147): the focus the drawer hands back or places by itself, the click that
     // only closes on a plain activation, the two development warnings, the

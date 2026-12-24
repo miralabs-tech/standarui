@@ -1,0 +1,185 @@
+[
+  {
+    "name": "DistributionBarMachineProps",
+    "rows": [
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "The chart's accessible name. A chart without one is an accessibility error.",
+        "source": "distribution-bar.types.ts:14"
+      },
+      {
+        "name": "description?",
+        "type": "string",
+        "notes": "Replaces the default description, which lists each label, value and share.",
+        "source": "distribution-bar.types.ts:16"
+      },
+      {
+        "name": "segments",
+        "type": "readonly DistributionBarSegment[]",
+        "source": "distribution-bar.types.ts:17"
+      },
+      {
+        "name": "total?",
+        "type": "number",
+        "notes": "Larger than the sum, it leaves an empty remainder. Smaller, it is ignored.",
+        "source": "distribution-bar.types.ts:19"
+      },
+      {
+        "name": "locale?",
+        "type": "string",
+        "source": "distribution-bar.types.ts:20"
+      },
+      {
+        "name": "formatOptions?",
+        "type": "Intl.NumberFormatOptions",
+        "source": "distribution-bar.types.ts:21"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "distribution-bar.types.ts:22"
+      }
+    ]
+  },
+  {
+    "name": "DistributionBarComposedProps",
+    "extends": "UseDistributionBarProps, Omit<PartProps<\"div\", UseDistributionBarProps>, \"children\">",
+    "rows": [
+      {
+        "name": "parts?",
+        "type": "DistributionBarParts",
+        "source": "composed.tsx:26"
+      }
+    ]
+  },
+  {
+    "name": "DistributionBarSegment",
+    "rows": [
+      {
+        "name": "key",
+        "type": "string",
+        "source": "distribution-bar.types.ts:6"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "distribution-bar.types.ts:7"
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "notes": "Negative counts as zero; a non-finite value is missing.",
+        "source": "distribution-bar.types.ts:9"
+      }
+    ]
+  },
+  {
+    "name": "UseDistributionBarProps",
+    "extends": "distributionBar.DistributionBarMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "DistributionBarParts",
+    "rows": [
+      {
+        "name": "track?",
+        "type": "PartProps<\"svg\">",
+        "source": "composed.tsx:17"
+      },
+      {
+        "name": "segment?",
+        "type": "PartProps<\"rect\">",
+        "source": "composed.tsx:18"
+      },
+      {
+        "name": "legend?",
+        "type": "PartProps<\"ul\">",
+        "source": "composed.tsx:19"
+      },
+      {
+        "name": "legendItem?",
+        "type": "PartProps<\"li\">",
+        "source": "composed.tsx:20"
+      }
+    ]
+  },
+  {
+    "name": "DistributionBarAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"distribution-bar:root\"]",
+        "notes": "DistributionBarRoot",
+        "source": "distribution-bar.anatomy.ts:15"
+      },
+      {
+        "name": "track",
+        "type": "[data-part~=\"distribution-bar:track\"]",
+        "notes": "DistributionBarTrack",
+        "source": "distribution-bar.anatomy.ts:16"
+      },
+      {
+        "name": "segment",
+        "type": "[data-part~=\"distribution-bar:segment\"]",
+        "notes": "DistributionBarSegment",
+        "source": "distribution-bar.anatomy.ts:17"
+      },
+      {
+        "name": "description",
+        "type": "[data-part~=\"distribution-bar:description\"]",
+        "notes": "DistributionBarDescription",
+        "source": "distribution-bar.anatomy.ts:18"
+      },
+      {
+        "name": "legend",
+        "type": "[data-part~=\"distribution-bar:legend\"]",
+        "notes": "DistributionBarLegend",
+        "source": "distribution-bar.anatomy.ts:19"
+      },
+      {
+        "name": "legendItem",
+        "type": "[data-part~=\"distribution-bar:legend-item\"]",
+        "notes": "DistributionBarLegendItem",
+        "source": "distribution-bar.anatomy.ts:20"
+      },
+      {
+        "name": "legendMarker",
+        "type": "[data-part~=\"distribution-bar:legend-marker\"]",
+        "notes": "DistributionBarLegendMarker",
+        "source": "distribution-bar.anatomy.ts:21"
+      },
+      {
+        "name": "legendLabel",
+        "type": "[data-part~=\"distribution-bar:legend-label\"]",
+        "notes": "DistributionBarLegendLabel",
+        "source": "distribution-bar.anatomy.ts:22"
+      },
+      {
+        "name": "legendValue",
+        "type": "[data-part~=\"distribution-bar:legend-value\"]",
+        "notes": "DistributionBarLegendValue",
+        "source": "distribution-bar.anatomy.ts:23"
+      }
+    ]
+  },
+  {
+    "name": "DistributionBarCssVars",
+    "rows": [
+      {
+        "name": "--sui-distribution-bar-start",
+        "type": "\"<percentage>\"",
+        "notes": "Where a segment starts, from the inline start.",
+        "source": "distribution-bar.anatomy.ts:31",
+        "group": "written"
+      },
+      {
+        "name": "--sui-distribution-bar-size",
+        "type": "\"<percentage>\"",
+        "notes": "How much of the bar a segment takes.",
+        "source": "distribution-bar.anatomy.ts:33",
+        "group": "written"
+      }
+    ]
+  }
+]

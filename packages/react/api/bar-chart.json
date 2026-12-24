@@ -1,0 +1,332 @@
+[
+  {
+    "name": "BarChartMachineProps",
+    "rows": [
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "The chart's accessible name. A chart without one is an accessibility error.",
+        "source": "bar-chart.types.ts:35"
+      },
+      {
+        "name": "description?",
+        "type": "string",
+        "notes": "Replaces the default description, which lists the series when there are several.",
+        "source": "bar-chart.types.ts:37"
+      },
+      {
+        "name": "data",
+        "type": "readonly Row[]",
+        "notes": "One row per group.",
+        "source": "bar-chart.types.ts:39"
+      },
+      {
+        "name": "category",
+        "type": "BarChartCategoryKey<Row>",
+        "notes": "The key of the row that names its group.",
+        "source": "bar-chart.types.ts:41"
+      },
+      {
+        "name": "series",
+        "type": "readonly (BarChartSeries & { readonly key: BarChartValueKey<Row> })[]",
+        "source": "bar-chart.types.ts:42"
+      },
+      {
+        "name": "min?",
+        "type": "number",
+        "notes": "Replaces the lower end of the scale, which always includes 0 otherwise.",
+        "source": "bar-chart.types.ts:44"
+      },
+      {
+        "name": "max?",
+        "type": "number",
+        "notes": "Replaces the upper end of the scale.",
+        "source": "bar-chart.types.ts:46"
+      },
+      {
+        "name": "tickCount?",
+        "type": "number",
+        "notes": "How many intervals the value axis aims for, 3 by default.",
+        "source": "bar-chart.types.ts:48"
+      },
+      {
+        "name": "groupGap?",
+        "type": "number",
+        "notes": "The space between groups, as a fraction of a group's step. 0.3 by default.",
+        "source": "bar-chart.types.ts:50"
+      },
+      {
+        "name": "barGap?",
+        "type": "number",
+        "notes": "The space between the bars of a group, as a fraction of a bar's slot. 0.15 by default.",
+        "source": "bar-chart.types.ts:52"
+      },
+      {
+        "name": "locale?",
+        "type": "string",
+        "source": "bar-chart.types.ts:53"
+      },
+      {
+        "name": "formatOptions?",
+        "type": "Intl.NumberFormatOptions",
+        "source": "bar-chart.types.ts:54"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "bar-chart.types.ts:55"
+      },
+      {
+        "name": "intents?",
+        "type": "IntentScopeHost | null",
+        "notes": "Where the d-pad arrives from. `null` when the app runs no input system.",
+        "source": "bar-chart.types.ts:57"
+      },
+      {
+        "name": "onActiveChange?",
+        "type": "((details: BarChartActiveDetails | null) => void)",
+        "source": "bar-chart.types.ts:58"
+      }
+    ]
+  },
+  {
+    "name": "BarChartComposedProps",
+    "extends": "UseBarChartProps<Row>, Omit<PartProps<\"div\", UseBarChartProps>, \"children\">",
+    "rows": [
+      {
+        "name": "legend?",
+        "type": "boolean",
+        "notes": "Defaults to true when there are two series or more.",
+        "source": "composed.tsx:32"
+      },
+      {
+        "name": "axis?",
+        "type": "boolean",
+        "notes": "The value and category axis texts. Defaults to true.",
+        "source": "composed.tsx:34"
+      },
+      {
+        "name": "parts?",
+        "type": "BarChartParts",
+        "source": "composed.tsx:35"
+      }
+    ]
+  },
+  {
+    "name": "Row",
+    "rows": [
+      {
+        "name": "day",
+        "type": "string",
+        "source": "bar-chart.typecheck.ts:4"
+      },
+      {
+        "name": "done",
+        "type": "number",
+        "source": "bar-chart.typecheck.ts:5"
+      },
+      {
+        "name": "planned",
+        "type": "number | null",
+        "source": "bar-chart.typecheck.ts:6"
+      },
+      {
+        "name": "note",
+        "type": "boolean",
+        "source": "bar-chart.typecheck.ts:7"
+      }
+    ]
+  },
+  {
+    "name": "BarChartCategoryKey",
+    "definition": "[keyof Row] extends [never] ? string : { [K in keyof Row]-?: Row[K] extends string | number ? K : never; }[keyof Row] & string",
+    "rows": []
+  },
+  {
+    "name": "BarChartSeries",
+    "rows": [
+      {
+        "name": "key",
+        "type": "string",
+        "source": "bar-chart.types.ts:23"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "bar-chart.types.ts:24"
+      }
+    ]
+  },
+  {
+    "name": "BarChartValueKey",
+    "definition": "[keyof Row] extends [never] ? string : { [K in keyof Row]-?: Row[K] extends number | null | undefined ? K : never; }[keyof Row] & string",
+    "rows": []
+  },
+  {
+    "name": "BarChartActiveDetails",
+    "rows": [
+      {
+        "name": "index",
+        "type": "number",
+        "notes": "The position of the row in `data`.",
+        "source": "bar-chart.types.ts:29"
+      },
+      {
+        "name": "seriesKey",
+        "type": "string",
+        "source": "bar-chart.types.ts:30"
+      }
+    ]
+  },
+  {
+    "name": "UseBarChartProps",
+    "extends": "barChart.BarChartMachineProps<Row>, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "BarChartParts",
+    "rows": [
+      {
+        "name": "plot?",
+        "type": "PartProps<\"svg\">",
+        "source": "composed.tsx:21"
+      },
+      {
+        "name": "bar?",
+        "type": "PartProps<\"rect\">",
+        "source": "composed.tsx:22"
+      },
+      {
+        "name": "gridline?",
+        "type": "PartProps<\"line\">",
+        "source": "composed.tsx:23"
+      },
+      {
+        "name": "tooltip?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:24"
+      },
+      {
+        "name": "legend?",
+        "type": "PartProps<\"ul\">",
+        "source": "composed.tsx:25"
+      }
+    ]
+  },
+  {
+    "name": "BarChartAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"bar-chart:root\"]",
+        "notes": "BarChartRoot",
+        "source": "bar-chart.anatomy.ts:19"
+      },
+      {
+        "name": "plot",
+        "type": "[data-part~=\"bar-chart:plot\"]",
+        "notes": "BarChartPlot",
+        "source": "bar-chart.anatomy.ts:20"
+      },
+      {
+        "name": "description",
+        "type": "[data-part~=\"bar-chart:description\"]",
+        "notes": "BarChartDescription",
+        "source": "bar-chart.anatomy.ts:21"
+      },
+      {
+        "name": "gridline",
+        "type": "[data-part~=\"bar-chart:gridline\"]",
+        "notes": "BarChartGridline",
+        "source": "bar-chart.anatomy.ts:22"
+      },
+      {
+        "name": "group",
+        "type": "[data-part~=\"bar-chart:group\"]",
+        "notes": "BarChartGroup",
+        "source": "bar-chart.anatomy.ts:23"
+      },
+      {
+        "name": "bar",
+        "type": "[data-part~=\"bar-chart:bar\"]",
+        "notes": "BarChartBar",
+        "source": "bar-chart.anatomy.ts:24"
+      },
+      {
+        "name": "axis",
+        "type": "[data-part~=\"bar-chart:axis\"]",
+        "notes": "BarChartAxis",
+        "source": "bar-chart.anatomy.ts:25"
+      },
+      {
+        "name": "tickLabel",
+        "type": "[data-part~=\"bar-chart:tick-label\"]",
+        "notes": "BarChartTickLabel",
+        "source": "bar-chart.anatomy.ts:26"
+      },
+      {
+        "name": "categoryLabel",
+        "type": "[data-part~=\"bar-chart:category-label\"]",
+        "notes": "BarChartCategoryLabel",
+        "source": "bar-chart.anatomy.ts:27"
+      },
+      {
+        "name": "tooltip",
+        "type": "[data-part~=\"bar-chart:tooltip\"]",
+        "notes": "BarChartTooltip",
+        "source": "bar-chart.anatomy.ts:28"
+      },
+      {
+        "name": "legend",
+        "type": "[data-part~=\"bar-chart:legend\"]",
+        "notes": "BarChartLegend",
+        "source": "bar-chart.anatomy.ts:29"
+      },
+      {
+        "name": "legendItem",
+        "type": "[data-part~=\"bar-chart:legend-item\"]",
+        "notes": "BarChartLegendItem",
+        "source": "bar-chart.anatomy.ts:30"
+      },
+      {
+        "name": "legendMarker",
+        "type": "[data-part~=\"bar-chart:legend-marker\"]",
+        "notes": "BarChartLegendMarker",
+        "source": "bar-chart.anatomy.ts:31"
+      }
+    ]
+  },
+  {
+    "name": "BarChartCssVars",
+    "rows": [
+      {
+        "name": "--sui-bar-chart-tick-y",
+        "type": "\"<percentage>\"",
+        "notes": "On a tick label: the tick's distance from the top of the plot.",
+        "source": "bar-chart.anatomy.ts:39",
+        "group": "written"
+      },
+      {
+        "name": "--sui-bar-chart-category-x",
+        "type": "\"<percentage>\"",
+        "notes": "On a category label: the group's centre from the left of the plot.",
+        "source": "bar-chart.anatomy.ts:41",
+        "group": "written"
+      },
+      {
+        "name": "--sui-bar-chart-tooltip-x",
+        "type": "\"<percentage>\"",
+        "notes": "On the tooltip: the active bar's centre from the left of the plot.",
+        "source": "bar-chart.anatomy.ts:43",
+        "group": "written"
+      },
+      {
+        "name": "--sui-bar-chart-tooltip-y",
+        "type": "\"<percentage>\"",
+        "notes": "On the tooltip: the active bar's end from the top of the plot.",
+        "source": "bar-chart.anatomy.ts:45",
+        "group": "written"
+      }
+    ]
+  }
+]
