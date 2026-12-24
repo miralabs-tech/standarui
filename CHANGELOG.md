@@ -8,6 +8,9 @@ All notable changes to this project are documented in this file. The format foll
 
 - `listbox` (single selection, vertical) and `sidebar`: a pill that glides to the selected row or the current entry (`ListboxIndicator`, `SidebarIndicator`), rendered by `<Listbox>` and `<Sidebar>` unless `indicator={false}`.
 - `dialog` and `alert-dialog`: `--sui-transform-origin` and `data-origin="trigger"` on the content, so the surface can grow from the element that opened it.
+- `toast`: swipe a toast away with a finger or a pen, towards the side its placement allows; `ToastDismissReason` gains `"swipe"`, the card gets `data-swiping`, `data-swipe-out` and `--sui-toast-swipe-offset`, and `touch-action: pan-y`.
+- `drawer`: a drag past the highest detent, or below the lowest one when the drawer is not dismissible, follows with a growing resistance; a hard stop under reduced motion.
+- `trackDragAxis`: `cancelOnSecondPointer`.
 
 ## [0.3.0] - 2026-12-24
 

@@ -796,3 +796,58 @@ describe("drawer — a grabber-only drag under a real mouse", () => {
     expect(Math.max(...offsets)).toBeCloseTo(60, -1);
   });
 });
+
+describe("drawer — the resistance past the ends of the track", () => {
+  const offsetOf = (node: HTMLElement): number =>
+    Number.parseFloat(node.style.getPropertyValue("--sui-drag-offset") || "0");
+
+  function pull(node: HTMLElement, by: number): void {
+    pointer(node, "pointerdown", 0, { y: 300 });
+    pointer(node, "pointermove", 500, { y: 300 + by / 2 });
+    pointer(node, "pointermove", 1000, { y: 300 + by });
+  }
+
+  afterEach(() => document.documentElement.removeAttribute("data-motion"));
+
+  it("follows one to one up to the highest detent, then resists", () => {
+    const harness = render({ detents: [0.5, 1], defaultDetent: 0.5 });
+    const content = slot(harness, "content");
+    pull(content, -80);
+    expect(offsetOf(content)).toBe(-80);
+    pointer(content, "pointermove", 1100, { y: 150 });
+    expect(offsetOf(content)).toBeLessThan(-100);
+    expect(offsetOf(content)).toBeGreaterThan(-150);
+    expect(content.style.getPropertyValue("--sui-drawer-progress")).toBe("1");
+  });
+
+  it("resists below the lowest detent only when it cannot be dismissed", () => {
+    const open = slot(render(), "content");
+    pull(open, 150);
+    expect(offsetOf(open)).toBe(150);
+    unmountAll();
+
+    const kept = slot(render({ dismissible: false }), "content");
+    pull(kept, 150);
+    expect(offsetOf(kept)).toBeGreaterThan(0);
+    expect(offsetOf(kept)).toBeLessThan(150);
+  });
+
+  it("decides the detent from the finger's travel, not from what is drawn", () => {
+    const onDragEnd = vi.fn();
+    const harness = render({ dismissible: false, defaultDetent: 1, onDragEnd });
+    const content = slot(harness, "content");
+    pull(content, 160);
+    expect(offsetOf(content)).toBeLessThan(160);
+    pointer(content, "pointerup", 2000, { y: 460 });
+    expect(harness.api().detent).toBe(0.5);
+  });
+
+  it.each(["reduced", "none"])("stops hard at both bounds: %s", (motion) => {
+    document.documentElement.setAttribute("data-motion", motion);
+    const content = slot(render({ dismissible: false, defaultDetent: 1 }), "content");
+    pull(content, -90);
+    expect(offsetOf(content)).toBe(0);
+    pointer(content, "pointermove", 1100, { y: 500 });
+    expect(offsetOf(content)).toBe(100);
+  });
+});

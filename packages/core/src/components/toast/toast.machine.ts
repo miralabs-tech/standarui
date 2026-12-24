@@ -30,6 +30,7 @@ import type { Machine, MachineParams } from "../../machine/types";
 import { focusElement } from "../../nav";
 import { invariant } from "../../utils/invariant";
 import { getGroupEl, getToastEl, getToastEls } from "./toast.dom";
+import { trackToastSwipe } from "./toast.swipe";
 import type { ResolvedToastGroupMachineProps, ToastGroupSchema, ToastRecord } from "./toast.types";
 
 type Params = MachineParams<ToastGroupSchema>;
@@ -177,7 +178,7 @@ export const machine: Machine<ToastGroupSchema> = createMachine<ToastGroupSchema
   },
 
   refs() {
-    return { returnFocusEl: null, announced: new Map<string, number>() };
+    return { returnFocusEl: null, expandedAtEnter: false, announced: new Map<string, number>() };
   },
 
   // Pure: a store read, no document. The server renders the region it will hydrate.
@@ -214,6 +215,7 @@ export const machine: Machine<ToastGroupSchema> = createMachine<ToastGroupSchema
         "captureIntents",
         "presentGroup",
         "trackGroupScrollEdges",
+        "trackSwipe",
       ],
       on: {
         // The first branch is what keeps a non-empty change inside `active`; the
@@ -222,7 +224,10 @@ export const machine: Machine<ToastGroupSchema> = createMachine<ToastGroupSchema
           { guard: "hasToasts" },
           { target: "empty", actions: ["restoreFocusIfInside", "clearInteractionPause"] },
         ],
-        "GROUP.POINTER_ENTER": { guard: "canPauseOnInteraction", actions: ["pauseForInteraction"] },
+        "GROUP.POINTER_ENTER": {
+          guard: "canPauseOnInteraction",
+          actions: ["rememberExpansion", "pauseForInteraction"],
+        },
         "GROUP.POINTER_LEAVE": { guard: "canResumePointer", actions: ["resumeInteraction"] },
         "GROUP.FOCUS_ENTER": {
           actions: ["rememberReturnFocus", "pauseForInteractionIfEnabled"],
@@ -257,6 +262,10 @@ export const machine: Machine<ToastGroupSchema> = createMachine<ToastGroupSchema
     actions: {
       syncToasts({ context, event }) {
         if (event.type === "STORE.SYNC") context.set("toasts", event.toasts);
+      },
+
+      rememberExpansion({ refs, context }) {
+        refs.set("expandedAtEnter", context.get("pausedByInteraction"));
       },
 
       pauseForInteraction: (params) => setInteractionPause(params, true),
@@ -591,6 +600,38 @@ export const machine: Machine<ToastGroupSchema> = createMachine<ToastGroupSchema
 
       trackGroupScrollEdges({ scope }) {
         return trackScrollEdges(getGroupEl(scope));
+      },
+
+      trackSwipe(params) {
+        const { scope, prop, context, refs, send } = params;
+        const group = getGroupEl(scope);
+        if (group === null) return;
+        const toaster = prop("toaster");
+        const recordOf = (id: string): ToastRecord | undefined =>
+          context.get("toasts").find((record) => record.id === id);
+
+        return trackToastSwipe(group, {
+          placement: toaster.placement,
+          dir: prop("dir"),
+          pick(event) {
+            const target = event.target as Element | null;
+            const node = target?.closest<HTMLElement>('[data-part~="toast:root"]');
+            if (node === null || node === undefined) return null;
+            const toasts = context.get("toasts");
+            const record = toasts.find((entry) => getToastEl(scope, entry.id) === node);
+            if (record?.status !== "visible") return null;
+            const expanded =
+              event.pointerType === "touch"
+                ? refs.get("expandedAtEnter")
+                : context.get("pausedByInteraction");
+            if (toaster.overlap && !expanded && record !== toasts[0]) return null;
+            return { id: record.id, node };
+          },
+          recordOf,
+          hold: (reason) => toaster.pause(reason),
+          release: (reason) => toaster.resume(reason),
+          dismiss: (id) => send({ type: "TOAST.DISMISS", id, reason: "swipe" }),
+        });
       },
     },
   },

@@ -279,7 +279,7 @@ describe("the toast group without a DOM", () => {
     expect(root["data-state"]).toBe("open");
     expect(root["data-front"]).toBe("");
     expect(root["data-sui-on-glass"]).toBe("");
-    expect(root.style).toEqual({ "--sui-toast-index": "0" });
+    expect(root.style).toEqual({ "--sui-toast-index": "0", touchAction: "pan-y" });
 
     expect(api.getIndicatorProps(record)["aria-hidden"]).toBe("true");
     expect(api.getCloseTriggerProps(record)["aria-label"]).toBe("Dismiss notification");

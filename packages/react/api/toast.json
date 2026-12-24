@@ -6,45 +6,45 @@
         "name": "toaster",
         "type": "Toaster",
         "notes": "Required — the store this region renders. No default: there is nothing to invent.",
-        "source": "toast.types.ts:153"
+        "source": "toast.types.ts:154"
       },
       {
         "name": "hotkey?",
         "type": "readonly string[]",
         "notes": "Every entry must match: modifier flags by name (`\"altKey\"`…), everything else against `event.code` then `event.key`. Default `[\"F6\"]`, the APG's own key for moving to a notification region.",
-        "source": "toast.types.ts:159"
+        "source": "toast.types.ts:160"
       },
       {
         "name": "pauseOnInteraction?",
         "type": "boolean",
-        "source": "toast.types.ts:160"
+        "source": "toast.types.ts:161"
       },
       {
         "name": "pauseOnPageIdle?",
         "type": "boolean",
-        "source": "toast.types.ts:161"
+        "source": "toast.types.ts:162"
       },
       {
         "name": "topLayer?",
         "type": "boolean",
         "notes": "Default `true`: the region asks the Popover API for the top layer, which is the only way to sit above a modal `<dialog>`. `false` is for a region an app lays out itself — docked in a panel, or four of them in a documentation matrix — where being lifted out of the page is exactly wrong.",
-        "source": "toast.types.ts:168"
+        "source": "toast.types.ts:169"
       },
       {
         "name": "translations?",
         "type": "ToastTranslations",
-        "source": "toast.types.ts:169"
+        "source": "toast.types.ts:170"
       },
       {
         "name": "dir?",
         "type": "Direction",
-        "source": "toast.types.ts:170"
+        "source": "toast.types.ts:171"
       },
       {
         "name": "intents?",
         "type": "IntentScopeHost | null",
         "notes": "Where the gamepad scope is pushed; the adapter hands its `InputSystem` in.",
-        "source": "toast.types.ts:172"
+        "source": "toast.types.ts:173"
       }
     ]
   },
@@ -71,73 +71,73 @@
       {
         "name": "create",
         "type": "(options: ToastOptions): string",
-        "source": "toast.types.ts:112"
+        "source": "toast.types.ts:113"
       },
       {
         "name": "update",
         "type": "(id: string, options: Partial<Omit<ToastOptions, \"id\">>): void",
-        "source": "toast.types.ts:113"
+        "source": "toast.types.ts:114"
       },
       {
         "name": "dismiss",
         "type": "(id?: string | undefined, reason?: ToastDismissReason | undefined): void",
         "notes": "Without an id: every toast, visible and queued alike. `reason` is not in the spec's signature and has to be — it is the only way `onDismiss` can tell an Escape from a timeout, and the machine has that answer at the call site.",
-        "source": "toast.types.ts:119"
+        "source": "toast.types.ts:120"
       },
       {
         "name": "remove",
         "type": "(id?: string | undefined): void",
         "notes": "Skips the exit animation entirely. Without an id: all of them.",
-        "source": "toast.types.ts:121"
+        "source": "toast.types.ts:122"
       },
       {
         "name": "pause",
         "type": "(reason?: string | undefined): void",
         "notes": "Reason-counted, so hover and a hidden page cannot release each other's hold.",
-        "source": "toast.types.ts:123"
+        "source": "toast.types.ts:124"
       },
       {
         "name": "resume",
         "type": "(reason?: string | undefined): void",
-        "source": "toast.types.ts:124"
+        "source": "toast.types.ts:125"
       },
       {
         "name": "promise",
         "type": "<T>(promise: Promise<T>, options: ToastPromiseOptions<T>): Promise<T>",
-        "source": "toast.types.ts:125"
+        "source": "toast.types.ts:126"
       },
       {
         "name": "isVisible",
         "type": "(id: string): boolean",
         "notes": "Mounted — a toast still playing its exit is one of these.",
-        "source": "toast.types.ts:127"
+        "source": "toast.types.ts:128"
       },
       {
         "name": "getVisibleToasts",
         "type": "(): readonly ToastRecord[]",
         "notes": "Index 0 is the most recent, which is the front of the stack.",
-        "source": "toast.types.ts:129"
+        "source": "toast.types.ts:130"
       },
       {
         "name": "getQueuedCount",
         "type": "(): number",
-        "source": "toast.types.ts:130"
+        "source": "toast.types.ts:131"
       },
       {
         "name": "placement",
         "type": "ToastPlacement",
-        "source": "toast.types.ts:131"
+        "source": "toast.types.ts:132"
       },
       {
         "name": "overlap",
         "type": "boolean",
-        "source": "toast.types.ts:132"
+        "source": "toast.types.ts:133"
       },
       {
         "name": "subscribe",
         "type": "(callback: ToastSubscriber): () => void",
         "notes": "Also the clock's gate: with no subscriber nothing is mounted, and a toast that expires without ever having been shown was never perceived.",
-        "source": "toast.types.ts:137"
+        "source": "toast.types.ts:138"
       }
     ]
   },
@@ -147,12 +147,12 @@
       {
         "name": "regionLabel?",
         "type": "((count: number) => string)",
-        "source": "toast.types.ts:147"
+        "source": "toast.types.ts:148"
       },
       {
         "name": "dismissLabel?",
         "type": "string",
-        "source": "toast.types.ts:148"
+        "source": "toast.types.ts:149"
       }
     ]
   },
@@ -180,58 +180,58 @@
       {
         "name": "id",
         "type": "string",
-        "source": "toast.types.ts:75"
+        "source": "toast.types.ts:76"
       },
       {
         "name": "type",
         "type": "ToastType",
-        "source": "toast.types.ts:76"
+        "source": "toast.types.ts:77"
       },
       {
         "name": "title",
         "type": "string",
-        "source": "toast.types.ts:77"
+        "source": "toast.types.ts:78"
       },
       {
         "name": "description",
         "type": "string | undefined",
-        "source": "toast.types.ts:78"
+        "source": "toast.types.ts:79"
       },
       {
         "name": "duration",
         "type": "number | null",
-        "source": "toast.types.ts:79"
+        "source": "toast.types.ts:80"
       },
       {
         "name": "closable",
         "type": "boolean",
-        "source": "toast.types.ts:80"
+        "source": "toast.types.ts:81"
       },
       {
         "name": "action",
         "type": "ToastActionOptions | undefined",
-        "source": "toast.types.ts:81"
+        "source": "toast.types.ts:82"
       },
       {
         "name": "politeness",
         "type": "Politeness",
-        "source": "toast.types.ts:82"
+        "source": "toast.types.ts:83"
       },
       {
         "name": "status",
         "type": "ToastStatus",
-        "source": "toast.types.ts:83"
+        "source": "toast.types.ts:84"
       },
       {
         "name": "meta",
         "type": "Record<string, unknown> | undefined",
-        "source": "toast.types.ts:84"
+        "source": "toast.types.ts:85"
       },
       {
         "name": "version",
         "type": "number",
         "notes": "Bumped on every mutation of the record, and it is load-bearing twice over: it is what the context's `isEqual` compares, and it is what stops the announcer from repeating a toast that merely re-rendered.",
-        "source": "toast.types.ts:90"
+        "source": "toast.types.ts:91"
       }
     ]
   },
@@ -278,67 +278,67 @@
         "name": "id?",
         "type": "string",
         "notes": "Defaults to a counter-derived `\"toast:n\"` — never random, so a server render matches.",
-        "source": "toast.types.ts:57"
+        "source": "toast.types.ts:58"
       },
       {
         "name": "type?",
         "type": "ToastType",
-        "source": "toast.types.ts:58"
+        "source": "toast.types.ts:59"
       },
       {
         "name": "title",
         "type": "string",
         "notes": "Required: this is what the announcer says.",
-        "source": "toast.types.ts:60"
+        "source": "toast.types.ts:61"
       },
       {
         "name": "description?",
         "type": "string",
-        "source": "toast.types.ts:61"
+        "source": "toast.types.ts:62"
       },
       {
         "name": "duration?",
         "type": "number | null",
         "notes": "ms, or `null` for sticky. Defaults to the toaster's, except `error`/`loading` → `null`.",
-        "source": "toast.types.ts:63"
+        "source": "toast.types.ts:64"
       },
       {
         "name": "closable?",
         "type": "boolean",
-        "source": "toast.types.ts:64"
+        "source": "toast.types.ts:65"
       },
       {
         "name": "action?",
         "type": "ToastActionOptions",
-        "source": "toast.types.ts:65"
+        "source": "toast.types.ts:66"
       },
       {
         "name": "politeness?",
         "type": "Politeness",
         "notes": "Overrides the politeness derived from the type (`error` speaks assertively).",
-        "source": "toast.types.ts:67"
+        "source": "toast.types.ts:68"
       },
       {
         "name": "onDismiss?",
         "type": "((details: ToastDismissDetails) => void)",
-        "source": "toast.types.ts:68"
+        "source": "toast.types.ts:69"
       },
       {
         "name": "onRemove?",
         "type": "(() => void)",
-        "source": "toast.types.ts:69"
+        "source": "toast.types.ts:70"
       },
       {
         "name": "meta?",
         "type": "Record<string, unknown>",
         "notes": "Opaque to the library, carried through to the app's own rendering.",
-        "source": "toast.types.ts:71"
+        "source": "toast.types.ts:72"
       }
     ]
   },
   {
     "name": "ToastDismissReason",
-    "definition": "\"timeout\" | \"close-trigger\" | \"escape\" | \"back\" | \"programmatic\" | \"action\"",
+    "definition": "\"timeout\" | \"close-trigger\" | \"escape\" | \"back\" | \"swipe\" | \"programmatic\" | \"action\"",
     "rows": []
   },
   {
@@ -347,17 +347,17 @@
       {
         "name": "loading",
         "type": "ToastOptions",
-        "source": "toast.types.ts:104"
+        "source": "toast.types.ts:105"
       },
       {
         "name": "success",
         "type": "ToastOptions | ((value: T) => ToastOptions)",
-        "source": "toast.types.ts:105"
+        "source": "toast.types.ts:106"
       },
       {
         "name": "error",
         "type": "ToastOptions | ((error: unknown) => ToastOptions)",
-        "source": "toast.types.ts:106"
+        "source": "toast.types.ts:107"
       }
     ]
   },
@@ -387,18 +387,18 @@
       {
         "name": "label",
         "type": "string",
-        "source": "toast.types.ts:49"
+        "source": "toast.types.ts:50"
       },
       {
         "name": "onClick",
         "type": "(): void",
-        "source": "toast.types.ts:50"
+        "source": "toast.types.ts:51"
       },
       {
         "name": "dismissOnClick?",
         "type": "boolean",
         "notes": "Default `true`: activating the action closes the toast, with reason `\"action\"`.",
-        "source": "toast.types.ts:52"
+        "source": "toast.types.ts:53"
       }
     ]
   },
@@ -413,7 +413,7 @@
       {
         "name": "reason",
         "type": "ToastDismissReason",
-        "source": "toast.types.ts:45"
+        "source": "toast.types.ts:46"
       }
     ]
   },
@@ -496,10 +496,52 @@
         "group": "written"
       },
       {
+        "name": "--sui-toast-swipe-offset",
+        "type": "\"<length>\"",
+        "notes": "Signed distance a toast has been swiped, positive toward the inline end.",
+        "source": "toast.anatomy.ts:46",
+        "group": "written"
+      },
+      {
+        "name": "--sui-spring-smooth-duration",
+        "type": "\"<time>\"",
+        "notes": "Duration of a slow release's settle.",
+        "source": "toast.anatomy.ts:48",
+        "group": "written"
+      },
+      {
+        "name": "--sui-spring-smooth",
+        "type": "\"<easing-function>\"",
+        "notes": "Easing of a slow or medium release's settle.",
+        "source": "toast.anatomy.ts:50",
+        "group": "written"
+      },
+      {
+        "name": "--sui-duration-300",
+        "type": "\"<time>\"",
+        "notes": "Duration of a medium release's settle.",
+        "source": "toast.anatomy.ts:52",
+        "group": "written"
+      },
+      {
+        "name": "--sui-duration-200",
+        "type": "\"<time>\"",
+        "notes": "Duration of a fast release's settle.",
+        "source": "toast.anatomy.ts:54",
+        "group": "written"
+      },
+      {
+        "name": "--sui-ease-in",
+        "type": "\"<easing-function>\"",
+        "notes": "Easing of a fast release's settle.",
+        "source": "toast.anatomy.ts:56",
+        "group": "written"
+      },
+      {
         "name": "--sui-toast-gap",
         "type": "\"<length>\"",
         "notes": "Space between expanded toasts, defaulting when it does not parse.",
-        "source": "toast.anatomy.ts:47",
+        "source": "toast.anatomy.ts:59",
         "group": "read"
       }
     ]

@@ -42,6 +42,18 @@ export interface ToastCssVars {
   "--sui-toast-offset": "<length>";
   /** Space the expanded stack occupies. */
   "--sui-toast-stack-size": "<length>";
+  /** Signed distance a toast has been swiped, positive toward the inline end. */
+  "--sui-toast-swipe-offset": "<length>";
+  /** Duration of a slow release's settle. */
+  "--sui-spring-smooth-duration": "<time>";
+  /** Easing of a slow or medium release's settle. */
+  "--sui-spring-smooth": "<easing-function>";
+  /** Duration of a medium release's settle. */
+  "--sui-duration-300": "<time>";
+  /** Duration of a fast release's settle. */
+  "--sui-duration-200": "<time>";
+  /** Easing of a fast release's settle. */
+  "--sui-ease-in": "<easing-function>";
   // --- read ---
   /** Space between expanded toasts, defaulting when it does not parse. */
   "--sui-toast-gap": "<length>";

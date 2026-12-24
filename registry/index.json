@@ -538,7 +538,7 @@
       "registryDependencies": [
         "nav"
       ],
-      "files": 64
+      "files": 65
     },
     {
       "name": "date-field",
@@ -822,7 +822,7 @@
         "core-base",
         "react-base"
       ],
-      "files": 10
+      "files": 11
     },
     {
       "name": "toggle",

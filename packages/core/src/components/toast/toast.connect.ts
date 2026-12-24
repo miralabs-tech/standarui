@@ -130,7 +130,7 @@ export function connect<T extends PropTypes>(
         // The card applies the material, so it is the card that has to say so:
         // nothing inside it can find out what is painted behind it.
         "data-sui-on-glass": "",
-        style: { "--sui-toast-index": String(indexOf(toast)) },
+        style: { "--sui-toast-index": String(indexOf(toast)), touchAction: "pan-y" },
         onKeyDown(event) {
           onRegionKeyDown(event, toast.id);
         },

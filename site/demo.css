@@ -904,3 +904,170 @@
     transform: scale(0.4);
   }
 }
+
+@property --sui-toast-swipe-offset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sui-drag-offset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+[data-part~="toast:group"] {
+  position: fixed;
+  inset: auto;
+  top: var(--sui-space-4);
+  inset-inline-end: var(--sui-space-4);
+  display: grid;
+  width: min(20rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  font-family: var(--sui-font-family);
+  font-size: var(--sui-font-size);
+}
+
+[data-part~="toast:root"] {
+  --demo-inline: 1;
+  grid-area: 1 / 1;
+  align-self: start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--sui-space-3);
+  box-sizing: border-box;
+  padding: var(--sui-space-3);
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-bg);
+  color: var(--sui-color-fg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  z-index: calc(10 - var(--sui-toast-index));
+  translate: calc(var(--sui-toast-swipe-offset) * var(--demo-inline)) 0;
+  transform: translateY(calc(var(--sui-toast-index) * 0.5rem))
+    scale(calc(1 - var(--sui-toast-index) * 0.05));
+  transition:
+    translate 200ms ease,
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+[data-part~="toast:root"]:dir(rtl) {
+  --demo-inline: -1;
+}
+
+[data-part~="toast:group"][data-expanded] [data-part~="toast:root"] {
+  transform: translateY(var(--sui-toast-offset, 0px));
+}
+
+[data-part~="toast:root"][data-swiping],
+[data-part~="toast:root"][data-settling] {
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+[data-part~="toast:root"][data-state="closed"] {
+  opacity: 0;
+}
+
+[data-part~="toast:root"][data-state="closed"][data-swipe-out="end"] {
+  translate: calc(110% * var(--demo-inline)) 0;
+}
+
+[data-part~="toast:root"][data-state="closed"][data-swipe-out="start"] {
+  translate: calc(-110% * var(--demo-inline)) 0;
+}
+
+[data-part~="toast:indicator"] {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--sui-radius-full);
+  background: var(--sui-color-accent);
+}
+
+[data-part~="toast:title"] {
+  grid-column: 2;
+  font-weight: 600;
+}
+
+[data-part~="toast:description"] {
+  grid-row: 2;
+  grid-column: 2;
+  color: var(--sui-color-muted);
+}
+
+[data-part~="toast:action-trigger"],
+[data-part~="toast:close-trigger"] {
+  grid-row: 1;
+  min-height: 2rem;
+  min-width: 2rem;
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-sm);
+  background: var(--sui-color-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-part~="toast:action-trigger"] {
+  grid-column: 3;
+}
+
+[data-part~="toast:close-trigger"] {
+  grid-column: 4;
+}
+
+[data-part~="toast:close-trigger"]::before {
+  content: "\00d7";
+}
+
+[data-part~="drawer:positioner"] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+[data-part~="drawer:content"][data-edge="bottom"] {
+  position: relative;
+  box-sizing: border-box;
+  width: min(32rem, 100%);
+  height: calc(var(--sui-drawer-detent-max) * 80dvh);
+  border-bottom: 0;
+  border-radius: var(--sui-radius-md) var(--sui-radius-md) 0 0;
+  translate: 0
+    calc((var(--sui-drawer-detent-max) - var(--sui-drawer-detent)) * 80dvh + var(--sui-drag-offset));
+  transition: translate 200ms ease;
+  touch-action: none;
+}
+
+[data-part~="drawer:content"][data-edge="bottom"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: -1px;
+  top: 100%;
+  height: 100%;
+  border-inline: 1px solid var(--sui-color-border);
+  background: var(--sui-color-bg);
+}
+
+[data-part~="drawer:content"][data-dragging],
+[data-part~="drawer:content"][data-settling] {
+  transition: none;
+}
+
+[data-part~="drawer:grabber"] {
+  width: 3rem;
+  height: 0.375rem;
+  margin: 0 auto var(--sui-space-3);
+  border-radius: var(--sui-radius-full);
+  background: var(--sui-color-border);
+  cursor: grab;
+  touch-action: none;
+}

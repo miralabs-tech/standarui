@@ -38,6 +38,7 @@ export type ToastDismissReason =
   | "close-trigger"
   | "escape"
   | "back"
+  | "swipe"
   | "programmatic"
   | "action";
 
@@ -197,6 +198,8 @@ export interface ToastGroupSchema extends MachineSchema {
   refs: {
     /** Who had the focus before it entered the region. */
     returnFocusEl: HTMLElement | null;
+    /** Whether the stack was already expanded before the pointer arrived: a touch expands it by arriving. */
+    expandedAtEnter: boolean;
     /** The last version announced per id — a re-render is not a new announcement. */
     announced: Map<string, number>;
   };
@@ -214,6 +217,7 @@ export interface ToastGroupSchema extends MachineSchema {
     | { type: "DOC.VISIBILITY"; hidden: boolean };
   action:
     | "syncToasts"
+    | "rememberExpansion"
     | "pauseForInteraction"
     | "pauseForInteractionIfEnabled"
     | "resumeInteraction"
@@ -242,7 +246,8 @@ export interface ToastGroupSchema extends MachineSchema {
     | "announceToasts"
     | "captureIntents"
     | "presentGroup"
-    | "trackGroupScrollEdges";
+    | "trackGroupScrollEdges"
+    | "trackSwipe";
 }
 
 export interface ToastApi<T extends PropTypes = PropTypes> {
