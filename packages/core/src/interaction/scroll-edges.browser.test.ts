@@ -382,29 +382,33 @@ describe("scrollIntoInlineView", () => {
   // R128b. Firefox starts a smooth scroll a frame or more after it is asked for,
   // so the scroller still reads 0 when the next reveal comes; a reveal with nothing
   // to do at 0 then left the earlier one running, and the track slid on to its end.
-  it("rests where the last reveal asked, while the one before is still pending", async () => {
-    const { node, items } = track(2);
-    delete node.dataset.motion;
-    expect(node.scrollWidth - node.clientWidth).toBe(20);
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    scrollIntoInlineView(node, items[1] as HTMLElement);
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    scrollIntoInlineView(node, items[0] as HTMLElement);
-
-    const from = performance.now();
-    let last = node.scrollLeft;
-    let since = from;
-    while (performance.now() - since < 300 || performance.now() - from < 800) {
+  // A busy page lets the pending scroll run further before anything can stop it.
+  it.each([0, 60])(
+    "rests where the last reveal asked, while the one before is still pending (page busy for %i ms)",
+    async (busy) => {
+      const { node, items } = track(2);
+      delete node.dataset.motion;
+      expect(node.scrollWidth - node.clientWidth).toBe(20);
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      if (node.scrollLeft !== last) {
-        last = node.scrollLeft;
-        since = performance.now();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      scrollIntoInlineView(node, items[1] as HTMLElement);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      scrollIntoInlineView(node, items[0] as HTMLElement);
+
+      const from = performance.now();
+      while (performance.now() - from < busy);
+      let last = node.scrollLeft;
+      let since = from;
+      while (performance.now() - since < 300 || performance.now() - from < 800) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        if (node.scrollLeft !== last) {
+          last = node.scrollLeft;
+          since = performance.now();
+        }
       }
-    }
-    // Recent Firefox ends a smooth scroll a sub-pixel short of its target (0.05 px).
-    expect(node.scrollLeft).toBeCloseTo(0, 0);
-  });
+      expect(node.scrollLeft).toBeCloseTo(0, 0);
+    },
+  );
 
   it("does not move a scroller that has nothing to scroll", () => {
     const { node, items } = track(1);
