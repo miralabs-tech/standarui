@@ -80,3 +80,25 @@ export const MeterValueText: (props: PartProps<"span">) => ReactNode = createPar
   element: "span",
   props: (api) => api.getValueTextProps(),
 });
+
+export interface MeterArcProps
+  extends meter.MeterArcOptions,
+    Omit<PartProps<"svg">, "children" | "asChild"> {}
+
+export function MeterArc(props: MeterArcProps): ReactNode {
+  const { segments, sweep, thickness, render, ...elementProps } = props;
+  const api = MeterContext.usePart("MeterArc");
+  const options = { segments, sweep, thickness };
+  const count = meter.getArcGeometry(options).segments.length;
+
+  return useRender({
+    render,
+    element: "svg",
+    props: api.getArcProps(options),
+    elementProps,
+    children: Array.from({ length: count }, (_, index) => (
+      // biome-ignore lint/suspicious/noArrayIndexKey: a segment is its position
+      <line key={index} {...api.getSegmentProps({ ...options, index })} />
+    )),
+  });
+}

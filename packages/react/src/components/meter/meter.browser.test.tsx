@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectNoAxeViolations, mount, unmountAll } from "../../render-harness";
-import { MeterLabel, MeterRange, MeterRoot, MeterTrack, MeterValueText } from "./meter";
+import { MeterArc, MeterLabel, MeterRange, MeterRoot, MeterTrack, MeterValueText } from "./meter";
 
 function Gauge({
   value,
@@ -140,5 +140,36 @@ describe("MeterRoot", () => {
 
     expect(part(handle.container, "root").hasAttribute("aria-labelledby")).toBe(false);
     await expectNoAxeViolations(handle.container);
+  });
+});
+
+describe("MeterArc", () => {
+  const view = (value: number): React.ReactNode => (
+    <main>
+      <MeterRoot value={value} low={20} high={80} aria-label="Occupancy">
+        <MeterArc segments={10} />
+        <MeterValueText>{`${value}%`}</MeterValueText>
+      </MeterRoot>
+    </main>
+  );
+
+  it("draws SVG lines that follow the value and carry the valence", () => {
+    const handle = mount(view(50));
+    const lines = () => [...handle.container.querySelectorAll("line")];
+    const lit = () => lines().filter((line) => line.hasAttribute("data-filled")).length;
+
+    expect(lines()).toHaveLength(10);
+    expect(lines()[0]?.namespaceURI).toBe("http://www.w3.org/2000/svg");
+    expect(lit()).toBe(5);
+    handle.render(view(90));
+    expect(lit()).toBe(9);
+    expect(lines().every((line) => line.getAttribute("data-valence") === "suboptimal")).toBe(true);
+    const svg = handle.container.querySelector("svg");
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg?.getAttribute("focusable")).toBe("false");
+  });
+
+  it("passes axe", async () => {
+    await expectNoAxeViolations(mount(view(55)).container);
   });
 });

@@ -219,6 +219,7 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   // these two numbers are what that costs over an `export {…as…}`.
   badge: 0.25 * KB, // measured 0.12
   separator: 0.25 * KB, // measured 0.13
+  skeleton: 0.25 * KB, // measured 0.24
   // Three placements with one conditional part each, no loop and no derivation.
   // `meter` is the cheapest because the wave withheld its value caption: making
   // `MeterValueText` useful would have meant changing a shipped part, so the
@@ -1045,6 +1046,13 @@ const budgets: readonly Budget[] = [
     note: "overlay AND collection — the menu's class; the form mirror is the extra",
   },
   {
+    name: "skeleton",
+    entries: ["components/skeleton/index.js"],
+    limit: 1.5 * KB, // measured 1.36
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
     name: "meter",
     entries: ["components/meter/index.js"],
     limit: 3 * KB,
@@ -1503,6 +1511,7 @@ const budgets: readonly Budget[] = [
     // that the root keeps alive for a page of bare parts.
     { name: "sidebar", limit: 2 * KB }, // measured 1.93 on 2026-11-13 (R129)
     "search-field",
+    "skeleton",
     // The fourth named exception, and the same reading again: part count, not
     // logic. Eight parts plus the render-prop group that maps the store's
     // records into cards — the one wrapper here that owns a list.

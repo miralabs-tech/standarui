@@ -1,6 +1,7 @@
 import type { PropTypes } from "../../machine/prop-types";
 import type { MachineSchema } from "../../machine/types";
 import type { Direction, Orientation } from "../../types";
+import type { MeterArcOptions } from "./meter.arc";
 
 export interface MeterValueChangeDetails {
   readonly value: number;
@@ -78,6 +79,10 @@ export interface MeterSchema extends MachineSchema {
   effect: "trackParts";
 }
 
+export interface MeterSegmentOptions extends MeterArcOptions {
+  readonly index: number;
+}
+
 export interface MeterApi<T extends PropTypes = PropTypes> {
   readonly value: number;
   /** Never null — a meter has no indeterminate state. */
@@ -97,4 +102,6 @@ export interface MeterApi<T extends PropTypes = PropTypes> {
   getTrackProps(): T["element"];
   getRangeProps(): T["element"];
   getValueTextProps(): T["element"];
+  getArcProps(options?: MeterArcOptions): T["svg"];
+  getSegmentProps(options: MeterSegmentOptions): T["line"];
 }

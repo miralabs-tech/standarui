@@ -457,3 +457,110 @@
 [data-part~="switch:root"] {
   position: relative;
 }
+
+[data-part~="meter:root"]:has([data-part~="meter:arc"]) {
+  display: grid;
+  justify-items: center;
+  width: 14rem;
+  font-family: var(--sui-font-family);
+  font-size: var(--sui-font-size);
+}
+
+[data-part~="meter:arc"] {
+  display: block;
+  width: 100%;
+}
+
+[data-part~="meter:arc"] + [data-part~="meter:value-text"] {
+  margin-top: -2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+}
+
+[data-part~="meter:segment"] {
+  stroke: var(--sui-color-border);
+}
+
+[data-part~="meter:segment"][data-filled] {
+  stroke: var(--sui-color-accent);
+}
+
+[data-demo="skeleton"] {
+  display: grid;
+  justify-items: start;
+  gap: var(--sui-space-3);
+  font-family: var(--sui-font-family);
+  font-size: var(--sui-font-size);
+}
+
+[data-part~="skeleton:root"] {
+  display: grid;
+  width: 16rem;
+  line-height: 1.5;
+}
+
+[data-part~="skeleton:content"],
+[data-part~="skeleton:placeholder"] {
+  grid-area: 1 / 1;
+}
+
+[data-part~="skeleton:placeholder"][data-state="pending"] {
+  visibility: hidden;
+}
+
+[data-part~="skeleton:block"] {
+  display: block;
+}
+
+[data-part~="skeleton:block"][data-shape="box"],
+[data-part~="skeleton:block"][data-shape="circle"] {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-border);
+}
+
+[data-part~="skeleton:block"][data-shape="circle"] {
+  border-radius: var(--sui-radius-full);
+}
+
+[data-part~="skeleton:line"] {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+}
+
+[data-part~="skeleton:line"]::before {
+  content: "";
+  width: 100%;
+  height: 0.75em;
+  border-radius: var(--sui-radius-sm);
+  background: var(--sui-color-border);
+}
+
+[data-part~="skeleton:line"][data-last]::before {
+  width: 60%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-part~="skeleton:content"][data-state="ready"] {
+    animation: sui-demo-fade-in 150ms ease-out;
+  }
+
+  [data-part~="skeleton:placeholder"][data-state="ready"] {
+    animation: sui-demo-fade-out 150ms ease-out forwards;
+  }
+}
+
+@keyframes sui-demo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sui-demo-fade-out {
+  to {
+    opacity: 0;
+  }
+}

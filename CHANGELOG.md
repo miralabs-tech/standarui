@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `skeleton`: a placeholder handed over to its content, with a delay before it shows and a minimum time on screen.
+- `meter`: `MeterArc`, a segmented arc, and `getArcGeometry`.
+
 ### Changed
 
 - `standarui update <item...>` also updates the installed registry dependencies of the named items that are older than the registry's, marked `(dependency)` in the plan.

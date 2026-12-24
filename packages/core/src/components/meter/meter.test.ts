@@ -9,6 +9,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { connectWithoutDom, type PlainPropTypes } from "../node-harness";
+import { getArcGeometry } from "./meter.arc";
 import { connect } from "./meter.connect";
 import { machine } from "./meter.machine";
 import type { MeterApi, MeterMachineProps, MeterSchema, MeterValence } from "./meter.types";
@@ -213,5 +214,80 @@ describe("meter without a DOM", () => {
     harness.service.send({ type: "PARTS.SYNC" });
 
     expect(harness.api().getRootProps()["aria-labelledby"]).toBeUndefined();
+  });
+});
+
+describe("meter arc geometry", () => {
+  const box = (viewBox: string): number[] => viewBox.split(" ").map(Number);
+
+  it("defaults to 40 segments over a half turn, cropped to the arc", () => {
+    const { viewBox, segments } = getArcGeometry();
+    const [, , width = 0, height = 0] = box(viewBox);
+
+    expect(segments).toHaveLength(40);
+    expect(width).toBe(104);
+    expect(height).toBeLessThan(55);
+  });
+
+  it("is symmetric and stays inside the viewBox", () => {
+    for (const sweep of [180, 270, 360]) {
+      const { viewBox, segments } = getArcGeometry({ segments: 24, sweep });
+      const [minX = 0, minY = 0, width = 0, height = 0] = box(viewBox);
+
+      expect(segments).toHaveLength(24);
+      for (const { x1, y1, x2, y2 } of segments) {
+        for (const x of [x1, x2]) {
+          expect(x).toBeGreaterThanOrEqual(minX + 2 - 0.001);
+          expect(x).toBeLessThanOrEqual(minX + width - 2 + 0.001);
+        }
+        for (const y of [y1, y2]) {
+          expect(y).toBeGreaterThanOrEqual(minY + 2 - 0.001);
+          expect(y).toBeLessThanOrEqual(minY + height - 2 + 0.001);
+        }
+        expect(segments.some((other) => other.x2 === (x2 === 0 ? 0 : -x2) && other.y2 === y2)).toBe(
+          true,
+        );
+      }
+    }
+  });
+
+  it("closes a full turn without doubling a segment", () => {
+    const { segments } = getArcGeometry({ segments: 8, sweep: 360 });
+
+    expect(new Set(segments.map(({ x2, y2 }) => `${x2} ${y2}`)).size).toBe(8);
+  });
+
+  it("keeps at least two segments of the asked thickness", () => {
+    expect(getArcGeometry({ segments: 1 }).segments).toHaveLength(2);
+    expect(getArcGeometry({ segments: 3, thickness: 0.5 }).segments[1]).toEqual({
+      x1: 0,
+      y1: -25,
+      x2: 0,
+      y2: -50,
+    });
+  });
+});
+
+describe("meter arc segments", () => {
+  const lit = (value: number, props: MeterMachineProps = {}): number => {
+    const api = build({ defaultValue: value, ...props }).api();
+    return Array.from({ length: 40 }, (_, index) => api.getSegmentProps({ index })).filter(
+      (segment) => segment["data-filled"] !== undefined,
+    ).length;
+  };
+
+  it("lights the rounded share, never none above min nor all below max", () => {
+    expect([0, 0.1, 50, 99.9, 100].map((value) => lit(value))).toEqual([0, 1, 20, 39, 40]);
+    expect([2, 2.001, 5, 7.999, 8].map((value) => lit(value, { min: 2, max: 8 }))).toEqual([
+      0, 1, 20, 39, 40,
+    ]);
+  });
+
+  it("carries the valence and hides the svg", () => {
+    const api = build({ defaultValue: 10, low: 30, high: 70, optimum: 90 }).api();
+
+    expect(api.getSegmentProps({ index: 0 })["data-valence"]).toBe("critical");
+    expect(api.getArcProps()["aria-hidden"]).toBe("true");
+    expect(api.getArcProps().focusable).toBe(false);
   });
 });

@@ -1,8 +1,10 @@
+import { dataAttr } from "../../dom/attrs";
 import type { NormalizeProps, PropTypes } from "../../machine/prop-types";
 import type { Service } from "../../machine/types";
 import { parts } from "./meter.anatomy";
+import { getArcGeometry, type MeterArcOptions } from "./meter.arc";
 import { getLabelId, getRootId, getValueTextId } from "./meter.dom";
-import type { MeterApi, MeterSchema } from "./meter.types";
+import type { MeterApi, MeterSchema, MeterSegmentOptions } from "./meter.types";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -38,6 +40,21 @@ export function connect<T extends PropTypes>(
     // Absent while the gauge is neutral, never present-and-empty — the same
     // rule as `data-scroll`.
     "data-valence": valence === "none" ? undefined : valence,
+  };
+
+  const litCount = (segments: number): number => {
+    const current = clamp(value, prop("min"), prop("max"));
+    let lit = Math.round((percent / 100) * segments);
+    if (current > prop("min")) lit = Math.max(lit, 1);
+    if (current < prop("max")) lit = Math.min(lit, segments - 1);
+    return lit;
+  };
+
+  let arc: { key: string; geometry: ReturnType<typeof getArcGeometry> } | undefined;
+  const geometryOf = (options: MeterArcOptions): ReturnType<typeof getArcGeometry> => {
+    const key = `${options.segments} ${options.sweep} ${options.thickness}`;
+    if (arc?.key !== key) arc = { key, geometry: getArcGeometry(options) };
+    return arc.geometry;
   };
 
   return {
@@ -87,5 +104,26 @@ export function connect<T extends PropTypes>(
         // `aria-valuetext`; reading the same number twice helps nobody.
         "aria-hidden": "true",
       }),
+
+    getArcProps: (options: MeterArcOptions = {}): T["svg"] =>
+      normalize.svg({
+        ...parts.arc.attrs,
+        ...stateAttrs,
+        viewBox: geometryOf(options).viewBox,
+        focusable: false,
+        "aria-hidden": "true",
+      }),
+
+    getSegmentProps: (options: MeterSegmentOptions): T["line"] => {
+      const { segments } = geometryOf(options);
+      return normalize.line({
+        ...parts.segment.attrs,
+        ...stateAttrs,
+        ...segments[options.index],
+        strokeWidth: 2,
+        strokeLinecap: "round",
+        "data-filled": dataAttr(options.index < litCount(segments.length)),
+      });
+    },
   };
 }

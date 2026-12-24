@@ -206,6 +206,14 @@ export interface PathProps extends SVGProps {
   strokeLinejoin?: "miter" | "round" | "bevel" | undefined;
 }
 
+export interface LineProps extends SVGProps {
+  x1?: string | number | undefined;
+  y1?: string | number | undefined;
+  x2?: string | number | undefined;
+  y2?: string | number | undefined;
+  strokeLinecap?: "butt" | "round" | "square" | undefined;
+}
+
 /** One slot per element kind an adapter has to render. */
 export interface PropTypes<T = unknown> {
   element: T;
@@ -220,6 +228,7 @@ export interface PropTypes<T = unknown> {
   svg: T;
   circle: T;
   path: T;
+  line: T;
 }
 
 export interface NormalizeProps<T extends PropTypes> {
@@ -235,6 +244,7 @@ export interface NormalizeProps<T extends PropTypes> {
   svg(props: SVGProps): T["svg"];
   circle(props: CircleProps): T["circle"];
   path(props: PathProps): T["path"];
+  line(props: LineProps): T["line"];
 }
 
 /** Props as the adapter sees them, once the element kind stops mattering. */
@@ -257,5 +267,6 @@ export function createNormalizer<T extends PropTypes>(
     svg: wrap,
     circle: wrap,
     path: wrap,
+    line: wrap,
   };
 }
