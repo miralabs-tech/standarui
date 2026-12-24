@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "spotlight",
+  "type": "registry:effect",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "effects/spotlight.ts",
+      "sha256": "918bab49f1063f28387d262f340856e000094ca46c995aa0131830ccd3d448d7",
+      "content": "import { addDomEvent } from \"../dom/event\";\nimport { resolveEnvironment } from \"../environment/environment\";\nimport type { Effect } from \"../types\";\n\nexport interface SpotlightAttributes {\n  readonly \"data-spotlight\": \"pointer\" | \"focus\" | \"idle\";\n}\n\nexport interface SpotlightCssVars {\n  // --- written ---\n  \"--sui-spotlight-x\": \"<length>\";\n  \"--sui-spotlight-y\": \"<length>\";\n}\n\nexport const spotlight: Effect = (node) => {\n  if (!node?.ownerDocument.defaultView) return undefined;\n  const doc = node.ownerDocument;\n\n  const state = (value: \"pointer\" | \"focus\" | \"idle\"): void => {\n    node.setAttribute(\"data-spotlight\", value);\n  };\n  const point = (value: \"pointer\" | \"focus\", clientX: number, clientY: number): void => {\n    if (resolveEnvironment(node).reducedMotion) {\n      state(\"idle\");\n      return;\n    }\n    const box = node.getBoundingClientRect();\n    node.style.setProperty(\"--sui-spotlight-x\", `${(clientX - box.left).toFixed(2)}px`);\n    node.style.setProperty(\"--sui-spotlight-y\", `${(clientY - box.top).toFixed(2)}px`);\n    state(value);\n  };\n  const aim = (target: Element | null): boolean => {\n    if (!target || !node.contains(target) || !target.matches(\":focus-visible\")) return false;\n    const box = target.getBoundingClientRect();\n    point(\"focus\", box.left + box.width / 2, box.top + box.height / 2);\n    return true;\n  };\n\n  state(\"idle\");\n  aim(doc.activeElement);\n  const disposers = [\n    addDomEvent(node, \"pointermove\", (event) => point(\"pointer\", event.clientX, event.clientY)),\n    addDomEvent(node, \"pointerleave\", () => {\n      if (!aim(doc.activeElement)) state(\"idle\");\n    }),\n    addDomEvent(node, \"focusin\", (event) => {\n      aim(event.target as Element);\n    }),\n    addDomEvent(node, \"focusout\", (event) => {\n      if (node.contains(event.relatedTarget as Node | null)) return;\n      if (node.getAttribute(\"data-spotlight\") === \"focus\") state(\"idle\");\n    }),\n  ];\n  return () => {\n    for (const dispose of disposers) dispose();\n    node.removeAttribute(\"data-spotlight\");\n    node.style.removeProperty(\"--sui-spotlight-x\");\n    node.style.removeProperty(\"--sui-spotlight-y\");\n  };\n};\n"
+    }
+  ]
+}

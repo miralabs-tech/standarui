@@ -9,6 +9,8 @@ const config: UserConfig = defineConfig({
     "src/components/*/index.ts",
     "src/components/color-picker/eyedropper.ts",
     "src/gesture/settle.ts",
+    "src/effects/*.ts",
+    "!src/effects/*.test.ts",
   ],
   format: ["esm"],
   platform: "neutral",
@@ -29,6 +31,11 @@ const config: UserConfig = defineConfig({
       const renamed: Record<string, string> = {};
       for (const [subpath, target] of Object.entries(exports)) {
         const component = subpath.replace(/^\.\/components\//, "./");
+        // One pattern for the family: adding an effect leaves the map alone.
+        if (component.startsWith("./effects/")) {
+          renamed["./effects/*"] = "./dist/effects/*.js";
+          continue;
+        }
         renamed[subpaths[component] ?? component] = target;
       }
       return renamed;

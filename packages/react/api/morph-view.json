@@ -1,0 +1,13 @@
+[
+  {
+    "name": "MorphViewOptions",
+    "rows": [
+      {
+        "name": "node?",
+        "type": "HTMLElement | null",
+        "notes": "Where reduced motion is read from. Defaults to the document element.",
+        "source": "morph-view.ts:5"
+      }
+    ]
+  }
+]

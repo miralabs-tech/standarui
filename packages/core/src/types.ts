@@ -40,3 +40,6 @@ export interface EnvironmentContext {
    */
   readonly reducedMotion: boolean;
 }
+
+/** A decorative effect, given to `ref`: installs on the node and returns its cleanup. */
+export type Effect = (node: HTMLElement | null) => VoidFunction | undefined;

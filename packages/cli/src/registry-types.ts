@@ -2,7 +2,11 @@ export type CodeLayer = "core" | "react";
 
 export type RegistryLayer = CodeLayer | "styles";
 
-export type RegistryItemType = "registry:nav" | "registry:base" | "registry:component";
+export type RegistryItemType =
+  | "registry:nav"
+  | "registry:base"
+  | "registry:component"
+  | "registry:effect";
 
 export interface RegistryFile {
   readonly layer: RegistryLayer;

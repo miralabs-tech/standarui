@@ -22,6 +22,12 @@
  * proving nothing.
  */
 
+import { clipReveal } from "@standarui/core/effects/clip-reveal";
+import { magnetic } from "@standarui/core/effects/magnetic";
+import { shake } from "@standarui/core/effects/shake";
+import { spotlight } from "@standarui/core/effects/spotlight";
+import { stagger } from "@standarui/core/effects/stagger";
+import { tilt } from "@standarui/core/effects/tilt";
 import { act, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -51,8 +57,10 @@ import { Skeleton, SkeletonBlock } from "./components/skeleton";
 import { Sparkline } from "./components/sparkline";
 import { SwitchControl, SwitchRoot, SwitchThumb } from "./components/switch";
 import { Tabs, TabsContent, TabsList, TabsRoot, TabsTrigger } from "./components/tabs";
+import { TextShimmer } from "./components/text-shimmer";
 import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "./components/toggle-group";
 import { ToolbarItem, ToolbarRoot } from "./components/toolbar";
+import { composeRefs } from "./compose-refs";
 
 const hosts: HTMLElement[] = [];
 let errors: unknown[][];
@@ -192,6 +200,7 @@ describe("hydration", () => {
           <MeterArc />
         </MeterRoot>
         <Skeleton loading label="Loading" placeholder={<SkeletonBlock lines={2} />} />
+        <TextShimmer active>Thinking</TextShimmer>
         <PaginationRoot count={100} pageSize={10} defaultPage={3}>
           <PaginationItem page={3} />
         </PaginationRoot>
@@ -204,6 +213,29 @@ describe("hydration", () => {
     );
 
     expect(hydrationErrors()).toEqual([]);
+  });
+
+  it("hydrates a shimmer under reduced motion, stilled after the first render", async () => {
+    const { host } = await hydrate(
+      <div data-motion="reduced">
+        <TextShimmer active>Thinking</TextShimmer>
+      </div>,
+    );
+
+    expect(hydrationErrors()).toEqual([]);
+    expect(host.querySelector("span")?.getAttribute("data-state")).toBe("still");
+  });
+
+  it("hydrates elements carrying effects, which install afterwards", async () => {
+    const { host } = await hydrate(
+      <div ref={stagger}>
+        <ButtonRoot ref={magnetic}>Send</ButtonRoot>
+        <div ref={composeRefs(spotlight, shake, clipReveal, tilt)}>Card</div>
+      </div>,
+    );
+
+    expect(hydrationErrors()).toEqual([]);
+    expect(host.querySelector("button")?.getAttribute("data-magnetic")).toBe("idle");
   });
 
   it("hydrates the sidebar, its trigger and its closed drawer under both densities", async () => {

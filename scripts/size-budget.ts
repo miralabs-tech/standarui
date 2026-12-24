@@ -1129,6 +1129,32 @@ const budgets: readonly Budget[] = [
     note: "no machine — the separator precedent, five getters instead of one",
   },
   {
+    name: "text-shimmer",
+    entries: ["components/text-shimmer/index.js"],
+    limit: 0.5 * KB, // measured 0.26
+    external: ["../../*"],
+    note: "no machine — one getter",
+  },
+  ...(
+    [
+      ["magnetic", 0.75], // measured 0.62
+      ["tilt", 0.75], // measured 0.72
+      ["spotlight", 0.75], // measured 0.52
+      ["shake", 0.75], // measured 0.51
+      ["stagger", 0.5], // measured 0.46
+      ["clip-reveal", 0.75], // measured 0.70
+      ["morph-view", 0.5], // measured 0.27
+    ] as const
+  ).map(
+    ([name, limit]): Budget => ({
+      name: `effect/${name}`,
+      entries: [`effects/${name}.js`],
+      limit: limit * KB,
+      external: ["../*"],
+      note: "the effect alone — the shared layers are external",
+    }),
+  ),
+  {
     // A collection of headers, with no measured indicator, no intent capture and
     // no closable path: nearer `toggle-group` than `tabs`. The height
     // choreography is not on this line — `interaction/collapse` carries its own,
@@ -1582,6 +1608,7 @@ const budgets: readonly Budget[] = [
     { name: "sidebar", limit: 2.25 * KB }, // measured 2.05
     "search-field",
     "skeleton",
+    "text-shimmer",
     // The fourth named exception, and the same reading again: part count, not
     // logic. Eight parts plus the render-prop group that maps the store's
     // records into cards — the one wrapper here that owns a list.

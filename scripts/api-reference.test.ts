@@ -18,6 +18,7 @@ import { describe, expect, it } from "vitest";
 import {
   type ApiTable,
   collect,
+  collectEffects,
   findTypeAlias,
   isDeclaredInRepo,
   JSON_OUTPUT_DIR,
@@ -536,12 +537,23 @@ describe("the committed JSON tables", () => {
     expect(stale, `\n${stale.join("\n")}\n`).toEqual([]);
   });
 
+  it("match the effects' sources too", () => {
+    for (const { effect, tables } of collectEffects()) {
+      if (tables.length === 0) continue;
+      const file = path.join(JSON_OUTPUT_DIR, jsonName(effect));
+      expect(readFileSync(file, "utf8"), effect).toBe(renderJson(tables));
+    }
+  });
+
   it("leaves no orphan behind when a component goes away", () => {
-    const expected = new Set(
-      collected
+    const expected = new Set([
+      ...collected
         .filter((entry) => entry.tables.length > 0)
         .map((entry) => jsonName(entry.component)),
-    );
+      ...collectEffects()
+        .filter((entry) => entry.tables.length > 0)
+        .map((entry) => jsonName(entry.effect)),
+    ]);
     const onDisk = readdirSync(JSON_OUTPUT_DIR).filter(
       (name) => name.endsWith(".json") && name !== "manifest.json" && name !== "renames.json",
     );

@@ -1,0 +1,34 @@
+[
+  {
+    "name": "StaggerOptions",
+    "rows": [
+      {
+        "name": "limit?",
+        "type": "number",
+        "notes": "Highest index handed out, so a long list does not keep arriving. Defaults to 12.",
+        "source": "stagger.ts:6"
+      }
+    ]
+  },
+  {
+    "name": "StaggerAttributes",
+    "rows": [
+      {
+        "name": "data-stagger",
+        "type": "\"in\"",
+        "source": "stagger.ts:10"
+      }
+    ]
+  },
+  {
+    "name": "StaggerCssVars",
+    "rows": [
+      {
+        "name": "--sui-stagger-index",
+        "type": "\"<integer>\"",
+        "source": "stagger.ts:15",
+        "group": "written"
+      }
+    ]
+  }
+]

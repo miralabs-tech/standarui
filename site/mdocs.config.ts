@@ -22,6 +22,13 @@ export default defineConfig({
       blurb: "Headless parts and their composed forms.",
       blurbs: { fr: "Les parties headless et leurs formes composées." },
     },
+    {
+      slug: "effects",
+      label: "Effects",
+      labels: { fr: "Effets" },
+      blurb: "Decorative effects given to the ref of any element.",
+      blurbs: { fr: "Des effets décoratifs donnés à la ref de n'importe quel élément." },
+    },
   ],
   stylesheets: ["@standarx/mdocs/styles/docs.css", "./demo.css"],
 });

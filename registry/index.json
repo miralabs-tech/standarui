@@ -89,6 +89,34 @@
       "layer": "core",
       "path": "components/drawer/index.ts"
     },
+    "@standarui/core/effects/clip-reveal": {
+      "layer": "core",
+      "path": "effects/clip-reveal.ts"
+    },
+    "@standarui/core/effects/magnetic": {
+      "layer": "core",
+      "path": "effects/magnetic.ts"
+    },
+    "@standarui/core/effects/morph-view": {
+      "layer": "core",
+      "path": "effects/morph-view.ts"
+    },
+    "@standarui/core/effects/shake": {
+      "layer": "core",
+      "path": "effects/shake.ts"
+    },
+    "@standarui/core/effects/spotlight": {
+      "layer": "core",
+      "path": "effects/spotlight.ts"
+    },
+    "@standarui/core/effects/stagger": {
+      "layer": "core",
+      "path": "effects/stagger.ts"
+    },
+    "@standarui/core/effects/tilt": {
+      "layer": "core",
+      "path": "effects/tilt.ts"
+    },
     "@standarui/core/empty-state": {
       "layer": "core",
       "path": "components/empty-state/index.ts"
@@ -196,6 +224,10 @@
     "@standarui/core/tabs": {
       "layer": "core",
       "path": "components/tabs/index.ts"
+    },
+    "@standarui/core/text-shimmer": {
+      "layer": "core",
+      "path": "components/text-shimmer/index.ts"
     },
     "@standarui/core/toast": {
       "layer": "core",
@@ -401,6 +433,10 @@
       "layer": "react",
       "path": "components/tabs/index.ts"
     },
+    "@standarui/react/text-shimmer": {
+      "layer": "react",
+      "path": "components/text-shimmer/index.ts"
+    },
     "@standarui/react/toast": {
       "layer": "react",
       "path": "components/toast/index.ts"
@@ -538,6 +574,14 @@
         "separator"
       ],
       "files": 9
+    },
+    {
+      "name": "clip-reveal",
+      "type": "registry:effect",
+      "registryDependencies": [
+        "core-base"
+      ],
+      "files": 1
     },
     {
       "name": "clipboard",
@@ -696,6 +740,14 @@
       "files": 9
     },
     {
+      "name": "magnetic",
+      "type": "registry:effect",
+      "registryDependencies": [
+        "core-base"
+      ],
+      "files": 1
+    },
+    {
       "name": "menu",
       "type": "registry:component",
       "registryDependencies": [
@@ -712,6 +764,14 @@
         "react-base"
       ],
       "files": 10
+    },
+    {
+      "name": "morph-view",
+      "type": "registry:effect",
+      "registryDependencies": [
+        "core-base"
+      ],
+      "files": 1
     },
     {
       "name": "nav",
@@ -802,6 +862,14 @@
       "files": 5
     },
     {
+      "name": "shake",
+      "type": "registry:effect",
+      "registryDependencies": [
+        "core-base"
+      ],
+      "files": 1
+    },
+    {
       "name": "sidebar",
       "type": "registry:component",
       "registryDependencies": [
@@ -850,6 +918,22 @@
       "files": 10
     },
     {
+      "name": "spotlight",
+      "type": "registry:effect",
+      "registryDependencies": [
+        "core-base"
+      ],
+      "files": 1
+    },
+    {
+      "name": "stagger",
+      "type": "registry:effect",
+      "registryDependencies": [
+        "core-base"
+      ],
+      "files": 1
+    },
+    {
       "name": "switch",
       "type": "registry:component",
       "registryDependencies": [
@@ -866,6 +950,23 @@
         "react-base"
       ],
       "files": 9
+    },
+    {
+      "name": "text-shimmer",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 4
+    },
+    {
+      "name": "tilt",
+      "type": "registry:effect",
+      "registryDependencies": [
+        "core-base"
+      ],
+      "files": 1
     },
     {
       "name": "toast",

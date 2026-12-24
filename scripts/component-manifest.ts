@@ -4,11 +4,18 @@ import type {
   ComponentManifest,
   Flow,
   ManifestComponent,
+  ManifestEffect,
   ManifestPart,
   ManifestShared,
   SheetNames,
 } from "../packages/cli/src/manifest-diff";
-import { anatomyFile, collect, jsonName, sharedReactCssVars } from "./api-reference";
+import {
+  anatomyFile,
+  collect,
+  collectEffects,
+  jsonName,
+  sharedReactCssVars,
+} from "./api-reference";
 
 export type {
   ComponentManifest,
@@ -147,8 +154,26 @@ export async function collectManifest(): Promise<ComponentManifest> {
     ...(sharedReads.length === 0 ? {} : { reads: sortedUnique(sharedReads) }),
     ...(sharedChannels.length === 0 ? {} : { channels: sortedUnique(sharedChannels) }),
   };
+  const effects: Record<string, ManifestEffect> = {};
+  for (const { effect, tables } of collectEffects()) {
+    const rowsOf = (suffix: string): string[] =>
+      tables
+        .filter((table) => table.name.endsWith(suffix))
+        .flatMap((table) => table.rows.map((row) => row.name.replace(/\?$/, "")))
+        .sort();
+    const listed = {
+      options: rowsOf("Options"),
+      attributes: rowsOf("Attributes"),
+      channels: rowsOf("CssVars"),
+    };
+    effects[effect] = {
+      api: jsonName(effect),
+      ...Object.fromEntries(Object.entries(listed).filter(([, names]) => names.length > 0)),
+    };
+  }
   return {
     schema: 1,
+    effects,
     version,
     components,
     ...(Object.keys(reactBase).length === 0 ? {} : { shared: { "react-base": reactBase } }),

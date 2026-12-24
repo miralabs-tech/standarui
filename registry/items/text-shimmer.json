@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema.json",
+  "name": "text-shimmer",
+  "type": "registry:component",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base",
+    "react-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "components/text-shimmer/index.ts",
+      "sha256": "870889351c555ac6122ee5766a65fcb41f895345095569bd3f1bb765686200be",
+      "content": "export {\n  anatomy,\n  connect,\n  DEFAULT_PAUSE_AFTER,\n  parts,\n  type TextShimmerApi,\n  type TextShimmerMachineProps,\n  type TextShimmerPart,\n  type TextShimmerState,\n} from \"./text-shimmer\";\n"
+    },
+    {
+      "layer": "core",
+      "path": "components/text-shimmer/text-shimmer.ts",
+      "sha256": "b573c88c4fc7511d77247c11317dd073b8a50f8d1ee8713ed3235c3dd8627afd",
+      "content": "import { type Anatomy, type AnatomyPart, createAnatomy } from \"../../machine/anatomy\";\nimport type { NormalizeProps, PropTypes } from \"../../machine/prop-types\";\n\nexport type TextShimmerPart = \"root\";\n\nexport const anatomy: Anatomy<TextShimmerPart> = createAnatomy(\"text-shimmer\").parts(\"root\");\n\nexport const parts: Record<TextShimmerPart, AnatomyPart> = anatomy.build();\n\n/** WCAG 2.2.2: longer automatic motion needs a way to stop it. */\nexport const DEFAULT_PAUSE_AFTER = 5000;\n\nexport interface TextShimmerMachineProps {\n  /** Turning it off and on again restarts the shimmer. */\n  readonly active?: boolean | undefined;\n  /** Milliseconds before the shimmer stops itself, 5000 by default. `null` when the app has its own pause. */\n  readonly pauseAfter?: number | null | undefined;\n}\n\nexport type TextShimmerState = \"active\" | \"still\";\n\nexport interface TextShimmerApi<T extends PropTypes = PropTypes> {\n  readonly state: TextShimmerState;\n  getRootProps(): T[\"element\"];\n}\n\nexport function connect<T extends PropTypes>(\n  props: TextShimmerMachineProps,\n  normalize: NormalizeProps<T>,\n  paused = false,\n): TextShimmerApi<T> {\n  const state = props.active === true && !paused ? \"active\" : \"still\";\n  return {\n    state,\n    getRootProps: (): T[\"element\"] =>\n      normalize.element({ ...parts.root.attrs, \"data-state\": state }),\n  };\n}\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/text-shimmer/index.ts",
+      "sha256": "dfd9aa7454e3f5153f1952c0eff01dd2269abdd2618c5e4cfe34c119064838e2",
+      "content": "export type { TextShimmerMachineProps, TextShimmerState } from \"@standarui/core/text-shimmer\";\nexport { TextShimmer, type TextShimmerProps } from \"./text-shimmer\";\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/text-shimmer/text-shimmer.tsx",
+      "sha256": "7a250998c170b962745d54d8eb4bd06181ce04554cb8ef0c1c30fb262d3a567a",
+      "content": "import { resolveEnvironment, trackEnvironment } from \"@standarui/core\";\nimport * as textShimmer from \"@standarui/core/text-shimmer\";\nimport { type ReactNode, useEffect, useRef, useState } from \"react\";\nimport type { PartProps } from \"../../create-part\";\nimport { normalizeProps } from \"../../normalize-props\";\nimport { useRender } from \"../../use-render\";\nimport { useSafeLayoutEffect } from \"../../use-safe-layout-effect\";\n\nexport interface TextShimmerProps\n  extends textShimmer.TextShimmerMachineProps,\n    PartProps<\"span\", textShimmer.TextShimmerMachineProps> {}\n\nexport function TextShimmer(props: TextShimmerProps): ReactNode {\n  const {\n    active,\n    pauseAfter = textShimmer.DEFAULT_PAUSE_AFTER,\n    render,\n    asChild,\n    children,\n    ...elementProps\n  } = props;\n  const [paused, setPaused] = useState(false);\n  const [reduced, setReduced] = useState(false);\n  const node = useRef<HTMLElement>(null);\n\n  // After the first render, which has to match the server's.\n  useSafeLayoutEffect(() => {\n    if (!active) return;\n    setReduced(resolveEnvironment(node.current).reducedMotion);\n    return trackEnvironment(node.current, {\n      onChange: (environment) => setReduced(environment.reducedMotion),\n    });\n  }, [active]);\n\n  useEffect(() => {\n    if (!active || pauseAfter === null) return;\n    const timer = setTimeout(() => setPaused(true), pauseAfter);\n    return () => {\n      clearTimeout(timer);\n      setPaused(false);\n    };\n  }, [active, pauseAfter]);\n\n  const api = textShimmer.connect({ active }, normalizeProps, paused || reduced);\n\n  return useRender({\n    render,\n    asChild,\n    element: \"span\",\n    props: { ...api.getRootProps(), ref: node },\n    elementProps,\n    children,\n  });\n}\n"
+    }
+  ]
+}

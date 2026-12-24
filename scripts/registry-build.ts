@@ -42,6 +42,7 @@ export interface CollectedRegistry {
   readonly onlyImportedByExcluded: readonly string[];
   readonly movedIntoComponents: ReadonlyMap<string, string>;
   readonly baseImportsOfComponents: readonly string[];
+  readonly importsOfEffects: readonly string[];
 }
 
 export function isExcludedByName(layer: CodeLayer, relPath: string): boolean {
@@ -112,6 +113,16 @@ function requestsOf(file: SourceFile): string[] {
   return requests;
 }
 
+function expandPattern(layer: CodeLayer, stem: string, sourceKeys: ReadonlySet<string>): string[] {
+  const [prefix, suffix] = stem.split("*") as [string, string];
+  const found = [...sourceKeys]
+    .filter((key) => key.startsWith(`${layer}:${prefix}`) && key.endsWith(`${suffix}.ts`))
+    .map((key) => key.slice(layer.length + 1))
+    .filter((rel) => !isExcludedByName(layer, rel));
+  if (found.length === 0) throw new Error(`export ${stem} of packages/${layer} has no source`);
+  return found;
+}
+
 interface ExportsMap {
   readonly specifiers: Map<string, RegistrySpecifier>;
   readonly roots: Set<string>;
@@ -126,8 +137,16 @@ function readExports(root: string, sourceKeys: ReadonlySet<string>): ExportsMap 
       if (typeof target !== "string" || !target.startsWith("./dist/") || !target.endsWith(".js")) {
         continue;
       }
-      if (subpath.includes("*")) throw new Error(`pattern export ${subpath} in packages/${layer}`);
       const stem = target.slice("./dist/".length, -".js".length);
+      if (subpath.includes("*")) {
+        for (const rel of expandPattern(layer, stem, sourceKeys)) {
+          const name = path.posix.basename(rel, ".ts");
+          const specifier = `@standarui/${layer}/${subpath.slice(2).replace("*", name)}`;
+          specifiers.set(specifier, { layer, path: rel });
+          roots.add(`${layer}:${rel}`);
+        }
+        continue;
+      }
       const rel = [`${stem}.ts`, `${stem}.tsx`].find((candidate) =>
         sourceKeys.has(`${layer}:${candidate}`),
       );
@@ -168,6 +187,11 @@ function resolveRequest(
 
 function componentOf(relPath: string): string | null {
   const match = /^components\/([^/]+)\//.exec(relPath);
+  return match?.[1] ?? null;
+}
+
+function effectOf(relPath: string): string | null {
+  const match = /^effects\/([^/]+)\.ts$/.exec(relPath);
   return match?.[1] ?? null;
 }
 
@@ -260,7 +284,7 @@ export function collectRegistry(root: string): CollectedRegistry {
 
   const pathOf = (key: string): string => key.slice(key.indexOf(":") + 1);
   const isBase = (file: SourceFile): boolean =>
-    !isNav(file) && !file.path.startsWith("components/");
+    !isNav(file) && !file.path.startsWith("components/") && effectOf(file.path) === null;
 
   const movedIntoComponents = new Map<string, string>();
   for (const file of kept.filter(isBase)) {
@@ -295,6 +319,13 @@ export function collectRegistry(root: string): CollectedRegistry {
       if (!excluded.has(target) && ownerOf(target) !== null) {
         baseImportsOfComponents.push(`${file.key} -> ${target}`);
       }
+    }
+  }
+
+  const importsOfEffects: string[] = [];
+  for (const file of kept.filter((entry) => effectOf(entry.path) === null)) {
+    for (const target of imports.get(file.key) ?? []) {
+      if (effectOf(pathOf(target)) !== null) importsOfEffects.push(`${file.key} -> ${target}`);
     }
   }
 
@@ -346,6 +377,26 @@ export function collectRegistry(root: string): CollectedRegistry {
     );
   }
 
+  for (const file of kept) {
+    const name = effectOf(file.path);
+    if (name === null) continue;
+    const others = new Set<string>();
+    for (const target of imports.get(file.key) ?? []) {
+      const other = effectOf(pathOf(target)) ?? ownerOf(target);
+      if (other !== null) others.add(other);
+    }
+    items.push(
+      item(
+        version,
+        name,
+        "registry:effect",
+        [file],
+        ["core-base", ...[...others].sort(compare)],
+        {},
+      ),
+    );
+  }
+
   const sortedSpecifiers: Record<string, RegistrySpecifier> = {};
   for (const key of [...specifiers.keys()].sort(compare)) {
     sortedSpecifiers[key] = specifiers.get(key) as RegistrySpecifier;
@@ -376,13 +427,17 @@ export function collectRegistry(root: string): CollectedRegistry {
     onlyImportedByExcluded: onlyImportedByExcluded.sort(compare),
     movedIntoComponents,
     baseImportsOfComponents,
+    importsOfEffects,
   };
 }
 
 export function buildRegistry(root: string): Map<string, string> {
-  const { items, index, baseImportsOfComponents } = collectRegistry(root);
+  const { items, index, baseImportsOfComponents, importsOfEffects } = collectRegistry(root);
   if (baseImportsOfComponents.length > 0) {
     throw new Error(`a base file imports a component: ${baseImportsOfComponents.join(", ")}`);
+  }
+  if (importsOfEffects.length > 0) {
+    throw new Error(`an effect is imported by the library: ${importsOfEffects.join(", ")}`);
   }
   const output = new Map<string, string>();
   output.set("registry/index.json", json(index));

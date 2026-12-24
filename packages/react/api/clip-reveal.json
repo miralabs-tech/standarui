@@ -1,0 +1,35 @@
+[
+  {
+    "name": "ClipRevealAttributes",
+    "rows": [
+      {
+        "name": "data-reveal",
+        "type": "\"in\"",
+        "source": "clip-reveal.ts:5"
+      }
+    ]
+  },
+  {
+    "name": "ClipRevealCssVars",
+    "rows": [
+      {
+        "name": "--sui-reveal-x",
+        "type": "\"<length>\"",
+        "source": "clip-reveal.ts:10",
+        "group": "written"
+      },
+      {
+        "name": "--sui-reveal-y",
+        "type": "\"<length>\"",
+        "source": "clip-reveal.ts:11",
+        "group": "written"
+      },
+      {
+        "name": "--sui-reveal-radius",
+        "type": "\"<length>\"",
+        "source": "clip-reveal.ts:12",
+        "group": "written"
+      }
+    ]
+  }
+]

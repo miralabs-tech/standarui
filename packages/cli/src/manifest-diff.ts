@@ -34,6 +34,14 @@ export interface ComponentManifest {
   readonly sheets?: Readonly<Record<string, SheetNames>>;
   readonly components: Readonly<Record<string, ManifestComponent>>;
   readonly shared?: Readonly<Record<string, ManifestShared>>;
+  readonly effects?: Readonly<Record<string, ManifestEffect>>;
+}
+
+export interface ManifestEffect {
+  readonly api: string;
+  readonly options?: readonly string[];
+  readonly attributes?: readonly string[];
+  readonly channels?: readonly string[];
 }
 
 export interface ManifestShared {

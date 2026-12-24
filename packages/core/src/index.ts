@@ -238,6 +238,7 @@ export { createPresence, type Presence, type PresenceOptions } from "./presence/
 export type {
   Density,
   Direction,
+  Effect,
   EnvironmentContext,
   InputModality,
   IntentEvent,
