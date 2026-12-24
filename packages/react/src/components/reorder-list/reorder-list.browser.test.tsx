@@ -12,6 +12,7 @@ import { ReorderList } from "./composed";
 const SHEET = `
   ul { margin: 0; padding: 0; list-style: none; width: 300px; }
   li { display: flex; height: 40px; }
+  li { translate: 0 calc(var(--sui-reorder-list-offset, 0px) + var(--sui-reorder-list-shift, 0px)); }
   li[data-key="b"] { height: 80px; }
   [data-part~="reorder-list:handle"] { width: 40px; touch-action: none; }
   .scroller { height: 100px; overflow-y: auto; }
@@ -23,14 +24,18 @@ function Tasks({
   initial = ["a", "b", "c"],
   disabled,
   announce,
+  apply,
+  motion,
 }: {
   readonly initial?: string[];
   readonly disabled?: boolean;
   readonly announce?: boolean;
+  readonly apply?: "refused" | "later";
+  readonly motion?: "full";
 }) {
   const [items, setItems] = useState(initial);
   return (
-    <main data-motion="reduced">
+    <main data-motion={motion ?? "reduced"}>
       <style>{SHEET}</style>
       <button type="button" data-add="" onClick={() => setItems([...items, "z"])}>
         add
@@ -51,7 +56,8 @@ function Tasks({
           disabled={disabled}
           onReorder={(next, details) => {
             onReorder(next, details);
-            setItems(next);
+            if (apply === "later") setTimeout(() => setItems(next), 30);
+            else if (apply !== "refused") setItems(next);
           }}
         >
           {(item) => <span>{item}</span>}
@@ -214,5 +220,80 @@ describe("ReorderList", () => {
 
     expect(() => gesture.drop()).not.toThrow();
     expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  const said = () => document.querySelector('[data-sui-live-region="polite"]')?.textContent;
+  const click = (root: ParentNode, label: string) => act(() => button(root, label).click());
+  const pause = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 80)));
+
+  it("forgets a refused move once the items change", async () => {
+    const handle = mount(<Tasks announce apply="refused" motion="full" />);
+    const region = () => document.querySelector('[data-sui-live-region="polite"]');
+    region()?.replaceChildren();
+    button(handle.container, "Move a down").focus();
+    click(handle.container, "Move a down");
+    const add = handle.container.querySelector("[data-add]") as HTMLElement;
+    add.focus();
+    act(() => add.click());
+    await pause();
+
+    expect(said() ?? "").toBe("");
+    expect(document.activeElement).toBe(add);
+    for (const key of ["a", "b", "c"]) {
+      expect(item(handle.container, key).getAnimations()).toHaveLength(0);
+    }
+  });
+
+  it("glides, keeps the focus and announces when the app applies the move later", async () => {
+    const handle = mount(<Tasks announce apply="later" motion="full" />);
+    button(handle.container, "Move a down").focus();
+    click(handle.container, "Move a down");
+    expect(order(handle.container)).toEqual(["a", "b", "c"]);
+
+    await waitFor(() => expect(said()).toBe("a: 2 of 3"));
+
+    expect(order(handle.container)).toEqual(["b", "a", "c"]);
+    expect(document.activeElement).toBe(button(handle.container, "Move a down"));
+  });
+
+  it("settles two quick moves made before the app answers", async () => {
+    const handle = mount(<Tasks announce apply="later" />);
+    button(handle.container, "Move a down").focus();
+    click(handle.container, "Move a down");
+    click(handle.container, "Move a down");
+    await pause();
+
+    expect(order(handle.container)).toEqual(["b", "a", "c"]);
+    await waitFor(() => expect(said()).toBe("a: 2 of 3"));
+    click(handle.container, "Move a down");
+    await waitFor(() => expect(said()).toBe("a: 3 of 3"));
+    expect(document.activeElement).toBe(button(handle.container, "Move a up"));
+  });
+
+  const run = (node: HTMLElement, channel: string) =>
+    node.getAnimations().map((animation) => {
+      const frames = (animation.effect as KeyframeEffect).getKeyframes();
+      return [frames[0]?.[channel], frames.at(-1)?.[channel]];
+    });
+
+  it.each(["full", "reduced"] as const)("glides after a button move (%s motion)", (motion) => {
+    const handle = mount(<Tasks motion={motion === "full" ? motion : undefined} />);
+    click(handle.container, "Move a down");
+
+    const moved = run(item(handle.container, "a"), "--sui-reorder-list-offset");
+    const other = run(item(handle.container, "b"), "--sui-reorder-list-shift");
+
+    expect(moved).toEqual(motion === "full" ? [["-80px", "0px"]] : []);
+    expect(other).toEqual(motion === "full" ? [["40px", "0px"]] : []);
+  });
+
+  it.each(["full", "reduced"] as const)("glides after a drop (%s motion)", (motion) => {
+    const handle = mount(<Tasks motion={motion === "full" ? motion : undefined} />);
+    drag(handle.container, "a", 70).drop();
+
+    const moved = run(item(handle.container, "a"), "--sui-reorder-list-offset");
+
+    expect(order(handle.container)).toEqual(["b", "a", "c"]);
+    expect(moved).toEqual(motion === "full" ? [["-10px", "0px"]] : []);
   });
 });

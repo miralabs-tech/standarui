@@ -86,6 +86,7 @@ export const machine: Machine<ReorderListSchema> = createMachine<ReorderListSche
         const root = getRootEl(scope);
         refs.set("pending", {
           key: event.key,
+          to,
           button: event.focused ? event.button : null,
           tops: root === null ? new Map() : measureTops(root),
         });
@@ -102,7 +103,7 @@ export const machine: Machine<ReorderListSchema> = createMachine<ReorderListSche
         const items = prop("items");
         const position = items.findIndex((item) => item.key === pending.key);
         const item = items[position];
-        if (item === undefined) return;
+        if (item === undefined || position !== pending.to) return;
         const node = getItemEls(root).find((each) => each.dataset.key === pending.key);
         if (node !== undefined && pending.button !== null) focusButton(node, pending.button);
         glide(root, pending.tops, pending.key);
@@ -123,7 +124,7 @@ export const machine: Machine<ReorderListSchema> = createMachine<ReorderListSche
         const controller = trackReorderDrag(root, {
           isDisabled: () => prop("disabled"),
           onDrop({ key, from, to, tops }) {
-            refs.set("pending", { key, button: null, tops });
+            refs.set("pending", { key, to, button: null, tops });
             reorder(params, key, from, to);
           },
         });

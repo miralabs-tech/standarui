@@ -44,6 +44,7 @@ export type ReorderListButton = "moveUp" | "moveDown";
 
 export interface ReorderListPending {
   readonly key: string;
+  readonly to: number;
   readonly button: ReorderListButton | null;
   readonly tops: ReadonlyMap<string, number>;
 }
