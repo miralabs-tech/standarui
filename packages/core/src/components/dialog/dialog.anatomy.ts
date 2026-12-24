@@ -45,4 +45,6 @@ export interface DialogCssVars {
   // --- written ---
   /** Width of the page scrollbar the scroll lock hides, published on the root. */
   "--sui-scrollbar-width": "<length>";
+  /** The centre of the opener, from the start of the content's untransformed layout box. */
+  "--sui-transform-origin": "<position>";
 }

@@ -359,6 +359,13 @@
         "notes": "Width of the page scrollbar the scroll lock hides, published on the root.",
         "source": "dialog.anatomy.ts:47",
         "group": "written"
+      },
+      {
+        "name": "--sui-transform-origin",
+        "type": "\"<position>\"",
+        "notes": "The centre of the opener, from the start of the content's untransformed layout box.",
+        "source": "dialog.anatomy.ts:49",
+        "group": "written"
       }
     ]
   }

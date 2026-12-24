@@ -8,6 +8,8 @@ description: A modal surface that traps focus, locks scrolling and names itself 
 ```demo dialog-basic
 ```
 
+The surface publishes `--sui-transform-origin`, the centre of the element that opened it, and `data-origin="trigger"`, so a stylesheet can grow it from that button.
+
 ## Props
 
 ```props dialog
