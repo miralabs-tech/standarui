@@ -153,6 +153,7 @@ export interface ListboxApi<T extends PropTypes = PropTypes> {
   readonly value: readonly string[];
   readonly highlightedValue: string | null;
   readonly selectionMode: ListboxSelectionMode;
+  readonly orientation: Orientation;
   readonly disabled: boolean;
   readonly empty: boolean;
   setValue(value: readonly string[]): void;
@@ -174,4 +175,5 @@ export interface ListboxApi<T extends PropTypes = PropTypes> {
   getItemProps(props: ListboxItemProps): T["element"];
   getItemTextProps(): T["element"];
   getItemIndicatorProps(props: ListboxItemIndicatorProps): T["element"];
+  getIndicatorProps(): T["element"];
 }

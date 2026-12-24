@@ -102,18 +102,24 @@
       {
         "name": "options",
         "type": "readonly ListboxEntry<Meta>[]",
-        "source": "composed.tsx:96"
+        "source": "composed.tsx:98"
       },
       {
         "name": "renderOption?",
         "type": "| ((option: ListboxOption<Meta>, defaults: ReactNode) => ReactNode)",
         "notes": "Replaces a row's contents, and is handed what the layer would have rendered so a consumer can wrap rather than restate. The row itself — its `value`, its selection, its tab stop — stays the layer's.",
-        "source": "composed.tsx:102"
+        "source": "composed.tsx:104"
       },
       {
         "name": "parts?",
         "type": "ListboxParts",
-        "source": "composed.tsx:105"
+        "source": "composed.tsx:107"
+      },
+      {
+        "name": "indicator?",
+        "type": "boolean",
+        "notes": "The pill that glides to the selected row. Defaults to `true`.",
+        "source": "composed.tsx:109"
       }
     ]
   },
@@ -169,18 +175,18 @@
       {
         "name": "value",
         "type": "string",
-        "source": "composed.tsx:64"
+        "source": "composed.tsx:65"
       },
       {
         "name": "label",
         "type": "string",
         "notes": "Drawn, and what the typeahead matches on — hence `string` and not `ReactNode`.",
-        "source": "composed.tsx:66"
+        "source": "composed.tsx:67"
       },
       {
         "name": "disabled?",
         "type": "boolean",
-        "source": "composed.tsx:67"
+        "source": "composed.tsx:68"
       }
     ]
   },
@@ -190,39 +196,44 @@
       {
         "name": "label?",
         "type": "PartProps<\"span\">",
-        "source": "composed.tsx:82"
+        "source": "composed.tsx:83"
       },
       {
         "name": "content?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:83"
+        "source": "composed.tsx:84"
       },
       {
         "name": "itemGroup?",
         "type": "Row<\"div\">",
         "notes": "Applied to EVERY group, hence no `id` — the entry's own field.",
-        "source": "composed.tsx:85"
+        "source": "composed.tsx:86"
       },
       {
         "name": "itemGroupLabel?",
         "type": "Row<\"span\">",
-        "source": "composed.tsx:86"
+        "source": "composed.tsx:87"
       },
       {
         "name": "item?",
         "type": "Row<\"div\">",
         "notes": "Applied to EVERY row, hence no `value`, `label` or `disabled`.",
-        "source": "composed.tsx:88"
+        "source": "composed.tsx:89"
       },
       {
         "name": "itemText?",
         "type": "Row<\"span\">",
-        "source": "composed.tsx:89"
+        "source": "composed.tsx:90"
       },
       {
         "name": "itemIndicator?",
         "type": "Row<\"span\">",
-        "source": "composed.tsx:90"
+        "source": "composed.tsx:91"
+      },
+      {
+        "name": "indicator?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:92"
       }
     ]
   },
@@ -238,49 +249,74 @@
         "name": "root",
         "type": "[data-part~=\"listbox:root\"]",
         "notes": "ListboxRoot",
-        "source": "listbox.anatomy.ts:31"
+        "source": "listbox.anatomy.ts:32"
       },
       {
         "name": "label",
         "type": "[data-part~=\"listbox:label\"]",
         "notes": "ListboxLabel",
-        "source": "listbox.anatomy.ts:32"
+        "source": "listbox.anatomy.ts:33"
       },
       {
         "name": "content",
         "type": "[data-part~=\"listbox:content\"]",
         "notes": "ListboxContent",
-        "source": "listbox.anatomy.ts:33"
+        "source": "listbox.anatomy.ts:34"
       },
       {
         "name": "itemGroup",
         "type": "[data-part~=\"listbox:item-group\"]",
         "notes": "ListboxItemGroup",
-        "source": "listbox.anatomy.ts:34"
+        "source": "listbox.anatomy.ts:35"
       },
       {
         "name": "itemGroupLabel",
         "type": "[data-part~=\"listbox:item-group-label\"]",
         "notes": "ListboxItemGroupLabel",
-        "source": "listbox.anatomy.ts:35"
+        "source": "listbox.anatomy.ts:36"
       },
       {
         "name": "item",
         "type": "[data-part~=\"listbox:item\"]",
         "notes": "ListboxItem",
-        "source": "listbox.anatomy.ts:36"
+        "source": "listbox.anatomy.ts:37"
       },
       {
         "name": "itemText",
         "type": "[data-part~=\"listbox:item-text\"]",
         "notes": "ListboxItemText",
-        "source": "listbox.anatomy.ts:37"
+        "source": "listbox.anatomy.ts:38"
       },
       {
         "name": "itemIndicator",
         "type": "[data-part~=\"listbox:item-indicator\"]",
         "notes": "ListboxItemIndicator",
-        "source": "listbox.anatomy.ts:38"
+        "source": "listbox.anatomy.ts:39"
+      },
+      {
+        "name": "indicator",
+        "type": "[data-part~=\"listbox:indicator\"]",
+        "notes": "ListboxIndicator",
+        "source": "listbox.anatomy.ts:40"
+      }
+    ]
+  },
+  {
+    "name": "ListboxCssVars",
+    "rows": [
+      {
+        "name": "--sui-indicator-offset",
+        "type": "\"<length>\"",
+        "notes": "Block-start of the selected item inside the scrolling content.",
+        "source": "listbox.anatomy.ts:48",
+        "group": "written"
+      },
+      {
+        "name": "--sui-indicator-size",
+        "type": "\"<length>\"",
+        "notes": "Block size of the selected item.",
+        "source": "listbox.anatomy.ts:50",
+        "group": "written"
       }
     ]
   }

@@ -21,6 +21,7 @@ export {
   ITEM_SELECTOR,
   isItemDisabled,
   ownsFocus,
+  trackIndicator,
 } from "./listbox.dom";
 export { machine } from "./listbox.machine";
 export type {

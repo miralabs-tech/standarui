@@ -15,6 +15,7 @@ export {
 export {
   type ListboxApi,
   ListboxContent,
+  ListboxIndicator,
   ListboxItem,
   ListboxItemGroup,
   ListboxItemGroupLabel,
