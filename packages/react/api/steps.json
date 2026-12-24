@@ -1,0 +1,233 @@
+[
+  {
+    "name": "StepsMachineProps",
+    "rows": [
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "steps.types.ts:22"
+      },
+      {
+        "name": "locale?",
+        "type": "string",
+        "notes": "Default `\"en-US\"`.",
+        "source": "steps.types.ts:24"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "The accessible name of the list.",
+        "source": "steps.types.ts:26"
+      },
+      {
+        "name": "steps",
+        "type": "readonly StepsStep[]",
+        "source": "steps.types.ts:27"
+      },
+      {
+        "name": "positionText",
+        "type": "(details: StepsStateDetails) => string",
+        "notes": "The status sentence, such as \"Step 2 of 3: Dry run\".",
+        "source": "steps.types.ts:29"
+      },
+      {
+        "name": "stateText",
+        "type": "(state: StepState) => string",
+        "notes": "The word for a state.",
+        "source": "steps.types.ts:31"
+      }
+    ]
+  },
+  {
+    "name": "StepsComposedProps",
+    "extends": "Omit<UseStepsProps, \"steps\">, Omit<PartProps<\"div\", UseStepsProps>, \"children\">",
+    "rows": [
+      {
+        "name": "steps",
+        "type": "readonly StepsEntry<Meta>[]",
+        "source": "composed.tsx:32"
+      },
+      {
+        "name": "renderStep?",
+        "type": "((step: StepsEntry<Meta>, defaults: ReactNode) => ReactNode)",
+        "source": "composed.tsx:33"
+      },
+      {
+        "name": "parts?",
+        "type": "StepsParts",
+        "source": "composed.tsx:34"
+      }
+    ]
+  },
+  {
+    "name": "StepsStep",
+    "rows": [
+      {
+        "name": "key",
+        "type": "string",
+        "source": "steps.types.ts:7"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "steps.types.ts:8"
+      },
+      {
+        "name": "state",
+        "type": "StepState",
+        "source": "steps.types.ts:9"
+      },
+      {
+        "name": "value?",
+        "type": "number",
+        "notes": "0 to 1. Shown while the step is current.",
+        "source": "steps.types.ts:11"
+      }
+    ]
+  },
+  {
+    "name": "StepsStateDetails",
+    "rows": [
+      {
+        "name": "label",
+        "type": "string",
+        "source": "steps.types.ts:15"
+      },
+      {
+        "name": "state",
+        "type": "StepState",
+        "source": "steps.types.ts:16"
+      },
+      {
+        "name": "position",
+        "type": "number",
+        "source": "steps.types.ts:17"
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "source": "steps.types.ts:18"
+      }
+    ]
+  },
+  {
+    "name": "StepState",
+    "definition": "\"pending\" | \"current\" | \"done\" | \"failed\"",
+    "rows": []
+  },
+  {
+    "name": "UseStepsProps",
+    "extends": "steps.StepsMachineProps",
+    "rows": []
+  },
+  {
+    "name": "StepsEntry",
+    "definition": "UseStepsProps[\"steps\"][number] & ComposedDecoration<Meta>",
+    "rows": []
+  },
+  {
+    "name": "StepsParts",
+    "rows": [
+      {
+        "name": "status?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:20"
+      },
+      {
+        "name": "list?",
+        "type": "PartProps<\"ol\">",
+        "source": "composed.tsx:21"
+      },
+      {
+        "name": "item?",
+        "type": "PartProps<\"li\">",
+        "source": "composed.tsx:22"
+      },
+      {
+        "name": "marker?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:23"
+      },
+      {
+        "name": "itemLabel?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:24"
+      },
+      {
+        "name": "itemValue?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:25"
+      },
+      {
+        "name": "itemState?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:26"
+      }
+    ]
+  },
+  {
+    "name": "StepsAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"steps:root\"]",
+        "notes": "StepsRoot",
+        "source": "steps.anatomy.ts:14"
+      },
+      {
+        "name": "status",
+        "type": "[data-part~=\"steps:status\"]",
+        "notes": "StepsStatus",
+        "source": "steps.anatomy.ts:15"
+      },
+      {
+        "name": "list",
+        "type": "[data-part~=\"steps:list\"]",
+        "notes": "StepsList",
+        "source": "steps.anatomy.ts:16"
+      },
+      {
+        "name": "item",
+        "type": "[data-part~=\"steps:item\"]",
+        "notes": "StepsItem",
+        "source": "steps.anatomy.ts:17"
+      },
+      {
+        "name": "marker",
+        "type": "[data-part~=\"steps:marker\"]",
+        "notes": "StepsMarker",
+        "source": "steps.anatomy.ts:18"
+      },
+      {
+        "name": "itemLabel",
+        "type": "[data-part~=\"steps:item-label\"]",
+        "notes": "StepsItemLabel",
+        "source": "steps.anatomy.ts:19"
+      },
+      {
+        "name": "itemValue",
+        "type": "[data-part~=\"steps:item-value\"]",
+        "notes": "StepsItemValue",
+        "source": "steps.anatomy.ts:20"
+      },
+      {
+        "name": "itemState",
+        "type": "[data-part~=\"steps:item-state\"]",
+        "notes": "StepsItemState",
+        "source": "steps.anatomy.ts:21"
+      }
+    ]
+  },
+  {
+    "name": "StepsCssVars",
+    "rows": [
+      {
+        "name": "--sui-steps-ratio",
+        "type": "\"<number>\"",
+        "notes": "Done steps plus the value of the current ones, over the total.",
+        "source": "steps.anatomy.ts:29",
+        "group": "written"
+      }
+    ]
+  }
+]
