@@ -1,4 +1,5 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { setInputModality } from "../../nav";
 import { type ApplyProps, type DomPropTypes, mountMachine, unmountAll } from "../harness";
 import { connect } from "./toggle-group.connect";
@@ -815,4 +816,61 @@ describe("toggle-group — the drawn bar", () => {
 
     expect(bar.getAttribute("data-state")).toBe("visible");
   });
+});
+
+describe("toggle-group — a segment the edge cuts, reached by the focus", () => {
+  async function cut(dir: "ltr" | "rtl"): Promise<ReturnType<typeof render>> {
+    const harness = render({ defaultValue: ["month"], dir });
+    harness.host.dir = dir;
+    const sheet = document.createElement("style");
+    sheet.textContent = `
+      [data-part~="toggle-group:root"]{display:flex;inline-size:120px;overflow:auto hidden}
+      [data-part~="toggle-group:item"]{flex:none;box-sizing:border-box;margin:0;padding:0;border:0;block-size:30px;inline-size:40px}
+      [data-part~="toggle-group:item"]:first-of-type{inline-size:60px}
+      [data-part~="toggle-group:item"]:last-of-type{inline-size:36px}`;
+    document.head.append(sheet);
+    onTestFinished(() => sheet.remove());
+    const root = harness.part("root");
+    await vi.waitFor(() => expect(root.hasAttribute("data-scroll-inline")).toBe(true));
+    root.scrollLeft = 0;
+    expect(overshoot(harness)).toBeGreaterThan(10);
+    return harness;
+  }
+
+  function overshoot(harness: ReturnType<typeof render>): number {
+    const root = harness.part("root").getBoundingClientRect();
+    const item = items(harness)[2]?.getBoundingClientRect();
+    if (item === undefined) throw new Error("no third item");
+    return Math.max(root.left - item.left, item.right - root.right);
+  }
+
+  it.each(["ltr", "rtl"] as const)("brings it into view on Tab (%s)", async (dir) => {
+    const harness = await cut(dir);
+    const before = document.createElement("button");
+    harness.host.before(before);
+    onTestFinished(() => before.remove());
+    before.focus();
+
+    await userEvent.keyboard("{Tab}");
+
+    expect(document.activeElement).toBe(items(harness)[2]);
+    await vi.waitFor(() => expect(overshoot(harness)).toBeLessThanOrEqual(0.5));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(overshoot(harness)).toBeLessThanOrEqual(0.5);
+  });
+
+  it.each(["ltr", "rtl"] as const)(
+    "leaves the strip where it is for a pointer focus (%s)",
+    async (dir) => {
+      const harness = await cut(dir);
+      setInputModality(document, "keyboard");
+
+      items(harness)[2]?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      items(harness)[2]?.focus({ preventScroll: true });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      expect(document.activeElement).toBe(items(harness)[2]);
+      expect(harness.part("root").scrollLeft).toBe(0);
+    },
+  );
 });

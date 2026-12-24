@@ -94,6 +94,7 @@ export interface ToggleGroupSchema extends MachineSchema {
     | "revealItem"
     | "setValue"
     | "setFocusedValue"
+    | "revealFocused"
     | "clearFocus"
     | "navigate"
     | "syncItems"

@@ -20,7 +20,8 @@
  * to an adapter that owns that order; they are tested in `@standarui/react`.
  */
 
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { createIntentBus, getTabbables, type IntentBus, setInputModality } from "../../nav";
 import {
   type ApplyProps,
@@ -726,6 +727,82 @@ describe("tabs — an overflowing bar", () => {
 
     scene.tab("settings").click();
 
+    expect(scene.list().scrollLeft).toBe(0);
+  });
+});
+
+describe("tabs — a tab the edge cuts, reached by the focus", () => {
+  const CUT: readonly TabSpec[] = [
+    { value: "one", width: 60, height: 30 },
+    { value: "two", width: 40, height: 30 },
+    { value: "three", width: 36, height: 30 },
+  ];
+
+  async function cut(dir: "ltr" | "rtl"): Promise<Scene> {
+    const scene = render({ defaultValue: "three", dir }, CUT, { narrow: true });
+    scene.harness.host.dir = dir;
+    scene.harness.host.querySelector('[data-slot="root"]')?.removeAttribute("data-motion");
+    await vi.waitFor(() => expect(scene.list().hasAttribute("data-scroll-inline")).toBe(true));
+    scene.list().scrollLeft = 0;
+    expect(overshoot(scene)).toBeGreaterThan(10);
+    return scene;
+  }
+
+  function overshoot(scene: Scene): number {
+    const list = scene.list().getBoundingClientRect();
+    const tab = scene.tab("three").getBoundingClientRect();
+    return Math.max(list.left - tab.left, tab.right - list.right);
+  }
+
+  it.each(["ltr", "rtl"] as const)("brings it into view on Tab (%s)", async (dir) => {
+    const scene = await cut(dir);
+    const before = document.createElement("button");
+    scene.harness.host.before(before);
+    onTestFinished(() => before.remove());
+    before.focus();
+
+    await userEvent.keyboard("{Tab}");
+
+    expect(document.activeElement).toBe(scene.tab("three"));
+    await vi.waitFor(() => expect(overshoot(scene)).toBeLessThanOrEqual(0.5));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(overshoot(scene)).toBeLessThanOrEqual(0.5);
+  });
+
+  it.each(["ltr", "rtl"] as const)(
+    "leaves the strip where it is for a pointer focus (%s)",
+    async (dir) => {
+      const scene = await cut(dir);
+      setInputModality(document, "keyboard");
+
+      scene.tab("three").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      scene.tab("three").focus({ preventScroll: true });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      expect(document.activeElement).toBe(scene.tab("three"));
+      expect(scene.list().scrollLeft).toBe(0);
+    },
+  );
+
+  it("does not scroll to the successor of a closed tab before the tab is gone", async () => {
+    const onClose = vi.fn();
+    const scene = render(
+      { closable: true, defaultValue: "one", scrollActiveIntoView: false, onClose },
+      [
+        { value: "one", width: 60, height: 30 },
+        { value: "two", width: 60, height: 30 },
+        { value: "three", width: 60, height: 30 },
+      ],
+      { narrow: true },
+    );
+    await vi.waitFor(() => expect(scene.list().hasAttribute("data-scroll-inline")).toBe(true));
+    scene.tab("one").focus();
+
+    press(scene.tab("one"), "Delete");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(scene.tab("two"));
     expect(scene.list().scrollLeft).toBe(0);
   });
 });
