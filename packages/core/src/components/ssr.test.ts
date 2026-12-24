@@ -69,6 +69,7 @@ import { connect as toggle, machine as toggleMachine } from "./toggle";
 import { connect as toggleGroup, machine as toggleGroupMachine } from "./toggle-group";
 import { connect as toolbar, machine as toolbarMachine } from "./toolbar";
 import { connect as tooltip, machine as tooltipMachine } from "./tooltip";
+import { connect as treeView, machine as treeViewMachine } from "./tree-view";
 
 interface RootProps {
   getRootProps(): Record<string, unknown>;
@@ -238,6 +239,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   },
   toggle: asEntry(toggleMachine, toggle),
   "toggle-group": asEntry(toggleGroupMachine, toggleGroup),
+  "tree-view": asEntry(treeViewMachine, treeView),
   toolbar: asEntry(toolbarMachine, toolbar),
   // Third of the three surfaces with no `root`, and the smallest: a trigger and
   // a portalled surface, nothing above them.

@@ -380,6 +380,7 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "./components/tooltip";
+import { TreeView } from "./components/tree-view";
 
 /**
  * Every id an `aria-*` IDREF attribute points at has to exist in the same markup.
@@ -808,6 +809,7 @@ describe("server rendering", () => {
         </ListboxContent>
       </ListboxRoot>,
     ],
+    ["tree-view", <TreeView key="tv" label="Files" items={[{ value: "src", label: "src" }]} />],
     [
       "avatar",
       <AvatarRoot key="av">
@@ -1064,6 +1066,20 @@ describe("server rendering", () => {
     expect(html).not.toContain("aria-labelledby");
     // `aria-controls` is posed only while open, and the surface it names is here.
     expect(danglingIdRefs(html)).toEqual([]);
+  });
+
+  it("renders tree-view with one reachable tab stop", () => {
+    const items = [
+      { value: "src", label: "src", children: [{ value: "main", label: "main.ts" }] },
+      { value: "readme", label: "README.md" },
+    ];
+    for (const value of [[], ["readme"]]) {
+      const html = renderToString(
+        <TreeView label="Files" items={items} defaultExpanded={["src"]} defaultValue={value} />,
+      );
+      expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+      expect(danglingIdRefs(html)).toEqual([]);
+    }
   });
 
   it("renders scroll-area with its parts, no tab stop before a measure and no inline style", () => {
