@@ -29,7 +29,7 @@ function Rows({
   readonly onDelete?: () => void;
   readonly onOpenChange?: (details: { open: boolean }) => void;
   readonly dir?: "rtl";
-  readonly motion?: "reduced";
+  readonly motion?: "reduced" | "full";
   readonly startless?: boolean;
 }) {
   return (
@@ -238,5 +238,23 @@ describe("SwipeActions", () => {
     handle.unmount();
 
     expect(() => send(document, "pointerup", 100, "touch")).not.toThrow();
+  });
+
+  it.each([
+    ["full", -30, "-30px", "0px"],
+    ["full", -50, "-50px", "-80px"],
+    ["reduced", -30, "", ""],
+    ["reduced", -50, "", ""],
+  ] as const)("settles a release (%s motion, %i px)", async (motion, travel, from, to) => {
+    const handle = mount(<Rows motion={motion} />);
+    const [row] = rowsOf(handle.container) as [HTMLElement];
+
+    await swipe(row, travel);
+
+    const frames = row.getAnimations().map((animation) => {
+      const list = (animation.effect as KeyframeEffect).getKeyframes();
+      return [list[0]?.["--sui-swipe-actions-offset"], list.at(-1)?.["--sui-swipe-actions-offset"]];
+    });
+    expect(frames).toEqual(motion === "full" ? [[from, to]] : []);
   });
 });
