@@ -1588,6 +1588,43 @@
       },
       "scope": "hold-button"
     },
+    "icon-fill": {
+      "aliases": {},
+      "api": "icon-fill.json",
+      "channels": ["--sui-icon-fill"],
+      "composed": true,
+      "flows": {},
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "icon-fill:root"
+        },
+        {
+          "key": "outline",
+          "part": "icon-fill:outline"
+        },
+        {
+          "key": "fill",
+          "part": "icon-fill:fill"
+        }
+      ],
+      "props": {
+        "IconFillComposedProps": ["fill", "outline", "parts?"],
+        "IconFillMachineProps": [
+          "dir?",
+          "formatOptions?",
+          "label",
+          "locale?",
+          "max?",
+          "min?",
+          "value"
+        ],
+        "IconFillParts": ["fill?", "outline?"],
+        "UseIconFillProps": []
+      },
+      "scope": "icon-fill"
+    },
     "icon-swap": {
       "aliases": {},
       "api": "icon-swap.json",
@@ -2133,6 +2170,52 @@
       },
       "scope": "meter"
     },
+    "number-ticker": {
+      "aliases": {
+        "NumberTickerValueProps": "Omit<PartProps<\"span\">, \"children\" | \"asChild\">",
+        "NumberTickerVisualProps": "Omit<PartProps<\"span\">, \"children\" | \"asChild\">"
+      },
+      "api": "number-ticker.json",
+      "channels": ["--sui-number-ticker-digit"],
+      "composed": true,
+      "flows": {},
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "number-ticker:root"
+        },
+        {
+          "key": "visual",
+          "part": "number-ticker:visual"
+        },
+        {
+          "key": "digit",
+          "part": "number-ticker:digit"
+        },
+        {
+          "key": "cell",
+          "part": "number-ticker:cell"
+        },
+        {
+          "key": "symbol",
+          "part": "number-ticker:symbol"
+        },
+        {
+          "key": "value",
+          "part": "number-ticker:value"
+        }
+      ],
+      "props": {
+        "NumberTickerComposedProps": ["parts?"],
+        "NumberTickerMachineProps": ["announce?", "dir?", "formatOptions?", "locale?", "value"],
+        "NumberTickerParts": ["value?", "visual?"],
+        "NumberTickerValueProps": [],
+        "NumberTickerVisualProps": [],
+        "UseNumberTickerProps": []
+      },
+      "scope": "number-ticker"
+    },
     "pagination": {
       "aliases": {
         "PaginationItemKind": "\"button\" | \"link\""
@@ -2459,6 +2542,64 @@
       },
       "scope": "radio-group"
     },
+    "reorder-list": {
+      "aliases": {},
+      "api": "reorder-list.json",
+      "channels": ["--sui-reorder-list-offset", "--sui-reorder-list-shift"],
+      "composed": true,
+      "flows": {
+        "ReorderListAnnounceDetails": "out",
+        "ReorderListReorderDetails": "out"
+      },
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "reorder-list:root"
+        },
+        {
+          "key": "item",
+          "part": "reorder-list:item"
+        },
+        {
+          "key": "handle",
+          "part": "reorder-list:handle"
+        },
+        {
+          "key": "moveUp",
+          "part": "reorder-list:move-up"
+        },
+        {
+          "key": "moveDown",
+          "part": "reorder-list:move-down"
+        }
+      ],
+      "props": {
+        "ReorderListAnnounceDetails": ["label", "position", "total"],
+        "ReorderListComposedProps": [
+          "children?",
+          "getKey",
+          "getLabel",
+          "items",
+          "onReorder?",
+          "parts?"
+        ],
+        "ReorderListItem": ["key", "label"],
+        "ReorderListMachineProps": [
+          "announceMove?",
+          "dir?",
+          "disabled?",
+          "items",
+          "moveDownLabel",
+          "moveUpLabel",
+          "onReorder?"
+        ],
+        "ReorderListParts": ["handle?", "item?", "moveDown?", "moveUp?"],
+        "ReorderListReorderDetails": ["from", "key", "keys", "to"],
+        "UseReorderListProps": []
+      },
+      "scope": "reorder-list"
+    },
     "scroll-area": {
       "aliases": {
         "ScrollAreaOrientation": "Orientation | \"both\""
@@ -2518,6 +2659,7 @@
       "api": "search-field.json",
       "composed": true,
       "flows": {
+        "SearchFieldExpandedChangeDetails": "out",
         "SearchFieldValueChangeDetails": "out"
       },
       "imports": [],
@@ -2545,19 +2687,28 @@
         {
           "key": "cancelTrigger",
           "part": "search-field:cancel-trigger"
+        },
+        {
+          "key": "expandTrigger",
+          "part": "search-field:expand-trigger"
         }
       ],
       "props": {
         "SearchFieldComposedProps": ["cancel?", "icon?", "parts?"],
+        "SearchFieldExpandedChangeDetails": ["expanded"],
         "SearchFieldMachineProps": [
           "autoComplete?",
           "cancelLabel?",
           "clearLabel?",
           "clearOnEscape?",
+          "defaultExpanded?",
           "defaultValue?",
           "describedBy?",
           "dir?",
           "disabled?",
+          "expandLabel?",
+          "expandable?",
+          "expanded?",
           "form?",
           "hotkey?",
           "inputMode?",
@@ -2566,6 +2717,7 @@
           "maxLength?",
           "name?",
           "onCancel?",
+          "onExpandedChange?",
           "onValueChange?",
           "placeholder?",
           "readOnly?",
@@ -2573,7 +2725,14 @@
           "shape?",
           "value?"
         ],
-        "SearchFieldParts": ["cancelTrigger?", "clearTrigger?", "control?", "field?", "indicator?"],
+        "SearchFieldParts": [
+          "cancelTrigger?",
+          "clearTrigger?",
+          "control?",
+          "expandTrigger?",
+          "field?",
+          "indicator?"
+        ],
         "SearchFieldShape": [],
         "SearchFieldValueChangeDetails": ["value"],
         "SearchHotkeyPredicate": [],
@@ -3156,6 +3315,51 @@
         "UseSplitterProps": []
       },
       "scope": "splitter"
+    },
+    "swipe-actions": {
+      "aliases": {
+        "SwipeActionsSide": "\"start\" | \"end\""
+      },
+      "api": "swipe-actions.json",
+      "channels": ["--sui-swipe-actions-offset", "--sui-swipe-actions-size"],
+      "composed": true,
+      "flows": {
+        "SwipeActionsOpenChangeDetails": "out",
+        "SwipeActionsSide": "both"
+      },
+      "imports": ["menu"],
+      "parts": [
+        {
+          "key": "root",
+          "part": "swipe-actions:root"
+        },
+        {
+          "key": "content",
+          "part": "swipe-actions:content"
+        },
+        {
+          "key": "group",
+          "part": "swipe-actions:group"
+        },
+        {
+          "key": "action",
+          "part": "swipe-actions:action"
+        },
+        {
+          "key": "trigger",
+          "part": "swipe-actions:trigger"
+        }
+      ],
+      "props": {
+        "SwipeAction": ["destructive?", "disabled?", "key", "label", "onSelect?", "side"],
+        "SwipeActionsComposedProps": ["children?", "menuIcon?", "parts?"],
+        "SwipeActionsMachineProps": ["actions", "dir?", "disabled?", "menuLabel", "onOpenChange?"],
+        "SwipeActionsOpenChangeDetails": ["open", "side"],
+        "SwipeActionsParts": ["content?", "group?", "trigger?"],
+        "SwipeActionsSide": [],
+        "UseSwipeActionsProps": []
+      },
+      "scope": "swipe-actions"
     },
     "switch": {
       "aliases": {

@@ -27,6 +27,22 @@ export function getCancelTriggerId(scope: Scope): string {
   return getPartId(scope, COMPONENT, "cancelTrigger");
 }
 
+export function getExpandTriggerId(scope: Scope): string {
+  return getPartId(scope, COMPONENT, "expandTrigger");
+}
+
+export function getRootEl(scope: Scope): HTMLElement | null {
+  return scope.getById(getRootId(scope));
+}
+
+export function getFieldEl(scope: Scope): HTMLElement | null {
+  return scope.getById(getFieldId(scope));
+}
+
+export function getExpandTriggerEl(scope: Scope): HTMLElement | null {
+  return scope.getById(getExpandTriggerId(scope));
+}
+
 export function getControlEl(scope: Scope): HTMLElement | null {
   return scope.getById(getControlId(scope));
 }

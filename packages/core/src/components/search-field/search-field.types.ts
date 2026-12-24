@@ -22,6 +22,15 @@ export type SearchFieldShape = "capsule" | "soft" | "rect";
  */
 export type SearchHotkeyPredicate = (event: KeyboardEvent) => boolean;
 
+export interface SearchFieldExpandedChangeDetails {
+  readonly expanded: boolean;
+}
+
+/** `expandLabel` names the collapsed button, so `expandable` cannot go without it. */
+export type SearchFieldExpandProps =
+  | { readonly expandable?: false | undefined; readonly expandLabel?: string | undefined }
+  | { readonly expandable: true; readonly expandLabel: string };
+
 export interface SearchFieldMachineProps {
   readonly dir?: Direction | undefined;
   readonly value?: string | undefined;
@@ -83,6 +92,14 @@ export interface SearchFieldMachineProps {
    * `onValueChange`: cancelling is an intention, not a change of value.
    */
   readonly onCancel?: (() => void) | undefined;
+  /** Collapses the field to one button until it is pressed. Default false. */
+  readonly expandable?: boolean | undefined;
+  /** The accessible name of that button. */
+  readonly expandLabel?: string | undefined;
+  /** Controlled. A field with a value stays open whatever this says. */
+  readonly expanded?: boolean | undefined;
+  readonly defaultExpanded?: boolean | undefined;
+  readonly onExpandedChange?: ((details: SearchFieldExpandedChangeDetails) => void) | undefined;
 }
 
 export interface ResolvedSearchFieldMachineProps extends SearchFieldMachineProps {
@@ -92,12 +109,13 @@ export interface ResolvedSearchFieldMachineProps extends SearchFieldMachineProps
   readonly readOnly: boolean;
   readonly required: boolean;
   readonly clearOnEscape: boolean;
+  readonly expandable: boolean;
 }
 
 export interface SearchFieldSchema extends MachineSchema {
   state: "idle" | "focused";
   props: ResolvedSearchFieldMachineProps;
-  context: { value: string; focusSource: InputModality | null };
+  context: { value: string; focusSource: InputModality | null; expanded: boolean };
   /**
    * Whether the cancel button is the thing holding the focus. A ref and not a
    * bindable on purpose: no rule in the sheet reads it, and making it context
@@ -106,7 +124,7 @@ export interface SearchFieldSchema extends MachineSchema {
    * `data-scroll` makes. It is also why `cancelTrigger` carries no
    * `data-focus-visible`: its ring comes from the page's modality.
    */
-  refs: { cancelFocused: boolean };
+  refs: { cancelFocused: boolean; focusPending: "control" | "trigger" | null };
   event:
     | { type: "VALUE.SET"; value: string }
     | { type: "VALUE.CLEAR" }
@@ -121,6 +139,8 @@ export interface SearchFieldSchema extends MachineSchema {
     | { type: "CANCEL.CLICK" }
     | { type: "CANCEL.FOCUS" }
     | { type: "CANCEL.BLUR" }
+    | { type: "FIELD.EXPAND" }
+    | { type: "FIELD.COLLAPSE"; restoreFocus: boolean }
     | { type: "CONTROL.FOCUS" }
     | { type: "CONTROL.BLUR" };
   action:
@@ -132,7 +152,10 @@ export interface SearchFieldSchema extends MachineSchema {
     | "clearCancelFocused"
     | "rescueCancelFocus"
     | "captureFocusSource"
-    | "clearFocusSource";
+    | "clearFocusSource"
+    | "expand"
+    | "collapse"
+    | "focusExpanded";
   guard: "isInteractive";
   effect: "trackModality" | "trackHotkey";
 }
@@ -147,7 +170,13 @@ export interface SearchFieldApi<T extends PropTypes = PropTypes> {
   readonly focusSource: InputModality | null;
   /** True only while focused, and only when that source warrants a ring. */
   readonly focusVisible: boolean;
+  /** False only while `expandable` and collapsed. */
+  readonly expanded: boolean;
   setValue(value: string): void;
+  /** Opens a collapsed field and focuses it. */
+  expand(): void;
+  /** Collapses an empty `expandable` field. */
+  collapse(): void;
   /** The programmatic clear: it empties the field and leaves the focus alone. */
   clear(): void;
   /**
@@ -162,4 +191,5 @@ export interface SearchFieldApi<T extends PropTypes = PropTypes> {
   getControlProps(): T["input"];
   getClearTriggerProps(): T["button"];
   getCancelTriggerProps(): T["button"];
+  getExpandTriggerProps(): T["button"];
 }

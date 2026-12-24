@@ -382,9 +382,9 @@ describe("toast swipe — interruptions and buttons", () => {
     const action = card.children[1] as HTMLButtonElement;
     const close = card.children[2] as HTMLButtonElement;
     swipe(action, 30);
-    action.click();
+    action.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
     swipe(close, 30);
-    close.click();
+    close.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
     expect(scene.clicks).not.toHaveBeenCalled();
     expect(scene.reasons).toEqual([]);
   });

@@ -401,7 +401,7 @@ describe("drawer — the gesture", () => {
     content.addEventListener("click", clicked);
 
     dragBlock(content, 100, 150, 300);
-    content.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    content.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
 
     expect(clicked).not.toHaveBeenCalled();
   });

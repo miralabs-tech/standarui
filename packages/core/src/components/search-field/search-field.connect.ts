@@ -7,8 +7,10 @@ import {
   getCancelTriggerId,
   getClearTriggerId,
   getControlId,
+  getExpandTriggerId,
   getFieldId,
   getIndicatorId,
+  getRootEl,
   getRootId,
 } from "./search-field.dom";
 import type { SearchFieldApi, SearchFieldSchema } from "./search-field.types";
@@ -31,6 +33,8 @@ export function connect<T extends PropTypes>(
   // moved, and a ring that blinks out under the user's hands was the result.
   const focusSource = focused ? context.get("focusSource") : null;
   const focusVisible = focusSource !== null && isFocusVisibleModality(focusSource);
+  const expandable = prop("expandable");
+  const expanded = !expandable || context.get("expanded") || !empty;
 
   const stateAttrs = {
     "data-disabled": dataAttr(disabled),
@@ -50,6 +54,14 @@ export function connect<T extends PropTypes>(
     invalid,
     focusSource,
     focusVisible,
+    expanded,
+
+    expand(): void {
+      send({ type: "FIELD.EXPAND" });
+    },
+    collapse(): void {
+      send({ type: "FIELD.COLLAPSE", restoreFocus: false });
+    },
 
     setValue(next: string): void {
       send({ type: "VALUE.SET", value: next });
@@ -81,6 +93,17 @@ export function connect<T extends PropTypes>(
         "aria-label": label,
         // The row lays itself out on this — the button is rendered or it is not.
         "data-empty": dataAttr(empty),
+        "data-expanded": dataAttr(expandable && expanded),
+        onFocusOut: expandable
+          ? (event: FocusEvent) => {
+              const root = getRootEl(scope);
+              const next = event.relatedTarget as Node | null;
+              if (root === null || (next !== null && root.contains(next))) return;
+              // The window losing the focus blurs too, and leaves it where it was.
+              if (next === null && root.contains(scope.getDoc().activeElement)) return;
+              if (empty) send({ type: "FIELD.COLLAPSE", restoreFocus: false });
+            }
+          : undefined,
       }),
 
     // The CAPSULE: the box, the border, the radius, the ring, the wash. The two
@@ -95,6 +118,7 @@ export function connect<T extends PropTypes>(
         "data-variant": "search",
         "data-shape": prop("shape"),
         "data-empty": dataAttr(empty),
+        hidden: expanded ? undefined : true,
       }),
 
     getIndicatorProps: (): T["element"] =>
@@ -136,7 +160,13 @@ export function connect<T extends PropTypes>(
           if (target !== null) send({ type: "VALUE.SET", value: target.value });
         },
         onKeyDown(event: KeyboardEvent) {
-          if (event.defaultPrevented || event.key !== "Escape" || !prop("clearOnEscape")) return;
+          if (event.defaultPrevented || event.key !== "Escape") return;
+          if (empty && expandable) {
+            event.preventDefault();
+            send({ type: "FIELD.COLLAPSE", restoreFocus: true });
+            return;
+          }
+          if (!prop("clearOnEscape")) return;
           // Only when there is something to clear: an empty field lets Escape
           // through to whatever is above it — that is the "then closes" of the
           // annexe, and it belongs to the popover, not to the field.
@@ -238,6 +268,22 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (event.defaultPrevented) return;
           send({ type: "CANCEL.CLICK" });
+        },
+      }),
+
+    getExpandTriggerProps: (): T["button"] =>
+      normalize.button({
+        ...parts.expandTrigger.attrs,
+        id: getExpandTriggerId(scope),
+        type: "button",
+        disabled,
+        hidden: expanded,
+        "aria-label": prop("expandLabel"),
+        "aria-expanded": expanded ? "true" : "false",
+        "aria-controls": getControlId(scope),
+        onClick(event) {
+          if (event.defaultPrevented) return;
+          send({ type: "FIELD.EXPAND" });
         },
       }),
   };

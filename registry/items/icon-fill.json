@@ -1,0 +1,42 @@
+{
+  "$schema": "../schema.json",
+  "name": "icon-fill",
+  "type": "registry:component",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base",
+    "react-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "components/icon-fill/icon-fill.ts",
+      "sha256": "d12610e4ee4f994f2aad06a36645cf5bf652136ae3d574bae11ac77ffb2bd90a",
+      "content": "import { type Anatomy, type AnatomyPart, createAnatomy } from \"../../machine/anatomy\";\nimport type { NormalizeProps, PropTypes } from \"../../machine/prop-types\";\nimport type { Direction } from \"../../types\";\nimport { clampLevel, formatLevel, levelPercent } from \"../../utils/level\";\n\nexport type IconFillPart = \"root\" | \"outline\" | \"fill\";\n\nexport const anatomy: Anatomy<IconFillPart> = createAnatomy(\"icon-fill\").parts(\n  \"root\",\n  \"outline\",\n  \"fill\",\n);\n\nexport const parts: Record<IconFillPart, AnatomyPart> = anatomy.build();\n\nexport interface IconFillCssVars {\n  // --- written ---\n  /** How much of the filled drawing is uncovered. */\n  \"--sui-icon-fill\": \"<percentage>\";\n}\n\nexport interface IconFillMachineProps {\n  readonly value: number;\n  /** The accessible name of the meter. */\n  readonly label: string;\n  /** Default 0. */\n  readonly min?: number | undefined;\n  /** Default 1. */\n  readonly max?: number | undefined;\n  /** Default `\"en-US\"`. */\n  readonly locale?: string | undefined;\n  /** Passed to `Intl.NumberFormat` for the value text. Percent by default. */\n  readonly formatOptions?: Intl.NumberFormatOptions | undefined;\n  readonly dir?: Direction | undefined;\n}\n\nexport interface IconFillApi<T extends PropTypes = PropTypes> {\n  readonly percent: number;\n  readonly valueAsText: string;\n  getRootProps(): T[\"element\"];\n  getOutlineProps(): T[\"element\"];\n  getFillProps(): T[\"element\"];\n}\n\nexport function connect<T extends PropTypes>(\n  props: IconFillMachineProps,\n  normalize: NormalizeProps<T>,\n): IconFillApi<T> {\n  const { min = 0, max = 1, locale = \"en-US\", formatOptions = { style: \"percent\" } } = props;\n  const value = clampLevel(props.value ?? min, min, max);\n  const percent = levelPercent(value, min, max);\n  const valueAsText = formatLevel(value, min, max, locale, formatOptions);\n\n  return {\n    percent,\n    valueAsText,\n\n    getRootProps: (): T[\"element\"] =>\n      normalize.element({\n        ...parts.root.attrs,\n        role: \"meter\",\n        dir: props.dir,\n        \"aria-label\": props.label,\n        \"aria-valuemin\": min,\n        \"aria-valuemax\": max,\n        \"aria-valuenow\": value,\n        \"aria-valuetext\": valueAsText,\n        style: { \"--sui-icon-fill\": `${percent}%` },\n      }),\n\n    getOutlineProps: (): T[\"element\"] =>\n      normalize.element({ ...parts.outline.attrs, \"aria-hidden\": \"true\" }),\n\n    getFillProps: (): T[\"element\"] =>\n      normalize.element({ ...parts.fill.attrs, \"aria-hidden\": \"true\" }),\n  };\n}\n"
+    },
+    {
+      "layer": "core",
+      "path": "components/icon-fill/index.ts",
+      "sha256": "49bf180b192b59eda53d5b3b5f969e51cd8c5cfd85b8673f12111945f8e1bddf",
+      "content": "export {\n  anatomy,\n  connect,\n  type IconFillApi,\n  type IconFillCssVars,\n  type IconFillMachineProps,\n  type IconFillPart,\n  parts,\n} from \"./icon-fill\";\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/icon-fill/composed.tsx",
+      "sha256": "1657b7afe3f8b6535492b55155b163137ba9b4b77c177dde2d3f6a9f9f2aa586",
+      "content": "import type { ReactNode } from \"react\";\nimport type { PartProps } from \"../../create-part\";\nimport { IconFillFill, IconFillOutline, IconFillRoot, type UseIconFillProps } from \"./icon-fill\";\n\nexport interface IconFillParts {\n  readonly outline?: PartProps<\"span\"> | undefined;\n  readonly fill?: PartProps<\"span\"> | undefined;\n}\n\nexport interface IconFillComposedProps\n  extends UseIconFillProps,\n    Omit<PartProps<\"span\", UseIconFillProps>, \"children\" | \"fill\"> {\n  readonly outline: ReactNode;\n  readonly fill: ReactNode;\n  readonly parts?: IconFillParts | undefined;\n}\n\nexport function IconFill(props: IconFillComposedProps): ReactNode {\n  const { outline, fill, parts, ...root } = props;\n\n  return (\n    <IconFillRoot {...root}>\n      <IconFillOutline {...parts?.outline}>{outline}</IconFillOutline>\n      <IconFillFill {...parts?.fill}>{fill}</IconFillFill>\n    </IconFillRoot>\n  );\n}\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/icon-fill/icon-fill.tsx",
+      "sha256": "26d821af59179b8950b3cdf6b7ecd8a7ed72624770d4a9efab227873dd981a16",
+      "content": "import * as iconFill from \"@standarui/core/icon-fill\";\nimport type { ReactNode } from \"react\";\nimport { createPart, type PartProps } from \"../../create-part\";\nimport { normalizeProps, type ReactPropTypes } from \"../../normalize-props\";\nimport { createPartContext } from \"../../part-context\";\nimport { splitProps } from \"../../split-props\";\nimport { useRender } from \"../../use-render\";\n\nexport type IconFillApi = iconFill.IconFillApi<ReactPropTypes>;\n\nconst IconFillContext = createPartContext<IconFillApi>(\"IconFill\");\n\nexport interface UseIconFillProps extends iconFill.IconFillMachineProps {}\n\nexport function useIconFill(props: UseIconFillProps): IconFillApi {\n  return iconFill.connect(props, normalizeProps);\n}\n\nconst MACHINE_PROPS = [\"dir\", \"value\", \"label\", \"min\", \"max\", \"locale\", \"formatOptions\"] as const;\n\nexport interface IconFillRootProps extends UseIconFillProps, PartProps<\"span\", UseIconFillProps> {}\n\nexport function IconFillRoot(props: IconFillRootProps): ReactNode {\n  const [machineProps, rest] = splitProps(props, MACHINE_PROPS);\n  const { render, asChild, children, ...elementProps } = rest;\n  const api = useIconFill(machineProps);\n\n  return (\n    <IconFillContext.Provider value={api}>\n      {useRender({\n        render,\n        asChild,\n        element: \"span\",\n        props: api.getRootProps(),\n        elementProps,\n        children,\n      })}\n    </IconFillContext.Provider>\n  );\n}\n\nexport const IconFillOutline: (props: PartProps<\"span\">) => ReactNode = createPart(\n  IconFillContext,\n  {\n    name: \"IconFillOutline\",\n    element: \"span\",\n    props: (api) => api.getOutlineProps(),\n  },\n);\n\nexport const IconFillFill: (props: PartProps<\"span\">) => ReactNode = createPart(IconFillContext, {\n  name: \"IconFillFill\",\n  element: \"span\",\n  props: (api) => api.getFillProps(),\n});\n"
+    },
+    {
+      "layer": "react",
+      "path": "components/icon-fill/index.ts",
+      "sha256": "fd0966e3556fb4218bb0d3d8598267394d03f56479f4c6ebcf665a0034cb94de",
+      "content": "export type { IconFillMachineProps } from \"@standarui/core/icon-fill\";\nexport { IconFill, type IconFillComposedProps, type IconFillParts } from \"./composed\";\nexport {\n  type IconFillApi,\n  IconFillFill,\n  IconFillOutline,\n  IconFillRoot,\n  type IconFillRootProps,\n  type UseIconFillProps,\n  useIconFill,\n} from \"./icon-fill\";\n"
+    }
+  ]
+}

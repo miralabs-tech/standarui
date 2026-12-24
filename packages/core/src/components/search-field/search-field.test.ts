@@ -286,3 +286,26 @@ describe("the search shortcut predicate", () => {
     expect(isSearchHotkey(key({ key: "g", metaKey: true }))).toBe(false);
   });
 });
+
+describe("expandable search-field without a DOM", () => {
+  it("adds nothing without the prop", () => {
+    const api = build().api();
+
+    expect(api.expanded).toBe(true);
+    expect(api.getRootProps()["data-expanded"]).toBeUndefined();
+    expect(api.getFieldProps().hidden).toBeUndefined();
+  });
+
+  it("starts collapsed, and open when it has a value or is told so", () => {
+    const collapsed = build({ expandable: true, expandLabel: "Search" }).api();
+    expect(collapsed.expanded).toBe(false);
+    expect(collapsed.getFieldProps().hidden).toBe(true);
+    expect(collapsed.getExpandTriggerProps()["aria-label"]).toBe("Search");
+
+    for (const props of [{ defaultValue: "a" }, { defaultExpanded: true }]) {
+      const api = build({ expandable: true, expandLabel: "Search", ...props }).api();
+      expect(api.expanded).toBe(true);
+      expect(api.getExpandTriggerProps().hidden).toBe(true);
+    }
+  });
+});

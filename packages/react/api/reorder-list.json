@@ -1,0 +1,229 @@
+[
+  {
+    "name": "ReorderListMachineProps",
+    "rows": [
+      {
+        "name": "items",
+        "type": "readonly ReorderListItem[]",
+        "notes": "In the order the app holds them.",
+        "source": "reorder-list.types.ts:27"
+      },
+      {
+        "name": "moveUpLabel",
+        "type": "(name: string) => string",
+        "notes": "Names the button that moves an item one place up.",
+        "source": "reorder-list.types.ts:29"
+      },
+      {
+        "name": "moveDownLabel",
+        "type": "(name: string) => string",
+        "notes": "Names the button that moves an item one place down.",
+        "source": "reorder-list.types.ts:31"
+      },
+      {
+        "name": "onReorder?",
+        "type": "((details: ReorderListReorderDetails) => void)",
+        "source": "reorder-list.types.ts:32"
+      },
+      {
+        "name": "announceMove?",
+        "type": "((details: ReorderListAnnounceDetails) => string)",
+        "notes": "Announced politely after a move. Without it nothing is announced.",
+        "source": "reorder-list.types.ts:34"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "reorder-list.types.ts:35"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "reorder-list.types.ts:36"
+      }
+    ]
+  },
+  {
+    "name": "ReorderListComposedProps",
+    "extends": "Omit<UseReorderListProps, \"items\" | \"onReorder\">, Omit<PartProps<\"ul\", UseReorderListProps>, \"children\">",
+    "rows": [
+      {
+        "name": "items",
+        "type": "readonly Item[]",
+        "notes": "In the order the app holds them.",
+        "source": "composed.tsx:23"
+      },
+      {
+        "name": "getKey",
+        "type": "(item: Item) => string",
+        "source": "composed.tsx:24"
+      },
+      {
+        "name": "getLabel",
+        "type": "(item: Item) => string",
+        "source": "composed.tsx:25"
+      },
+      {
+        "name": "onReorder?",
+        "type": "| (( next: Item[], details: { readonly key: string; readonly from: number; readonly to: number }, ) => void)",
+        "source": "composed.tsx:26"
+      },
+      {
+        "name": "children?",
+        "type": "(item: Item) => ReactNode",
+        "source": "composed.tsx:32"
+      },
+      {
+        "name": "parts?",
+        "type": "ReorderListParts",
+        "source": "composed.tsx:33"
+      }
+    ]
+  },
+  {
+    "name": "ReorderListItem",
+    "rows": [
+      {
+        "name": "key",
+        "type": "string",
+        "source": "reorder-list.types.ts:6"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "reorder-list.types.ts:7"
+      }
+    ]
+  },
+  {
+    "name": "ReorderListReorderDetails",
+    "rows": [
+      {
+        "name": "keys",
+        "type": "readonly string[]",
+        "notes": "The keys in their new order.",
+        "source": "reorder-list.types.ts:12"
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "source": "reorder-list.types.ts:13"
+      },
+      {
+        "name": "from",
+        "type": "number",
+        "source": "reorder-list.types.ts:14"
+      },
+      {
+        "name": "to",
+        "type": "number",
+        "source": "reorder-list.types.ts:15"
+      }
+    ]
+  },
+  {
+    "name": "ReorderListAnnounceDetails",
+    "rows": [
+      {
+        "name": "label",
+        "type": "string",
+        "source": "reorder-list.types.ts:19"
+      },
+      {
+        "name": "position",
+        "type": "number",
+        "notes": "1-based.",
+        "source": "reorder-list.types.ts:21"
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "source": "reorder-list.types.ts:22"
+      }
+    ]
+  },
+  {
+    "name": "UseReorderListProps",
+    "extends": "reorderList.ReorderListMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "ReorderListParts",
+    "rows": [
+      {
+        "name": "item?",
+        "type": "PartProps<\"li\">",
+        "source": "composed.tsx:13"
+      },
+      {
+        "name": "handle?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:14"
+      },
+      {
+        "name": "moveUp?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:15"
+      },
+      {
+        "name": "moveDown?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:16"
+      }
+    ]
+  },
+  {
+    "name": "ReorderListAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"reorder-list:root\"]",
+        "notes": "ReorderListRoot",
+        "source": "reorder-list.anatomy.ts:6"
+      },
+      {
+        "name": "item",
+        "type": "[data-part~=\"reorder-list:item\"]",
+        "notes": "ReorderListItem",
+        "source": "reorder-list.anatomy.ts:7"
+      },
+      {
+        "name": "handle",
+        "type": "[data-part~=\"reorder-list:handle\"]",
+        "notes": "ReorderListHandle",
+        "source": "reorder-list.anatomy.ts:8"
+      },
+      {
+        "name": "moveUp",
+        "type": "[data-part~=\"reorder-list:move-up\"]",
+        "notes": "ReorderListMoveUp",
+        "source": "reorder-list.anatomy.ts:9"
+      },
+      {
+        "name": "moveDown",
+        "type": "[data-part~=\"reorder-list:move-down\"]",
+        "notes": "ReorderListMoveDown",
+        "source": "reorder-list.anatomy.ts:10"
+      }
+    ]
+  },
+  {
+    "name": "ReorderListCssVars",
+    "rows": [
+      {
+        "name": "--sui-reorder-list-offset",
+        "type": "\"<length>\"",
+        "notes": "Distance of the dragged item from its place.",
+        "source": "reorder-list.anatomy.ts:18",
+        "group": "written"
+      },
+      {
+        "name": "--sui-reorder-list-shift",
+        "type": "\"<length>\"",
+        "notes": "Distance another item moves to make room.",
+        "source": "reorder-list.anatomy.ts:20",
+        "group": "written"
+      }
+    ]
+  }
+]

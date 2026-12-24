@@ -14,12 +14,9 @@
 import { observeChildren } from "../../dom/observers";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine } from "../../machine/types";
+import { clampLevel, formatLevel, levelPercent } from "../../utils/level";
 import { getRootEl, hasLabel } from "./meter.dom";
 import type { MeterSchema, MeterValence } from "./meter.types";
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
 
 export const machine: Machine<MeterSchema> = createMachine<MeterSchema>({
   props({ props }) {
@@ -49,10 +46,7 @@ export const machine: Machine<MeterSchema> = createMachine<MeterSchema>({
 
   computed: {
     percent({ context, prop }) {
-      const min = prop("min");
-      const max = prop("max");
-      if (max <= min) return 100;
-      return ((clamp(context.get("value"), min, max) - min) / (max - min)) * 100;
+      return levelPercent(context.get("value"), prop("min"), prop("max"));
     },
 
     valence({ context, prop }): MeterValence {
@@ -61,27 +55,25 @@ export const machine: Machine<MeterSchema> = createMachine<MeterSchema>({
       if (low === undefined && high === undefined) return "none";
       const min = prop("min");
       const max = prop("max");
-      const lo = clamp(low ?? min, min, max);
+      const lo = clampLevel(low ?? min, min, max);
       // Floored at `lo`, so a crossed pair normalises instead of turning the
       // middle region inside out.
-      const hi = clamp(high ?? max, lo, max);
-      const opt = clamp(prop("optimum") ?? (min + max) / 2, min, max);
+      const hi = clampLevel(high ?? max, lo, max);
+      const opt = clampLevel(prop("optimum") ?? (min + max) / 2, min, max);
       // Bounds belong to the middle region, the way `<meter>` reads them: a
       // value sitting exactly on `low` or `high` is not outside yet.
       const region = (x: number): number => (x < lo ? 0 : x > hi ? 2 : 1);
-      const distance = Math.abs(region(clamp(context.get("value"), min, max)) - region(opt));
+      const distance = Math.abs(region(clampLevel(context.get("value"), min, max)) - region(opt));
       return distance === 0 ? "optimum" : distance === 1 ? "suboptimal" : "critical";
     },
 
-    valueAsText({ computed, context, prop }) {
-      const options = prop("formatOptions");
-      // A percentage is the *level*, expressed as the fraction Intl expects.
-      // Anything else formats the value itself: "620 GB" is the number 620, not
-      // the share of the disk it happens to occupy.
-      const isPercent = options.style === "percent";
-      const value = clamp(context.get("value"), prop("min"), prop("max"));
-      return new Intl.NumberFormat(prop("locale"), options).format(
-        isPercent ? computed("percent") / 100 : value,
+    valueAsText({ context, prop }) {
+      return formatLevel(
+        context.get("value"),
+        prop("min"),
+        prop("max"),
+        prop("locale"),
+        prop("formatOptions"),
       );
     },
   },
@@ -112,7 +104,7 @@ export const machine: Machine<MeterSchema> = createMachine<MeterSchema>({
     actions: {
       setValue({ context, event, prop }) {
         if (event.type !== "VALUE.SET") return;
-        context.set("value", clamp(event.value, prop("min"), prop("max")));
+        context.set("value", clampLevel(event.value, prop("min"), prop("max")));
       },
       syncParts({ context, scope }) {
         context.set("hasLabel", hasLabel(scope));
