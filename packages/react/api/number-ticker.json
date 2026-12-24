@@ -1,0 +1,129 @@
+[
+  {
+    "name": "NumberTickerMachineProps",
+    "rows": [
+      {
+        "name": "value",
+        "type": "number",
+        "source": "number-ticker.types.ts:9"
+      },
+      {
+        "name": "locale?",
+        "type": "string",
+        "notes": "Default `\"en-US\"`.",
+        "source": "number-ticker.types.ts:11"
+      },
+      {
+        "name": "formatOptions?",
+        "type": "Intl.NumberFormatOptions",
+        "notes": "Passed to `Intl.NumberFormat`.",
+        "source": "number-ticker.types.ts:13"
+      },
+      {
+        "name": "announce?",
+        "type": "boolean",
+        "notes": "Makes the value a polite live region, read once it has rested 500 ms. Default false.",
+        "source": "number-ticker.types.ts:15"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "number-ticker.types.ts:16"
+      }
+    ]
+  },
+  {
+    "name": "NumberTickerComposedProps",
+    "extends": "UseNumberTickerProps, Omit<PartProps<\"span\", UseNumberTickerProps>, \"children\">",
+    "rows": [
+      {
+        "name": "parts?",
+        "type": "NumberTickerParts",
+        "source": "composed.tsx:20"
+      }
+    ]
+  },
+  {
+    "name": "UseNumberTickerProps",
+    "extends": "numberTicker.NumberTickerMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "NumberTickerParts",
+    "rows": [
+      {
+        "name": "visual?",
+        "type": "NumberTickerVisualProps",
+        "source": "composed.tsx:13"
+      },
+      {
+        "name": "value?",
+        "type": "NumberTickerValueProps",
+        "source": "composed.tsx:14"
+      }
+    ]
+  },
+  {
+    "name": "NumberTickerVisualProps",
+    "definition": "Omit<PartProps<\"span\">, \"children\" | \"asChild\">",
+    "rows": []
+  },
+  {
+    "name": "NumberTickerValueProps",
+    "definition": "Omit<PartProps<\"span\">, \"children\" | \"asChild\">",
+    "rows": []
+  },
+  {
+    "name": "NumberTickerAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"number-ticker:root\"]",
+        "notes": "NumberTickerRoot",
+        "source": "number-ticker.anatomy.ts:6"
+      },
+      {
+        "name": "visual",
+        "type": "[data-part~=\"number-ticker:visual\"]",
+        "notes": "NumberTickerVisual",
+        "source": "number-ticker.anatomy.ts:7"
+      },
+      {
+        "name": "digit",
+        "type": "[data-part~=\"number-ticker:digit\"]",
+        "notes": "",
+        "source": "number-ticker.anatomy.ts:8"
+      },
+      {
+        "name": "cell",
+        "type": "[data-part~=\"number-ticker:cell\"]",
+        "notes": "",
+        "source": "number-ticker.anatomy.ts:9"
+      },
+      {
+        "name": "symbol",
+        "type": "[data-part~=\"number-ticker:symbol\"]",
+        "notes": "",
+        "source": "number-ticker.anatomy.ts:10"
+      },
+      {
+        "name": "value",
+        "type": "[data-part~=\"number-ticker:value\"]",
+        "notes": "NumberTickerValue",
+        "source": "number-ticker.anatomy.ts:11"
+      }
+    ]
+  },
+  {
+    "name": "NumberTickerCssVars",
+    "rows": [
+      {
+        "name": "--sui-number-ticker-digit",
+        "type": "\"<integer>\"",
+        "notes": "The digit a place shows, from 0 to 9.",
+        "source": "number-ticker.anatomy.ts:19",
+        "group": "written"
+      }
+    ]
+  }
+]
