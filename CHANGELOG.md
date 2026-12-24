@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `number-field`: a text field for a number, read and written in the locale's format, with step keys and buttons, hold to repeat, form submission and a gamepad hold.
+
 ### Fixed
 
 - `standarui init`, `add` and `update` no longer repeat in `dependencies` a package already declared in `peerDependencies`. When the peer range accepts a version lower than the copied code needs, the CLI says so and leaves the range unchanged.

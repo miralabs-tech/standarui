@@ -49,6 +49,7 @@
     "./listbox": "./dist/components/listbox/index.js",
     "./menu": "./dist/components/menu/index.js",
     "./meter": "./dist/components/meter/index.js",
+    "./number-field": "./dist/components/number-field/index.js",
     "./number-ticker": "./dist/components/number-ticker/index.js",
     "./pagination": "./dist/components/pagination/index.js",
     "./popover": "./dist/components/popover/index.js",

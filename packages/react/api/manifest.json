@@ -2170,6 +2170,65 @@
       },
       "scope": "meter"
     },
+    "number-field": {
+      "aliases": {},
+      "api": "number-field.json",
+      "composed": true,
+      "flows": {
+        "NumberFieldValueChangeDetails": "out"
+      },
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "number-field:root"
+        },
+        {
+          "key": "control",
+          "part": "number-field:control"
+        },
+        {
+          "key": "incrementTrigger",
+          "part": "number-field:increment-trigger"
+        },
+        {
+          "key": "decrementTrigger",
+          "part": "number-field:decrement-trigger"
+        },
+        {
+          "key": "hiddenInput",
+          "part": "number-field:hidden-input"
+        }
+      ],
+      "props": {
+        "NumberFieldComposedProps": ["parts?"],
+        "NumberFieldMachineProps": [
+          "defaultValue?",
+          "describedBy?",
+          "dir?",
+          "disabled?",
+          "form?",
+          "formatOptions?",
+          "intents?",
+          "invalid?",
+          "largeStep?",
+          "locale?",
+          "max?",
+          "min?",
+          "name?",
+          "onValueChange?",
+          "placeholder?",
+          "readOnly?",
+          "required?",
+          "step?",
+          "value?"
+        ],
+        "NumberFieldParts": ["control?", "decrementTrigger?", "hiddenInput?", "incrementTrigger?"],
+        "NumberFieldValueChangeDetails": ["value"],
+        "UseNumberFieldProps": []
+      },
+      "scope": "number-field"
+    },
     "number-ticker": {
       "aliases": {
         "NumberTickerValueProps": "Omit<PartProps<\"span\">, \"children\" | \"asChild\">",

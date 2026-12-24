@@ -165,6 +165,10 @@
       "layer": "core",
       "path": "components/meter/index.ts"
     },
+    "@standarui/core/number-field": {
+      "layer": "core",
+      "path": "components/number-field/index.ts"
+    },
     "@standarui/core/number-ticker": {
       "layer": "core",
       "path": "components/number-ticker/index.ts"
@@ -392,6 +396,10 @@
     "@standarui/react/meter": {
       "layer": "react",
       "path": "components/meter/index.ts"
+    },
+    "@standarui/react/number-field": {
+      "layer": "react",
+      "path": "components/number-field/index.ts"
     },
     "@standarui/react/number-ticker": {
       "layer": "react",
@@ -819,6 +827,15 @@
       "type": "registry:nav",
       "registryDependencies": [],
       "files": 2
+    },
+    {
+      "name": "number-field",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 10
     },
     {
       "name": "number-ticker",
