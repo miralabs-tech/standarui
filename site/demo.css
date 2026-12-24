@@ -1322,7 +1322,9 @@
   animation: sui-demo-reveal 400ms ease-out;
 }
 
-[data-part~="text-shimmer:root"][data-state="active"]:not(:where([data-motion="reduced"], [data-motion="none"]) *) {
+[data-part~="text-shimmer:root"][data-state="active"]:not(
+  :where([data-motion="reduced"], [data-motion="none"]) *
+) {
   background:
     linear-gradient(
       100deg,
