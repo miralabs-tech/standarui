@@ -230,24 +230,31 @@ export function turnWheelInline(el: HTMLElement, event: WheelEvent): void {
 }
 
 /**
+ * Stops a smooth scroll of `scroller` where the page reads it. Gecko starts a smooth
+ * scroll a frame or more after the call, lands a smooth `scrollBy(0)` just as late, so
+ * wherever the animation has got to by then, and ignores an instant scroll to where it
+ * already is: only a real move stops the animation before the next read.
+ */
+export function haltInlineScroll(scroller: HTMLElement): void {
+  const at = scroller.scrollLeft;
+  for (const left of [at - 1, at + 1, at]) scroller.scrollTo({ left, behavior: "instant" });
+}
+
+/**
  * Brings `target` into view along the inline axis of `scroller` and nowhere
  * else worth naming: the nearest edge, so nothing moves when it is already
  * visible, and `scroll-padding-inline` is respected, so the item stops past the
  * fade and not under it. A scroller with nothing to scroll is left alone, which
  * is what keeps a group that fits from moving the page. The motion resolves like
  * `tabs`' `scrollActiveIntoView`: attributes first, media query second. **A smooth
- * scroll asked for earlier is cancelled first, by a smooth scroll of nothing**:
- * Firefox starts a smooth scroll a frame or more after the call, so the scroller
- * still reads its old position, and a `scrollIntoView` with nothing to do there
- * left the earlier one to run on — a burst of arrows round the track came back to
- * the first segment and slid on to the end. Once a frame has passed, an instant
- * scroll to the same position no longer cancels it in Firefox and a smooth one
- * does; WebKit keeps it through either, and the `scrollIntoView` that follows
- * replaces it there.
+ * scroll asked for earlier is halted first** (`haltInlineScroll`): Firefox may not
+ * have started it, so the scroller still reads its old position, and a
+ * `scrollIntoView` with nothing to do there left the earlier one to run on — a burst
+ * of arrows round the track came back to the first segment and slid on to the end.
  */
 export function scrollIntoInlineView(scroller: HTMLElement | null, target: HTMLElement): void {
   if (scroller === null || scroller.scrollWidth <= scroller.clientWidth) return;
   const behavior = resolveEnvironment(scroller).reducedMotion ? "auto" : "smooth";
-  scroller.scrollBy({ left: 0, behavior });
+  haltInlineScroll(scroller);
   target.scrollIntoView({ block: "nearest", inline: "nearest", behavior });
 }

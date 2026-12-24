@@ -18,7 +18,7 @@ import { addDomEvent } from "../dom/event";
 import { observeAttributes, observeChildren, observeResize } from "../dom/observers";
 import { getComputedDir } from "../dom/text-dir";
 import { trackDragAxis } from "./drag-axis";
-import { turnWheelInline } from "./scroll-edges";
+import { haltInlineScroll, turnWheelInline } from "./scroll-edges";
 import {
   type AxisMetrics,
   dragOffset,
@@ -79,13 +79,6 @@ export function trackInlineScrollbar(
     });
   };
 
-  // Gecko lands a smooth `scrollBy(0)` a frame or more later and ignores an instant scroll to
-  // where it already is: only a real move stops the animation before the next read.
-  const halt = (): void => {
-    const at = scroller.scrollLeft;
-    for (const left of [at - 1, at + 1, at]) scroller.scrollTo({ left, behavior: "instant" });
-  };
-
   let rtl = false;
   let start = 0;
   const write = (position: number): void => {
@@ -102,13 +95,13 @@ export function trackInlineScrollbar(
     observeAttributes(scroller, ["data-scroll-inline"], sync),
     addDomEvent(thumb, "pointerdown", (event: PointerEvent) => {
       if (event.pointerType === "mouse" || event.pointerType === "pen") event.preventDefault();
-      halt();
+      haltInlineScroll(scroller);
     }),
     addDomEvent(thumb, "wheel", (event) => turnWheelInline(scroller, event), { passive: false }),
     trackDragAxis(thumb, {
       axis: "inline",
       onDragStart: (event) => {
-        halt();
+        haltInlineScroll(scroller);
         rtl = getComputedDir(scroller) === "rtl";
         start = Math.abs(scroller.scrollLeft);
         bar.setAttribute("data-dragging", "");
