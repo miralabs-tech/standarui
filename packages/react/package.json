@@ -63,6 +63,7 @@
     "./splitter": "./dist/components/splitter/index.js",
     "./switch": "./dist/components/switch/index.js",
     "./tabs": "./dist/components/tabs/index.js",
+    "./text-shimmer": "./dist/components/text-shimmer/index.js",
     "./toast": "./dist/components/toast/index.js",
     "./toggle": "./dist/components/toggle/index.js",
     "./toggle-group": "./dist/components/toggle-group/index.js",

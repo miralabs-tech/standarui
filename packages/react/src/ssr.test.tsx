@@ -341,6 +341,7 @@ import {
   TabsThumb,
   TabsTrigger,
 } from "./components/tabs";
+import { TextShimmer } from "./components/text-shimmer";
 import {
   createToaster,
   ToastActionTrigger,
@@ -624,6 +625,12 @@ describe("server rendering", () => {
       </EmptyStateRoot>,
     ],
     ["sparkline", <Sparkline key="sp" label="Week" values={[4, 7, 5]} />],
+    [
+      "text-shimmer",
+      <TextShimmer key="ts" active>
+        Thinking
+      </TextShimmer>,
+    ],
     [
       "bar-chart",
       <BarChart

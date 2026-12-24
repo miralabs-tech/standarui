@@ -59,6 +59,7 @@ import { connect as sparkline, machine as sparklineMachine } from "./sparkline";
 import { connect as splitter, machine as splitterMachine } from "./splitter";
 import { connect as switchControl, machine as switchMachine } from "./switch";
 import { connect as tabs, machine as tabsMachine } from "./tabs";
+import { connect as textShimmer } from "./text-shimmer";
 import { createToaster, connect as toast, machine as toastMachine } from "./toast";
 import { connect as toggle, machine as toggleMachine } from "./toggle";
 import { connect as toggleGroup, machine as toggleGroupMachine } from "./toggle-group";
@@ -203,6 +204,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   skeleton: asEntry(skeletonMachine, skeleton),
   slider: asEntry(sliderMachine, slider),
   sparkline: asEntry(sparklineMachine, sparkline),
+  "text-shimmer": asEntry(null, textShimmer),
   splitter: {
     machine: splitterMachine,
     part: "panel",
