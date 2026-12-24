@@ -46,6 +46,7 @@ import { Button, ButtonRoot } from "./components/button";
 import { CheckMark } from "./components/check-mark";
 import { CheckboxControl, CheckboxRoot } from "./components/checkbox";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "./components/collapsible";
+import { Combobox } from "./components/combobox";
 import { DistributionBar } from "./components/distribution-bar";
 import { HoldButton } from "./components/hold-button";
 import { IconFill } from "./components/icon-fill";
@@ -219,6 +220,12 @@ describe("hydration", () => {
           stateText={(state) => state}
         />
         <NumberField aria-label="Price" locale="de" name="price" defaultValue={1234.5} />
+        <Combobox
+          aria-label="Country"
+          name="country"
+          options={[{ value: "re", label: "Réunion" }]}
+          defaultValue="re"
+        />
         <NumberTicker value={1234.5} announce />
         <IconFill value={0.6} label="Storage used" outline="a" fill="b" />
         <SwipeActions

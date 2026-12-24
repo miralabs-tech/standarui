@@ -20,6 +20,16 @@ export {
   type ListCollectionOptions,
 } from "./collection/list-collection";
 export {
+  createOptionMatcher,
+  filterEntries,
+  flattenEntries,
+  foldText,
+  isOptionGroup,
+  type OptionEntry,
+  type OptionGroup,
+  type OptionItem,
+} from "./collection/options";
+export {
   clearSelection,
   createSelection,
   emptySelection,

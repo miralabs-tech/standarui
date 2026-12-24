@@ -28,6 +28,7 @@ import { connect as checkboxGroup, machine as checkboxGroupMachine } from "./che
 import { connect as clipboard, machine as clipboardMachine } from "./clipboard";
 import { connect as collapsible, machine as collapsibleMachine } from "./collapsible";
 import { connect as colorPicker, machine as colorPickerMachine } from "./color-picker";
+import { connect as combobox, machine as comboboxMachine } from "./combobox";
 import { connect as dateField, machine as dateFieldMachine } from "./date-field";
 import { connect as datePicker, machine as datePickerMachine } from "./date-picker";
 import { connect as dialog, machine as dialogMachine } from "./dialog";
@@ -211,6 +212,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   skeleton: asEntry(skeletonMachine, skeleton),
   "icon-fill": asEntry(null, iconFill),
   "number-field": asEntry(numberFieldMachine, numberField),
+  combobox: asEntry(comboboxMachine, combobox),
   "number-ticker": asEntry(numberTickerMachine, numberTicker),
   "reorder-list": asEntry(reorderListMachine, reorderList),
   "swipe-actions": asEntry(swipeActionsMachine, swipeActions),

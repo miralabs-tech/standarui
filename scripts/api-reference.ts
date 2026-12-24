@@ -540,6 +540,8 @@ export const SHARED_VOCABULARY: readonly string[] = [
   "EffectCleanup",
   "FirstDayOfWeek",
   "MachineRuntimeProps",
+  "OptionEntry",
+  "OptionItem",
   "Orientation",
   "PartProps",
   "Placement",
