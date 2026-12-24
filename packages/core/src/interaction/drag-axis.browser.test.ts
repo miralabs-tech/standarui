@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { commands } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import { type DragAxisEvent, type DragAxisOptions, trackDragAxis } from "./drag-axis";
 
 declare module "vitest/browser" {
@@ -321,7 +321,7 @@ describe("trackDragAxis — the click a drag leaves behind", () => {
     node.dispatchEvent(pointer("pointerdown", 0, { clientX: 150, clientY: 150 }));
     node.dispatchEvent(pointer("pointermove", 16, { clientX: 150, clientY: 200 }));
     node.dispatchEvent(pointer("pointerup", 32, { clientX: 150, clientY: 200 }));
-    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
 
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -334,18 +334,18 @@ describe("trackDragAxis — the click a drag leaves behind", () => {
 
     node.dispatchEvent(pointer("pointerdown", 0, { clientX: 150, clientY: 150 }));
     node.dispatchEvent(pointer("pointerup", 16, { clientX: 150, clientY: 150 }));
-    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
     expect(onClick).toHaveBeenCalledTimes(1);
 
     node.dispatchEvent(pointer("pointerdown", 32, { clientX: 150, clientY: 150 }));
     node.dispatchEvent(pointer("pointermove", 48, { clientX: 150, clientY: 200 }));
     node.dispatchEvent(pointer("pointerup", 64, { clientX: 150, clientY: 200 }));
-    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
     expect(onClick).toHaveBeenCalledTimes(1);
 
     node.dispatchEvent(pointer("pointerdown", 96, { clientX: 150, clientY: 150 }));
     node.dispatchEvent(pointer("pointerup", 112, { clientX: 150, clientY: 150 }));
-    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
@@ -362,9 +362,44 @@ describe("trackDragAxis — the click a drag leaves behind", () => {
     // Two clicks with no `pointerdown` between them — the shape a consumer calling
     // `node.click()` produces. Only the compatibility click the gesture left behind
     // is the one to eat; the deliberate one after it is not the drag's business.
-    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
 
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("trackDragAxis — an activation that no pointer made", () => {
+  function dragged(): { button: HTMLButtonElement; onClick: ReturnType<typeof vi.fn> } {
+    const node = surface();
+    node.innerHTML = `<button type="button">act</button>`;
+    const button = node.firstElementChild as HTMLButtonElement;
+    const onClick = vi.fn();
+    button.addEventListener("click", onClick);
+    track(node, { axis: "inline" });
+    const touch = { pointerType: "touch", clientY: 150 };
+    button.dispatchEvent(pointer("pointerdown", 0, { ...touch, clientX: 150 }));
+    button.dispatchEvent(pointer("pointermove", 16, { ...touch, clientX: 190 }));
+    button.dispatchEvent(pointer("pointerup", 32, { ...touch, clientX: 190 }));
+    return { button, onClick };
+  }
+
+  it("lets Enter on a button inside the surface through after a touch swipe", async () => {
+    const { button, onClick } = dragged();
+
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets `click()` through and still swallows the pointer's own click", () => {
+    const { button, onClick } = dragged();
+
+    button.click();
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

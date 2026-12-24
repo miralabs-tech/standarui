@@ -282,7 +282,7 @@ export function trackDragAxis(
       node,
       "click",
       (event: MouseEvent) => {
-        if (!swallowClick) return;
+        if (!swallowClick || event.detail === 0) return;
         swallowClick = false;
         event.preventDefault();
         event.stopPropagation();
