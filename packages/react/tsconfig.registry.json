@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src", "../core/src"],
+  "exclude": [
+    "src/**/*.test.*",
+    "src/**/*.parity.tsx",
+    "src/**/*.typecheck.ts",
+    "src/**/*.bench.ts",
+    "src/**/composed.harness.tsx",
+    "src/**/render-harness.tsx",
+    "../core/src/**/*.test.*",
+    "../core/src/**/*.parity.tsx",
+    "../core/src/**/*.typecheck.ts",
+    "../core/src/**/*.bench.ts",
+    "../core/src/**/composed.harness.tsx",
+    "../core/src/**/render-harness.tsx",
+    "../core/src/components/harness.ts",
+    "../core/src/components/node-harness.ts"
+  ]
+}
