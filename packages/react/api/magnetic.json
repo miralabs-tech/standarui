@@ -1,0 +1,46 @@
+[
+  {
+    "name": "MagneticOptions",
+    "rows": [
+      {
+        "name": "strength?",
+        "type": "number",
+        "notes": "Share of the pointer's distance from the centre that the element covers. Defaults to 0.3.",
+        "source": "magnetic.ts:7"
+      },
+      {
+        "name": "max?",
+        "type": "number",
+        "notes": "Furthest the element goes on either axis, in px. Defaults to 12.",
+        "source": "magnetic.ts:9"
+      }
+    ]
+  },
+  {
+    "name": "MagneticAttributes",
+    "rows": [
+      {
+        "name": "data-magnetic",
+        "type": "\"active\" | \"idle\"",
+        "source": "magnetic.ts:13"
+      }
+    ]
+  },
+  {
+    "name": "MagneticCssVars",
+    "rows": [
+      {
+        "name": "--sui-magnetic-x",
+        "type": "\"<length>\"",
+        "source": "magnetic.ts:18",
+        "group": "written"
+      },
+      {
+        "name": "--sui-magnetic-y",
+        "type": "\"<length>\"",
+        "source": "magnetic.ts:19",
+        "group": "written"
+      }
+    ]
+  }
+]

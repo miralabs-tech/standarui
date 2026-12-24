@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "morph-view",
+  "type": "registry:effect",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "effects/morph-view.ts",
+      "sha256": "a3975266eea8f8f081bcf0b674fb9ef6811ae954a88fa8929484d90ebec4a1f0",
+      "content": "import { resolveEnvironment } from \"../environment/environment\";\n\nexport interface MorphViewOptions {\n  /** Where reduced motion is read from. Defaults to the document element. */\n  readonly node?: HTMLElement | null | undefined;\n}\n\nexport async function morphView(\n  update: () => unknown,\n  options: MorphViewOptions = {},\n): Promise<void> {\n  const node = options.node ?? (typeof document === \"undefined\" ? null : document.documentElement);\n  const doc = node?.ownerDocument;\n  if (\n    !doc ||\n    typeof doc.startViewTransition !== \"function\" ||\n    resolveEnvironment(node).reducedMotion\n  ) {\n    await update();\n    return;\n  }\n  const transition = doc.startViewTransition(async () => {\n    await update();\n  });\n  // A skipped transition rejects `ready`; a failed update is reported by\n  // `updateCallbackDone` and would be reported a second time by `finished`.\n  const ignore = (): void => {};\n  transition.ready.catch(ignore);\n  const finished = transition.finished.catch(ignore);\n  await transition.updateCallbackDone;\n  await finished;\n}\n"
+    }
+  ]
+}

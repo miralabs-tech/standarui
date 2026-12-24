@@ -1,0 +1,29 @@
+[
+  {
+    "name": "SpotlightAttributes",
+    "rows": [
+      {
+        "name": "data-spotlight",
+        "type": "\"pointer\" | \"focus\" | \"idle\"",
+        "source": "spotlight.ts:6"
+      }
+    ]
+  },
+  {
+    "name": "SpotlightCssVars",
+    "rows": [
+      {
+        "name": "--sui-spotlight-x",
+        "type": "\"<length>\"",
+        "source": "spotlight.ts:11",
+        "group": "written"
+      },
+      {
+        "name": "--sui-spotlight-y",
+        "type": "\"<length>\"",
+        "source": "spotlight.ts:12",
+        "group": "written"
+      }
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "stagger",
+  "type": "registry:effect",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "effects/stagger.ts",
+      "sha256": "25043a6521c5733a69e83c0fb254aa601bbe676e71a346d9f2a45c66388ad1d6",
+      "content": "import { resolveEnvironment } from \"../environment/environment\";\nimport type { Effect } from \"../types\";\n\nexport interface StaggerOptions {\n  /** Highest index handed out, so a long list does not keep arriving. Defaults to 12. */\n  readonly limit?: number | undefined;\n}\n\nexport interface StaggerAttributes {\n  readonly \"data-stagger\": \"in\";\n}\n\nexport interface StaggerCssVars {\n  // --- written ---\n  \"--sui-stagger-index\": \"<integer>\";\n}\n\n// Marked once the run has ended, so a reinstall before that (StrictMode) replays it.\nconst played = new WeakSet<HTMLElement>();\n\nexport function createStagger(options: StaggerOptions = {}): Effect {\n  const limit = options.limit ?? 12;\n\n  return (node) => {\n    if (!node?.ownerDocument.defaultView || played.has(node)) return undefined;\n    const children = [...node.children] as HTMLElement[];\n    if (children.length === 0 || resolveEnvironment(node).reducedMotion) {\n      played.add(node);\n      return undefined;\n    }\n\n    for (const [index, child] of children.entries()) {\n      child.style.setProperty(\"--sui-stagger-index\", String(Math.min(index, limit)));\n    }\n    node.setAttribute(\"data-stagger\", \"in\");\n\n    let live = true;\n    const entries = children\n      .flatMap((child) => child.getAnimations())\n      .filter((entry) => Number.isFinite(Number(entry.effect?.getComputedTiming().endTime)));\n    void Promise.allSettled(entries.map((entry) => entry.finished)).then(() => {\n      if (!live) return;\n      played.add(node);\n      node.removeAttribute(\"data-stagger\");\n    });\n\n    return () => {\n      live = false;\n      node.removeAttribute(\"data-stagger\");\n      for (const child of children) child.style.removeProperty(\"--sui-stagger-index\");\n    };\n  };\n}\n\nexport const stagger: Effect = createStagger();\n"
+    }
+  ]
+}

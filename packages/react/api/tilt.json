@@ -1,0 +1,30 @@
+[
+  {
+    "name": "TiltOptions",
+    "rows": [
+      {
+        "name": "max?",
+        "type": "number",
+        "notes": "Steepest angle either way, in degrees. Defaults to 8.",
+        "source": "tilt.ts:7"
+      },
+      {
+        "name": "factor?",
+        "type": "number",
+        "notes": "Degrees per px/ms of horizontal velocity. Defaults to 6.",
+        "source": "tilt.ts:9"
+      }
+    ]
+  },
+  {
+    "name": "TiltCssVars",
+    "rows": [
+      {
+        "name": "--sui-tilt",
+        "type": "\"<angle>\"",
+        "source": "tilt.ts:14",
+        "group": "written"
+      }
+    ]
+  }
+]

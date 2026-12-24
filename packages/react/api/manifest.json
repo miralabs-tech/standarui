@@ -3306,6 +3306,23 @@
       },
       "scope": "tabs"
     },
+    "text-shimmer": {
+      "aliases": {},
+      "api": "text-shimmer.json",
+      "composed": false,
+      "flows": {},
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "text-shimmer:root"
+        }
+      ],
+      "props": {
+        "TextShimmerMachineProps": ["active?", "pauseAfter?"]
+      },
+      "scope": "text-shimmer"
+    },
     "toast": {
       "aliases": {
         "ToastDismissReason": "\"timeout\" | \"close-trigger\" | \"escape\" | \"back\" | \"swipe\" | \"programmatic\" | \"action\"",
@@ -3651,6 +3668,43 @@
         "UseTooltipProps": []
       },
       "scope": "tooltip"
+    }
+  },
+  "effects": {
+    "clip-reveal": {
+      "api": "clip-reveal.json",
+      "attributes": ["data-reveal"],
+      "channels": ["--sui-reveal-radius", "--sui-reveal-x", "--sui-reveal-y"]
+    },
+    "magnetic": {
+      "api": "magnetic.json",
+      "attributes": ["data-magnetic"],
+      "channels": ["--sui-magnetic-x", "--sui-magnetic-y"],
+      "options": ["max", "strength"]
+    },
+    "morph-view": {
+      "api": "morph-view.json",
+      "options": ["node"]
+    },
+    "shake": {
+      "api": "shake.json",
+      "attributes": ["data-shake"]
+    },
+    "spotlight": {
+      "api": "spotlight.json",
+      "attributes": ["data-spotlight"],
+      "channels": ["--sui-spotlight-x", "--sui-spotlight-y"]
+    },
+    "stagger": {
+      "api": "stagger.json",
+      "attributes": ["data-stagger"],
+      "channels": ["--sui-stagger-index"],
+      "options": ["limit"]
+    },
+    "tilt": {
+      "api": "tilt.json",
+      "channels": ["--sui-tilt"],
+      "options": ["factor", "max"]
     }
   },
   "schema": 1,

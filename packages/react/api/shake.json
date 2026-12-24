@@ -1,0 +1,12 @@
+[
+  {
+    "name": "ShakeAttributes",
+    "rows": [
+      {
+        "name": "data-shake",
+        "type": "\"\"",
+        "source": "shake.ts:5"
+      }
+    ]
+  }
+]

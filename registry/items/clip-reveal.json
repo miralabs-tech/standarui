@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "clip-reveal",
+  "type": "registry:effect",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "effects/clip-reveal.ts",
+      "sha256": "8be91bae5cf179ec5fcb15f84dfac572cb0e416ff5731f99df986c518d7fb72e",
+      "content": "import { resolveEnvironment } from \"../environment/environment\";\nimport type { Effect } from \"../types\";\n\nexport interface ClipRevealAttributes {\n  readonly \"data-reveal\": \"in\";\n}\n\nexport interface ClipRevealCssVars {\n  // --- written ---\n  \"--sui-reveal-x\": \"<length>\";\n  \"--sui-reveal-y\": \"<length>\";\n  \"--sui-reveal-radius\": \"<length>\";\n}\n\nconst RECENT_MS = 1000;\n\nlet press: { x: number; y: number; time: number; doc: Document | null } | undefined;\n\n// Listening from the import on: the press that mounts an element happens before\n// its ref runs.\nif (typeof document !== \"undefined\") {\n  document.addEventListener(\n    \"pointerdown\",\n    (event) => {\n      const doc = (event.target as Node).ownerDocument;\n      press = { x: event.clientX, y: event.clientY, time: event.timeStamp, doc };\n    },\n    { capture: true, passive: true },\n  );\n}\n\nconst played = new WeakSet<HTMLElement>();\n\nfunction originOf(node: HTMLElement, win: Window, box: DOMRect): { x: number; y: number } {\n  const doc = node.ownerDocument;\n  if (press && press.doc === doc && win.performance.now() - press.time < RECENT_MS) return press;\n  const focused = doc.activeElement;\n  const from =\n    focused && focused !== doc.body && focused !== doc.documentElement\n      ? focused.getBoundingClientRect()\n      : box;\n  return { x: from.left + from.width / 2, y: from.top + from.height / 2 };\n}\n\nexport const clipReveal: Effect = (node) => {\n  const win = node?.ownerDocument.defaultView;\n  if (!node || !win || played.has(node)) return undefined;\n  if (resolveEnvironment(node).reducedMotion) {\n    played.add(node);\n    return undefined;\n  }\n\n  const box = node.getBoundingClientRect();\n  const origin = originOf(node, win, box);\n  const x = origin.x - box.left;\n  const y = origin.y - box.top;\n  const radius = Math.hypot(\n    Math.max(Math.abs(x), Math.abs(box.width - x)),\n    Math.max(Math.abs(y), Math.abs(box.height - y)),\n  );\n  node.style.setProperty(\"--sui-reveal-x\", `${x.toFixed(2)}px`);\n  node.style.setProperty(\"--sui-reveal-y\", `${y.toFixed(2)}px`);\n  node.style.setProperty(\"--sui-reveal-radius\", `${Math.ceil(radius)}px`);\n  node.setAttribute(\"data-reveal\", \"in\");\n\n  let live = true;\n  const entries = node\n    .getAnimations()\n    .filter((entry) => Number.isFinite(Number(entry.effect?.getComputedTiming().endTime)));\n  void Promise.allSettled(entries.map((entry) => entry.finished)).then(() => {\n    if (!live) return;\n    played.add(node);\n    node.removeAttribute(\"data-reveal\");\n  });\n\n  return () => {\n    live = false;\n    node.removeAttribute(\"data-reveal\");\n    node.style.removeProperty(\"--sui-reveal-x\");\n    node.style.removeProperty(\"--sui-reveal-y\");\n    node.style.removeProperty(\"--sui-reveal-radius\");\n  };\n};\n"
+    }
+  ]
+}

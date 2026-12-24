@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "shake",
+  "type": "registry:effect",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "effects/shake.ts",
+      "sha256": "292150c8d5793456f4de8fce3d10895c98ab3fa6b7cc66ce3256cb9783b6885b",
+      "content": "import { resolveEnvironment } from \"../environment/environment\";\nimport type { Effect } from \"../types\";\n\nexport interface ShakeAttributes {\n  readonly \"data-shake\": \"\";\n}\n\nconst INVALID = '[aria-invalid=\"true\"], [data-invalid]';\nconst FALLBACK_MS = 1000;\n\nconst runs = new WeakMap<HTMLElement, VoidFunction>();\n// Kept past the cleanup: a ref composed during render is reinstalled by the very\n// commit that turns a field invalid.\nconst known = new WeakMap<HTMLElement, ReadonlySet<Element>>();\n\nexport function playShake(node: HTMLElement | null): void {\n  const win = node?.ownerDocument.defaultView;\n  if (!node || !win || resolveEnvironment(node).reducedMotion) return;\n  runs.get(node)?.();\n  // Flushes the removal above, so a second run restarts the animation.\n  node.getBoundingClientRect();\n  node.setAttribute(\"data-shake\", \"\");\n\n  const stop = (): void => {\n    win.clearTimeout(timer);\n    node.removeEventListener(\"animationend\", end);\n    node.removeAttribute(\"data-shake\");\n    runs.delete(node);\n  };\n  const end = (event: AnimationEvent): void => {\n    if (event.target === node) stop();\n  };\n  node.addEventListener(\"animationend\", end);\n  const timer = win.setTimeout(stop, FALLBACK_MS);\n  runs.set(node, stop);\n}\n\nexport const shake: Effect = (node) => {\n  const win = node?.ownerDocument.defaultView;\n  if (!node || !win) return undefined;\n\n  const check = (): void => {\n    const before = known.get(node);\n    const now = new Set<Element>(node.querySelectorAll(INVALID));\n    if (node.matches(INVALID)) now.add(node);\n    known.set(node, now);\n    if (before && [...now].some((element) => !before.has(element))) playShake(node);\n  };\n\n  check();\n  const observer = new win.MutationObserver(check);\n  observer.observe(node, {\n    subtree: true,\n    childList: true,\n    attributes: true,\n    attributeFilter: [\"aria-invalid\", \"data-invalid\"],\n  });\n  return () => {\n    observer.disconnect();\n    runs.get(node)?.();\n  };\n};\n"
+    }
+  ]
+}

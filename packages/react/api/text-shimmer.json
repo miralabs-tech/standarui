@@ -1,0 +1,30 @@
+[
+  {
+    "name": "TextShimmerMachineProps",
+    "rows": [
+      {
+        "name": "active?",
+        "type": "boolean",
+        "notes": "Turning it off and on again restarts the shimmer.",
+        "source": "text-shimmer.ts:15"
+      },
+      {
+        "name": "pauseAfter?",
+        "type": "number | null",
+        "notes": "Milliseconds before the shimmer stops itself, 5000 by default. `null` when the app has its own pause.",
+        "source": "text-shimmer.ts:17"
+      }
+    ]
+  },
+  {
+    "name": "TextShimmerAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"text-shimmer:root\"]",
+        "notes": "",
+        "source": "text-shimmer.ts:6"
+      }
+    ]
+  }
+]

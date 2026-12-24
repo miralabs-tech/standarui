@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "magnetic",
+  "type": "registry:effect",
+  "version": "0.3.0",
+  "registryDependencies": [
+    "core-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "effects/magnetic.ts",
+      "sha256": "19366e94f6ace18931a4874d8173c015b84f27c9702dfa1feffdafa4f02b55b0",
+      "content": "import { addDomEvent } from \"../dom/event\";\nimport { resolveEnvironment } from \"../environment/environment\";\nimport type { Effect } from \"../types\";\n\nexport interface MagneticOptions {\n  /** Share of the pointer's distance from the centre that the element covers. Defaults to 0.3. */\n  readonly strength?: number | undefined;\n  /** Furthest the element goes on either axis, in px. Defaults to 12. */\n  readonly max?: number | undefined;\n}\n\nexport interface MagneticAttributes {\n  readonly \"data-magnetic\": \"active\" | \"idle\";\n}\n\nexport interface MagneticCssVars {\n  // --- written ---\n  \"--sui-magnetic-x\": \"<length>\";\n  \"--sui-magnetic-y\": \"<length>\";\n}\n\nconst DISABLED = ':disabled, [aria-disabled=\"true\"], [data-disabled]';\n\nfunction pixels(value: string | undefined): number {\n  return value?.endsWith(\"px\") ? Number.parseFloat(value) : 0;\n}\n\nexport function createMagnetic(options: MagneticOptions = {}): Effect {\n  const strength = options.strength ?? 0.3;\n  const max = options.max ?? 12;\n  const reach = (distance: number): number => Math.max(-max, Math.min(max, distance * strength));\n\n  return (node) => {\n    const win = node?.ownerDocument.defaultView;\n    if (!node || !win) return undefined;\n\n    const write = (state: \"active\" | \"idle\", x: number, y: number): void => {\n      node.setAttribute(\"data-magnetic\", state);\n      node.style.setProperty(\"--sui-magnetic-x\", `${x.toFixed(2)}px`);\n      node.style.setProperty(\"--sui-magnetic-y\", `${y.toFixed(2)}px`);\n    };\n    const rest = (): void => {\n      if (node.getAttribute(\"data-magnetic\") === \"active\") write(\"idle\", 0, 0);\n    };\n    const move = (event: PointerEvent): void => {\n      if (event.pointerType !== \"mouse\") return;\n      if (node.matches(DISABLED) || resolveEnvironment(node).reducedMotion) {\n        rest();\n        return;\n      }\n      // The box at rest: measuring the translated one would feed the offset back.\n      const box = node.getBoundingClientRect();\n      const [x, y] = win.getComputedStyle(node).translate.split(\" \");\n      write(\n        \"active\",\n        reach(event.clientX - (box.left - pixels(x) + box.width / 2)),\n        reach(event.clientY - (box.top - pixels(y) + box.height / 2)),\n      );\n    };\n\n    node.setAttribute(\"data-magnetic\", \"idle\");\n    const disposers = [\n      addDomEvent(node, \"pointermove\", move),\n      addDomEvent(node, \"pointerleave\", rest),\n      addDomEvent(node, \"pointercancel\", rest),\n    ];\n    return () => {\n      for (const dispose of disposers) dispose();\n      node.removeAttribute(\"data-magnetic\");\n      node.style.removeProperty(\"--sui-magnetic-x\");\n      node.style.removeProperty(\"--sui-magnetic-y\");\n    };\n  };\n}\n\nexport const magnetic: Effect = createMagnetic();\n"
+    }
+  ]
+}
