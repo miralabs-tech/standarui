@@ -225,10 +225,10 @@ export function trackDragAxis(
         cancel();
       }
       if (disabled() || !isPrimaryPointer(event)) return;
+      swallowClick = false;
       if (options.canStart?.(event) === false) return;
       pointerId = event.pointerId;
       started = false;
-      swallowClick = false;
       axis = typeof options.axis === "function" ? options.axis() : options.axis;
       origin = coordinateOf(event);
       const dir = typeof options.dir === "function" ? options.dir() : options.dir;
