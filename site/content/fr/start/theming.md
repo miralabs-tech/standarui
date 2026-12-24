@@ -66,19 +66,23 @@ Ne les définissez pas vous-même : le moteur les réécrit. Les autres noms `--
 
 ## Exemple : le thème des démos
 
-Les démos de ce site utilisent une petite feuille de style, `site/demo.css` dans le dépôt. C'est le thème du site de docs, pas une partie de la bibliothèque. Elle déclare des jetons sur `:root`, une variante sombre et une densité compacte, puis style chaque partie :
+Les démos de ce site utilisent une petite feuille de style, `site/demo.css` dans le dépôt. C'est le thème du site de docs, pas une partie de la bibliothèque. Elle déclare des jetons sur `:root`, chaque couleur en paire claire et sombre, et une densité compacte, puis style chaque partie. Le système choisit le côté de la paire, et `data-sui-theme` le force :
 
 ```css
 :root {
-  --sui-color-bg: #ffffff;
-  --sui-color-accent: #1f4fd8;
+  color-scheme: light dark;
+  --sui-color-bg: light-dark(#ffffff, #0f131a);
+  --sui-color-accent: light-dark(#1f4fd8, #5b86f5);
   --sui-space-2: 0.5rem;
   --sui-control-height: 2.25rem;
 }
 
+[data-sui-theme="light"] {
+  color-scheme: light;
+}
+
 [data-sui-theme="dark"] {
-  --sui-color-bg: #0f131a;
-  --sui-color-accent: #5b86f5;
+  color-scheme: dark;
 }
 
 [data-sui-density="compact"] {
