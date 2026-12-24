@@ -50,4 +50,43 @@ describe("mergeDependencies", () => {
     expect(changed).toEqual(["@standarx/nav"]);
     expect((pkg.dependencies as Record<string, string>)["@standarx/nav"]).toBe("^0.4.1");
   });
+
+  it("does not repeat a peer dependency in dependencies", () => {
+    const original = {
+      peerDependencies: { react: "^19", "react-dom": "^19" },
+      dependencies: { "@standarx/nav": "0.4.1" },
+    };
+    const { pkg, changed, lowPeers } = mergeDependencies(original, {
+      "@standarx/nav": "^0.4.1",
+      react: "^19.0.0",
+      "react-dom": "^19.0.0",
+    });
+    expect(changed).toEqual([]);
+    expect(lowPeers).toEqual([]);
+    expect(pkg).toEqual(original);
+  });
+
+  it.each(["^18", "^18 || ^19", ">=18"])(
+    "reports the peer range %s without changing it",
+    (range) => {
+      const original = { peerDependencies: { react: range } };
+      const { pkg, changed, lowPeers } = mergeDependencies(original, { react: "^19.0.0" });
+      expect(changed).toEqual([]);
+      expect(lowPeers).toEqual(["react"]);
+      expect(pkg).toEqual(original);
+    },
+  );
+
+  it("raises a dev dependency whose peer range is already high enough", () => {
+    const { pkg, changed, lowPeers } = mergeDependencies(
+      { peerDependencies: { react: "^19" }, devDependencies: { react: "^18.3.0" } },
+      { react: "^19.0.0" },
+    );
+    expect(changed).toEqual(["react"]);
+    expect(lowPeers).toEqual([]);
+    expect(pkg).toEqual({
+      peerDependencies: { react: "^19" },
+      devDependencies: { react: "^19.0.0" },
+    });
+  });
 });

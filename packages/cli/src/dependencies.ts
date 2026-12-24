@@ -18,10 +18,14 @@ export function planDependencies(
   const { cwd } = context;
   const packageFile = path.join(cwd, "package.json");
   if (!existsSync(packageFile)) throw new CliError(`package.json not found in ${cwd}`);
-  const merged = mergeDependencies(
-    JSON.parse(readFileSync(packageFile, "utf8")) as PackageJson,
-    wanted,
-  );
+  const pkg = JSON.parse(readFileSync(packageFile, "utf8")) as PackageJson;
+  const merged = mergeDependencies(pkg, wanted);
+  for (const name of merged.lowPeers) {
+    const range = (pkg.peerDependencies as Record<string, string>)[name];
+    context.out(
+      `peerDependencies accepts ${name}@${range}, but the copied code needs ${wanted[name]}. Raise it yourself: the CLI does not change peerDependencies.`,
+    );
+  }
   return {
     changed: merged.changed,
     apply(install) {
