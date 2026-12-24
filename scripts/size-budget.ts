@@ -478,6 +478,13 @@ const budgets: readonly Budget[] = [
     note: "opt-in @standarui/core/gesture — three precalculated recipes, no physics",
   },
   {
+    name: "rubber band",
+    entries: ["gesture/rubber-band.js"],
+    limit: 0.25 * KB,
+    external: ["../*"],
+    note: "the resistance of a drag past its bound — drawer and toast",
+  },
+  {
     // Same situation as press: toggle-group is the only consumer, so no table row
     // was charged for it (toggle-group really costs 3.79 kB, not 2.37). Every
     // future composite (tabs, menu, listbox) will amortise this line for real —
@@ -1163,7 +1170,9 @@ const budgets: readonly Budget[] = [
     // `tooltip` keep their 4, 4 and 3 and get no margin from this.
     name: "toast",
     entries: ["components/toast/index.js"],
-    limit: 6 * KB,
+    // measured 6.50 with the swipe, 5.50 without; `drag-axis`, the settle and the
+    // rubber band it reaches are external and carry their own lines.
+    limit: 6.75 * KB,
     external: ["../../*"],
     note: "CDC §5.1 « surface pilotée par une file » — see the 2026-09-05 amendment",
   },
@@ -1797,8 +1806,8 @@ const families: readonly Budget[] = [
     ],
     // measured 8.26, was 8.21 before the two fixes.
     // 2026-09-15: 8.07, same removal as the `drawer` line above (C29).
-    // measured 8.84 with the dialog's origin.
-    limit: 9 * KB,
+    // measured with the dialog's origin and the rubber band; 8.34 before both.
+    limit: 9.25 * KB,
     external: ["../../*"],
     note: "one draggable sheet as one payload — dialog, decorator, gesture, settle",
   },

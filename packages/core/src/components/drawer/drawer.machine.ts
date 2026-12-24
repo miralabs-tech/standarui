@@ -35,6 +35,7 @@ import {
   resolveEnvironment,
   trackEnvironment as watchEnvironment,
 } from "../../environment/environment";
+import { rubberBand } from "../../gesture/rubber-band";
 import { settleTo } from "../../gesture/settle";
 import { trackDragAxis } from "../../interaction/drag-axis";
 import { hasScrollRoom } from "../../interaction/scroll-edges";
@@ -155,6 +156,20 @@ function writeOffset(params: Params, offset: number): void {
 
 function clearOffset(params: Params): void {
   getContentEl(params.scope)?.style.removeProperty(DRAG_OFFSET);
+}
+
+function drawnOffset(params: Params, offset: number): number {
+  const { refs, computed, prop } = params;
+  const container = refs.get("containerSize");
+  if (container === null || container <= 0) return offset;
+  const value = computed("detentValue");
+  const highest = (value - computed("maxDetent")) * container;
+  const lowest = prop("dismissible")
+    ? Number.POSITIVE_INFINITY
+    : (value - computed("minDetent")) * container;
+  const bound = Math.min(Math.max(offset, highest), lowest);
+  if (bound === offset || refs.get("reducedMotion")) return bound;
+  return bound + rubberBand(offset - bound, container);
 }
 
 /**
@@ -313,6 +328,7 @@ export const machine: Machine<DrawerSchema> = createMachine<DrawerSchema>({
     return {
       containerSize: null,
       dragOffset: 0,
+      reducedMotion: false,
       entryDetent: null,
       settle: null,
       touchAction: null,
@@ -502,6 +518,7 @@ export const machine: Machine<DrawerSchema> = createMachine<DrawerSchema>({
         params.context.set("dragging", true);
         freezeScroll(params);
         const content = getContentEl(scope);
+        refs.set("reducedMotion", resolveEnvironment(content).reducedMotion);
         const box = content?.getBoundingClientRect();
         // Once per gesture. The surface is the largest detent tall, so the container
         // it travels in is that box divided by the fraction it is showing.
@@ -512,7 +529,7 @@ export const machine: Machine<DrawerSchema> = createMachine<DrawerSchema>({
 
       updateDrag(params) {
         if (params.event.type !== "CONTENT.DRAG") return;
-        const offset = params.event.position;
+        const offset = drawnOffset(params, params.event.position);
         params.refs.set("dragOffset", offset);
         writeOffset(params, offset);
         const container = params.refs.get("containerSize");

@@ -134,6 +134,7 @@ export interface DrawerSchema extends MachineSchema {
     containerSize: number | null;
     /** Signed px, positive toward closed. Written to the node, never to a bindable. */
     dragOffset: number;
+    reducedMotion: boolean;
     /** The detent the gesture started from, for the settle's continuity. */
     entryDetent: DrawerDetent | null;
     /** Cancelled when a new gesture begins — two settles on one axis is a tremble. */
