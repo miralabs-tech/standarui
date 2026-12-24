@@ -44,6 +44,24 @@ describe("HoldButton", () => {
     await expectNoAxeViolations(container);
   });
 
+  it("rewrites the channels when a duration changes after mount", async () => {
+    const view = (duration: number, releaseDuration: number) => (
+      <HoldButton duration={duration} releaseDuration={releaseDuration}>
+        Delete
+      </HoldButton>
+    );
+    const handle = mount(view(300, 200));
+    const node = queryPart(handle.container, "root") as HTMLElement;
+    const channel = (name: string): string =>
+      node.style.getPropertyValue(`--sui-hold-button-${name}`);
+    await vi.waitFor(() => expect(channel("duration")).toBe("300ms"));
+    handle.render(view(900, 50));
+    await vi.waitFor(() => expect(channel("duration")).toBe("900ms"));
+    expect(channel("release")).toBe("50ms");
+    handle.unmount();
+    expect(channel("duration")).toBe("");
+  });
+
   it("confirms once while a real mouse button is still held", async () => {
     const { at, state, onConfirm } = await setup();
     await commands.mouse([{ type: "down", ...at }]);

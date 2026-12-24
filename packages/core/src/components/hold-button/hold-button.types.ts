@@ -40,7 +40,12 @@ export interface HoldButtonSchema extends MachineSchema {
   state: HoldButtonState;
   props: ResolvedHoldButtonMachineProps;
   context: { focusSource: InputModality | null };
-  refs: { source: HoldButtonSource | undefined; pointerDown: boolean; touch: boolean };
+  refs: {
+    source: HoldButtonSource | undefined;
+    pointerDown: boolean;
+    touch: boolean;
+    clearDurations: VoidFunction | undefined;
+  };
   event:
     | { type: "HOLD.START"; source: HoldButtonSource }
     | { type: "HOLD.CANCEL"; source: HoldButtonSource }
@@ -51,9 +56,11 @@ export interface HoldButtonSchema extends MachineSchema {
     | { type: "ROOT.BLUR" }
     | { type: "ARMED.ELAPSED" }
     | { type: "CONFIRMED.ELAPSED" }
-    | { type: "DISABLED.CHANGE" };
+    | { type: "DISABLED.CHANGE" }
+    | { type: "DURATIONS.CHANGE" };
   action:
     | "setSource"
+    | "writeDurations"
     | "invokeOnConfirm"
     | "announceConfirmAgain"
     | "captureFocusSource"
@@ -62,7 +69,7 @@ export interface HoldButtonSchema extends MachineSchema {
   effect:
     | "trackModality"
     | "trackPointerPress"
-    | "writeDurations"
+    | "trackDurations"
     | "waitHold"
     | "waitArmed"
     | "waitConfirmed";

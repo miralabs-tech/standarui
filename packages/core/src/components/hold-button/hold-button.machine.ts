@@ -21,6 +21,20 @@ function wait(
   return timeout(win, () => params.send({ type }), ms);
 }
 
+// Through the CSSOM: a `style` attribute in server HTML is refused under a strict CSP.
+function writeDurations({ scope, prop, refs }: Params): void {
+  const root = getRootEl(scope);
+  if (root === null) return;
+  refs.get("clearDurations")?.();
+  refs.set(
+    "clearDurations",
+    setStyle(root, {
+      "--sui-hold-button-duration": `${prop("duration")}ms`,
+      "--sui-hold-button-release": `${prop("releaseDuration")}ms`,
+    }),
+  );
+}
+
 export const machine: Machine<HoldButtonSchema> = createMachine<HoldButtonSchema>({
   props({ props }) {
     return {
@@ -42,19 +56,23 @@ export const machine: Machine<HoldButtonSchema> = createMachine<HoldButtonSchema
   },
 
   refs() {
-    return { source: undefined, pointerDown: false, touch: false };
+    return { source: undefined, pointerDown: false, touch: false, clearDurations: undefined };
   },
 
   initialState() {
     return "idle";
   },
 
-  effects: ["trackModality", "trackPointerPress", "writeDurations"],
+  effects: ["trackModality", "trackPointerPress", "trackDurations"],
 
   watch({ prop, track, send }) {
     track(
       () => [prop("disabled")],
       () => send({ type: "DISABLED.CHANGE" }),
+    );
+    track(
+      () => [prop("duration"), prop("releaseDuration")],
+      () => send({ type: "DURATIONS.CHANGE" }),
     );
   },
 
@@ -62,6 +80,7 @@ export const machine: Machine<HoldButtonSchema> = createMachine<HoldButtonSchema
     "ROOT.FOCUS": { actions: ["captureFocusSource"] },
     "ROOT.BLUR": { actions: ["clearFocusSource"] },
     "DISABLED.CHANGE": { guard: "isDisabled", target: "idle" },
+    "DURATIONS.CHANGE": { actions: ["writeDurations"] },
   },
 
   states: {
@@ -121,6 +140,7 @@ export const machine: Machine<HoldButtonSchema> = createMachine<HoldButtonSchema
     },
 
     actions: {
+      writeDurations,
       setSource({ refs, event }) {
         if (event.type === "HOLD.START") refs.set("source", event.source);
       },
@@ -159,14 +179,13 @@ export const machine: Machine<HoldButtonSchema> = createMachine<HoldButtonSchema
         });
       },
 
-      // Through the CSSOM: a `style` attribute in server HTML is refused under a strict CSP.
-      writeDurations({ scope, prop }) {
-        const root = getRootEl(scope);
-        if (root === null) return;
-        return setStyle(root, {
-          "--sui-hold-button-duration": `${prop("duration")}ms`,
-          "--sui-hold-button-release": `${prop("releaseDuration")}ms`,
-        });
+      trackDurations(params) {
+        const { refs } = params;
+        writeDurations(params);
+        return () => {
+          refs.get("clearDurations")?.();
+          refs.set("clearDurations", undefined);
+        };
       },
 
       waitHold: (params) => wait(params, "HOLD.ELAPSED", params.prop("duration")),
