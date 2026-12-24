@@ -74,13 +74,20 @@ const MACHINE_PROPS = [
   "hotkey",
   "onValueChange",
   "onCancel",
+  "expandable",
+  "expandLabel",
+  "expanded",
+  "defaultExpanded",
+  "onExpandedChange",
 ] as const;
 
 export interface SearchFieldRootProps
-  extends UseSearchFieldProps,
+  extends Omit<UseSearchFieldProps, "expandable" | "expandLabel">,
     PartProps<"div", UseSearchFieldProps> {}
 
-export function SearchFieldRoot(props: SearchFieldRootProps): ReactNode {
+export function SearchFieldRoot(
+  props: SearchFieldRootProps & searchField.SearchFieldExpandProps,
+): ReactNode {
   const [machineProps, rest] = splitProps(props, MACHINE_PROPS);
   const { render, asChild, children, ...elementProps } = rest;
   const field = useFieldContext();
@@ -157,5 +164,15 @@ export const SearchFieldCancelTrigger: (props: PartProps<"button">) => ReactNode
     name: "SearchFieldCancelTrigger",
     element: "button",
     props: (api) => api.getCancelTriggerProps(),
+  },
+);
+
+/** The one button a collapsed `expandable` field shows. */
+export const SearchFieldExpandTrigger: (props: PartProps<"button">) => ReactNode = createPart(
+  SearchFieldContext,
+  {
+    name: "SearchFieldExpandTrigger",
+    element: "button",
+    props: (api) => api.getExpandTriggerProps(),
   },
 );

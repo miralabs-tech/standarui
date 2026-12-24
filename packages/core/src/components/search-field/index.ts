@@ -5,6 +5,7 @@ export {
   getClearTriggerId,
   getControlEl,
   getControlId,
+  getExpandTriggerId,
   getFieldId,
   getIndicatorId,
   getRootId,
@@ -14,6 +15,8 @@ export { machine } from "./search-field.machine";
 export type {
   ResolvedSearchFieldMachineProps,
   SearchFieldApi,
+  SearchFieldExpandedChangeDetails,
+  SearchFieldExpandProps,
   SearchFieldMachineProps,
   SearchFieldSchema,
   SearchFieldShape,

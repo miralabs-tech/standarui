@@ -22,7 +22,8 @@ export type SearchFieldPart =
   | "indicator"
   | "control"
   | "clearTrigger"
-  | "cancelTrigger";
+  | "cancelTrigger"
+  | "expandTrigger";
 
 export const anatomy: Anatomy<SearchFieldPart> = createAnatomy("search-field").parts(
   "root",
@@ -31,6 +32,7 @@ export const anatomy: Anatomy<SearchFieldPart> = createAnatomy("search-field").p
   "control",
   "clearTrigger",
   "cancelTrigger",
+  "expandTrigger",
 );
 
 export const parts: Record<SearchFieldPart, AnatomyPart> = anatomy.build();

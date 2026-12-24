@@ -24,12 +24,16 @@
 
 import { getEventTarget } from "../../dom/query";
 import { createMachine } from "../../machine/create-machine";
-import type { Machine } from "../../machine/types";
+import type { Machine, MachineParams } from "../../machine/types";
 import { getInputModality, trackInputModality } from "../../nav";
 import type { InputModality } from "../../types";
-import { getControlEl } from "./search-field.dom";
+import { getControlEl, getExpandTriggerEl, getFieldEl } from "./search-field.dom";
 import { isEditableTarget } from "./search-field.hotkey";
 import type { SearchFieldSchema } from "./search-field.types";
+
+function isOpen({ context, prop }: Pick<MachineParams<SearchFieldSchema>, "context" | "prop">) {
+  return !prop("expandable") || context.get("expanded") || context.get("value") !== "";
+}
 
 export const machine: Machine<SearchFieldSchema> = createMachine<SearchFieldSchema>({
   props({ props }) {
@@ -43,6 +47,7 @@ export const machine: Machine<SearchFieldSchema> = createMachine<SearchFieldSche
       // search field: native platforms empty the field on Escape. It still only
       // consumes the key when there is something to empty (see `connect`).
       clearOnEscape: true,
+      expandable: false,
       // **Defaulted, unlike the field's own label, and the asymmetry is the
       // point.** A search field with no label has an alternative path — compose it
       // into `field`, which names it — so the library declines to invent one. The
@@ -70,11 +75,17 @@ export const machine: Machine<SearchFieldSchema> = createMachine<SearchFieldSche
         debugLabel: "search-field value",
       })),
       focusSource: bindable<InputModality | null>(() => ({ defaultValue: null })),
+      expanded: bindable<boolean>(() => ({
+        defaultValue: prop("defaultExpanded") ?? false,
+        value: prop("expanded"),
+        onChange: (expanded) => prop("onExpandedChange")?.({ expanded }),
+        debugLabel: "search-field expanded",
+      })),
     };
   },
 
   refs() {
-    return { cancelFocused: false };
+    return { cancelFocused: false, focusPending: null };
   },
 
   initialState() {
@@ -93,6 +104,10 @@ export const machine: Machine<SearchFieldSchema> = createMachine<SearchFieldSche
     track(
       () => [context.get("value")],
       () => action(["rescueCancelFocus"]),
+    );
+    track(
+      () => [context.get("expanded")],
+      () => action(["focusExpanded"]),
     );
   },
 
@@ -120,6 +135,8 @@ export const machine: Machine<SearchFieldSchema> = createMachine<SearchFieldSche
     "CANCEL.FOCUS": { actions: ["markCancelFocused"] },
     "CANCEL.BLUR": { actions: ["clearCancelFocused"] },
     "CONTROL.FOCUS": { target: "focused", actions: ["captureFocusSource"] },
+    "FIELD.EXPAND": { actions: ["expand"] },
+    "FIELD.COLLAPSE": { actions: ["collapse"] },
   },
 
   states: {
@@ -162,6 +179,37 @@ export const machine: Machine<SearchFieldSchema> = createMachine<SearchFieldSche
         refs.set("cancelFocused", false);
         getControlEl(scope)?.focus();
       },
+      expand({ context, prop, refs, scope }) {
+        if (!prop("expandable") || prop("disabled")) return;
+        context.set("expanded", true);
+        if (prop("expanded") !== undefined) {
+          refs.set("focusPending", "control");
+          return;
+        }
+        const field = getFieldEl(scope);
+        if (field !== null) field.hidden = false;
+        getControlEl(scope)?.focus();
+      },
+      focusExpanded({ context, refs, scope }) {
+        const pending = refs.get("focusPending");
+        if (pending === null || context.get("expanded") !== (pending === "control")) return;
+        refs.set("focusPending", null);
+        const target = pending === "control" ? getControlEl(scope) : getExpandTriggerEl(scope);
+        target?.focus();
+      },
+      collapse({ context, event, prop, refs, scope }) {
+        if (event.type !== "FIELD.COLLAPSE" || !prop("expandable")) return;
+        if (context.get("value") !== "") return;
+        if (event.restoreFocus && prop("expanded") !== undefined) {
+          refs.set("focusPending", "trigger");
+        }
+        context.set("expanded", false);
+        if (!event.restoreFocus || prop("expanded") !== undefined) return;
+        const trigger = getExpandTriggerEl(scope);
+        if (trigger === null) return;
+        trigger.hidden = false;
+        trigger.focus();
+      },
       captureFocusSource({ context, scope }) {
         context.set("focusSource", getInputModality(scope.getDoc()));
       },
@@ -178,7 +226,8 @@ export const machine: Machine<SearchFieldSchema> = createMachine<SearchFieldSche
         return trackInputModality(scope.getDoc());
       },
 
-      trackHotkey({ prop, scope }) {
+      trackHotkey(params) {
+        const { prop, scope, send } = params;
         const match = prop("hotkey");
         // Not an optimisation: a page that did not ask for the shortcut keeps
         // find-in-page, and pays zero listeners for the field it never bound.
@@ -200,6 +249,7 @@ export const machine: Machine<SearchFieldSchema> = createMachine<SearchFieldSche
           // Taking the browser's find-in-page is the contract of the opt-in, not
           // a side effect of it.
           event.preventDefault();
+          if (!isOpen(params)) send({ type: "FIELD.EXPAND" });
           control.focus();
           // ⌘F on an already-filled field retypes rather than appends, which is
           // what native desktop fields do with their own.

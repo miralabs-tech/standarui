@@ -1,5 +1,7 @@
 export {
   isSearchHotkey,
+  type SearchFieldExpandedChangeDetails,
+  type SearchFieldExpandProps,
   type SearchFieldMachineProps,
   type SearchFieldShape,
   type SearchFieldValueChangeDetails,
@@ -11,6 +13,7 @@ export {
   SearchFieldCancelTrigger,
   SearchFieldClearTrigger,
   SearchFieldControl,
+  SearchFieldExpandTrigger,
   SearchFieldField,
   SearchFieldIndicator,
   SearchFieldRoot,

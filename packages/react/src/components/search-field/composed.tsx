@@ -26,12 +26,14 @@
  * is not a shape either reference design draws.
  */
 
+import type { SearchFieldExpandProps } from "@standarui/core/search-field";
 import type { ReactNode } from "react";
 import type { PartProps } from "../../create-part";
 import {
   SearchFieldCancelTrigger,
   SearchFieldClearTrigger,
   SearchFieldControl,
+  SearchFieldExpandTrigger,
   SearchFieldField,
   SearchFieldIndicator,
   SearchFieldRoot,
@@ -45,10 +47,11 @@ export interface SearchFieldParts {
   readonly control?: PartProps<"input"> | undefined;
   readonly clearTrigger?: PartProps<"button"> | undefined;
   readonly cancelTrigger?: PartProps<"button"> | undefined;
+  readonly expandTrigger?: PartProps<"button"> | undefined;
 }
 
 export interface SearchFieldComposedProps
-  extends UseSearchFieldProps,
+  extends Omit<UseSearchFieldProps, "expandable" | "expandLabel">,
     Omit<PartProps<"div", UseSearchFieldProps>, "children"> {
   /** The leading glyph of the capsule — an inline SVG, never a text character. */
   readonly icon?: ReactNode;
@@ -57,11 +60,14 @@ export interface SearchFieldComposedProps
   readonly parts?: SearchFieldParts | undefined;
 }
 
-export function SearchField(props: SearchFieldComposedProps): ReactNode {
+export function SearchField(props: SearchFieldComposedProps & SearchFieldExpandProps): ReactNode {
   const { icon, cancel, parts, ...root } = props;
 
   return (
     <SearchFieldRoot {...root}>
+      {root.expandable === true ? (
+        <SearchFieldExpandTrigger {...parts?.expandTrigger}>{icon}</SearchFieldExpandTrigger>
+      ) : null}
       <SearchFieldField {...parts?.field}>
         {icon === undefined ? null : (
           <SearchFieldIndicator {...parts?.indicator}>{icon}</SearchFieldIndicator>

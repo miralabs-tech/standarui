@@ -5,143 +5,171 @@
       {
         "name": "dir?",
         "type": "Direction",
-        "source": "search-field.types.ts:26"
+        "source": "search-field.types.ts:35"
       },
       {
         "name": "value?",
         "type": "string",
-        "source": "search-field.types.ts:27"
+        "source": "search-field.types.ts:36"
       },
       {
         "name": "defaultValue?",
         "type": "string",
-        "source": "search-field.types.ts:28"
+        "source": "search-field.types.ts:37"
       },
       {
         "name": "shape?",
         "type": "SearchFieldShape",
-        "source": "search-field.types.ts:29"
+        "source": "search-field.types.ts:38"
       },
       {
         "name": "placeholder?",
         "type": "string",
-        "source": "search-field.types.ts:30"
+        "source": "search-field.types.ts:39"
       },
       {
         "name": "disabled?",
         "type": "boolean",
-        "source": "search-field.types.ts:31"
+        "source": "search-field.types.ts:40"
       },
       {
         "name": "invalid?",
         "type": "boolean",
-        "source": "search-field.types.ts:32"
+        "source": "search-field.types.ts:41"
       },
       {
         "name": "readOnly?",
         "type": "boolean",
-        "source": "search-field.types.ts:33"
+        "source": "search-field.types.ts:42"
       },
       {
         "name": "required?",
         "type": "boolean",
-        "source": "search-field.types.ts:34"
+        "source": "search-field.types.ts:43"
       },
       {
         "name": "name?",
         "type": "string",
-        "source": "search-field.types.ts:35"
+        "source": "search-field.types.ts:44"
       },
       {
         "name": "form?",
         "type": "string",
-        "source": "search-field.types.ts:36"
+        "source": "search-field.types.ts:45"
       },
       {
         "name": "autoComplete?",
         "type": "string",
-        "source": "search-field.types.ts:37"
+        "source": "search-field.types.ts:46"
       },
       {
         "name": "inputMode?",
         "type": "string",
         "notes": "Defaults to `search`, which is what puts a search key on a phone keyboard.",
-        "source": "search-field.types.ts:39"
+        "source": "search-field.types.ts:48"
       },
       {
         "name": "maxLength?",
         "type": "number",
-        "source": "search-field.types.ts:40"
+        "source": "search-field.types.ts:49"
       },
       {
         "name": "describedBy?",
         "type": "string",
         "notes": "Ids of the text describing this control — a `field` supplies them.",
-        "source": "search-field.types.ts:42"
+        "source": "search-field.types.ts:51"
       },
       {
         "name": "label?",
         "type": "string",
         "notes": "The accessible name of the control *and* of the `search` landmark. Never defaulted to a string: a library that ships \"Search\" ships it in English.",
-        "source": "search-field.types.ts:47"
+        "source": "search-field.types.ts:56"
       },
       {
         "name": "clearLabel?",
         "type": "string",
         "notes": "The accessible name of the clear button. Defaults to `\"Clear search\"` — the one string this component ships, because the alternative is an icon-only button with no name at all (see the machine for why this and `label` differ).",
-        "source": "search-field.types.ts:53"
+        "source": "search-field.types.ts:62"
       },
       {
         "name": "cancelLabel?",
         "type": "string",
         "notes": "The accessible name of the cancel button. Defaults to `\"Cancel search\"`, for the same reason `clearLabel` is defaulted — and the reason is stronger here: the clear button is out of the tab order, this one is a tab stop a keyboard user meets head-on.",
-        "source": "search-field.types.ts:60"
+        "source": "search-field.types.ts:69"
       },
       {
         "name": "clearOnEscape?",
         "type": "boolean",
         "notes": "Escape empties the field. On by default here — that is the whole difference between this presentation and a text field — and it only ever consumes the key when there is something to clear.",
-        "source": "search-field.types.ts:66"
+        "source": "search-field.types.ts:75"
       },
       {
         "name": "hotkey?",
         "type": "SearchHotkeyPredicate",
         "notes": "Opt-in activation shortcut, read once when the effect installs: pass it at mount. Absent means no document listener at all, which is why a page that did not ask keeps the browser's own find-in-page intact.",
-        "source": "search-field.types.ts:72"
+        "source": "search-field.types.ts:81"
       },
       {
         "name": "onValueChange?",
         "type": "((details: SearchFieldValueChangeDetails) => void)",
-        "source": "search-field.types.ts:73"
+        "source": "search-field.types.ts:82"
       },
       {
         "name": "onCancel?",
         "type": "(() => void)",
         "notes": "The cancel gesture happened. It is an **addition** to `onValueChange` and never a replacement — the value went to the empty string, and a consumer filtering on the value has to see that or their list stays filtered — and it is fired **last**, after the focus has gone back to the control. That order is the contract: `onCancel` is the last word, so a consumer who moves the focus inside it (closing a search popover, say) keeps it. `api.cancel()` on an already-empty field fires this and *not* `onValueChange`: cancelling is an intention, not a change of value.",
-        "source": "search-field.types.ts:85"
+        "source": "search-field.types.ts:94"
+      },
+      {
+        "name": "expandable?",
+        "type": "boolean",
+        "notes": "Collapses the field to one button until it is pressed. Default false.",
+        "source": "search-field.types.ts:96"
+      },
+      {
+        "name": "expandLabel?",
+        "type": "string",
+        "notes": "The accessible name of that button.",
+        "source": "search-field.types.ts:98"
+      },
+      {
+        "name": "expanded?",
+        "type": "boolean",
+        "notes": "Controlled. A field with a value stays open whatever this says.",
+        "source": "search-field.types.ts:100"
+      },
+      {
+        "name": "defaultExpanded?",
+        "type": "boolean",
+        "source": "search-field.types.ts:101"
+      },
+      {
+        "name": "onExpandedChange?",
+        "type": "((details: SearchFieldExpandedChangeDetails) => void)",
+        "source": "search-field.types.ts:102"
       }
     ]
   },
   {
     "name": "SearchFieldComposedProps",
-    "extends": "UseSearchFieldProps, Omit<PartProps<\"div\", UseSearchFieldProps>, \"children\">",
+    "extends": "Omit<UseSearchFieldProps, \"expandable\" | \"expandLabel\">, Omit<PartProps<\"div\", UseSearchFieldProps>, \"children\">",
     "rows": [
       {
         "name": "icon?",
         "type": "ReactNode",
         "notes": "The leading glyph of the capsule — an inline SVG, never a text character.",
-        "source": "composed.tsx:54"
+        "source": "composed.tsx:57"
       },
       {
         "name": "cancel?",
         "type": "boolean",
         "notes": "Composes the cancel button beside the capsule. Off by default: desktop layouts draw none.",
-        "source": "composed.tsx:56"
+        "source": "composed.tsx:59"
       },
       {
         "name": "parts?",
         "type": "SearchFieldParts",
-        "source": "composed.tsx:57"
+        "source": "composed.tsx:60"
       }
     ]
   },
@@ -166,6 +194,16 @@
     ]
   },
   {
+    "name": "SearchFieldExpandedChangeDetails",
+    "rows": [
+      {
+        "name": "expanded",
+        "type": "boolean",
+        "source": "search-field.types.ts:26"
+      }
+    ]
+  },
+  {
     "name": "UseSearchFieldProps",
     "extends": "searchField.SearchFieldMachineProps, MachineRuntimeProps",
     "rows": []
@@ -176,27 +214,32 @@
       {
         "name": "field?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:43"
+        "source": "composed.tsx:45"
       },
       {
         "name": "indicator?",
         "type": "PartProps<\"span\">",
-        "source": "composed.tsx:44"
+        "source": "composed.tsx:46"
       },
       {
         "name": "control?",
         "type": "PartProps<\"input\">",
-        "source": "composed.tsx:45"
+        "source": "composed.tsx:47"
       },
       {
         "name": "clearTrigger?",
         "type": "PartProps<\"button\">",
-        "source": "composed.tsx:46"
+        "source": "composed.tsx:48"
       },
       {
         "name": "cancelTrigger?",
         "type": "PartProps<\"button\">",
-        "source": "composed.tsx:47"
+        "source": "composed.tsx:49"
+      },
+      {
+        "name": "expandTrigger?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:50"
       }
     ]
   },
@@ -207,37 +250,43 @@
         "name": "root",
         "type": "[data-part~=\"search-field:root\"]",
         "notes": "SearchFieldRoot",
-        "source": "search-field.anatomy.ts:28"
+        "source": "search-field.anatomy.ts:29"
       },
       {
         "name": "field",
         "type": "[data-part~=\"search-field:field\"]",
         "notes": "SearchFieldField",
-        "source": "search-field.anatomy.ts:29"
+        "source": "search-field.anatomy.ts:30"
       },
       {
         "name": "indicator",
         "type": "[data-part~=\"search-field:indicator\"]",
         "notes": "SearchFieldIndicator",
-        "source": "search-field.anatomy.ts:30"
+        "source": "search-field.anatomy.ts:31"
       },
       {
         "name": "control",
         "type": "[data-part~=\"search-field:control\"]",
         "notes": "SearchFieldControl",
-        "source": "search-field.anatomy.ts:31"
+        "source": "search-field.anatomy.ts:32"
       },
       {
         "name": "clearTrigger",
         "type": "[data-part~=\"search-field:clear-trigger\"]",
         "notes": "SearchFieldClearTrigger",
-        "source": "search-field.anatomy.ts:32"
+        "source": "search-field.anatomy.ts:33"
       },
       {
         "name": "cancelTrigger",
         "type": "[data-part~=\"search-field:cancel-trigger\"]",
         "notes": "SearchFieldCancelTrigger",
-        "source": "search-field.anatomy.ts:33"
+        "source": "search-field.anatomy.ts:34"
+      },
+      {
+        "name": "expandTrigger",
+        "type": "[data-part~=\"search-field:expand-trigger\"]",
+        "notes": "SearchFieldExpandTrigger",
+        "source": "search-field.anatomy.ts:35"
       }
     ]
   }
