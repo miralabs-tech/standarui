@@ -66,19 +66,23 @@ Do not set these yourself: the engine overwrites them. The other `--sui-*` names
 
 ## Example: the demo theme
 
-The demos of this site use a small stylesheet, `site/demo.css` in the repository. It is the docs site's theme, not part of the library. It declares tokens on `:root`, a dark variant and a compact density, then styles each part:
+The demos of this site use a small stylesheet, `site/demo.css` in the repository. It is the docs site's theme, not part of the library. It declares tokens on `:root`, each color as a light and dark pair, and a compact density, then styles each part. The system picks the side of the pair, and `data-sui-theme` forces it:
 
 ```css
 :root {
-  --sui-color-bg: #ffffff;
-  --sui-color-accent: #1f4fd8;
+  color-scheme: light dark;
+  --sui-color-bg: light-dark(#ffffff, #0f131a);
+  --sui-color-accent: light-dark(#1f4fd8, #5b86f5);
   --sui-space-2: 0.5rem;
   --sui-control-height: 2.25rem;
 }
 
+[data-sui-theme="light"] {
+  color-scheme: light;
+}
+
 [data-sui-theme="dark"] {
-  --sui-color-bg: #0f131a;
-  --sui-color-accent: #5b86f5;
+  color-scheme: dark;
 }
 
 [data-sui-density="compact"] {
