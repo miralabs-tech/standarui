@@ -191,10 +191,6 @@ export interface SVGProps extends CommonProps {
   focusable?: boolean | undefined;
   x?: string | number | undefined;
   y?: string | number | undefined;
-  x1?: string | number | undefined;
-  x2?: string | number | undefined;
-  y1?: string | number | undefined;
-  y2?: string | number | undefined;
   overflow?: "visible" | "hidden" | undefined;
   preserveAspectRatio?: string | undefined;
   vectorEffect?: "non-scaling-stroke" | undefined;

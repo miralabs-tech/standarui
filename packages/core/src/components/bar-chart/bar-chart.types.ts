@@ -153,7 +153,7 @@ export interface BarChartApi<T extends PropTypes = PropTypes> {
   getRootProps(): T["element"];
   getPlotProps(): T["svg"];
   getDescriptionProps(): T["element"];
-  getGridlineProps(props: { readonly value: number }): T["svg"];
+  getGridlineProps(props: { readonly value: number }): T["line"];
   getGroupProps(props: { readonly index: number }): T["svg"];
   getBarProps(props: BarChartBarProps): T["svg"];
   getAxisProps(): T["element"];

@@ -156,8 +156,8 @@ export function connect<T extends PropTypes>(
     getDescriptionProps: (): T["element"] =>
       normalize.element({ ...parts.description.attrs, id: getDescriptionId(scope) }),
 
-    getGridlineProps: ({ value }): T["svg"] =>
-      normalize.svg({
+    getGridlineProps: ({ value }): T["line"] =>
+      normalize.line({
         ...parts.gridline.attrs,
         "data-zero": value === 0 ? "" : undefined,
         "aria-hidden": "true",
