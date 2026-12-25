@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import { scrollVideo } from "../../src/site/scroll-video";
 import "../../src/site/scroll-video.css";
@@ -149,9 +149,9 @@ describe("scroll-video", () => {
     await scrollToShare(section, stage, 0.5);
     expect(media.time).toBeCloseTo(1, 1);
     await scrollToShare(section, stage, 1);
-    expect(media.time).toBeCloseTo(2, 1);
+    expect(media.time).toBeCloseTo(2 - 1 / 60, 3);
     await scrollToShare(section, stage, 1, window.innerHeight / 2);
-    expect(media.time).toBeCloseTo(2, 1);
+    expect(media.time).toBeCloseTo(2 - 1 / 60, 3);
     window.scrollTo(0, 0);
     await frames();
     expect(media.time).toBe(0);
@@ -178,7 +178,7 @@ describe("scroll-video", () => {
     expect(stage.getBoundingClientRect().top).toBeCloseTo(0, 0);
     scroller.scrollTop = 100 + 900;
     await frames();
-    expect(media.time).toBeCloseTo(2, 1);
+    expect(media.time).toBeCloseTo(2 - 1 / 60, 3);
     scroller.scrollTop = 0;
     await frames();
     expect(media.time).toBe(0);
@@ -312,4 +312,33 @@ describe("scroll-video", () => {
     await scrollToShare(parts.section, parts.stage, 0.5);
     await expect.poll(() => parts.video.currentTime, { timeout: 10_000 }).toBeCloseTo(1, 1);
   });
+
+  it.skipIf(plays === "")(
+    "shows the last frame after a jump from the middle to the end",
+    async () => {
+      const parts = markup();
+      parts.video.src = new URL("./scroll-video.mp4", import.meta.url).href;
+      document.body.append(spacer(1), parts.section, spacer(3));
+      cleanups.push(scrollVideo(parts.section) as VoidFunction);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+      const luma = (): number => {
+        context.drawImage(parts.video, 0, 0, 1, 1);
+        return context.getImageData(0, 0, 1, 1).data[0] as number;
+      };
+
+      await scrollToShare(parts.section, parts.stage, 0.5);
+      await vi.waitFor(
+        () => {
+          expect(parts.video.seeking).toBe(false);
+          expect(luma()).toBeGreaterThan(100);
+          expect(luma()).toBeLessThan(150);
+        },
+        { timeout: 10_000 },
+      );
+      await scrollToShare(parts.section, parts.stage, 1);
+      await vi.waitFor(() => expect(luma()).toBeGreaterThan(220), { timeout: 5_000 });
+    },
+  );
 });
