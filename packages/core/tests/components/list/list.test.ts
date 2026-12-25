@@ -102,6 +102,46 @@ describe("list", () => {
     }
   });
 
+  it("marks an action neither accent nor destructive by default", () => {
+    const api = connect({}, normalize);
+
+    for (const props of [api.getActionProps(), api.getActionProps({})]) {
+      expect(props["data-accent"]).toBeUndefined();
+      expect(props["data-destructive"]).toBeUndefined();
+    }
+  });
+
+  it("writes data-accent or data-destructive when the action is asked for one", () => {
+    const api = connect({}, normalize);
+    const accent = api.getActionProps({ accent: true });
+    const destructive = api.getActionProps({ destructive: true });
+
+    expect(accent["data-accent"]).toBe("");
+    expect(accent["data-destructive"]).toBeUndefined();
+    expect(destructive["data-destructive"]).toBe("");
+    expect(destructive["data-accent"]).toBeUndefined();
+  });
+
+  it("writes data-destructive alone when both are given", () => {
+    const props = connect({}, normalize).getActionProps({ accent: true, destructive: true });
+
+    expect(props["data-destructive"]).toBe("");
+    expect(props["data-accent"]).toBeUndefined();
+  });
+
+  it("writes the two marks on the action alone", () => {
+    const api = connect({}, normalize);
+    const emitted = {
+      ...getters(api),
+      action: api.getActionProps({ accent: true }),
+    };
+
+    for (const part of PART_NAMES) {
+      expect(emitted[part]["data-accent"] !== undefined).toBe(part === "action");
+      expect(emitted[part]["data-destructive"]).toBeUndefined();
+    }
+  });
+
   it("publishes a selector per part the styles can use", () => {
     for (const part of PART_NAMES) {
       expect(parts[part].selector).toBe(`[data-part~="list:${part}"]`);

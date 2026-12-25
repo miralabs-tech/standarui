@@ -2062,6 +2062,8 @@
         }
       ],
       "props": {
+        "ListActionOptions": ["accent?", "destructive?"],
+        "ListActionProps": [],
         "ListComposedProps": ["children?", "footer?", "header?", "parts?"],
         "ListItemComposedProps": [
           "action?",

@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `list`: `accent` and `destructive` mark an action row, written as `data-accent` and `data-destructive` for your styles.
+
 ### Fixed
 
 - `toast`: a tap with a finger or a pen on its action or close button that slips by a few pixels presses the button again.
