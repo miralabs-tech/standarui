@@ -523,7 +523,7 @@ describe("table on a gamepad", () => {
   });
 
   async function onPad(props: Partial<TableComposedProps<Entry>> = {}): Promise<void> {
-    // Firefox shares the real mouse between pages: left moving over the table, it would take the focus driven from the pad.
+    // Firefox reports two parked mice in turn, which the spatial engine takes for one that moves, and follows.
     mount(
       <NavProvider plugins={[spatialPlugin({ mode: "app", pointerFollowsFocus: false })]}>
         <Capture />
