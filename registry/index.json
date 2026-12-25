@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "name": "standarui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "manifest": "manifest.json",
   "renames": "renames.json",
   "specifiers": {
