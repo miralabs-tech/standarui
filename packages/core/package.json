@@ -81,6 +81,7 @@
     "./effects/*": "./dist/effects/*.js",
     "./gesture": "./dist/gesture/settle.js",
     "./reactivity": "./dist/reactivity.js",
+    "./site/*": "./dist/site/*.js",
     "./package.json": "./package.json"
   },
   "peerDependencies": {

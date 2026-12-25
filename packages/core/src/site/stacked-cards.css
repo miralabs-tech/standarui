@@ -1,0 +1,57 @@
+@import "./base.css";
+
+/* How far from the top of the viewport the cards stay. */
+@property --sui-stacked-cards-top {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 40px;
+}
+
+/* How small a covered card gets, as a share of its own size. */
+@property --sui-stacked-cards-scale {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.9;
+}
+
+@layer sui.site {
+  @media not print {
+    /* Written by the effect on the list: each card stays in place while the next one slides over it. */
+    [data-stacked-cards] > * {
+      position: sticky;
+      /* A card taller than the viewport scrolls to its end before it stays. */
+      top: min(
+        var(--sui-stacked-cards-top),
+        100% -
+        (var(--sui-stacked-cards-end) - var(--sui-stacked-cards-start))
+      );
+      scroll-margin-top: var(--sui-stacked-cards-top);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-stacked-cards] {
+      view-timeline: --sui-stacked-cards block;
+      view-timeline-inset: var(--sui-stacked-cards-top) 0px;
+    }
+
+    [data-stacked-cards] > :not(:last-child) {
+      animation: sui-stacked-cards linear forwards;
+      animation-timeline: --sui-stacked-cards;
+      animation-range: exit-crossing
+        max(
+          var(--sui-stacked-cards-start),
+          var(--sui-stacked-cards-end) +
+          var(--sui-stacked-cards-top) -
+          100vh
+        )
+        exit-crossing var(--sui-stacked-cards-end);
+    }
+  }
+
+  @keyframes sui-stacked-cards {
+    to {
+      scale: calc(1 - (1 - var(--sui-stacked-cards-scale)) * var(--sui-motion));
+    }
+  }
+}

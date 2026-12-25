@@ -4510,6 +4510,13 @@
       "reads": ["--sui-scroll-reveal-distance"],
       "styles": "site/scroll-reveal.css"
     },
+    "stacked-cards": {
+      "api": "stacked-cards.json",
+      "attributes": ["data-stacked-cards"],
+      "channels": ["--sui-stacked-cards-end", "--sui-stacked-cards-start"],
+      "reads": ["--sui-stacked-cards-scale", "--sui-stacked-cards-top"],
+      "styles": "site/stacked-cards.css"
+    },
     "wipe-reveal": {
       "api": "wipe-reveal.json",
       "attributes": ["data-wipe-reveal"],

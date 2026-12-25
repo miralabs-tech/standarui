@@ -43,6 +43,7 @@ export interface ManifestSiteEffect {
   readonly styles: string;
   readonly attributes?: readonly string[];
   readonly reads?: readonly string[];
+  readonly channels?: readonly string[];
 }
 
 export interface ManifestEffect {

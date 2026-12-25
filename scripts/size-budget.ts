@@ -1839,9 +1839,31 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
   "wipe-reveal": 0.5 * KB, // measured 0.38
   "scroll-morph": 0.5 * KB, // measured 0.36
   "path-draw": 0.5 * KB, // measured 0.33
+  "stacked-cards": 0.5 * KB, // measured 0.37
+};
+
+const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
+  "stacked-cards": 1 * KB, // measured 0.75
 };
 
 const siteDir = path.join(rootDir, "packages/core/src/site");
+
+function siteCodeBudgets(): Budget[] {
+  return readdirSync(siteDir)
+    .filter((file) => file.endsWith(".ts"))
+    .sort()
+    .map((file): Budget => {
+      const name = path.basename(file, ".ts");
+      return {
+        name: `site/${name} (code)`,
+        entries: [`site/${name}.js`],
+        limit: SITE_CODE_LIMITS[name] ?? null,
+        ceiling: "SITE_CODE_LIMITS",
+        external: ["../*"],
+        note: "the code alone — the sheet has its own line",
+      };
+    });
+}
 
 function siteBudgets(): Budget[] {
   return readdirSync(siteDir)
@@ -2012,7 +2034,8 @@ const failures: string[] = [];
 
 try {
   const results: Measurement[] = [];
-  for (const budget of [...budgets, ...siteBudgets()]) results.push(await measure(budget));
+  for (const budget of [...budgets, ...siteBudgets(), ...siteCodeBudgets()])
+    results.push(await measure(budget));
   for (const family of families) results.push(await measureFamily(family));
 
   const width = Math.max(...results.map((result) => result.budget.name.length));

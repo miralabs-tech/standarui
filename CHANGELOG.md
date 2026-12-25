@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file. The format foll
 - `wipe-reveal`: an element is uncovered from one side to the other, down, up, left or right, as it scrolls into view.
 - `scroll-morph`: an element starts smaller with rounded corners and grows to its own size and shape as it scrolls into view.
 - `path-draw`: the shapes of an SVG that carry `pathLength="1"` draw themselves as it scrolls into view.
+- `stacked-cards`: each card of a list stays in place while the next one slides over it, and the covered card shrinks. It is the first site effect with code, a function given to `ref` next to its sheet.
 
 ### Fixed
 

@@ -225,6 +225,10 @@
       "layer": "core",
       "path": "components/sidebar/index.ts"
     },
+    "@standarui/core/site/stacked-cards": {
+      "layer": "core",
+      "path": "site/stacked-cards.ts"
+    },
     "@standarui/core/skeleton": {
       "layer": "core",
       "path": "components/skeleton/index.ts"
@@ -1089,6 +1093,15 @@
         "core-base"
       ],
       "files": 1
+    },
+    {
+      "name": "stacked-cards",
+      "type": "registry:site",
+      "registryDependencies": [
+        "core-base",
+        "site-base"
+      ],
+      "files": 2
     },
     {
       "name": "stagger",

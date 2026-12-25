@@ -172,12 +172,18 @@ export async function collectManifest(): Promise<ComponentManifest> {
   }
   const site: Record<string, ManifestSiteEffect> = {};
   for (const { effect, tables } of collectSiteEffects()) {
-    const rowsOf = (suffix: string): string[] =>
+    const rowsOf = (suffix: string, group?: string): string[] =>
       tables
         .filter((table) => table.name.endsWith(suffix))
-        .flatMap((table) => table.rows.map((row) => row.name))
+        .flatMap((table) => table.rows)
+        .filter((row) => group === undefined || row.group === group)
+        .map((row) => row.name)
         .sort();
-    const listed = { attributes: rowsOf("Attributes"), reads: rowsOf("CssVars") };
+    const listed = {
+      attributes: rowsOf("Attributes"),
+      reads: rowsOf("CssVars", "read"),
+      channels: rowsOf("CssVars", "written"),
+    };
     site[effect] = {
       api: jsonName(effect),
       styles: `site/${effect}.css`,

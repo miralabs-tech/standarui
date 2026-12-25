@@ -830,15 +830,20 @@ export function sharedReactCssVars(): ApiTable[] {
   return tables;
 }
 
+function moduleTables(file: string): ApiTable[] {
+  const source = readFileSync(file, "utf8");
+  const interfaces = declarations(source, file, "TSInterfaceDeclaration").found.map(
+    (entry) => readInterface(source, file, entry.name) as ApiInterface,
+  );
+  return toTables(interfaces);
+}
+
 /** One entry per `effects/<name>.ts`: its exported interfaces, in source order. */
 export function collectEffects(): { effect: string; tables: ApiTable[] }[] {
-  return filesIn(path.join(root, "packages/core/src/effects")).map((file) => {
-    const source = readFileSync(file, "utf8");
-    const interfaces = declarations(source, file, "TSInterfaceDeclaration").found.map(
-      (entry) => readInterface(source, file, entry.name) as ApiInterface,
-    );
-    return { effect: path.basename(file, ".ts"), tables: toTables(interfaces) };
-  });
+  return filesIn(path.join(root, "packages/core/src/effects")).map((file) => ({
+    effect: path.basename(file, ".ts"),
+    tables: moduleTables(file),
+  }));
 }
 
 const siteDir = path.join(root, "packages/core/src/site");
@@ -922,13 +927,22 @@ export function collectSiteEffects(): { effect: string; tables: ApiTable[] }[] {
       const file = `${effect}.css`;
       const source = readFileSync(path.join(siteDir, file), "utf8").replace(/\r\n/g, "\n");
       const prefix = pascalCase(effect);
-      const tables = [
+      const sheetTables: ApiTable[] = [
         { name: `${prefix}Attributes`, rows: siteAttributes(source, effect, file) },
         { name: `${prefix}CssVars`, rows: siteCssVars(source, file) },
       ]
         .filter((table) => table.rows.length > 0)
         .map((table) => ({ ...table, extends: undefined, definition: undefined }));
-      return { effect, tables };
+      const module = path.join(siteDir, `${effect}.ts`);
+      const tables = new Map(sheetTables.map((table) => [table.name, table]));
+      for (const table of existsSync(module) ? moduleTables(module) : []) {
+        const sheet = tables.get(table.name);
+        tables.set(
+          table.name,
+          sheet === undefined ? table : { ...sheet, rows: [...sheet.rows, ...table.rows] },
+        );
+      }
+      return { effect, tables: [...tables.values()] };
     });
 }
 

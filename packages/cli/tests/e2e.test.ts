@@ -244,6 +244,19 @@ describe("a site effect", () => {
     }
     expect(existsSync(path.join(app, "src/standarui/core"))).toBe(false);
   });
+
+  it("copies the code of an effect that has some, with core-base", async () => {
+    logs.length = 0;
+    expect(await run(["add", "stacked-cards", "--no-install", "--registry", registry])).toBe(0);
+    const lock = JSON.parse(read("standarui.lock.json")) as Lockfile;
+    expect(Object.keys(lock.items)).toContain("core-base");
+    for (const file of [
+      "src/standarui/styles/site/stacked-cards.css",
+      "src/standarui/core/site/stacked-cards.ts",
+    ]) {
+      expect(existsSync(path.join(app, file)), file).toBe(true);
+    }
+  });
 });
 
 describe("usage", () => {

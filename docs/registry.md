@@ -137,7 +137,8 @@ component. Its files are written as they are, with no import rewriting, so a
 
 The site effects of `@standarui` (`registry:site` items) use this layer: each
 ships its sheet under `site/`, and imports the shared `site/base.css` of the
-`site-base` item.
+`site-base` item. An effect with code also ships its module (`core/site/<name>.ts`), and its
+item then depends on `core-base`.
 
 - Target: `dirs.styles/<path>`. `dirs.styles` is optional in `standarui.json`
   and defaults to `src/standarui/styles`. `standarui init --styles-dir <dir>`

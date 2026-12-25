@@ -1,4 +1,5 @@
-import { existsSync, readdirSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -117,6 +118,34 @@ describe("the registry items", () => {
     expect(reveal?.registryDependencies).toEqual(["site-base"]);
     expect(filesOf("scroll-reveal")).toEqual(["styles:site/scroll-reveal.css"]);
     expect(filesOf("core-base")?.filter((file) => file.includes("site/"))).toEqual([]);
+  });
+
+  it("puts the code of a site effect in the item of its sheet", () => {
+    const entry = items.find((candidate) => candidate.name === "stacked-cards");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "core:site/stacked-cards.ts",
+      "styles:site/stacked-cards.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "site-base"]);
+    const base = items.find((candidate) => candidate.name === "core-base");
+    expect(base?.files.filter((file) => file.path.startsWith("site/"))).toEqual([]);
+  });
+
+  it("refuses the code of a site effect that has no sheet", () => {
+    const copy = mkdtempSync(path.join(tmpdir(), "standarui-registry-"));
+    try {
+      for (const layer of ["core", "react"]) {
+        for (const part of ["package.json", "src"]) {
+          const from = path.join("packages", layer, part);
+          cpSync(path.join(root, from), path.join(copy, from), { recursive: true });
+        }
+      }
+      writeFileSync(path.join(copy, "packages/core/src/site/orphan.ts"), "export const a = 1;\n");
+      expect(() => collectRegistry(copy)).toThrow("core:site/orphan.ts");
+    } finally {
+      rmSync(copy, { recursive: true, force: true });
+    }
   });
 
   it("leaves checkbox-group depending on checkbox through the component graph", () => {
