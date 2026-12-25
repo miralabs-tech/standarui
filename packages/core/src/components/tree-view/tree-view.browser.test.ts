@@ -404,6 +404,23 @@ describe("tree-view focus rescue", () => {
     await settle();
     expect(focused()).toBe("empty");
   });
+
+  it("leaves the focus alone when the row is removed after the user has left", async () => {
+    let items = FILES;
+    const harness = scene({ items: () => items });
+    await enter(harness);
+    press("ArrowDown");
+    expect(focused()).toBe("docs");
+
+    (document.activeElement as HTMLElement).blur();
+    await settle();
+    items = FILES.filter((node) => node.value !== "docs");
+    harness.setProps({});
+    await settle();
+
+    expect(document.activeElement).toBe(document.body);
+    expect(harness.api().highlightedValue).toBe("empty");
+  });
 });
 
 describe("tree-view disabled", () => {

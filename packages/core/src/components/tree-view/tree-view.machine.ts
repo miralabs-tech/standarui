@@ -12,6 +12,7 @@ import {
 import { getTreeIntentAction, type TreeAction } from "../../collection/tree";
 import { observeChildren } from "../../dom/observers";
 import { resolveDir } from "../../dom/text-dir";
+import { whenFocusLeft } from "../../focus/focus-left";
 import { getInitialIndex, getRemovalIndex, getRovingIntentAction } from "../../focus/roving-focus";
 import { trackScrollEdges as trackEdges } from "../../interaction/scroll-edges";
 import { createTypeaheadState, getByTypeahead } from "../../interaction/typeahead";
@@ -205,6 +206,7 @@ export const machine: Machine<TreeViewSchema> = createMachine<TreeViewSchema>({
       anchor: null,
       typeahead: createTypeaheadState(),
       orderedValues: [],
+      focused: false,
       parents: new Map<string, string | null>(),
     };
   },
@@ -281,13 +283,19 @@ export const machine: Machine<TreeViewSchema> = createMachine<TreeViewSchema>({
       adoptFocus(params) {
         const { event, scope } = params;
         if (event.type !== "ITEM.FOCUS") return;
+        params.refs.set("focused", true);
         const item = getItemEl(scope, event.value);
         if (item !== null && isItemDisabled(item)) return;
         commitHighlight(params, event.value);
       },
 
-      clearFocusSource({ context }) {
+      clearFocusSource({ context, refs, scope }) {
         context.set("focusSource", null);
+        const highlighted = context.get("highlightedValue");
+        const row = highlighted === null ? null : getItemEl(scope, highlighted);
+        whenFocusLeft(row, () => {
+          if (!ownsFocus(scope)) refs.set("focused", false);
+        });
       },
 
       moveHighlight(params) {
@@ -504,7 +512,7 @@ export const machine: Machine<TreeViewSchema> = createMachine<TreeViewSchema>({
           const active = scope.getActiveElement();
           const lost =
             active === null || active === scope.getDoc().body || active === getContentEl(scope);
-          if (lost && highlighted !== null) {
+          if (lost && refs.get("focused") && highlighted !== null) {
             const item = getItemEl(scope, highlighted);
             if (item !== null) revealAndFocus(item);
           }

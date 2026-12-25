@@ -97,6 +97,8 @@ export interface TreeViewSchema extends MachineSchema {
     typeahead: TypeaheadState;
     orderedValues: readonly string[];
     parents: ReadonlyMap<string, string | null>;
+    /** The focus is in the content, or was until its row left the page. */
+    focused: boolean;
   };
   computed: {
     multiple: boolean;

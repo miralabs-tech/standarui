@@ -34,6 +34,7 @@ import {
 } from "../../collection/selection";
 import { observeChildren } from "../../dom/observers";
 import { resolveDir } from "../../dom/text-dir";
+import { whenFocusLeft } from "../../focus/focus-left";
 import { getInitialIndex, getRemovalIndex, getRovingIntentAction } from "../../focus/roving-focus";
 import { trackScrollEdges as trackEdges } from "../../interaction/scroll-edges";
 import { createTypeaheadState, getByTypeahead } from "../../interaction/typeahead";
@@ -201,7 +202,7 @@ export const machine: Machine<ListboxSchema> = createMachine<ListboxSchema>({
   },
 
   refs() {
-    return { anchor: null, typeahead: createTypeaheadState(), orderedValues: [] };
+    return { anchor: null, typeahead: createTypeaheadState(), orderedValues: [], focused: false };
   },
 
   computed: {
@@ -292,6 +293,7 @@ export const machine: Machine<ListboxSchema> = createMachine<ListboxSchema>({
       adoptFocus(params) {
         const { event, scope } = params;
         if (event.type !== "ITEM.FOCUS") return;
+        params.refs.set("focused", true);
         // A disabled row stays focusable — `aria-disabled`, never `disabled` — so a
         // pointer can still land on one. The highlight is what the arrows measure
         // from, and it must not come to rest on a row they step over.
@@ -304,8 +306,13 @@ export const machine: Machine<ListboxSchema> = createMachine<ListboxSchema>({
        * The highlight is deliberately kept: it is the memory the tab stop comes back
        * to, and the same row the spatial zone's `last` entry strategy points at.
        */
-      clearFocusSource({ context }) {
+      clearFocusSource({ context, refs, scope }) {
         context.set("focusSource", null);
+        const highlighted = context.get("highlightedValue");
+        const row = highlighted === null ? null : getItemEl(scope, highlighted);
+        whenFocusLeft(row, () => {
+          if (!ownsFocus(scope)) refs.set("focused", false);
+        });
       },
 
       moveHighlight(params) {
@@ -504,11 +511,12 @@ export const machine: Machine<ListboxSchema> = createMachine<ListboxSchema>({
           // `activeElement` rather than a flag is what makes this engine-independent:
           // removing a focused node fires `blur` in some engines and silently moves
           // the focus to `<body>` in others, so the attribute this could have keyed
-          // on is not reliably there.
+          // on is not reliably there. `focused` only rules out a user who had already
+          // left the list before the row went.
           const active = scope.getActiveElement();
           const lost =
             active === null || active === scope.getDoc().body || active === getContentEl(scope);
-          if (lost && highlighted !== null) {
+          if (lost && refs.get("focused") && highlighted !== null) {
             const item = getItemEl(scope, highlighted);
             if (item !== null) revealAndFocus(item);
           }
