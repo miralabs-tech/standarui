@@ -66,7 +66,7 @@ The video is decoration. Never make it the only place of an information: give th
 
 ## Reduced motion and print
 
-Under reduced motion and in print, the section takes one height and shows the poster, or the first frame. `data-motion="reduced"` on an ancestor, or the system preference, does it, and `data-motion="full"` turns the effect back on against the system preference.
+Under reduced motion and in print, the section takes one height and shows the poster. Give the video a poster: the file is not fetched, and nothing is shown without one. `data-motion="reduced"` on an ancestor, or the system preference, does it, and `data-motion="full"` turns the effect back on against the system preference.
 
 An ancestor with `overflow: hidden` captures the section, and the video no longer stays on the screen. Use `overflow: clip`.
 

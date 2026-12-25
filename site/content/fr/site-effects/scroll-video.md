@@ -66,7 +66,7 @@ La vidéo est un décor. N'en faites jamais le seul endroit d'une information : 
 
 ## Mouvement réduit et impression
 
-En mouvement réduit et à l'impression, la section prend une seule hauteur et montre l'affiche (poster), ou la première image. `data-motion="reduced"` sur un ancêtre, ou la préférence du système, le fait, et `data-motion="full"` rétablit l'effet contre la préférence du système.
+En mouvement réduit et à l'impression, la section prend une seule hauteur et montre l'affiche (poster). Donnez une affiche à la vidéo : le fichier n'est pas chargé, et rien ne s'affiche sans elle. `data-motion="reduced"` sur un ancêtre, ou la préférence du système, le fait, et `data-motion="full"` rétablit l'effet contre la préférence du système.
 
 Un ancêtre avec `overflow: hidden` capture la section, et la vidéo ne reste plus à l'écran. Utilisez `overflow: clip`.
 
