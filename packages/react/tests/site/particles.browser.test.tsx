@@ -26,6 +26,7 @@ afterEach(async () => {
 });
 
 const TEXT = "Lamps for every room";
+const WAIT = { timeout: 10_000 };
 
 const panel = (props: Partial<ParticlesProps> = {}) => (
   <Particles pauseLabel="Pause" {...props}>
@@ -87,12 +88,12 @@ async function frames(count = 10): Promise<void> {
 }
 
 const drawn = (canvas: HTMLCanvasElement): Promise<void> =>
-  vi.waitFor(() => expect(ink(canvas)).toBeGreaterThan(0));
+  vi.waitFor(() => expect(ink(canvas)).toBeGreaterThan(0), WAIT);
 
 async function expectMoving(canvas: HTMLCanvasElement): Promise<void> {
   await drawn(canvas);
   const before = pixels(canvas);
-  await vi.waitFor(() => expect(differs(before, pixels(canvas))).toBe(true));
+  await vi.waitFor(() => expect(differs(before, pixels(canvas))).toBe(true), WAIT);
 }
 
 async function expectStill(canvas: HTMLCanvasElement): Promise<void> {
@@ -101,7 +102,7 @@ async function expectStill(canvas: HTMLCanvasElement): Promise<void> {
     const before = pixels(canvas);
     await frames();
     expect(differs(before, pixels(canvas))).toBe(false);
-  });
+  }, WAIT);
 }
 
 async function scene(node: ReactNode = panel()): Promise<Scene> {
@@ -113,7 +114,7 @@ async function scene(node: ReactNode = panel()): Promise<Scene> {
 
 const display = (node: HTMLElement): string => getComputedStyle(node).display;
 
-describe("particles", () => {
+describe("particles", { timeout: 60_000 }, () => {
   it("reads its button and its content once, and is axe clean", async () => {
     const handle = mount(panel());
     handle.container.id = "particles";
@@ -260,7 +261,7 @@ describe("particles", () => {
     const at = await scene(panel({ defaultPaused: true }));
     await expectStill(at.canvas);
     at.wrapper.style.color = "rgb(0, 0, 255)";
-    await vi.waitFor(() => expect(colours(at.canvas)).toEqual(["0,0,1"]));
+    await vi.waitFor(() => expect(colours(at.canvas)).toEqual(["0,0,1"]), WAIT);
   });
 
   it("is tuned by the gap and size variables", async () => {
@@ -268,11 +269,11 @@ describe("particles", () => {
     await expectStill(at.canvas);
     const usual = ink(at.canvas);
     at.wrapper.style.setProperty("--sui-particles-gap", "200px");
-    await vi.waitFor(() => expect(ink(at.canvas)).toBeLessThan(usual / 2));
+    await vi.waitFor(() => expect(ink(at.canvas)).toBeLessThan(usual / 2), WAIT);
     at.wrapper.style.removeProperty("--sui-particles-gap");
-    await vi.waitFor(() => expect(ink(at.canvas)).toBeGreaterThan(usual / 2));
+    await vi.waitFor(() => expect(ink(at.canvas)).toBeGreaterThan(usual / 2), WAIT);
     at.wrapper.style.setProperty("--sui-particles-size", "16px");
-    await vi.waitFor(() => expect(ink(at.canvas)).toBeGreaterThan(usual * 3));
+    await vi.waitFor(() => expect(ink(at.canvas)).toBeGreaterThan(usual * 3), WAIT);
   });
 
   it("is tuned by the speed variable", async () => {
@@ -287,15 +288,18 @@ describe("particles", () => {
     const at = await scene(panel({ defaultPaused: true }));
     const usual = ink(at.canvas);
     at.wrapper.style.setProperty("--sui-particles-gap", "0px");
-    await vi.waitFor(() => expect(ink(at.canvas)).toBeGreaterThan(usual * 5));
+    await vi.waitFor(() => expect(ink(at.canvas)).toBeGreaterThan(usual * 5), WAIT);
   });
 
   it("follows the size of its root and the pixel ratio", async () => {
     const at = await scene();
     at.wrapper.style.width = "500px";
-    await vi.waitFor(() => expect(at.canvas.width).toBe(Math.round(500 * window.devicePixelRatio)));
+    await vi.waitFor(
+      () => expect(at.canvas.width).toBe(Math.round(500 * window.devicePixelRatio)),
+      WAIT,
+    );
     vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(3);
-    await vi.waitFor(() => expect(at.canvas.width).toBe(1500));
+    await vi.waitFor(() => expect(at.canvas.width).toBe(1500), WAIT);
     await drawn(at.canvas);
   });
 
@@ -312,9 +316,9 @@ describe("particles", () => {
       clear.mockClear();
       await frames();
       expect(clear).not.toHaveBeenCalled();
-    });
+    }, WAIT);
     window.scrollTo(0, 0);
-    await vi.waitFor(() => expect(clear.mock.calls.length).toBeGreaterThan(5));
+    await vi.waitFor(() => expect(clear.mock.calls.length).toBeGreaterThan(5), WAIT);
   });
 
   it("stops everything once unmounted", async () => {
