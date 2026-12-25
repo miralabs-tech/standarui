@@ -1,0 +1,46 @@
+[
+  {
+    "name": "StackedCardsAttributes",
+    "rows": [
+      {
+        "name": "data-stacked-cards",
+        "type": "\"\"",
+        "notes": "Written by the effect on the list: each card stays in place while the next one slides over it.",
+        "source": "stacked-cards.css:20"
+      }
+    ]
+  },
+  {
+    "name": "StackedCardsCssVars",
+    "rows": [
+      {
+        "name": "--sui-stacked-cards-top",
+        "type": "<length>",
+        "notes": "How far from the top of the viewport the cards stay. Defaults to 40px.",
+        "source": "stacked-cards.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-stacked-cards-scale",
+        "type": "<number>",
+        "notes": "How small a covered card gets, as a share of its own size. Defaults to 0.9.",
+        "source": "stacked-cards.css:11",
+        "group": "read"
+      },
+      {
+        "name": "--sui-stacked-cards-start",
+        "type": "\"<length>\"",
+        "notes": "On each card: where its place starts in the list.",
+        "source": "stacked-cards.ts:7",
+        "group": "written"
+      },
+      {
+        "name": "--sui-stacked-cards-end",
+        "type": "\"<length>\"",
+        "notes": "On each card: where the place of the next one starts.",
+        "source": "stacked-cards.ts:9",
+        "group": "written"
+      }
+    ]
+  }
+]

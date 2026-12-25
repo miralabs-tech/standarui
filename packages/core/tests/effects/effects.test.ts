@@ -6,6 +6,7 @@ import { playShake, shake } from "../../src/effects/shake";
 import { spotlight } from "../../src/effects/spotlight";
 import { createStagger, stagger } from "../../src/effects/stagger";
 import { createTilt, tilt } from "../../src/effects/tilt";
+import { stackedCards } from "../../src/site/stacked-cards";
 
 const effects = {
   magnetic,
@@ -17,6 +18,7 @@ const effects = {
   stagger,
   staggered: createStagger({ limit: 3 }),
   clipReveal,
+  stackedCards,
 };
 
 describe("effects without a DOM", () => {

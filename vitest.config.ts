@@ -21,6 +21,7 @@ const alias: { find: RegExp; replacement: string }[] = [
     replacement: `${core}/components/color-picker/eyedropper.ts`,
   },
   { find: /^@standarui\/core\/effects\/([a-z][a-z-]*)$/, replacement: `${core}/effects/$1.ts` },
+  { find: /^@standarui\/core\/site\/([a-z][a-z-]*)$/, replacement: `${core}/site/$1.ts` },
   // Every component subpath, so adding a component is a folder and nothing else.
   { find: /^@standarui\/core\/([a-z][a-z-]*)$/, replacement: `${core}/components/$1/index.ts` },
   { find: /^@standarui\/core$/, replacement: `${core}/index.ts` },

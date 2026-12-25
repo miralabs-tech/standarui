@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -12,6 +12,11 @@ const stripComments = (text: string): string =>
 
 const declaredIn = (text: string): string[] =>
   [...stripComments(text).matchAll(/@property\s+(--sui-[\w-]+)/g)].map((m) => m[1] as string);
+
+const writtenBy = (name: string): string[] =>
+  existsSync(path.join(dir, `${name}.ts`))
+    ? [...read(`${name}.ts`).matchAll(/"(--sui-[\w-]+)"\s*:/g)].map((m) => m[1] as string)
+    : [];
 
 const commented = (text: string, offset: number): boolean => {
   const code = stripComments(text).slice(0, offset);
@@ -53,7 +58,7 @@ function problems(name: string, text: string, base: string): string[] {
   const code = stripComments(text);
   const isBase = name === "base";
   if (!isBase && !text.startsWith('@import "./base.css";')) found.push("does not import base");
-  const declared = new Set([...declaredIn(text), ...declaredIn(base)]);
+  const declared = new Set([...declaredIn(text), ...declaredIn(base), ...writtenBy(name)]);
   for (const match of code.matchAll(/var\(\s*(--sui-[\w-]+)/g)) {
     if (!declared.has(match[1] as string)) found.push(`reads undeclared ${match[1]}`);
   }

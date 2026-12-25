@@ -10,6 +10,7 @@ const config: UserConfig = defineConfig({
     "src/components/color-picker/eyedropper.ts",
     "src/gesture/settle.ts",
     "src/effects/*.ts",
+    "src/site/*.ts",
   ],
   format: ["esm"],
   platform: "neutral",
@@ -33,6 +34,10 @@ const config: UserConfig = defineConfig({
         // One pattern for the family: adding an effect leaves the map alone.
         if (component.startsWith("./effects/")) {
           renamed["./effects/*"] = "./dist/effects/*.js";
+          continue;
+        }
+        if (component.startsWith("./site/")) {
+          renamed["./site/*"] = "./dist/site/*.js";
           continue;
         }
         renamed[subpaths[component] ?? component] = target;

@@ -180,6 +180,11 @@ function effectOf(relPath: string): string | null {
   return match?.[1] ?? null;
 }
 
+function siteOf(relPath: string): string | null {
+  const match = /^site\/([^/]+)\.ts$/.exec(relPath);
+  return match?.[1] ?? null;
+}
+
 function sheetName(file: SourceFile): string {
   return path.posix.basename(file.path, ".css");
 }
@@ -273,7 +278,10 @@ export function collectRegistry(root: string): CollectedRegistry {
 
   const pathOf = (key: string): string => key.slice(key.indexOf(":") + 1);
   const isBase = (file: CodeSource): boolean =>
-    !isNav(file) && !file.path.startsWith("components/") && effectOf(file.path) === null;
+    !isNav(file) &&
+    !file.path.startsWith("components/") &&
+    effectOf(file.path) === null &&
+    siteOf(file.path) === null;
 
   const movedIntoComponents = new Map<string, string>();
   for (const file of code.filter(isBase)) {
@@ -311,9 +319,13 @@ export function collectRegistry(root: string): CollectedRegistry {
   }
 
   const importsOfEffects: string[] = [];
-  for (const file of code.filter((entry) => effectOf(entry.path) === null)) {
+  for (const file of code.filter(
+    (entry) => effectOf(entry.path) === null && siteOf(entry.path) === null,
+  )) {
     for (const target of imports.get(file.key) ?? []) {
-      if (effectOf(pathOf(target)) !== null) importsOfEffects.push(`${file.key} -> ${target}`);
+      if (effectOf(pathOf(target)) !== null || siteOf(pathOf(target)) !== null) {
+        importsOfEffects.push(`${file.key} -> ${target}`);
+      }
     }
   }
 
@@ -384,15 +396,31 @@ export function collectRegistry(root: string): CollectedRegistry {
     );
   }
 
+  const modules = new Map<string, CodeSource>();
+  for (const file of code) {
+    const name = file.layer === "core" ? siteOf(file.path) : null;
+    if (name === null) continue;
+    if (!sourceKeys.has(`styles:site/${name}.css`)) {
+      throw new Error(`${file.key} has no sheet site/${name}.css`);
+    }
+    modules.set(name, file);
+  }
+
   for (const file of sheets) {
     const name = sheetName(file);
+    const module = modules.get(name);
+    const needs = new Set(sheetDependencies(file, sourceKeys));
+    for (const target of (module && imports.get(module.key)) ?? []) {
+      const other = effectOf(pathOf(target)) ?? ownerOf(target);
+      if (other !== null) needs.add(other);
+    }
     items.push(
       item(
         version,
         sheetItemName(name),
         name === "base" ? "registry:base" : "registry:site",
-        [file],
-        sheetDependencies(file, sourceKeys),
+        module === undefined ? [file] : [module, file],
+        [...(module === undefined ? [] : ["core-base"]), ...[...needs].sort(compare)],
         {},
       ),
     );
