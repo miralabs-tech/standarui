@@ -341,9 +341,9 @@ describe("update --write", () => {
     const git = (args: readonly string[]) =>
       spawnSync("git", args, { cwd: apps.clean, encoding: "utf8" });
     expect(git(["init"]).status).toBe(0);
-    const status = git(["status", "--porcelain", "--untracked-files=all"]);
+    const status = git(["status", "--porcelain", "--untracked-files=all", "--", ".standarui"]);
     expect(status.status).toBe(0);
-    expect(status.stdout).toContain("standarui.lock.json");
+    expect(status.stdout).toContain(".standarui/base/");
     expect(status.stdout).not.toContain(".standarui/backup/");
   });
 });
