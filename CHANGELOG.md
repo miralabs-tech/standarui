@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file. The format foll
 - `list`: `accent` and `destructive` mark an action row, written as `data-accent` and `data-destructive` for your styles.
 - `particles`: dots that drift slowly on a canvas behind a content, with a pause button, and a still image under reduced motion.
 - `scroll-video`: a video that stays on the screen while its section scrolls, with its time following the scroll, and only its poster under reduced motion.
+- `liquid-reveal`: a layer laid over a content shows through a liquid that follows the pointer, as drops that join, stretch and gather into a disc, and opens in full for the keyboard focus.
 
 ### Fixed
 

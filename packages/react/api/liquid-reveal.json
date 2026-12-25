@@ -1,0 +1,39 @@
+[
+  {
+    "name": "LiquidRevealAttributes",
+    "rows": [
+      {
+        "name": "data-liquid-reveal",
+        "type": "\"\"",
+        "notes": "The layer, a direct child of the element that carries the effect. It covers it.",
+        "source": "liquid-reveal.css:29"
+      }
+    ]
+  },
+  {
+    "name": "LiquidRevealCssVars",
+    "rows": [
+      {
+        "name": "--sui-liquid-reveal-size",
+        "type": "<length>",
+        "notes": "How large the liquid is at rest, from its centre to its edge. Defaults to 120px.",
+        "source": "liquid-reveal.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-liquid-reveal-lag",
+        "type": "<time>",
+        "notes": "How late the last drop follows the pointer. Defaults to 400ms.",
+        "source": "liquid-reveal.css:11",
+        "group": "read"
+      },
+      {
+        "name": "--sui-liquid-reveal-path",
+        "type": "*",
+        "notes": "The outline of the liquid. The code writes it.",
+        "source": "liquid-reveal.css:18",
+        "group": "read"
+      }
+    ]
+  }
+]

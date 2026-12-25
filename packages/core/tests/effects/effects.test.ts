@@ -7,6 +7,7 @@ import { spotlight } from "../../src/effects/spotlight";
 import { createStagger, stagger } from "../../src/effects/stagger";
 import { createTilt, tilt } from "../../src/effects/tilt";
 import { circleReveal } from "../../src/site/circle-reveal";
+import { liquidReveal } from "../../src/site/liquid-reveal";
 import { scrollVideo } from "../../src/site/scroll-video";
 import { stackedCards } from "../../src/site/stacked-cards";
 
@@ -23,6 +24,7 @@ const effects = {
   stackedCards,
   circleReveal,
   scrollVideo,
+  liquidReveal,
 };
 
 describe("effects without a DOM", () => {

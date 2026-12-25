@@ -2600,3 +2600,30 @@
   margin: 0;
   color: white;
 }
+
+[data-demo="liquid-reveal"] {
+  box-sizing: border-box;
+  inline-size: 32rem;
+  max-inline-size: 100%;
+  min-height: 16rem;
+  padding: var(--sui-space-4);
+  overflow: hidden;
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-surface);
+  color: var(--sui-color-fg);
+}
+
+[data-demo="liquid-reveal"] > [data-liquid-reveal] {
+  box-sizing: border-box;
+  padding: var(--sui-space-4);
+  background: var(--sui-color-accent);
+  color: var(--sui-color-accent-fg);
+}
+
+[data-demo="liquid-reveal"] [data-demo-title] {
+  margin: 0 0 var(--sui-space-3);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
