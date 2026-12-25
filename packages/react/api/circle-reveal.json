@@ -1,0 +1,39 @@
+[
+  {
+    "name": "CircleRevealAttributes",
+    "rows": [
+      {
+        "name": "data-circle-reveal",
+        "type": "\"\"",
+        "notes": "The layer, a direct child of the element that carries the effect. It covers it.",
+        "source": "circle-reveal.css:30"
+      }
+    ]
+  },
+  {
+    "name": "CircleRevealCssVars",
+    "rows": [
+      {
+        "name": "--sui-circle-reveal-size",
+        "type": "<length>",
+        "notes": "How large the circle is under the pointer, from its centre to its edge. Defaults to 120px.",
+        "source": "circle-reveal.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-circle-reveal-duration",
+        "type": "<time>",
+        "notes": "How long the circle takes to open and close. Defaults to 300ms.",
+        "source": "circle-reveal.css:11",
+        "group": "read"
+      },
+      {
+        "name": "--sui-circle-reveal-radius",
+        "type": "<length-percentage>",
+        "notes": "How open the circle is. The sheet moves it. Defaults to 0px.",
+        "source": "circle-reveal.css:18",
+        "group": "read"
+      }
+    ]
+  }
+]

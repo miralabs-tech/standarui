@@ -1,0 +1,64 @@
+@import "./base.css";
+
+/* How large the circle is under the pointer, from its centre to its edge. */
+@property --sui-circle-reveal-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 120px;
+}
+
+/* How long the circle takes to open and close. */
+@property --sui-circle-reveal-duration {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 300ms;
+}
+
+/* How open the circle is. The sheet moves it. */
+@property --sui-circle-reveal-radius {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer sui.site {
+  :has(> [data-circle-reveal]) {
+    position: relative;
+  }
+
+  /* The layer, a direct child of the element that carries the effect. It covers it. */
+  [data-circle-reveal] {
+    position: absolute;
+    inset: 0;
+  }
+
+  [data-spotlight] > [data-circle-reveal] {
+    clip-path: circle(
+      var(--sui-circle-reveal-radius) at var(--sui-spotlight-x, 50%) var(--sui-spotlight-y, 50%)
+    );
+    transition: --sui-circle-reveal-radius
+      calc(var(--sui-circle-reveal-duration) * var(--sui-motion)) ease-out;
+  }
+
+  [data-spotlight="pointer"] > [data-circle-reveal] {
+    --sui-circle-reveal-radius: var(--sui-circle-reveal-size);
+  }
+
+  /* The focus opens the layer only when it is in it, or on the element itself: elsewhere the layer would hide what is focused. */
+  [data-spotlight="focus"]:focus-visible > [data-circle-reveal],
+  [data-spotlight="focus"] > [data-circle-reveal]:focus-within {
+    --sui-circle-reveal-radius: 150%;
+  }
+
+  @container style(--sui-motion: 0) {
+    [data-spotlight] > [data-circle-reveal] {
+      clip-path: none;
+    }
+  }
+
+  @media (hover: none) {
+    [data-spotlight] > [data-circle-reveal] {
+      clip-path: none;
+    }
+  }
+}

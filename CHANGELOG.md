@@ -15,6 +15,7 @@ All notable changes to this project are documented in this file. The format foll
 - `marquee`: a strip whose content scrolls in a loop, with a pause button, a pause on hover and focus, and items that wrap instead of moving under reduced motion.
 - `flip-card`: a card that turns over to show its back, with its button, and cross-fades instead of turning under reduced motion.
 - `cylinder-carousel`: slides standing on a cylinder that turns one step at a time by its buttons, the arrow keys or a gamepad, never on its own, and a plain list under reduced motion.
+- `circle-reveal`: a layer laid over a content shows through a circle that follows the pointer, and opens in full for the keyboard focus.
 
 ### Fixed
 

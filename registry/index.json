@@ -225,6 +225,10 @@
       "layer": "core",
       "path": "components/sidebar/index.ts"
     },
+    "@standarui/core/site/circle-reveal": {
+      "layer": "core",
+      "path": "site/circle-reveal.ts"
+    },
     "@standarui/core/site/stacked-cards": {
       "layer": "core",
       "path": "site/stacked-cards.ts"
@@ -674,6 +678,16 @@
         "separator"
       ],
       "files": 9
+    },
+    {
+      "name": "circle-reveal",
+      "type": "registry:site",
+      "registryDependencies": [
+        "core-base",
+        "site-base",
+        "spotlight"
+      ],
+      "files": 2
     },
     {
       "name": "clip-reveal",

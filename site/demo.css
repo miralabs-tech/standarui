@@ -1269,8 +1269,8 @@
   border-radius: var(--sui-radius-md);
 }
 
-[data-spotlight="pointer"],
-[data-spotlight="focus"] {
+[data-demo="spotlight"][data-spotlight="pointer"],
+[data-demo="spotlight"][data-spotlight="focus"] {
   background-image: radial-gradient(
     8rem at var(--sui-spotlight-x) var(--sui-spotlight-y),
     color-mix(in srgb, var(--sui-color-accent) 28%, transparent),
@@ -2524,4 +2524,24 @@
   border-radius: var(--sui-radius-md);
   background: var(--sui-color-surface);
   color: var(--sui-color-fg);
+}
+
+[data-demo="circle-reveal"] {
+  box-sizing: border-box;
+  inline-size: 20rem;
+  max-inline-size: 100%;
+  min-height: 12rem;
+  padding: var(--sui-space-4);
+  overflow: hidden;
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-surface);
+  color: var(--sui-color-fg);
+}
+
+[data-demo="circle-reveal"] > [data-circle-reveal] {
+  box-sizing: border-box;
+  padding: var(--sui-space-4);
+  background: var(--sui-color-accent);
+  color: var(--sui-color-accent-fg);
 }
