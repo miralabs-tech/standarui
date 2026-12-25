@@ -193,9 +193,10 @@ describe("number-field held by a real mouse", () => {
     );
     const at = centre(part(container, "increment-trigger"));
     await commands.mouse([{ type: "down", ...at }]);
-    await sleep(700);
+    await vi.waitFor(() => expect(control(container).value).toBe("2"), { timeout: 3000 });
+    await sleep(200);
     await commands.mouse([{ type: "up", ...at }]);
-    await vi.waitFor(() => expect(control(container).value).toBe("2"));
+    expect(control(container).value).toBe("2");
 
     const down = part(container, "decrement-trigger");
     const to = centre(down);
