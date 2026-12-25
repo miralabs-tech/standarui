@@ -52,23 +52,24 @@ const config: ViteUserConfig = defineConfig({
           // `createElement` would obscure the thing being asserted. The exclude
           // below keeps every browser test out either way.
           include: [
-            "packages/*/src/**/*.test.ts",
-            "packages/*/src/**/*.test.tsx",
-            "packages/*/scripts/**/*.test.ts",
             "packages/*/tests/**/*.test.ts",
+            "packages/*/tests/**/*.test.tsx",
             // Repo-level rules, tested where node types legitimately live —
             // `tsconfig.base.json` keeps `"types": []` everywhere else.
-            "scripts/**/*.test.ts",
+            "tests/**/*.test.ts",
           ],
           exclude: ["**/*.browser.test.ts", "**/*.browser.test.tsx"],
-          benchmark: { include: ["packages/*/src/**/*.bench.ts"] },
+          benchmark: { include: ["packages/*/tests/**/*.bench.ts"] },
         },
       },
       {
         resolve: { alias },
         test: {
           name: "browser",
-          include: ["packages/*/src/**/*.browser.test.ts", "packages/*/src/**/*.browser.test.tsx"],
+          include: [
+            "packages/*/tests/**/*.browser.test.ts",
+            "packages/*/tests/**/*.browser.test.tsx",
+          ],
           // Benchmarks are arithmetic; they have no business booting a browser.
           benchmark: { include: [] },
           fileParallelism: !sharedMouse,

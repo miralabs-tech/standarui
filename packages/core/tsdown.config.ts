@@ -10,7 +10,6 @@ const config: UserConfig = defineConfig({
     "src/components/color-picker/eyedropper.ts",
     "src/gesture/settle.ts",
     "src/effects/*.ts",
-    "!src/effects/*.test.ts",
   ],
   format: ["esm"],
   platform: "neutral",

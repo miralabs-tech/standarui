@@ -24,6 +24,5 @@
       "@standarui/core/*": ["../../packages/core/src/components/*/index.ts"]
     }
   },
-  "include": ["src", "tsdown.config.ts"],
-  "exclude": ["src/app-screen.browser.test.tsx"]
+  "include": ["src", "tests", "tsdown.config.ts"]
 }

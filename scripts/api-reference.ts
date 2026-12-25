@@ -440,9 +440,7 @@ function declarationSites(): Map<string, DeclarationSite[]> {
         walk(file);
         continue;
       }
-      // Tests declare throwaway interfaces with ordinary names; indexing them
-      // would let a fixture answer for the real thing.
-      if (!/\.tsx?$/.test(entry.name) || /\.test\./.test(entry.name)) continue;
+      if (!/\.tsx?$/.test(entry.name)) continue;
       const source = readFileSync(file, "utf8");
       for (const kind of ["interface", "alias"] as const) {
         const node = kind === "interface" ? "TSInterfaceDeclaration" : "TSTypeAliasDeclaration";
@@ -550,6 +548,8 @@ export const SHARED_VOCABULARY: readonly string[] = [
   "PortalProps",
   "RangeMarks",
   "Rect",
+  // A type parameter of `bar-chart`, not a type: `listbox` and `table` declare their own `Row`.
+  "Row",
   "UseDialogProps",
 ];
 
@@ -757,7 +757,7 @@ export function readAnatomy(component: string): AnatomySite | undefined {
 }
 
 function isSourceFile(name: string): boolean {
-  return /\.tsx?$/.test(name) && !/\.(test|parity)\./.test(name);
+  return /\.tsx?$/.test(name);
 }
 
 function filesIn(folder: string): string[] {
