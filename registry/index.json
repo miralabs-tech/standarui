@@ -915,6 +915,14 @@
       "files": 9
     },
     {
+      "name": "path-draw",
+      "type": "registry:site",
+      "registryDependencies": [
+        "site-base"
+      ],
+      "files": 1
+    },
+    {
       "name": "popover",
       "type": "registry:component",
       "registryDependencies": [

@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "path-draw",
+  "type": "registry:site",
+  "version": "0.5.0",
+  "registryDependencies": [
+    "site-base"
+  ],
+  "files": [
+    {
+      "layer": "styles",
+      "path": "site/path-draw.css",
+      "sha256": "8d893a66c40e1da34cf759b2f7846c22064586e885575893d446070d82b82aab",
+      "content": "@import \"./base.css\";\n\n/* Where in its crossing of the viewport the drawing is complete. */\n@property --sui-path-draw-end {\n  syntax: \"<percentage>\";\n  inherits: true;\n  initial-value: 50%;\n}\n\n@layer sui.site {\n  @supports (animation-timeline: view()) {\n    /* On an svg: every shape inside that has pathLength=\"1\" draws itself as the svg scrolls in. */\n    [data-path-draw] {\n      view-timeline: --sui-path-draw block;\n    }\n\n    [data-path-draw] [pathLength=\"1\"] {\n      animation:\n        sui-path-draw linear backwards,\n        sui-path-draw-finish linear forwards;\n      animation-timeline: --sui-path-draw, scroll();\n      animation-range:\n        entry 0% cover min(var(--sui-path-draw-end), 60vh),\n        calc(100% - 20vh) 100%;\n    }\n  }\n\n  [data-path-draw]:focus-within {\n    view-timeline: none;\n  }\n\n  @keyframes sui-path-draw {\n    from {\n      stroke-dasharray: 1 var(--sui-motion);\n      stroke-dashoffset: var(--sui-motion);\n    }\n\n    to {\n      stroke-dasharray: 1 var(--sui-motion);\n      stroke-dashoffset: 0;\n    }\n  }\n\n  @keyframes sui-path-draw-finish {\n    to {\n      stroke-dashoffset: 0;\n    }\n  }\n}\n"
+    }
+  ]
+}
