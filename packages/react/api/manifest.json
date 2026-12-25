@@ -3789,6 +3789,134 @@
       },
       "scope": "switch"
     },
+    "table": {
+      "aliases": {
+        "Row": "Omit< PartProps<Element>, \"id\" | \"ref\" | \"aria-labelledby\" | \"aria-describedby\" >",
+        "TableSelectionMode": "\"none\" | \"single\" | \"multiple\"",
+        "TableSortDirection": "\"ascending\" | \"descending\""
+      },
+      "api": "table.json",
+      "channels": ["--sui-table-level"],
+      "composed": true,
+      "flows": {
+        "TableActionDetails": "out",
+        "TableExpandedChangeDetails": "out",
+        "TableHighlightChangeDetails": "out",
+        "TableSortChangeDetails": "out",
+        "TableSortDirection": "both",
+        "TableSortTextDetails": "out",
+        "TableValueChangeDetails": "out"
+      },
+      "imports": ["checkbox"],
+      "parts": [
+        {
+          "key": "root",
+          "part": "table:root"
+        },
+        {
+          "key": "grid",
+          "part": "table:grid"
+        },
+        {
+          "key": "header",
+          "part": "table:header"
+        },
+        {
+          "key": "headerRow",
+          "part": "table:header-row"
+        },
+        {
+          "key": "columnHeader",
+          "part": "table:column-header"
+        },
+        {
+          "key": "sortTrigger",
+          "part": "table:sort-trigger"
+        },
+        {
+          "key": "sortIndicator",
+          "part": "table:sort-indicator"
+        },
+        {
+          "key": "body",
+          "part": "table:body"
+        },
+        {
+          "key": "row",
+          "part": "table:row"
+        },
+        {
+          "key": "cell",
+          "part": "table:cell"
+        },
+        {
+          "key": "expandTrigger",
+          "part": "table:expand-trigger"
+        },
+        {
+          "key": "rowCheckbox",
+          "part": "table:row-checkbox"
+        },
+        {
+          "key": "allCheckbox",
+          "part": "table:all-checkbox"
+        }
+      ],
+      "props": {
+        "Row": [],
+        "TableActionDetails": ["value"],
+        "TableColumn": ["cell", "header?", "label", "sortFirst?", "sortable?", "value"],
+        "TableComposedProps": ["columns", "estimateRowSize?", "items", "parts?", "selectAllLabel?"],
+        "TableExpandedChangeDetails": ["expanded"],
+        "TableHighlightChangeDetails": ["value"],
+        "TableItem": ["children?", "disabled?", "label", "value"],
+        "TableMachineProps": [
+          "defaultExpanded?",
+          "defaultSort?",
+          "defaultValue?",
+          "dir?",
+          "disabled?",
+          "expanded?",
+          "getSortText?",
+          "intents?",
+          "items?",
+          "label?",
+          "labelledBy?",
+          "onAction?",
+          "onExpandedChange?",
+          "onHighlightChange?",
+          "onSortChange?",
+          "onValueChange?",
+          "selectOnClick?",
+          "selectOnHighlight?",
+          "selectionMode?",
+          "sort?",
+          "sortClearable?",
+          "typeahead?",
+          "value?"
+        ],
+        "TableParts": [
+          "body?",
+          "cell?",
+          "columnHeader?",
+          "expandTrigger?",
+          "grid?",
+          "header?",
+          "headerRow?",
+          "row?",
+          "sortIndicator?",
+          "sortTrigger?"
+        ],
+        "TableSelectionMode": [],
+        "TableSort": ["column", "direction"],
+        "TableSortChangeDetails": ["sort"],
+        "TableSortDirection": [],
+        "TableSortTextDetails": ["direction", "label"],
+        "TableValueChangeDetails": ["value"],
+        "UseTableProps": []
+      },
+      "scope": "table"
+    },
     "tabs": {
       "aliases": {
         "TabsActivationMode": "\"automatic\" | \"manual\""

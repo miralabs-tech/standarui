@@ -12,6 +12,8 @@ All notable changes to this project are documented in this file. The format foll
 - `number-field`: a text field for a number, read and written in the locale's format, with step keys and buttons, hold to repeat, form submission and a gamepad hold.
 - `combobox`: a text field that filters a list to pick one value, with groups, accent-blind search, free text on request, form submission and a gamepad.
 - `command-palette`: commands searched as you type inside a dialog, with groups, a second action per command (Alt+Enter), slow searches added as they arrive and a gamepad.
+- `table`: a sortable table, flat or with rows that expand, with single or multiple selection, checkboxes, buttons inside rows, a gamepad, and only the rows in view rendered when `estimateRowSize` is set. The app sorts the rows; the table shows, announces and reports the sort.
+- `useVirtualizer`: `pinnedIndex`, a row rendered even out of view, such as the one in the tab order.
 
 ### Fixed
 

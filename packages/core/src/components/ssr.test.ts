@@ -66,6 +66,7 @@ import { connect as splitter, machine as splitterMachine } from "./splitter";
 import { connect as steps } from "./steps";
 import { connect as swipeActions, machine as swipeActionsMachine } from "./swipe-actions";
 import { connect as switchControl, machine as switchMachine } from "./switch";
+import { connect as table, machine as tableMachine } from "./table";
 import { connect as tabs, machine as tabsMachine } from "./tabs";
 import { connect as textShimmer } from "./text-shimmer";
 import { createToaster, connect as toast, machine as toastMachine } from "./toast";
@@ -240,6 +241,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
       ).getPanelProps(),
   },
   switch: asEntry(switchMachine, switchControl),
+  table: asEntry(tableMachine, table),
   tabs: asEntry(tabsMachine, tabs),
   // `group` and not `root`, on the dialog's reading: the region is portalled and
   // has nothing above it. `root` here is the *card*, and a card needs a record.

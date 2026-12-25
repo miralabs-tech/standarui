@@ -339,6 +339,7 @@ import {
   SwitchRoot,
   SwitchThumb,
 } from "./components/switch";
+import { Table } from "./components/table";
 import {
   TabsCloseTrigger,
   TabsContent,
@@ -1103,6 +1104,46 @@ describe("server rendering", () => {
     expect(html).toContain('role="combobox"');
     expect(danglingIdRefs(html)).toEqual([]);
     expect(html).not.toMatch(/\sstyle=/);
+  });
+
+  it("renders a nested table with one reachable tab stop and no dangling IDREF", () => {
+    const items = [
+      { value: "src", label: "src", children: [{ value: "main", label: "main.ts" }] },
+      { value: "readme", label: "README.md" },
+    ];
+    const html = renderToString(
+      <Table
+        label="Files"
+        items={items}
+        columns={[{ value: "name", label: "Name", sortable: true, cell: (item) => item.label }]}
+        defaultExpanded={["src"]}
+        selectionMode="multiple"
+        selectAllLabel="Select all"
+      />,
+    );
+
+    expect(html.match(/<tr [^>]*tabindex="0"/g)).toHaveLength(1);
+    expect(html).toContain('role="treegrid"');
+    expect(danglingIdRefs(html)).toEqual([]);
+    expect(html).not.toMatch(/\sstyle=/);
+  });
+
+  it("renders a windowed table", () => {
+    const items = Array.from({ length: 1000 }, (_, index) => ({
+      value: `v${index}`,
+      label: `Row ${index}`,
+    }));
+
+    expect(() =>
+      renderToString(
+        <Table
+          label="Files"
+          items={items}
+          columns={[{ value: "name", label: "Name", cell: (item) => item.label }]}
+          estimateRowSize={32}
+        />,
+      ),
+    ).not.toThrow();
   });
 
   it("renders tree-view with one reachable tab stop", () => {

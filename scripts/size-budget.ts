@@ -230,6 +230,7 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   "number-ticker": 0.25 * KB, // measured 0.20
   "reorder-list": 0.5 * KB, // measured 0.36
   "swipe-actions": 0.5 * KB, // measured 0.25
+  table: 0.75 * KB, // measured 0.56
   steps: 0.5 * KB, // measured 0.35
   "tree-view": 0.5 * KB, // measured 0.46
   // Three placements with one conditional part each, no loop and no derivation.
@@ -1159,6 +1160,13 @@ const budgets: readonly Budget[] = [
     note: "component only — the engine is external",
   },
   {
+    name: "table",
+    entries: ["components/table/index.js"],
+    limit: 6.75 * KB, // measured 6.63
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
     name: "tree-view",
     entries: ["components/tree-view/index.js"],
     limit: 5.75 * KB, // measured 5.56
@@ -1587,7 +1595,7 @@ const budgets: readonly Budget[] = [
     name: "react use-virtualizer",
     dist: "packages/react/dist",
     entries: ["use-virtualizer.js"],
-    limit: 2.75 * KB, // measured 2.64 on 2026-11-11 (J7b, key-bound focus and refs, review 2 fixes)
+    limit: 2.75 * KB, // measured 2.74
     external: [...REACT_EXTERNAL, "./use-safe-layout-effect.js"],
     note: "the hook alone — the index and the glue are external",
   },
@@ -1694,6 +1702,7 @@ const budgets: readonly Budget[] = [
     // records into cards — the one wrapper here that owns a list.
     { name: "toast", limit: 1.25 * KB },
     "toolbar",
+    { name: "table", limit: 2 * KB }, // measured 1.67
     { name: "tree-view", limit: 1 * KB }, // measured 0.97
     // The third named exception, and the same reading as the first two: part
     // count, not logic. Seventeen parts, counting the `<option>` mirror of the

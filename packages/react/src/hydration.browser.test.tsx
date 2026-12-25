@@ -65,6 +65,7 @@ import { Sparkline } from "./components/sparkline";
 import { Steps } from "./components/steps";
 import { SwipeActions } from "./components/swipe-actions";
 import { SwitchControl, SwitchRoot, SwitchThumb } from "./components/switch";
+import { Table } from "./components/table";
 import { Tabs, TabsContent, TabsList, TabsRoot, TabsTrigger } from "./components/tabs";
 import { TextShimmer } from "./components/text-shimmer";
 import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "./components/toggle-group";
@@ -254,6 +255,17 @@ describe("hydration", () => {
           label="Files"
           defaultExpanded={["src"]}
           items={[{ value: "src", label: "src", children: [], note: "Empty folder" }]}
+        />
+        <Table
+          label="Releases"
+          items={[
+            { value: "src", label: "src", children: [{ value: "main", label: "main.ts" }] },
+            { value: "readme", label: "README.md" },
+          ]}
+          columns={[{ value: "name", label: "Name", sortable: true, cell: (item) => item.label }]}
+          defaultExpanded={["src"]}
+          selectionMode="multiple"
+          selectAllLabel="Select all"
         />
         <PaginationRoot count={100} pageSize={10} defaultPage={3}>
           <PaginationItem page={3} />

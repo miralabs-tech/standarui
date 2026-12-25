@@ -1,0 +1,483 @@
+[
+  {
+    "name": "TableMachineProps",
+    "rows": [
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "notes": "Left unset, the resolved page direction governs.",
+        "source": "table.types.ts:56"
+      },
+      {
+        "name": "items?",
+        "type": "readonly TableItem[]",
+        "notes": "In the order they are shown: the table never sorts them.",
+        "source": "table.types.ts:58"
+      },
+      {
+        "name": "label?",
+        "type": "string",
+        "notes": "The accessible name.",
+        "source": "table.types.ts:60"
+      },
+      {
+        "name": "labelledBy?",
+        "type": "string",
+        "notes": "Id of a visible text that names the table. Wins over `label`.",
+        "source": "table.types.ts:62"
+      },
+      {
+        "name": "selectionMode?",
+        "type": "TableSelectionMode",
+        "notes": "Default `\"none\"`.",
+        "source": "table.types.ts:64"
+      },
+      {
+        "name": "selectOnClick?",
+        "type": "boolean",
+        "notes": "On by default: a click selects the row and a double click runs `onAction`. Off, or without selection, a click runs `onAction`.",
+        "source": "table.types.ts:69"
+      },
+      {
+        "name": "selectOnHighlight?",
+        "type": "boolean",
+        "notes": "The selection follows the focus. Resolved default: on in single mode when a click selects.",
+        "source": "table.types.ts:71"
+      },
+      {
+        "name": "typeahead?",
+        "type": "boolean",
+        "source": "table.types.ts:72"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "table.types.ts:73"
+      },
+      {
+        "name": "intents?",
+        "type": "IntentScopeHost | null",
+        "source": "table.types.ts:74"
+      },
+      {
+        "name": "value?",
+        "type": "readonly string[]",
+        "source": "table.types.ts:76"
+      },
+      {
+        "name": "defaultValue?",
+        "type": "readonly string[]",
+        "source": "table.types.ts:77"
+      },
+      {
+        "name": "onValueChange?",
+        "type": "((details: TableValueChangeDetails) => void)",
+        "source": "table.types.ts:78"
+      },
+      {
+        "name": "expanded?",
+        "type": "readonly string[]",
+        "source": "table.types.ts:79"
+      },
+      {
+        "name": "defaultExpanded?",
+        "type": "readonly string[]",
+        "source": "table.types.ts:80"
+      },
+      {
+        "name": "onExpandedChange?",
+        "type": "((details: TableExpandedChangeDetails) => void)",
+        "source": "table.types.ts:81"
+      },
+      {
+        "name": "sort?",
+        "type": "TableSort | null",
+        "source": "table.types.ts:82"
+      },
+      {
+        "name": "defaultSort?",
+        "type": "TableSort | null",
+        "source": "table.types.ts:83"
+      },
+      {
+        "name": "onSortChange?",
+        "type": "((details: TableSortChangeDetails) => void)",
+        "notes": "What the user asked for. Put `items` in that order.",
+        "source": "table.types.ts:85"
+      },
+      {
+        "name": "sortClearable?",
+        "type": "boolean",
+        "notes": "A third press on the same column removes the sort.",
+        "source": "table.types.ts:87"
+      },
+      {
+        "name": "getSortText?",
+        "type": "((details: TableSortTextDetails | null) => string)",
+        "notes": "What a screen reader hears when the sort changes. In English by default.",
+        "source": "table.types.ts:89"
+      },
+      {
+        "name": "onHighlightChange?",
+        "type": "((details: TableHighlightChangeDetails) => void)",
+        "source": "table.types.ts:90"
+      },
+      {
+        "name": "onAction?",
+        "type": "((details: TableActionDetails) => void)",
+        "notes": "Opens a row: Enter, or a click (see `selectOnClick`). Without it, expands the row.",
+        "source": "table.types.ts:92"
+      }
+    ]
+  },
+  {
+    "name": "TableComposedProps",
+    "extends": "Omit<UseTableProps, \"items\">, Omit<PartProps<\"div\", UseTableProps>, \"children\">",
+    "rows": [
+      {
+        "name": "items",
+        "type": "readonly Item[]",
+        "source": "composed.tsx:56"
+      },
+      {
+        "name": "columns",
+        "type": "readonly TableColumn<Item>[]",
+        "notes": "The first one names the row and carries its expand button.",
+        "source": "composed.tsx:58"
+      },
+      {
+        "name": "estimateRowSize?",
+        "type": "number",
+        "notes": "Renders only the rows in view, for a long table. The expected height of a row, in pixels. Its stylesheet positions the rows: see `useVirtualizer`.",
+        "source": "composed.tsx:63"
+      },
+      {
+        "name": "selectAllLabel?",
+        "type": "string",
+        "notes": "Adds a checkbox to each row, for `selectionMode=\"multiple\"`, and names the one that selects every row.",
+        "source": "composed.tsx:65"
+      },
+      {
+        "name": "parts?",
+        "type": "TableParts",
+        "source": "composed.tsx:66"
+      }
+    ]
+  },
+  {
+    "name": "TableItem",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string",
+        "source": "table.types.ts:20"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "Names the row's checkbox and its expand button, and is what the typeahead searches.",
+        "source": "table.types.ts:22"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "table.types.ts:23"
+      },
+      {
+        "name": "children?",
+        "type": "readonly TableItem[]",
+        "notes": "Makes the row expandable, even when empty.",
+        "source": "table.types.ts:25"
+      }
+    ]
+  },
+  {
+    "name": "TableSelectionMode",
+    "definition": "\"none\" | \"single\" | \"multiple\"",
+    "rows": []
+  },
+  {
+    "name": "TableValueChangeDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "readonly string[]",
+        "source": "table.types.ts:29"
+      }
+    ]
+  },
+  {
+    "name": "TableExpandedChangeDetails",
+    "rows": [
+      {
+        "name": "expanded",
+        "type": "readonly string[]",
+        "source": "table.types.ts:33"
+      }
+    ]
+  },
+  {
+    "name": "TableSort",
+    "rows": [
+      {
+        "name": "column",
+        "type": "string",
+        "source": "table.types.ts:15"
+      },
+      {
+        "name": "direction",
+        "type": "TableSortDirection",
+        "source": "table.types.ts:16"
+      }
+    ]
+  },
+  {
+    "name": "TableSortChangeDetails",
+    "rows": [
+      {
+        "name": "sort",
+        "type": "TableSort | null",
+        "source": "table.types.ts:37"
+      }
+    ]
+  },
+  {
+    "name": "TableSortTextDetails",
+    "rows": [
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "The text of the column header.",
+        "source": "table.types.ts:50"
+      },
+      {
+        "name": "direction",
+        "type": "TableSortDirection",
+        "source": "table.types.ts:51"
+      }
+    ]
+  },
+  {
+    "name": "TableHighlightChangeDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string | null",
+        "source": "table.types.ts:41"
+      }
+    ]
+  },
+  {
+    "name": "TableActionDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string",
+        "source": "table.types.ts:45"
+      }
+    ]
+  },
+  {
+    "name": "UseTableProps",
+    "extends": "table.TableMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "TableColumn",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string",
+        "source": "composed.tsx:22"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "The text of the header.",
+        "source": "composed.tsx:24"
+      },
+      {
+        "name": "header?",
+        "type": "ReactNode",
+        "notes": "Shown in place of `label`, which still names the column.",
+        "source": "composed.tsx:26"
+      },
+      {
+        "name": "sortable?",
+        "type": "boolean",
+        "source": "composed.tsx:27"
+      },
+      {
+        "name": "sortFirst?",
+        "type": "TableSortDirection",
+        "notes": "The direction of the first press. Default `\"ascending\"`.",
+        "source": "composed.tsx:29"
+      },
+      {
+        "name": "cell",
+        "type": "(item: Item) => ReactNode",
+        "source": "composed.tsx:30"
+      }
+    ]
+  },
+  {
+    "name": "TableParts",
+    "rows": [
+      {
+        "name": "grid?",
+        "type": "PartProps<\"table\">",
+        "source": "composed.tsx:39"
+      },
+      {
+        "name": "header?",
+        "type": "PartProps<\"thead\">",
+        "source": "composed.tsx:40"
+      },
+      {
+        "name": "headerRow?",
+        "type": "PartProps<\"tr\">",
+        "source": "composed.tsx:41"
+      },
+      {
+        "name": "columnHeader?",
+        "type": "Row<\"th\">",
+        "source": "composed.tsx:42"
+      },
+      {
+        "name": "sortTrigger?",
+        "type": "Row<\"button\">",
+        "source": "composed.tsx:43"
+      },
+      {
+        "name": "sortIndicator?",
+        "type": "Row<\"span\">",
+        "source": "composed.tsx:44"
+      },
+      {
+        "name": "body?",
+        "type": "Omit<PartProps<\"tbody\">, \"children\">",
+        "source": "composed.tsx:45"
+      },
+      {
+        "name": "row?",
+        "type": "Row<\"tr\">",
+        "source": "composed.tsx:46"
+      },
+      {
+        "name": "cell?",
+        "type": "Row<\"td\">",
+        "source": "composed.tsx:47"
+      },
+      {
+        "name": "expandTrigger?",
+        "type": "Row<\"button\">",
+        "source": "composed.tsx:48"
+      }
+    ]
+  },
+  {
+    "name": "TableSortDirection",
+    "definition": "\"ascending\" | \"descending\"",
+    "rows": []
+  },
+  {
+    "name": "Row",
+    "definition": "Omit< PartProps<Element>, \"id\" | \"ref\" | \"aria-labelledby\" | \"aria-describedby\" >",
+    "rows": []
+  },
+  {
+    "name": "TableAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"table:root\"]",
+        "notes": "TableRoot",
+        "source": "table.anatomy.ts:19"
+      },
+      {
+        "name": "grid",
+        "type": "[data-part~=\"table:grid\"]",
+        "notes": "TableGrid",
+        "source": "table.anatomy.ts:20"
+      },
+      {
+        "name": "header",
+        "type": "[data-part~=\"table:header\"]",
+        "notes": "TableHeader",
+        "source": "table.anatomy.ts:21"
+      },
+      {
+        "name": "headerRow",
+        "type": "[data-part~=\"table:header-row\"]",
+        "notes": "TableHeaderRow",
+        "source": "table.anatomy.ts:22"
+      },
+      {
+        "name": "columnHeader",
+        "type": "[data-part~=\"table:column-header\"]",
+        "notes": "TableColumnHeader",
+        "source": "table.anatomy.ts:23"
+      },
+      {
+        "name": "sortTrigger",
+        "type": "[data-part~=\"table:sort-trigger\"]",
+        "notes": "TableSortTrigger",
+        "source": "table.anatomy.ts:24"
+      },
+      {
+        "name": "sortIndicator",
+        "type": "[data-part~=\"table:sort-indicator\"]",
+        "notes": "TableSortIndicator",
+        "source": "table.anatomy.ts:25"
+      },
+      {
+        "name": "body",
+        "type": "[data-part~=\"table:body\"]",
+        "notes": "TableBody",
+        "source": "table.anatomy.ts:26"
+      },
+      {
+        "name": "row",
+        "type": "[data-part~=\"table:row\"]",
+        "notes": "TableRow",
+        "source": "table.anatomy.ts:27"
+      },
+      {
+        "name": "cell",
+        "type": "[data-part~=\"table:cell\"]",
+        "notes": "TableCell",
+        "source": "table.anatomy.ts:28"
+      },
+      {
+        "name": "expandTrigger",
+        "type": "[data-part~=\"table:expand-trigger\"]",
+        "notes": "TableExpandTrigger",
+        "source": "table.anatomy.ts:29"
+      },
+      {
+        "name": "rowCheckbox",
+        "type": "[data-part~=\"table:row-checkbox\"]",
+        "notes": "TableRowCheckbox",
+        "source": "table.anatomy.ts:30"
+      },
+      {
+        "name": "allCheckbox",
+        "type": "[data-part~=\"table:all-checkbox\"]",
+        "notes": "TableAllCheckbox",
+        "source": "table.anatomy.ts:31"
+      }
+    ]
+  },
+  {
+    "name": "TableCssVars",
+    "rows": [
+      {
+        "name": "--sui-table-level",
+        "type": "\"<integer>\"",
+        "notes": "Depth of a row, 1-based, for the indentation.",
+        "source": "table.anatomy.ts:39",
+        "group": "written"
+      }
+    ]
+  }
+]
