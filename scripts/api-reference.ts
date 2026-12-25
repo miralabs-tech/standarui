@@ -941,9 +941,15 @@ export function collectSiteEffects(): { effect: string; tables: ApiTable[] }[] {
       const tables = new Map(sheetTables.map((table) => [table.name, table]));
       for (const table of modules.flatMap(moduleTables)) {
         const sheet = tables.get(table.name);
+        const own = new Set(table.rows.map((row) => row.name));
         tables.set(
           table.name,
-          sheet === undefined ? table : { ...sheet, rows: [...sheet.rows, ...table.rows] },
+          sheet === undefined
+            ? table
+            : {
+                ...sheet,
+                rows: [...sheet.rows.filter((row) => !own.has(row.name)), ...table.rows],
+              },
         );
       }
       const rank = (table: ApiTable): number => (table.name.endsWith("Props") ? 0 : 1);

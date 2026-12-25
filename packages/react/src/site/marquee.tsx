@@ -11,6 +11,11 @@ export interface MarqueeParts {
   readonly trigger?: ToggleRootProps | undefined;
 }
 
+export interface MarqueeAttributes {
+  /** The window the content moves through; "swapped" when the original stands where its copy was, so a click reaches it. */
+  readonly "data-marquee-viewport": "" | "swapped";
+}
+
 export interface MarqueeProps extends Omit<PartProps<"div">, "children" | "asChild"> {
   /** The items. They are rendered twice, the copy hidden from assistive technology: give them no id. */
   readonly children: ReactNode;

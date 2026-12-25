@@ -27,6 +27,7 @@ import {
   TabsRoot,
   TabsTrigger,
 } from "../src/components/tabs";
+import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
 import { Marquee } from "../src/site/marquee";
 import { SplitText } from "../src/site/split-text";
@@ -105,6 +106,18 @@ describe("server HTML carries no inline style", () => {
     const html = renderToString(<FlipCard flipLabel="Details" front="Lamp" back="Steel" />);
 
     expect(html).toContain("data-flip-card-faces");
+    expect(html).not.toMatch(INLINE_STYLE);
+  });
+
+  it("leaves a cylinder carousel unstyled", () => {
+    const html = renderToString(
+      <CylinderCarousel label="Products" prevLabel="Previous" nextLabel="Next">
+        <span>Lamp</span>
+        <span>Chair</span>
+      </CylinderCarousel>,
+    );
+
+    expect(html).toContain("data-cylinder-carousel-ring");
     expect(html).not.toMatch(INLINE_STYLE);
   });
 

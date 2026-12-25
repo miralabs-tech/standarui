@@ -1,0 +1,114 @@
+@import "./base.css";
+
+/* How wide a slide is. */
+@property --sui-cylinder-carousel-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 240px;
+}
+
+/* The space between two slides. */
+@property --sui-cylinder-carousel-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+/* How long one step takes. */
+@property --sui-cylinder-carousel-duration {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 600ms;
+}
+
+/* How far the eye is: a smaller value makes a deeper cylinder. */
+@property --sui-cylinder-carousel-perspective {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1200px;
+}
+
+/* How far the cylinder has turned, in slides. The component moves it. */
+@property --sui-cylinder-carousel-turn {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer sui.site {
+  /* The slides: a list that wraps, until they stand on the cylinder. */
+  [data-cylinder-carousel-ring] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sui-cylinder-carousel-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A slide, by its place: it faces, it is seen on a side, or it is behind. */
+  [data-cylinder-carousel-item] {
+    box-sizing: border-box;
+    inline-size: var(--sui-cylinder-carousel-width);
+    max-inline-size: 100%;
+  }
+
+  /* The two buttons: not shown while the slides are a list. */
+  [data-cylinder-carousel="list"] [data-cylinder-carousel-prev],
+  [data-cylinder-carousel="list"] [data-cylinder-carousel-next] {
+    /* biome-ignore lint/complexity/noImportantStyles: an app button rule must not bring the button back. */
+    display: none !important;
+  }
+
+  @container style(--sui-motion: 0) {
+    [data-cylinder-carousel-prev],
+    [data-cylinder-carousel-next] {
+      /* biome-ignore lint/complexity/noImportantStyles: an app button rule must not bring the button back. */
+      display: none !important;
+    }
+  }
+
+  @container style(--sui-motion: 1) {
+    /* On the root: "list" until the code runs, then "cylinder". */
+    [data-cylinder-carousel="cylinder"] [data-cylinder-carousel-ring] {
+      --_sign: 1;
+      --_radius: calc(
+        (var(--sui-cylinder-carousel-width) + var(--sui-cylinder-carousel-gap)) /
+        2 /
+        tan(180deg / max(var(--sui-cylinder-carousel-count, 1), 3))
+      );
+
+      display: grid;
+      grid-template-columns: min(var(--sui-cylinder-carousel-width), 100%);
+      gap: 0;
+      justify-content: center;
+      overflow-x: clip;
+      perspective: var(--sui-cylinder-carousel-perspective);
+      transition: --sui-cylinder-carousel-turn
+        calc(var(--sui-cylinder-carousel-duration) * var(--sui-motion)) ease-out;
+    }
+
+    [data-cylinder-carousel="cylinder"] [data-cylinder-carousel-ring]:dir(rtl) {
+      --_sign: -1;
+    }
+
+    [data-cylinder-carousel="cylinder"] [data-cylinder-carousel-item] {
+      --_angle: calc(
+        360deg /
+        var(--sui-cylinder-carousel-count, 1) *
+        (var(--sui-cylinder-carousel-index, 0) - var(--sui-cylinder-carousel-turn)) *
+        var(--_sign)
+      );
+
+      grid-area: 1 / 1;
+      z-index: calc(100 * cos(var(--_angle)));
+      opacity: clamp(0, (cos(var(--_angle)) - 0.01) * 1000, 1);
+      transform: translateZ(calc(-1 * var(--_radius))) rotateY(var(--_angle))
+        translateZ(var(--_radius));
+    }
+
+    [data-cylinder-carousel="cylinder"] [data-cylinder-carousel-item="behind"] {
+      pointer-events: none;
+    }
+  }
+}

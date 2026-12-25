@@ -477,6 +477,10 @@
       "layer": "react",
       "path": "components/sidebar/index.ts"
     },
+    "@standarui/react/site/cylinder-carousel": {
+      "layer": "react",
+      "path": "site/cylinder-carousel.tsx"
+    },
     "@standarui/react/site/flip-card": {
       "layer": "react",
       "path": "site/flip-card.tsx"
@@ -732,6 +736,17 @@
         "nav"
       ],
       "files": 70
+    },
+    {
+      "name": "cylinder-carousel",
+      "type": "registry:site",
+      "registryDependencies": [
+        "core-base",
+        "react-base",
+        "button",
+        "site-base"
+      ],
+      "files": 2
     },
     {
       "name": "date-field",

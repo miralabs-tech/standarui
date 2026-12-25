@@ -164,6 +164,16 @@ describe("the registry items", () => {
     expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "site-base", "toggle"]);
   });
 
+  it("gives a cylinder carousel the button its two buttons are made of", () => {
+    const entry = items.find((candidate) => candidate.name === "cylinder-carousel");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "react:site/cylinder-carousel.tsx",
+      "styles:site/cylinder-carousel.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "button", "site-base"]);
+  });
+
   it("refuses the code of a site effect that has no sheet", () => {
     const copy = mkdtempSync(path.join(tmpdir(), "standarui-registry-"));
     try {

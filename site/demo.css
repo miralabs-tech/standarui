@@ -2489,3 +2489,39 @@
 [data-demo="flip-card"] [data-flip-card-trigger] {
   margin-block-start: var(--sui-space-3);
 }
+
+[data-demo="cylinder-carousel"] {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--sui-space-4);
+}
+
+[data-demo="cylinder-carousel"] [data-cylinder-carousel] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sui-space-3);
+  inline-size: 100%;
+}
+
+[data-demo="cylinder-carousel"] [data-cylinder-carousel-prev] {
+  justify-self: end;
+}
+
+[data-demo="cylinder-carousel"] [data-cylinder-carousel-next] {
+  justify-self: start;
+}
+
+[data-demo="cylinder-carousel"] [data-cylinder-carousel-ring] {
+  grid-column: 1 / -1;
+}
+
+[data-demo="cylinder-carousel"] [data-cylinder-carousel-item] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sui-space-3);
+  padding: var(--sui-space-4);
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-surface);
+  color: var(--sui-color-fg);
+}
