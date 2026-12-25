@@ -1841,6 +1841,7 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
   "path-draw": 0.5 * KB, // measured 0.33
   "stacked-cards": 0.5 * KB, // measured 0.37
   "split-text": 0.75 * KB, // measured 0.51
+  marquee: 0.75 * KB, // measured 0.58
 };
 
 const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
@@ -1849,6 +1850,7 @@ const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
 
 const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {
   "split-text": 0.75 * KB, // measured 0.60
+  marquee: 1 * KB, // measured 0.84
 };
 
 const siteDir = path.join(rootDir, "packages/core/src/site");

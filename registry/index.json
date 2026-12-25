@@ -477,6 +477,10 @@
       "layer": "react",
       "path": "components/sidebar/index.ts"
     },
+    "@standarui/react/site/marquee": {
+      "layer": "react",
+      "path": "site/marquee.tsx"
+    },
     "@standarui/react/site/split-text": {
       "layer": "react",
       "path": "site/split-text.tsx"
@@ -862,6 +866,17 @@
         "core-base"
       ],
       "files": 1
+    },
+    {
+      "name": "marquee",
+      "type": "registry:site",
+      "registryDependencies": [
+        "core-base",
+        "react-base",
+        "site-base",
+        "toggle"
+      ],
+      "files": 2
     },
     {
       "name": "menu",

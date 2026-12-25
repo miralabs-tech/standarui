@@ -4492,6 +4492,17 @@
     }
   },
   "site": {
+    "marquee": {
+      "api": "marquee.json",
+      "attributes": [
+        "data-marquee",
+        "data-marquee-content",
+        "data-marquee-trigger",
+        "data-marquee-viewport"
+      ],
+      "reads": ["--sui-marquee-duration", "--sui-marquee-gap"],
+      "styles": "site/marquee.css"
+    },
     "path-draw": {
       "api": "path-draw.json",
       "attributes": ["data-path-draw"],

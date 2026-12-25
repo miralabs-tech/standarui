@@ -391,6 +391,7 @@ import {
   TooltipTrigger,
 } from "../src/components/tooltip";
 import { TreeView } from "../src/components/tree-view";
+import { Marquee } from "../src/site/marquee";
 import { SplitText } from "../src/site/split-text";
 
 /**
@@ -1637,5 +1638,21 @@ describe("server rendering", () => {
     expect(html).toMatch(/^<h2[^>]* data-split-text=""/);
     expect(html).toContain('<span data-split-text-label="">Rise into place</span>');
     expect(html.match(/data-split-text-unit=""/g)).toHaveLength(3);
+  });
+
+  it("renders a marquee running, its button first and its copy hidden", () => {
+    const html = renderToString(
+      <Marquee pauseLabel="Pause">
+        <span>News</span>
+      </Marquee>,
+    );
+
+    expect(html).toMatch(/^<div[^>]* data-marquee="running"/);
+    expect(html.indexOf("data-marquee-trigger")).toBeLessThan(
+      html.indexOf("data-marquee-viewport"),
+    );
+    expect(html.match(/<span>News<\/span>/g)).toHaveLength(2);
+    expect(html).toContain('<div data-marquee-content="" aria-hidden="true" inert="">');
+    expect(html).not.toMatch(/\sstyle=/);
   });
 });

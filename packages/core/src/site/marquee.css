@@ -1,0 +1,90 @@
+@import "./base.css";
+
+/* How long one loop takes: a longer content moves faster. */
+@property --sui-marquee-duration {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 20s;
+}
+
+/* The space between two items, and between the end and the start of the loop. */
+@property --sui-marquee-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 32px;
+}
+
+@layer sui.site {
+  /* The window the content moves through. */
+  [data-marquee-viewport] {
+    display: flex;
+    overflow: clip;
+  }
+
+  /* The content, and its copy that fills the end of the loop. */
+  [data-marquee-content] {
+    --_sign: -1;
+
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-around;
+    gap: var(--sui-marquee-gap);
+    box-sizing: border-box;
+    min-inline-size: 100%;
+    padding-inline-end: var(--sui-marquee-gap);
+    animation: sui-marquee var(--sui-marquee-duration) linear infinite;
+  }
+
+  [data-marquee-content]:dir(rtl) {
+    --_sign: 1;
+  }
+
+  /* "swapped" when the copy was under the pointer: the original takes its place, so a click reaches it. */
+  [data-marquee-viewport="swapped"] > :first-child {
+    transform: translateX(calc(-100% * var(--_sign)));
+  }
+
+  [data-marquee-viewport="swapped"] > :last-child {
+    transform: translateX(calc(100% * var(--_sign)));
+  }
+
+  /* On the root: the strip moves, or waits. */
+  [data-marquee="running"] [data-marquee-content] {
+    animation-play-state: running;
+  }
+
+  /* The strip also waits under a mouse and while it holds the focus. */
+  [data-marquee="paused"] [data-marquee-content],
+  [data-marquee-viewport]:hover [data-marquee-content],
+  [data-marquee-viewport]:focus-within [data-marquee-content] {
+    animation-play-state: paused;
+  }
+
+  @container style(--sui-motion: 0) {
+    [data-marquee-content] {
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      animation: none;
+    }
+
+    [data-marquee-viewport] > [data-marquee-content] {
+      transform: none;
+    }
+
+    [data-marquee-content][aria-hidden] {
+      display: none;
+    }
+
+    /* The pause button: not shown when nothing moves. */
+    [data-marquee-trigger] {
+      display: none;
+    }
+  }
+
+  @keyframes sui-marquee {
+    to {
+      translate: calc(100% * var(--_sign) * var(--sui-motion));
+    }
+  }
+}

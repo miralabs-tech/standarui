@@ -2444,3 +2444,24 @@
   margin: 16rem 0;
   color: var(--sui-color-fg);
 }
+
+[data-demo="marquee"] {
+  padding: var(--sui-space-4);
+}
+
+[data-demo="marquee"] [data-marquee] {
+  inline-size: 20rem;
+  max-inline-size: 100%;
+}
+
+[data-demo="marquee"] [data-marquee-viewport] {
+  margin-block-start: var(--sui-space-3);
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+}
+
+[data-demo="marquee"] [data-marquee-content] a {
+  padding-block: var(--sui-space-3);
+  color: var(--sui-color-fg);
+  white-space: nowrap;
+}
