@@ -11,7 +11,7 @@
     "@standarui/core": "file:../packages/core",
     "@standarui/react": "file:../packages/react",
     "@standarx/mdocs": "^0.5.0",
-    "@standarx/nav": "^0.4.1"
+    "@standarx/nav": "^0.4.2"
   },
   "overrides": {
     "@standarui/core": "file:../packages/core"
