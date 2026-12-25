@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
 ### Added
 
 - `steps`: shows where a piece of work stands, as a list of steps with their state and a status announced when it changes.
@@ -20,7 +22,7 @@ All notable changes to this project are documented in this file. The format foll
 - Inside a dialog or another layer, Escape first goes to the field that uses it (it clears a search field or restores a number field's text) and closes the layer on the next press. With a `NavProvider`, `onDismiss` now reports `escape` for the key instead of `back`.
 - `standarui init`, `add` and `update` no longer repeat in `dependencies` a package already declared in `peerDependencies`. When the peer range accepts a version lower than the copied code needs, the CLI says so and leaves the range unchanged.
 - Firefox: a `tabs` or `toggle-group` strip asked to reveal another segment while an earlier reveal has not started yet rests on the last one asked, instead of a few pixels away on a busy page.
-- `listbox` and `tree-view` no longer take the focus back when the row it was on is removed after the user has left the list.
+- `listbox` no longer takes the focus back when the row it was on is removed after the user has left the list.
 
 ## [0.4.0] - 2026-12-24
 
@@ -108,7 +110,8 @@ First release. Only the CLI is published, as `@standarx/ui` (its command is `sta
 - Third-party registries by namespace, with headers that read `${VAR}` from the environment and are sent only to their own registry.
 - [docs/registry.md](./docs/registry.md): the registry format, how to declare or publish a third-party registry, the lockfile and the security notes.
 
-[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/miralabs-tech/standarui/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/miralabs-tech/standarui/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/miralabs-tech/standarui/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/miralabs-tech/standarui/compare/v0.2.0...v0.2.1
