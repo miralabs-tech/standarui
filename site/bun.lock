@@ -7,7 +7,7 @@
       "dependencies": {
         "@standarui/core": "file:../packages/core",
         "@standarui/react": "file:../packages/react",
-        "@standarx/mdocs": "^0.5.0",
+        "@standarx/mdocs": "^0.5.2",
         "@standarx/nav": "^0.4.2",
       },
     },
@@ -36,7 +36,7 @@
 
     "@standarui/react": ["@standarui/react@file:../packages/react", { "dependencies": { "@standarui/core": "workspace:^" }, "peerDependencies": { "@standarx/nav": "^0.4.1", "react": "^19.0.0", "react-dom": "^19.0.0" } }],
 
-    "@standarx/mdocs": ["@standarx/mdocs@0.5.0", "", { "dependencies": { "markdown-it": "^14.1.0", "shiki": "^4.4.3" }, "peerDependencies": { "react": "^19", "react-dom": "^19" }, "optionalPeers": ["react", "react-dom"], "bin": { "mdocs": "dist/cli/mdocs.js" } }, "sha512-Krh63swtDZAJ5qQLVJF8yaiMM5DAzAbeRXC2TmTp+M0AT9/f3HZOeICPmd0NYbscQBkRegDH/XfUvkBNnbQd0A=="],
+    "@standarx/mdocs": ["@standarx/mdocs@0.5.2", "", { "dependencies": { "markdown-it": "^14.1.0", "shiki": "^4.4.3" }, "peerDependencies": { "react": "^19", "react-dom": "^19" }, "optionalPeers": ["react", "react-dom"], "bin": { "mdocs": "dist/cli/mdocs.js" } }, "sha512-1z5lUUG9ziLvGcCi7nNRlamyWUOpF271yzuCfP2OhzZ6Y8NL4c5K/hzoWPOqlIdaa9s5/EhDvGk440jrAj3V7w=="],
 
     "@standarx/nav": ["@standarx/nav@0.4.2", "", { "peerDependencies": { "@angular/core": ">=20.0.0", "react": ">=18.3.0", "react-dom": ">=18.3.0", "svelte": ">=5.0.0", "vue": ">=3.3.0" }, "optionalPeers": ["@angular/core", "react", "react-dom", "svelte", "vue"] }, "sha512-q1IQZ3QNva//exizKMdoYthz98td/z4l4l0CSJ4A7Vao1OpbbCU7YMJwgaPZr6f8+3LUdCn57dpF24V/C7b+qQ=="],
 
