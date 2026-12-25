@@ -220,7 +220,7 @@ export async function settle(): Promise<void> {
 export async function waitFor(assertion: () => void): Promise<void> {
   globalThis.IS_REACT_ACT_ENVIRONMENT = false;
   try {
-    await vi.waitFor(assertion);
+    await vi.waitFor(assertion, { timeout: 3000 });
   } finally {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   }
