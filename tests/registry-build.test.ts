@@ -142,6 +142,16 @@ describe("the registry items", () => {
     expect(entry?.registryDependencies).toEqual(["core-base", "site-base", "spotlight"]);
   });
 
+  it("gives the scroll video its module and its sheet", () => {
+    const entry = items.find((candidate) => candidate.name === "scroll-video");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "core:site/scroll-video.ts",
+      "styles:site/scroll-video.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "site-base"]);
+  });
+
   it("puts the React module of a site effect in the item of its sheet", () => {
     const entry = items.find((candidate) => candidate.name === "split-text");
     expect(entry?.type).toBe("registry:site");

@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file. The format foll
 
 - `list`: `accent` and `destructive` mark an action row, written as `data-accent` and `data-destructive` for your styles.
 - `particles`: dots that drift slowly on a canvas behind a content, with a pause button, and a still image under reduced motion.
+- `scroll-video`: a video that stays on the screen while its section scrolls, with its time following the scroll, and only its poster under reduced motion.
 
 ### Fixed
 

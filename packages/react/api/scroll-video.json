@@ -1,0 +1,32 @@
+[
+  {
+    "name": "ScrollVideoAttributes",
+    "rows": [
+      {
+        "name": "data-scroll-video",
+        "type": "\"\"",
+        "notes": "On the section: the height it adds is the scroll that plays the video.",
+        "source": "scroll-video.css:19"
+      }
+    ]
+  },
+  {
+    "name": "ScrollVideoCssVars",
+    "rows": [
+      {
+        "name": "--sui-scroll-video-height",
+        "type": "<length>",
+        "notes": "How tall the video is on the screen. Defaults to 100vh.",
+        "source": "scroll-video.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-scroll-video-length",
+        "type": "<number>",
+        "notes": "How far the page scrolls while the video plays, in heights of the video. Defaults to 3.",
+        "source": "scroll-video.css:11",
+        "group": "read"
+      }
+    ]
+  }
+]
