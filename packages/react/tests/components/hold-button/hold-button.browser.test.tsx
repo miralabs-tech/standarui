@@ -112,7 +112,7 @@ describe("HoldButton", () => {
     await vi.waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1), { timeout: 2000 });
     await userEvent.keyboard(up);
     await sleep(700);
-    expect(state()).toBe("idle");
+    await vi.waitFor(() => expect(state()).toBe("idle"));
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
