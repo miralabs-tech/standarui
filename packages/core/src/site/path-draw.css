@@ -1,0 +1,49 @@
+@import "./base.css";
+
+/* Where in its crossing of the viewport the drawing is complete. */
+@property --sui-path-draw-end {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@layer sui.site {
+  @supports (animation-timeline: view()) {
+    /* On an svg: every shape inside that has pathLength="1" draws itself as the svg scrolls in. */
+    [data-path-draw] {
+      view-timeline: --sui-path-draw block;
+    }
+
+    [data-path-draw] [pathLength="1"] {
+      animation:
+        sui-path-draw linear backwards,
+        sui-path-draw-finish linear forwards;
+      animation-timeline: --sui-path-draw, scroll();
+      animation-range:
+        entry 0% cover min(var(--sui-path-draw-end), 60vh),
+        calc(100% - 20vh) 100%;
+    }
+  }
+
+  [data-path-draw]:focus-within {
+    view-timeline: none;
+  }
+
+  @keyframes sui-path-draw {
+    from {
+      stroke-dasharray: 1 var(--sui-motion);
+      stroke-dashoffset: var(--sui-motion);
+    }
+
+    to {
+      stroke-dasharray: 1 var(--sui-motion);
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes sui-path-draw-finish {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "name": "PathDrawAttributes",
+    "rows": [
+      {
+        "name": "data-path-draw",
+        "type": "\"\"",
+        "notes": "On an svg: every shape inside that has pathLength=\"1\" draws itself as the svg scrolls in.",
+        "source": "path-draw.css:13"
+      }
+    ]
+  },
+  {
+    "name": "PathDrawCssVars",
+    "rows": [
+      {
+        "name": "--sui-path-draw-end",
+        "type": "<percentage>",
+        "notes": "Where in its crossing of the viewport the drawing is complete. Defaults to 50%.",
+        "source": "path-draw.css:4",
+        "group": "read"
+      }
+    ]
+  }
+]

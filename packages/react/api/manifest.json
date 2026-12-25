@@ -4492,6 +4492,12 @@
     }
   },
   "site": {
+    "path-draw": {
+      "api": "path-draw.json",
+      "attributes": ["data-path-draw"],
+      "reads": ["--sui-path-draw-end"],
+      "styles": "site/path-draw.css"
+    },
     "scroll-morph": {
       "api": "scroll-morph.json",
       "attributes": ["data-scroll-morph"],
