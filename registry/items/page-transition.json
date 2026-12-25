@@ -10,8 +10,8 @@
     {
       "layer": "styles",
       "path": "site/page-transition.css",
-      "sha256": "eb7dc2c9aa110a041bd59574fec7497d28e235961cf8ced34d6a6a8c321ffab2",
-      "content": "@import \"./base.css\";\n\n/* How long the change from one page to the next takes. */\n@property --sui-page-transition-duration {\n  syntax: \"<time>\";\n  inherits: true;\n  initial-value: 300ms;\n}\n\n@layer sui.site {\n  @view-transition {\n    navigation: auto;\n    types: sui-page;\n  }\n\n  :root:active-view-transition-type(sui-page)::view-transition-group(*),\n  :root:active-view-transition-type(sui-page)::view-transition-image-pair(*),\n  :root:active-view-transition-type(sui-page)::view-transition-old(*),\n  :root:active-view-transition-type(sui-page)::view-transition-new(*) {\n    animation-duration: calc(var(--sui-page-transition-duration) * var(--sui-motion));\n  }\n}\n"
+      "sha256": "d90af5912b59d07e34a7c9294cb6541867498b529474d3f113cdcf401a421f08",
+      "content": "@import \"./base.css\";\n\n/* How long the change from one page to the next takes. */\n@property --sui-page-transition-duration {\n  syntax: \"<time>\";\n  inherits: true;\n  initial-value: 300ms;\n}\n\n@layer sui.site {\n  /* The page keeps its scrollbar: WebKit can crash when it appears while the page changes. On body, where a scroll lock can still hide it. */\n  body {\n    overflow-y: scroll;\n  }\n\n  @view-transition {\n    navigation: auto;\n    types: sui-page;\n  }\n\n  :root:active-view-transition-type(sui-page)::view-transition-group(*),\n  :root:active-view-transition-type(sui-page)::view-transition-image-pair(*),\n  :root:active-view-transition-type(sui-page)::view-transition-old(*),\n  :root:active-view-transition-type(sui-page)::view-transition-new(*) {\n    animation-duration: calc(var(--sui-page-transition-duration) * var(--sui-motion));\n  }\n}\n"
     }
   ]
 }

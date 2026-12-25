@@ -13,9 +13,15 @@ import "@/standarui/styles/site/page-transition.css";
 
 L'importer sur les deux pages, de même origine, est tout ce qu'il y a à faire.
 
+Le navigateur lit la feuille au premier affichage de la nouvelle page : servez-la avec une durée de cache, comme le sont d'ordinaire les fichiers à empreinte d'un build. Sinon la page change simplement.
+
 Ajoutez-la avec `standarui add page-transition`.
 
 Cette documentation l'importe : suivez un lien du menu pour la voir.
+
+## Barre de défilement
+
+La feuille garde en place la barre de défilement verticale de la page. WebKit, le moteur de Safari, peut planter quand elle apparaît pendant que la page change, comme sur une page remplie par JavaScript. Une règle de l'application en dehors de tout `@layer` peut l'annuler. Si votre application pose déjà `overflow` sur `html`, annulez cette règle sur `body`, sinon la page a deux barres de défilement.
 
 ## Transformer un élément
 

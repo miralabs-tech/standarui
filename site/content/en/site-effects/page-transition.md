@@ -13,9 +13,15 @@ import "@/standarui/styles/site/page-transition.css";
 
 Importing it on both pages, of the same origin, is all there is to do.
 
+The browser reads the sheet when the new page is first shown, so serve it with a cache lifetime, as the hashed files of a build usually are. Otherwise the page just changes.
+
 Add it with `standarui add page-transition`.
 
 This documentation imports it, so follow a link of the menu to see it.
+
+## Scrollbar
+
+The sheet keeps the vertical scrollbar of the page in place. WebKit, the engine of Safari, can crash when the scrollbar appears while the page changes, as on a page filled by JavaScript. An app rule outside any `@layer` can undo it. If your app already sets `overflow` on `html`, undo this rule on `body`, or the page gets two scrollbars.
 
 ## Morph an element
 

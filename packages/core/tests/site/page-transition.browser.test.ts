@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
+import { lockScroll } from "../../src/a11y/scroll-lock";
 import { morphView } from "../../src/effects/morph-view";
 import "../../src/site/page-transition.css";
 
@@ -75,6 +76,36 @@ describe("page-transition", () => {
     expect(await page()).toEqual([0]);
     root.setAttribute("data-motion", "full");
     expect(await page()).toEqual([120]);
+  });
+
+  it("keeps the vertical scrollbar of the page, which an unlayered app rule undoes", () => {
+    expect(getComputedStyle(document.body).overflowY).toBe("scroll");
+    css("body { overflow-y: auto; }");
+    expect(getComputedStyle(document.body).overflowY).toBe("auto");
+  });
+
+  it("leaves a scroll lock able to stop the page", async () => {
+    const tall = document.createElement("div");
+    tall.style.height = "300vh";
+    document.body.append(tall);
+    const wheel = async (): Promise<number> => {
+      window.scrollTo(0, 0);
+      await commands.wheel(50, 50, 0, 200);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return window.scrollY;
+    };
+    let release = (): void => {};
+    try {
+      expect(await wheel()).toBeGreaterThan(0);
+      release = lockScroll(document);
+      expect(await wheel()).toBe(0);
+      release();
+      expect(await wheel()).toBeGreaterThan(0);
+    } finally {
+      release();
+      tall.remove();
+      window.scrollTo(0, 0);
+    }
   });
 
   it("leaves a transition without the type to the browser", async () => {
