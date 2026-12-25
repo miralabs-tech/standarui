@@ -47,8 +47,11 @@ export interface DragAxisOptions {
    * function is asked once per gesture, as `axis` is.
    */
   readonly dir?: Direction | (() => Direction | undefined) | undefined;
-  /** Travel before the gesture is one, in px. Defaults to 4, as `color-picker`. */
-  readonly threshold?: number | undefined;
+  /**
+   * Travel before the gesture is one, in px. Defaults to 4, as `color-picker`. A
+   * function is asked once per gesture, as `axis` is.
+   */
+  readonly threshold?: number | (() => number) | undefined;
   /**
    * Asked once, at `pointerdown`, before anything is armed. This is where a sheet
    * refuses a gesture that belongs to a scroller underneath it — the module has no
@@ -105,7 +108,7 @@ export function trackDragAxis(
   let axis: DragAxis = "inline";
   let samples: Sample[] = [];
 
-  const threshold = options.threshold ?? DEFAULT_THRESHOLD_PX;
+  let threshold = DEFAULT_THRESHOLD_PX;
   const disabled = (): boolean => options.isDisabled?.() ?? false;
 
   const coordinateOf = (event: PointerEvent): number =>
@@ -233,6 +236,10 @@ export function trackDragAxis(
       origin = coordinateOf(event);
       const dir = typeof options.dir === "function" ? options.dir() : options.dir;
       sign = axis === "inline" && resolveDir(dir, node) === "rtl" ? -1 : 1;
+      threshold =
+        typeof options.threshold === "function"
+          ? options.threshold()
+          : (options.threshold ?? DEFAULT_THRESHOLD_PX);
       samples = [{ position: 0, time: event.timeStamp }];
       const doc = node.ownerDocument;
       const off = [
