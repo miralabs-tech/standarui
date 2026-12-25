@@ -1199,6 +1199,14 @@
         "react-base"
       ],
       "files": 9
+    },
+    {
+      "name": "wipe-reveal",
+      "type": "registry:site",
+      "registryDependencies": [
+        "site-base"
+      ],
+      "files": 1
     }
   ]
 }

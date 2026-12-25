@@ -38,6 +38,16 @@ function outsideLayer(code: string): string {
   }
 }
 
+function endsOnCover(code: string): boolean {
+  return [...code.matchAll(/animation-range(?:-end)?\s*:([^;}]*)/g)].some((match) => {
+    let value = match[1] as string;
+    while (/\([^()]*\)/.test(value)) value = value.replace(/\([^()]*\)/g, "");
+    return value
+      .split(",")
+      .some((range) => range.match(/\b(cover|contain|entry|exit)\b/g)?.at(-1) === "cover");
+  });
+}
+
 function problems(name: string, text: string, base: string): string[] {
   const found: string[] = [];
   const code = stripComments(text);
@@ -57,6 +67,9 @@ function problems(name: string, text: string, base: string): string[] {
   }
   for (const [attribute, ok] of attributes) if (!ok) found.push(`no comment on ${attribute}`);
   if (code.includes("blur(")) found.push("uses blur(");
+  if (endsOnCover(code) && !/animation-timeline\s*:[^;}]*\bscroll\(/.test(code)) {
+    found.push("ends a range on cover without an animation on scroll()");
+  }
   if (isBase) {
     if (!declaredIn(text).includes("--sui-motion")) found.push("does not declare --sui-motion");
   } else if (!code.includes("var(--sui-motion")) {
@@ -72,6 +85,7 @@ const BAD = `@property --sui-bad-size {
 
 [data-bad] {
   filter: blur(var(--sui-bad-other));
+  animation-range: entry 0% cover min(10%, 1vh);
 }
 `;
 
@@ -94,6 +108,7 @@ describe("the site sheets", () => {
       "no comment on --sui-bad-size",
       "no comment on data-bad",
       "uses blur(",
+      "ends a range on cover without an animation on scroll()",
       "does not use --sui-motion",
       "has a rule outside @layer sui.site",
     ]);
