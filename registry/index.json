@@ -253,6 +253,10 @@
       "layer": "core",
       "path": "components/switch/index.ts"
     },
+    "@standarui/core/table": {
+      "layer": "core",
+      "path": "components/table/index.ts"
+    },
     "@standarui/core/tabs": {
       "layer": "core",
       "path": "components/tabs/index.ts"
@@ -496,6 +500,10 @@
     "@standarui/react/switch": {
       "layer": "react",
       "path": "components/switch/index.ts"
+    },
+    "@standarui/react/table": {
+      "layer": "react",
+      "path": "components/table/index.ts"
     },
     "@standarui/react/tabs": {
       "layer": "react",
@@ -1087,6 +1095,16 @@
         "react-base"
       ],
       "files": 9
+    },
+    {
+      "name": "table",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base",
+        "checkbox"
+      ],
+      "files": 10
     },
     {
       "name": "tabs",

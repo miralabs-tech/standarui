@@ -69,6 +69,7 @@
     "./steps": "./dist/components/steps/index.js",
     "./swipe-actions": "./dist/components/swipe-actions/index.js",
     "./switch": "./dist/components/switch/index.js",
+    "./table": "./dist/components/table/index.js",
     "./tabs": "./dist/components/tabs/index.js",
     "./text-shimmer": "./dist/components/text-shimmer/index.js",
     "./toast": "./dist/components/toast/index.js",

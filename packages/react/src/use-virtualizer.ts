@@ -24,6 +24,8 @@ export interface UseVirtualizerOptions {
   readonly gap?: number | undefined;
   readonly getItemKey?: ((index: number) => string | number) | undefined;
   readonly initialSize?: number | undefined;
+  /** A row rendered even out of view, such as the one in the tab order. */
+  readonly pinnedIndex?: number | undefined;
 }
 
 export interface VirtualizerItem {
@@ -507,13 +509,14 @@ export function useVirtualizer(options: UseVirtualizerOptions): Virtualizer {
   const virtual = current.ensure();
   current.initialize(options.initialSize ?? 0);
   const visible = current.range();
-  const pinned = current.pinned();
+  const kept = [...new Set([current.pinned(), options.pinnedIndex])]
+    .filter((row): row is number => row != null && row >= 0 && row < options.count)
+    .sort((a, b) => a - b);
   const getItemKey = options.getItemKey ?? identity;
 
-  const rows: number[] = [];
-  if (pinned !== null && pinned < options.count && pinned < visible.startIndex) rows.push(pinned);
+  const rows = kept.filter((row) => row < visible.startIndex);
   for (let row = visible.startIndex; row <= visible.endIndex; row++) rows.push(row);
-  if (pinned !== null && pinned < options.count && pinned > visible.endIndex) rows.push(pinned);
+  rows.push(...kept.filter((row) => row > visible.endIndex));
 
   const items = rows.map(
     (row): VirtualizerItem => ({
