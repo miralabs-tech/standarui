@@ -1,9 +1,8 @@
 import {
-  createOptionMatcher,
-  filterEntries,
   flattenEntries,
   type OptionEntry,
   type OptionItem,
+  searchEntries,
 } from "../../collection/options";
 import type { Service } from "../../machine/types";
 import type { ComboboxSchema } from "./combobox.types";
@@ -11,18 +10,7 @@ import type { ComboboxSchema } from "./combobox.types";
 type Reader = Pick<Service<ComboboxSchema>, "context" | "prop">;
 
 export function getVisibleEntries({ context, prop }: Reader): readonly OptionEntry[] {
-  const options = prop("options");
-  const query = context.get("query");
-  const filter = prop("filter");
-  if (filter === null || query.trim() === "") return options;
-  return filterEntries(
-    options,
-    filter === undefined ? createOptionMatcher(query) : (option) => filter(option, query),
-  );
-}
-
-export function getEnabledOptions(entries: readonly OptionEntry[]): readonly OptionItem[] {
-  return flattenEntries(entries).filter((option) => option.disabled !== true);
+  return searchEntries(prop("options"), context.get("query"), prop("filter"));
 }
 
 /**

@@ -14,3 +14,8 @@ export function getPartId(scope: Scope, component: string, part: string, key?: s
   const base = `${component}:${scope.id}:${part}`;
   return key === undefined ? base : `${base}:${key}`;
 }
+
+/** An id with a space in it is two references to whoever reads it from an ARIA attribute. */
+export function toIdKey(key: string): string {
+  return key.replace(/[%\s]/g, (char) => `%${char.charCodeAt(0).toString(16)}`);
+}

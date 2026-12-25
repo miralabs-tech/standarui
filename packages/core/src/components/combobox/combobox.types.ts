@@ -1,4 +1,4 @@
-import type { OptionEntry, OptionItem } from "../../collection/options";
+import type { OptionEntry, OptionItem, OptionMove } from "../../collection/options";
 import type { DismissReason } from "../../interaction/layer-stack";
 import type { PropTypes } from "../../machine/prop-types";
 import type { MachineSchema } from "../../machine/types";
@@ -131,8 +131,7 @@ export interface ComboboxSchema extends MachineSchema {
     | { type: "CONTROL.REVERT" }
     | { type: "TRIGGER.CLICK" }
     | { type: "LIST.OPEN"; end: "first" | "last" }
-    | { type: "HIGHLIGHT.MOVE"; action: "next" | "prev" }
-    | { type: "HIGHLIGHT.PAGE"; direction: 1 | -1 }
+    | { type: "HIGHLIGHT.MOVE"; move: OptionMove }
     | { type: "HIGHLIGHT.COMMIT" }
     | { type: "ITEM.POINTERMOVE"; value: string }
     | { type: "ITEM.CLICK"; value: string }
@@ -150,7 +149,6 @@ export interface ComboboxSchema extends MachineSchema {
     | "settle"
     | "revert"
     | "moveHighlight"
-    | "pageHighlight"
     | "pointHighlight"
     | "commitHighlighted"
     | "chooseItem"

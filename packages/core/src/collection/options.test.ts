@@ -4,8 +4,11 @@ import {
   filterEntries,
   flattenEntries,
   foldText,
+  getOptionMove,
   isOptionGroup,
+  moveOption,
   type OptionEntry,
+  searchEntries,
 } from "./options";
 
 const reunion = { value: "re", label: "Réunion", keywords: ["île", "Bourbon"] };
@@ -48,5 +51,50 @@ describe("options held as data", () => {
       "ci",
       "jp",
     ]);
+  });
+
+  it("searches with the built-in filter, a custom one, or none", () => {
+    expect(flattenEntries(searchEntries(entries, "bourbon", undefined))).toEqual([reunion]);
+    expect(searchEntries(entries, "bourbon", null)).toBe(entries);
+    expect(searchEntries(entries, "   ", undefined)).toBe(entries);
+    const custom = searchEntries(entries, "Jap", (option, query) => option.label.startsWith(query));
+    expect(flattenEntries(custom)).toEqual([japan]);
+  });
+
+  it("reads a move from a key or its gamepad twin", () => {
+    const moves = ["ArrowDown", "moveDown", "ArrowUp", "moveUp", "PageDown", "pageDown"];
+    expect(moves.map(getOptionMove)).toEqual([
+      "next",
+      "next",
+      "prev",
+      "prev",
+      "pageDown",
+      "pageDown",
+    ]);
+    expect(getOptionMove("PageUp")).toBe("pageUp");
+    expect(getOptionMove("pageUp")).toBe("pageUp");
+    expect(getOptionMove("Enter")).toBeNull();
+    expect(getOptionMove("select")).toBeNull();
+  });
+
+  it("moves from nothing, wraps on request and clamps a page", () => {
+    const options = Array.from({ length: 25 }, (_, index) => ({
+      value: String(index),
+      label: String(index),
+    }));
+    const at = (index: number) => options[index] ?? null;
+    expect(moveOption(options, null, "next", true)).toBe(at(0));
+    expect(moveOption(options, null, "prev", true)).toBe(at(24));
+    expect(moveOption(options, at(24), "next", true)).toBe(at(0));
+    expect(moveOption(options, at(0), "prev", true)).toBe(at(24));
+    expect(moveOption(options, at(24), "next", false)).toBe(at(24));
+    expect(moveOption(options, at(0), "prev", false)).toBe(at(0));
+    expect(moveOption(options, at(2), "pageDown", true)).toBe(at(12));
+    expect(moveOption(options, at(20), "pageDown", true)).toBe(at(24));
+    expect(moveOption(options, at(3), "pageUp", true)).toBe(at(0));
+    expect(moveOption(options, null, "pageUp", true)).toBe(at(0));
+    for (const move of ["next", "prev", "pageDown", "pageUp"] as const) {
+      expect(moveOption([], null, move, true)).toBeNull();
+    }
   });
 });

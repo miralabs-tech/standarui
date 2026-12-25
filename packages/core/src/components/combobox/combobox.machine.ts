@@ -6,10 +6,17 @@
  */
 
 import { getLiveAnnouncer } from "../../a11y/live-announcer";
-import { flattenEntries, foldText, type OptionItem } from "../../collection/options";
+import {
+  flattenEntries,
+  foldText,
+  getDefaultResultsText,
+  getEnabledOptions,
+  getOptionMove,
+  moveOption,
+  type OptionItem,
+} from "../../collection/options";
 import { addDomEvent } from "../../dom/event";
 import { resolveDir } from "../../dom/text-dir";
-import { getNextIndex } from "../../focus/roving-focus";
 import { trackDismissableLayer } from "../../interaction/dismissable";
 import { getLayerStack } from "../../interaction/layer-stack";
 import { trackScrollEdges as trackEdges } from "../../interaction/scroll-edges";
@@ -29,22 +36,10 @@ import {
   getPositionerEl,
   getRootEl,
 } from "./combobox.dom";
-import {
-  getActiveOption,
-  getEnabledOptions,
-  getValueText,
-  getVisibleEntries,
-} from "./combobox.list";
+import { getActiveOption, getValueText, getVisibleEntries } from "./combobox.list";
 import type { ComboboxSchema } from "./combobox.types";
 
 type Params = MachineParams<ComboboxSchema>;
-
-const PAGE_SIZE = 10;
-
-function getDefaultResultsText(count: number): string {
-  if (count === 0) return "No results";
-  return count === 1 ? "1 result" : `${count} results`;
-}
 
 function getOptions(params: Params): readonly OptionItem[] {
   return getEnabledOptions(getVisibleEntries(params));
@@ -216,7 +211,6 @@ export const machine: Machine<ComboboxSchema> = createMachine<ComboboxSchema>({
       on: {
         "TRIGGER.CLICK": { actions: ["closeList", "focusControl"] },
         "HIGHLIGHT.MOVE": { actions: ["moveHighlight"] },
-        "HIGHLIGHT.PAGE": { actions: ["pageHighlight"] },
         "HIGHLIGHT.COMMIT": { actions: ["commitHighlighted"] },
         "ITEM.POINTERMOVE": { actions: ["pointHighlight"] },
         "ITEM.CLICK": { actions: ["chooseItem"] },
@@ -265,22 +259,12 @@ export const machine: Machine<ComboboxSchema> = createMachine<ComboboxSchema>({
       },
 
       moveHighlight(params) {
-        const { event, prop } = params;
+        const { context, event, prop } = params;
         if (event.type !== "HIGHLIGHT.MOVE") return;
         const options = getOptions(params);
-        const next = getNextIndex(getActiveIndex(params, options), event.action, {
-          count: options.length,
-          loop: prop("loopFocus"),
-        });
-        moveTo(params, options, next);
-      },
-
-      pageHighlight(params) {
-        const { event } = params;
-        if (event.type !== "HIGHLIGHT.PAGE") return;
-        const options = getOptions(params);
-        const target = getActiveIndex(params, options) + event.direction * PAGE_SIZE;
-        moveTo(params, options, Math.min(Math.max(target, 0), options.length - 1));
+        const active = getActiveOption(params, options);
+        const next = moveOption(options, active, event.move, prop("loopFocus"));
+        if (next !== null) context.set("highlightedValue", next.value);
       },
 
       pointHighlight(params) {
@@ -403,19 +387,12 @@ export const machine: Machine<ComboboxSchema> = createMachine<ComboboxSchema>({
                 break;
               case "moveDown":
               case "moveUp":
-                if (!keyboard) {
-                  send({
-                    type: "HIGHLIGHT.MOVE",
-                    action: event.intent === "moveDown" ? "next" : "prev",
-                  });
-                }
-                break;
               case "pageDown":
-              case "pageUp":
-                if (!keyboard) {
-                  send({ type: "HIGHLIGHT.PAGE", direction: event.intent === "pageDown" ? 1 : -1 });
-                }
+              case "pageUp": {
+                const move = getOptionMove(event.intent);
+                if (!keyboard && move !== null) send({ type: "HIGHLIGHT.MOVE", move });
                 break;
+              }
               default:
                 return false;
             }
