@@ -970,6 +970,14 @@
       "files": 10
     },
     {
+      "name": "scroll-morph",
+      "type": "registry:site",
+      "registryDependencies": [
+        "site-base"
+      ],
+      "files": 1
+    },
+    {
       "name": "scroll-reveal",
       "type": "registry:site",
       "registryDependencies": [

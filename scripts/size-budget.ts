@@ -1837,6 +1837,7 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
   base: 0.25 * KB, // measured 0.17
   "scroll-reveal": 0.5 * KB, // measured 0.27
   "wipe-reveal": 0.5 * KB, // measured 0.38
+  "scroll-morph": 0.5 * KB, // measured 0.36
 };
 
 const siteDir = path.join(rootDir, "packages/core/src/site");

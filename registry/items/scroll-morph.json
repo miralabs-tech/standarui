@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "scroll-morph",
+  "type": "registry:site",
+  "version": "0.5.0",
+  "registryDependencies": [
+    "site-base"
+  ],
+  "files": [
+    {
+      "layer": "styles",
+      "path": "site/scroll-morph.css",
+      "sha256": "74b29b102838b71bafd690c061285042a6daf51e8c57aec81edaaf2b3e5e8ae3",
+      "content": "@import \"./base.css\";\n\n/* How small the element starts, as a share of its own size. */\n@property --sui-scroll-morph-scale {\n  syntax: \"<number>\";\n  inherits: true;\n  initial-value: 0.8;\n}\n\n/* How round its corners start. */\n@property --sui-scroll-morph-radius {\n  syntax: \"<length>\";\n  inherits: true;\n  initial-value: 32px;\n}\n\n@layer sui.site {\n  @supports (animation-timeline: view()) {\n    /* The element grows to its own size and shape as it reaches the middle of the viewport. */\n    [data-scroll-morph] {\n      animation:\n        sui-scroll-morph linear backwards,\n        sui-scroll-morph-finish linear forwards;\n      animation-timeline: view(), scroll();\n      animation-range:\n        cover 0% cover min(50%, 60vh),\n        calc(100% - 20vh) 100%;\n    }\n  }\n\n  [data-scroll-morph]:focus-within {\n    animation: none;\n  }\n\n  @keyframes sui-scroll-morph {\n    from {\n      scale: calc(1 - (1 - var(--sui-scroll-morph-scale)) * var(--sui-motion));\n      clip-path: inset(\n        calc(-2rem * (1 - var(--sui-motion))) round\n          calc(var(--sui-scroll-morph-radius) * var(--sui-motion))\n      );\n    }\n\n    to {\n      scale: 1;\n      clip-path: inset(calc(-2rem * (1 - var(--sui-motion))) round 0);\n    }\n  }\n\n  @keyframes sui-scroll-morph-finish {\n    to {\n      scale: 1;\n      clip-path: inset(-2rem round 0);\n    }\n  }\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "ScrollMorphAttributes",
+    "rows": [
+      {
+        "name": "data-scroll-morph",
+        "type": "\"\"",
+        "notes": "The element grows to its own size and shape as it reaches the middle of the viewport.",
+        "source": "scroll-morph.css:20"
+      }
+    ]
+  },
+  {
+    "name": "ScrollMorphCssVars",
+    "rows": [
+      {
+        "name": "--sui-scroll-morph-scale",
+        "type": "<number>",
+        "notes": "How small the element starts, as a share of its own size. Defaults to 0.8.",
+        "source": "scroll-morph.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-scroll-morph-radius",
+        "type": "<length>",
+        "notes": "How round its corners start. Defaults to 32px.",
+        "source": "scroll-morph.css:11",
+        "group": "read"
+      }
+    ]
+  }
+]
