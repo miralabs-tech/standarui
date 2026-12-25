@@ -722,7 +722,7 @@ export const ColorPickerSwatchTrigger: (props: PartProps<"button">) => ReactNode
  * The swatch grid and its "+", placed — `ColorPickerChannels`' twin, and it exists
  * for the same reason. `api.swatches` and `api.swatchRows` are runtime values
  * derived from an uncontrolled prop, and a composed layer may call no hook
- * (`scripts/composed-grammar.test.ts` refuses one), so the loop has to live in a
+ * (`tests/composed-grammar.test.ts` refuses one), so the loop has to live in a
  * plural placer on this side of the line.
  *
  * Nothing at all when there are no swatches, which is the same rule `cancelLabel`

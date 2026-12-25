@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- `bar-chart`: its API reference no longer lists a `Row` type that came from a test file. `Row` is a type parameter.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added

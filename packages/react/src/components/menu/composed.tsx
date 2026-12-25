@@ -288,7 +288,7 @@ export interface MenuComposedProps<V extends string = string, Meta = never> exte
 /**
  * What every level of the tree needs and nothing else. Passed down rather than
  * closed over so the recursion stays a plain function: the module runs no hook,
- * which is what `scripts/composed-grammar.test.ts` reads it for.
+ * which is what `tests/composed-grammar.test.ts` reads it for.
  */
 interface MenuTree<V extends string, Meta> {
   readonly parts: MenuParts | undefined;
