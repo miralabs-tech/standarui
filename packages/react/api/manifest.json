@@ -4492,6 +4492,16 @@
     }
   },
   "site": {
+    "circle-reveal": {
+      "api": "circle-reveal.json",
+      "attributes": ["data-circle-reveal"],
+      "reads": [
+        "--sui-circle-reveal-duration",
+        "--sui-circle-reveal-radius",
+        "--sui-circle-reveal-size"
+      ],
+      "styles": "site/circle-reveal.css"
+    },
     "cylinder-carousel": {
       "api": "cylinder-carousel.json",
       "attributes": [

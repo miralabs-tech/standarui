@@ -16,7 +16,14 @@ const declaredIn = (text: string): string[] =>
 const writtenBy = (name: string): string[] =>
   [`${name}.ts`, `../../../react/src/site/${name}.tsx`]
     .filter((file) => existsSync(path.join(dir, file)))
-    .flatMap((file) => [...read(file).matchAll(/"(--sui-[\w-]+)"\s*:/g)])
+    .flatMap((file) => {
+      const source = read(file);
+      const imported = [...source.matchAll(/from "(\.\.\/effects\/[\w-]+)"/g)].map((m) =>
+        read(`${m[1]}.ts`),
+      );
+      return [source, ...imported];
+    })
+    .flatMap((source) => [...source.matchAll(/"(--sui-[\w-]+)"\s*:/g)])
     .map((m) => m[1] as string);
 
 const commented = (text: string, offset: number): boolean => {

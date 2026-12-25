@@ -132,6 +132,16 @@ describe("the registry items", () => {
     expect(base?.files.filter((file) => file.path.startsWith("site/"))).toEqual([]);
   });
 
+  it("makes a site effect depend on the effect its module uses", () => {
+    const entry = items.find((candidate) => candidate.name === "circle-reveal");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "core:site/circle-reveal.ts",
+      "styles:site/circle-reveal.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "site-base", "spotlight"]);
+  });
+
   it("puts the React module of a site effect in the item of its sheet", () => {
     const entry = items.find((candidate) => candidate.name === "split-text");
     expect(entry?.type).toBe("registry:site");

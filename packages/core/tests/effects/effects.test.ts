@@ -6,6 +6,7 @@ import { playShake, shake } from "../../src/effects/shake";
 import { spotlight } from "../../src/effects/spotlight";
 import { createStagger, stagger } from "../../src/effects/stagger";
 import { createTilt, tilt } from "../../src/effects/tilt";
+import { circleReveal } from "../../src/site/circle-reveal";
 import { stackedCards } from "../../src/site/stacked-cards";
 
 const effects = {
@@ -19,6 +20,7 @@ const effects = {
   staggered: createStagger({ limit: 3 }),
   clipReveal,
   stackedCards,
+  circleReveal,
 };
 
 describe("effects without a DOM", () => {
