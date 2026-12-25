@@ -8,6 +8,11 @@
 }
 
 @layer sui.site {
+  /* The page keeps its scrollbar: WebKit can crash when it appears while the page changes. On body, where a scroll lock can still hide it. */
+  body {
+    overflow-y: scroll;
+  }
+
   @view-transition {
     navigation: auto;
     types: sui-page;

@@ -2,14 +2,14 @@
   "$schema": "../schema.json",
   "name": "site-base",
   "type": "registry:base",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "registryDependencies": [],
   "files": [
     {
       "layer": "styles",
       "path": "site/base.css",
-      "sha256": "6b4e1aba5ffc7d89fe4b6e0f1ed714cbf51a4f332cbf2c1348a0e7ef9e2038b9",
-      "content": "/* 1 when motion is on, 0 when it is reduced: by data-motion on the nearest ancestor, else by the system. */\n@property --sui-motion {\n  syntax: \"<integer>\";\n  inherits: true;\n  initial-value: 1;\n}\n\n@layer sui.site {\n  @media (prefers-reduced-motion: reduce) {\n    :root {\n      --sui-motion: 0;\n    }\n  }\n\n  [data-motion=\"full\"] {\n    --sui-motion: 1;\n  }\n\n  [data-motion=\"reduced\"],\n  [data-motion=\"none\"] {\n    --sui-motion: 0;\n  }\n\n  @media print {\n    :root,\n    [data-motion] {\n      --sui-motion: 0;\n    }\n  }\n}\n"
+      "sha256": "76f0ec783f242c74f8ad9f7c7997cda835dea33b82618dbc24dd041e16ec1775",
+      "content": "/* 1 when motion is on, 0 when it is reduced: by data-motion on the nearest ancestor, else by the system. */\n@property --sui-motion {\n  syntax: \"<integer>\";\n  inherits: true;\n  initial-value: 1;\n}\n\n/* 1 where the text runs left to right, -1 where it runs right to left: by dir on the nearest ancestor. */\n@property --sui-direction {\n  syntax: \"<integer>\";\n  inherits: true;\n  initial-value: 1;\n}\n\n@layer sui.site {\n  [dir=\"ltr\"] {\n    --sui-direction: 1;\n  }\n\n  [dir=\"rtl\"] {\n    --sui-direction: -1;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    :root {\n      --sui-motion: 0;\n    }\n  }\n\n  [data-motion=\"full\"] {\n    --sui-motion: 1;\n  }\n\n  [data-motion=\"reduced\"],\n  [data-motion=\"none\"] {\n    --sui-motion: 0;\n  }\n\n  @media print {\n    :root,\n    [data-motion] {\n      --sui-motion: 0;\n    }\n  }\n}\n"
     }
   ]
 }

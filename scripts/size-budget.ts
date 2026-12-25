@@ -1834,17 +1834,17 @@ const budgets: readonly Budget[] = [
 ];
 
 const SITE_LIMITS: Readonly<Record<string, number>> = {
-  base: 0.25 * KB, // measured 0.17
+  base: 0.25 * KB, // measured 0.20
   "scroll-reveal": 0.5 * KB, // measured 0.27
   "wipe-reveal": 0.5 * KB, // measured 0.38
   "scroll-morph": 0.5 * KB, // measured 0.36
   "path-draw": 0.5 * KB, // measured 0.33
-  "page-transition": 0.25 * KB, // measured 0.21
+  "page-transition": 0.25 * KB, // measured 0.23
   "stacked-cards": 0.5 * KB, // measured 0.37
   "split-text": 0.75 * KB, // measured 0.51
-  marquee: 0.75 * KB, // measured 0.58
+  marquee: 0.75 * KB, // measured 0.48
   "flip-card": 0.5 * KB, // measured 0.37
-  "cylinder-carousel": 0.75 * KB, // measured 0.73
+  "cylinder-carousel": 0.75 * KB, // measured 0.63
   "circle-reveal": 0.5 * KB, // measured 0.35
 };
 
@@ -1857,7 +1857,7 @@ const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {
   "split-text": 0.75 * KB, // measured 0.60
   marquee: 1 * KB, // measured 0.84
   "flip-card": 0.5 * KB, // measured 0.49
-  "cylinder-carousel": 1.5 * KB, // measured 1.35
+  "cylinder-carousel": 1.5 * KB, // measured 1.37
 };
 
 const siteDir = path.join(rootDir, "packages/core/src/site");

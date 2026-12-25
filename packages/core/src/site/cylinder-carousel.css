@@ -71,7 +71,6 @@
   @container style(--sui-motion: 1) {
     /* On the root: "list" until the code runs, then "cylinder". */
     [data-cylinder-carousel="cylinder"] [data-cylinder-carousel-ring] {
-      --_sign: 1;
       --_radius: calc(
         (var(--sui-cylinder-carousel-width) + var(--sui-cylinder-carousel-gap)) /
         2 /
@@ -88,16 +87,12 @@
         calc(var(--sui-cylinder-carousel-duration) * var(--sui-motion)) ease-out;
     }
 
-    [data-cylinder-carousel="cylinder"] [data-cylinder-carousel-ring]:dir(rtl) {
-      --_sign: -1;
-    }
-
     [data-cylinder-carousel="cylinder"] [data-cylinder-carousel-item] {
       --_angle: calc(
         360deg /
         var(--sui-cylinder-carousel-count, 1) *
         (var(--sui-cylinder-carousel-index, 0) - var(--sui-cylinder-carousel-turn)) *
-        var(--_sign)
+        var(--sui-direction)
       );
 
       grid-area: 1 / 1;
