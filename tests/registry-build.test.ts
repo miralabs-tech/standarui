@@ -132,15 +132,18 @@ describe("the registry items", () => {
     expect(base?.files.filter((file) => file.path.startsWith("site/"))).toEqual([]);
   });
 
-  it("makes a site effect depend on the effect its module uses", () => {
-    const entry = items.find((candidate) => candidate.name === "circle-reveal");
-    expect(entry?.type).toBe("registry:site");
-    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
-      "core:site/circle-reveal.ts",
-      "styles:site/circle-reveal.css",
-    ]);
-    expect(entry?.registryDependencies).toEqual(["core-base", "site-base", "spotlight"]);
-  });
+  it.each(["circle-reveal", "liquid-reveal"])(
+    "makes %s depend on the effect its module uses",
+    (name) => {
+      const entry = items.find((candidate) => candidate.name === name);
+      expect(entry?.type).toBe("registry:site");
+      expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+        `core:site/${name}.ts`,
+        `styles:site/${name}.css`,
+      ]);
+      expect(entry?.registryDependencies).toEqual(["core-base", "site-base", "spotlight"]);
+    },
+  );
 
   it("gives the scroll video its module and its sheet", () => {
     const entry = items.find((candidate) => candidate.name === "scroll-video");

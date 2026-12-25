@@ -1848,12 +1848,14 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
   "circle-reveal": 0.5 * KB, // measured 0.35
   particles: 0.5 * KB, // measured 0.28
   "scroll-video": 0.5 * KB, // measured 0.25
+  "liquid-reveal": 0.5 * KB, // measured 0.28
 };
 
 const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
   "stacked-cards": 1 * KB, // measured 0.75
   "circle-reveal": 0.25 * KB, // measured 0.09
   "scroll-video": 0.75 * KB, // measured 0.55
+  "liquid-reveal": 1.5 * KB, // measured 1.29
 };
 
 const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {

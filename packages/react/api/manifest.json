@@ -4566,6 +4566,12 @@
       "reads": ["--sui-flip-card-duration", "--sui-flip-card-perspective", "--sui-flip-card-turn"],
       "styles": "site/flip-card.css"
     },
+    "liquid-reveal": {
+      "api": "liquid-reveal.json",
+      "attributes": ["data-liquid-reveal"],
+      "reads": ["--sui-liquid-reveal-lag", "--sui-liquid-reveal-path", "--sui-liquid-reveal-size"],
+      "styles": "site/liquid-reveal.css"
+    },
     "marquee": {
       "api": "marquee.json",
       "attributes": [

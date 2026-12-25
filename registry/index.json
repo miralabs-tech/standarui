@@ -229,6 +229,10 @@
       "layer": "core",
       "path": "site/circle-reveal.ts"
     },
+    "@standarui/core/site/liquid-reveal": {
+      "layer": "core",
+      "path": "site/liquid-reveal.ts"
+    },
     "@standarui/core/site/scroll-video": {
       "layer": "core",
       "path": "site/scroll-video.ts"
@@ -892,6 +896,16 @@
         "react-base"
       ],
       "files": 9
+    },
+    {
+      "name": "liquid-reveal",
+      "type": "registry:site",
+      "registryDependencies": [
+        "core-base",
+        "site-base",
+        "spotlight"
+      ],
+      "files": 2
     },
     {
       "name": "list",
