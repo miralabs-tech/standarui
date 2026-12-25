@@ -4492,6 +4492,12 @@
     }
   },
   "site": {
+    "scroll-morph": {
+      "api": "scroll-morph.json",
+      "attributes": ["data-scroll-morph"],
+      "reads": ["--sui-scroll-morph-radius", "--sui-scroll-morph-scale"],
+      "styles": "site/scroll-morph.css"
+    },
     "scroll-reveal": {
       "api": "scroll-reveal.json",
       "attributes": ["data-scroll-reveal"],
