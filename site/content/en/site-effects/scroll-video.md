@@ -44,7 +44,7 @@ The server must answer range requests. Most hosts do. Otherwise Chromium shows t
 
 ## Loading
 
-With `preload="none"`, the file is fetched only when the section is one screen away, and never under reduced motion. Safari may fetch it earlier.
+With `preload="none"`, the file is fetched only when the section is one screen away, and never under reduced motion. Safari may fetch it anyway.
 
 ## Tuning
 

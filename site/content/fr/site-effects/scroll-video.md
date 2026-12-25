@@ -44,7 +44,7 @@ Le serveur doit répondre aux requêtes partielles (range). La plupart des hébe
 
 ## Chargement
 
-Avec `preload="none"`, le fichier n'est chargé que lorsque la section est à un écran, et jamais en mouvement réduit. Safari peut le charger plus tôt.
+Avec `preload="none"`, le fichier n'est chargé que lorsque la section est à un écran, et jamais en mouvement réduit. Safari peut le charger quand même.
 
 ## Réglage
 
