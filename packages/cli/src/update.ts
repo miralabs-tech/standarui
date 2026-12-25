@@ -80,7 +80,9 @@ function typecheck(context: CliContext): boolean {
     context.out("Typecheck skipped: typescript is not installed in the app.");
     return true;
   }
-  const result = spawnSync(process.execPath, [tsc, "--noEmit"], {
+  // Under `bunx --bun` this process is bunx itself, which would take tsc for a package to install.
+  const runtime = process.execPath.replace(/bunx(\.exe)?$/i, "bun$1");
+  const result = spawnSync(runtime, [tsc, "--noEmit"], {
     cwd: context.cwd,
     encoding: "utf8",
   });
@@ -215,6 +217,7 @@ export async function runUpdate(
 
   const changes = plans.flatMap((plan) => plan.changes);
   const backupRoot = path.join(cwd, ".standarui", "backup", backupDirName(new Date()));
+  write(path.join(backupRoot, ".gitignore"), "*\n");
   for (const change of changes) {
     const { status, local, base } = change;
     const modified =

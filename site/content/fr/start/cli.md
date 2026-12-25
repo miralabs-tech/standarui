@@ -45,7 +45,7 @@ Un nom nu (`select`) est un item de `@standarui`. `@acme/fancy-button` est l'ite
 
 - `standarui.lock.json` : chaque item copié, sa source et sa version, et le sha256 de chaque fichier tel qu'écrit.
 - `.standarui/base/` : une copie intacte de chaque fichier écrit, base d'une mise à jour ultérieure, avec les `manifest.json` et `renames.json` enregistrés.
-- `.standarui/backup/` : créé par `update --write`, un dossier horodaté avec les fichiers sur le point d'être modifiés et l'ancien lockfile.
+- `.standarui/backup/` : créé par `update --write`, un dossier horodaté avec les fichiers sur le point d'être modifiés et l'ancien lockfile. Git l'ignore.
 
 `diff` compare votre fichier à sa base (vos modifications) et le registre à la base (ses changements). `update` fusionne les trois.
 
