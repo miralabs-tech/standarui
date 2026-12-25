@@ -8,7 +8,7 @@
         "@standarui/core": "file:../packages/core",
         "@standarui/react": "file:../packages/react",
         "@standarx/mdocs": "^0.5.0",
-        "@standarx/nav": "^0.4.1",
+        "@standarx/nav": "^0.4.2",
       },
     },
   },
@@ -38,7 +38,7 @@
 
     "@standarx/mdocs": ["@standarx/mdocs@0.5.0", "", { "dependencies": { "markdown-it": "^14.1.0", "shiki": "^4.4.3" }, "peerDependencies": { "react": "^19", "react-dom": "^19" }, "optionalPeers": ["react", "react-dom"], "bin": { "mdocs": "dist/cli/mdocs.js" } }, "sha512-Krh63swtDZAJ5qQLVJF8yaiMM5DAzAbeRXC2TmTp+M0AT9/f3HZOeICPmd0NYbscQBkRegDH/XfUvkBNnbQd0A=="],
 
-    "@standarx/nav": ["@standarx/nav@0.4.1", "", { "peerDependencies": { "@angular/core": ">=20.0.0", "react": ">=18.3.0", "react-dom": ">=18.3.0", "svelte": ">=5.0.0", "vue": ">=3.3.0" }, "optionalPeers": ["@angular/core", "react", "react-dom", "svelte", "vue"] }, "sha512-GvM7hVBSDRrYHv31W0hROA248x6YphZ8LZ7m4Zls9aeqLoSwplBneOjrbhJKt7sqA1z0pXItORcdCuD/YrXqTA=="],
+    "@standarx/nav": ["@standarx/nav@0.4.2", "", { "peerDependencies": { "@angular/core": ">=20.0.0", "react": ">=18.3.0", "react-dom": ">=18.3.0", "svelte": ">=5.0.0", "vue": ">=3.3.0" }, "optionalPeers": ["@angular/core", "react", "react-dom", "svelte", "vue"] }, "sha512-q1IQZ3QNva//exizKMdoYthz98td/z4l4l0CSJ4A7Vao1OpbbCU7YMJwgaPZr6f8+3LUdCn57dpF24V/C7b+qQ=="],
 
     "@types/hast": ["@types/hast@3.0.5", "", { "dependencies": { "@types/unist": "*" } }, "sha512-rp/ezSWaD1m44dPKICGhiskI13nVr7qTloFwDa/IYkhhf5nzwP+zIQcIJh3WIFSBOy/H1PzB40jPjMDksN4F+g=="],
 

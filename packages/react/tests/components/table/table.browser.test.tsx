@@ -523,9 +523,8 @@ describe("table on a gamepad", () => {
   });
 
   async function onPad(props: Partial<TableComposedProps<Entry>> = {}): Promise<void> {
-    // Firefox reports two parked mice in turn, which the spatial engine takes for one that moves, and follows.
     mount(
-      <NavProvider plugins={[spatialPlugin({ mode: "app", pointerFollowsFocus: false })]}>
+      <NavProvider plugins={[spatialPlugin({ mode: "app" })]}>
         <Capture />
         <Files items={NESTED} columns={ACTIONS} selectionMode="multiple" {...props} />
       </NavProvider>,

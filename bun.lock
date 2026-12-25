@@ -7,7 +7,7 @@
       "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.5",
         "@biomejs/biome": "2.5.10",
-        "@standarx/nav": "0.4.1",
+        "@standarx/nav": "0.4.2",
         "@types/node": "^26.4.0",
         "@types/react": "^19.2.18",
         "@types/react-dom": "^19.2.5",
@@ -185,7 +185,7 @@
 
     "@standarui/react": ["@standarui/react@workspace:packages/react"],
 
-    "@standarx/nav": ["@standarx/nav@0.4.1", "", { "peerDependencies": { "@angular/core": ">=20.0.0", "react": ">=18.3.0", "react-dom": ">=18.3.0", "svelte": ">=5.0.0", "vue": ">=3.3.0" }, "optionalPeers": ["@angular/core", "react", "react-dom", "svelte", "vue"] }, "sha512-GvM7hVBSDRrYHv31W0hROA248x6YphZ8LZ7m4Zls9aeqLoSwplBneOjrbhJKt7sqA1z0pXItORcdCuD/YrXqTA=="],
+    "@standarx/nav": ["@standarx/nav@0.4.2", "", { "peerDependencies": { "@angular/core": ">=20.0.0", "react": ">=18.3.0", "react-dom": ">=18.3.0", "svelte": ">=5.0.0", "vue": ">=3.3.0" }, "optionalPeers": ["@angular/core", "react", "react-dom", "svelte", "vue"] }, "sha512-q1IQZ3QNva//exizKMdoYthz98td/z4l4l0CSJ4A7Vao1OpbbCU7YMJwgaPZr6f8+3LUdCn57dpF24V/C7b+qQ=="],
 
     "@standarx/ui": ["@standarx/ui@workspace:packages/cli"],
 
