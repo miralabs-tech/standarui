@@ -335,6 +335,15 @@ describe("marquee", () => {
     expectStill(scene());
   });
 
+  it("keeps its still button hidden from an unlayered app rule", () => {
+    const style = document.createElement("style");
+    style.dataset.test = "";
+    style.textContent = "button { display: inline-flex; }";
+    document.head.append(style);
+    const at = scene(<div data-motion="reduced">{strip()}</div>);
+    expect(getComputedStyle(at.button).display).toBe("none");
+  });
+
   it("is tuned by the duration and gap variables", () => {
     const at = scene();
     at.root.style.setProperty("--sui-marquee-duration", "5s");

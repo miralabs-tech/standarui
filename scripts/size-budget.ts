@@ -1843,6 +1843,7 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
   "split-text": 0.75 * KB, // measured 0.51
   marquee: 0.75 * KB, // measured 0.58
   "flip-card": 0.5 * KB, // measured 0.37
+  "cylinder-carousel": 0.75 * KB, // measured 0.73
 };
 
 const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
@@ -1853,6 +1854,7 @@ const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {
   "split-text": 0.75 * KB, // measured 0.60
   marquee: 1 * KB, // measured 0.84
   "flip-card": 0.5 * KB, // measured 0.49
+  "cylinder-carousel": 1.5 * KB, // measured 1.35
 };
 
 const siteDir = path.join(rootDir, "packages/core/src/site");

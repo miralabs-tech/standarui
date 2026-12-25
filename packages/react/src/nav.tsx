@@ -2,7 +2,12 @@ import { NavProvider } from "@standarx/nav/react";
 import type { ComponentProps, ReactNode } from "react";
 
 export type { InputPlugin, InputSystem } from "@standarx/nav";
-export { focusElement, setInputModality, trackInputModality } from "@standarx/nav";
+export {
+  focusElement,
+  isTextEntryTarget,
+  setInputModality,
+  trackInputModality,
+} from "@standarx/nav";
 export type { GamepadRuntime } from "@standarx/nav/gamepad";
 export { gamepadPlugin } from "@standarx/nav/gamepad";
 export {

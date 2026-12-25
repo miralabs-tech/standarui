@@ -4492,6 +4492,28 @@
     }
   },
   "site": {
+    "cylinder-carousel": {
+      "api": "cylinder-carousel.json",
+      "attributes": [
+        "data-cylinder-carousel",
+        "data-cylinder-carousel-item",
+        "data-cylinder-carousel-next",
+        "data-cylinder-carousel-prev",
+        "data-cylinder-carousel-ring"
+      ],
+      "channels": [
+        "--sui-cylinder-carousel-count",
+        "--sui-cylinder-carousel-index",
+        "--sui-cylinder-carousel-turn"
+      ],
+      "reads": [
+        "--sui-cylinder-carousel-duration",
+        "--sui-cylinder-carousel-gap",
+        "--sui-cylinder-carousel-perspective",
+        "--sui-cylinder-carousel-width"
+      ],
+      "styles": "site/cylinder-carousel.css"
+    },
     "flip-card": {
       "api": "flip-card.json",
       "attributes": [

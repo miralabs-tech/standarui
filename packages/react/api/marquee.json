@@ -7,47 +7,41 @@
         "name": "children",
         "type": "ReactNode",
         "notes": "The items. They are rendered twice, the copy hidden from assistive technology: give them no id.",
-        "source": "marquee.tsx:16"
+        "source": "marquee.tsx:21"
       },
       {
         "name": "pauseLabel",
         "type": "string",
         "notes": "Names the pause button, which stays pressed while the strip is paused.",
-        "source": "marquee.tsx:18"
+        "source": "marquee.tsx:23"
       },
       {
         "name": "paused?",
         "type": "boolean",
         "notes": "Controlled: present means the app owns the value.",
-        "source": "marquee.tsx:20"
+        "source": "marquee.tsx:25"
       },
       {
         "name": "defaultPaused?",
         "type": "boolean",
-        "source": "marquee.tsx:21"
+        "source": "marquee.tsx:26"
       },
       {
         "name": "onPausedChange?",
         "type": "((details: MarqueePausedChangeDetails) => void)",
-        "source": "marquee.tsx:22"
+        "source": "marquee.tsx:27"
       },
       {
         "name": "parts?",
         "type": "MarqueeParts",
         "notes": "Props of the pause button. Its children replace the label on screen, for an icon.",
-        "source": "marquee.tsx:24"
+        "source": "marquee.tsx:29"
       }
     ]
   },
   {
     "name": "MarqueeAttributes",
     "rows": [
-      {
-        "name": "data-marquee-viewport",
-        "type": "\"swapped\"",
-        "notes": "The window the content moves through.",
-        "source": "marquee.css:19"
-      },
       {
         "name": "data-marquee-content",
         "type": "\"\"",
@@ -65,6 +59,12 @@
         "type": "\"\"",
         "notes": "The pause button: not shown when nothing moves.",
         "source": "marquee.css:80"
+      },
+      {
+        "name": "data-marquee-viewport",
+        "type": "\"\" | \"swapped\"",
+        "notes": "The window the content moves through; \"swapped\" when the original stands where its copy was, so a click reaches it.",
+        "source": "marquee.tsx:16"
       }
     ]
   },

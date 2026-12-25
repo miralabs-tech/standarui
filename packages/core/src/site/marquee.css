@@ -78,7 +78,8 @@
 
     /* The pause button: not shown when nothing moves. */
     [data-marquee-trigger] {
-      display: none;
+      /* biome-ignore lint/complexity/noImportantStyles: an app button rule must not bring the button back. */
+      display: none !important;
     }
   }
 

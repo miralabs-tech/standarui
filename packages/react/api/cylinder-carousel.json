@@ -1,0 +1,168 @@
+[
+  {
+    "name": "CylinderCarouselProps",
+    "extends": "Omit<PartProps<\"div\">, \"children\" | \"asChild\">",
+    "rows": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "notes": "The slides: one per child.",
+        "source": "cylinder-carousel.tsx:45"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "Names the carousel.",
+        "source": "cylinder-carousel.tsx:47"
+      },
+      {
+        "name": "prevLabel",
+        "type": "string",
+        "notes": "Names the button that shows the previous slide.",
+        "source": "cylinder-carousel.tsx:49"
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "notes": "Names the button that shows the next slide.",
+        "source": "cylinder-carousel.tsx:51"
+      },
+      {
+        "name": "index?",
+        "type": "number",
+        "notes": "The slide that faces, from 0. Controlled: present means the app owns the value.",
+        "source": "cylinder-carousel.tsx:53"
+      },
+      {
+        "name": "defaultIndex?",
+        "type": "number",
+        "source": "cylinder-carousel.tsx:54"
+      },
+      {
+        "name": "onIndexChange?",
+        "type": "((details: CylinderCarouselIndexChangeDetails) => void)",
+        "source": "cylinder-carousel.tsx:55"
+      },
+      {
+        "name": "parts?",
+        "type": "CylinderCarouselParts",
+        "notes": "Props of the two buttons. Their children replace the label on screen, for an icon.",
+        "source": "cylinder-carousel.tsx:57"
+      }
+    ]
+  },
+  {
+    "name": "CylinderCarouselAttributes",
+    "rows": [
+      {
+        "name": "data-cylinder-carousel-ring",
+        "type": "\"\"",
+        "notes": "The slides: a list that wraps, until they stand on the cylinder.",
+        "source": "cylinder-carousel.css:40"
+      },
+      {
+        "name": "data-cylinder-carousel",
+        "type": "\"list\" | \"cylinder\"",
+        "notes": "The two buttons: not shown while the slides are a list.",
+        "source": "cylinder-carousel.css:57"
+      },
+      {
+        "name": "data-cylinder-carousel-prev",
+        "type": "\"\"",
+        "notes": "The two buttons: not shown while the slides are a list.",
+        "source": "cylinder-carousel.css:57"
+      },
+      {
+        "name": "data-cylinder-carousel-next",
+        "type": "\"\"",
+        "notes": "The two buttons: not shown while the slides are a list.",
+        "source": "cylinder-carousel.css:58"
+      },
+      {
+        "name": "data-cylinder-carousel-item",
+        "type": "\"current\" | \"side\" | \"behind\"",
+        "notes": "A slide's place: \"current\" faces, \"side\" is seen on a side, \"behind\" is out of sight.",
+        "source": "cylinder-carousel.tsx:30"
+      }
+    ]
+  },
+  {
+    "name": "CylinderCarouselCssVars",
+    "rows": [
+      {
+        "name": "--sui-cylinder-carousel-width",
+        "type": "<length>",
+        "notes": "How wide a slide is. Defaults to 240px.",
+        "source": "cylinder-carousel.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-cylinder-carousel-gap",
+        "type": "<length>",
+        "notes": "The space between two slides. Defaults to 16px.",
+        "source": "cylinder-carousel.css:11",
+        "group": "read"
+      },
+      {
+        "name": "--sui-cylinder-carousel-duration",
+        "type": "<time>",
+        "notes": "How long one step takes. Defaults to 600ms.",
+        "source": "cylinder-carousel.css:18",
+        "group": "read"
+      },
+      {
+        "name": "--sui-cylinder-carousel-perspective",
+        "type": "<length>",
+        "notes": "How far the eye is: a smaller value makes a deeper cylinder. Defaults to 1200px.",
+        "source": "cylinder-carousel.css:25",
+        "group": "read"
+      },
+      {
+        "name": "--sui-cylinder-carousel-turn",
+        "type": "\"<number>\"",
+        "notes": "On the ring: how far the cylinder has turned, in slides.",
+        "source": "cylinder-carousel.tsx:36",
+        "group": "written"
+      },
+      {
+        "name": "--sui-cylinder-carousel-count",
+        "type": "\"<integer>\"",
+        "notes": "On the ring: how many slides there are.",
+        "source": "cylinder-carousel.tsx:38",
+        "group": "written"
+      },
+      {
+        "name": "--sui-cylinder-carousel-index",
+        "type": "\"<integer>\"",
+        "notes": "On each slide: its rank, from 0.",
+        "source": "cylinder-carousel.tsx:40",
+        "group": "written"
+      }
+    ]
+  },
+  {
+    "name": "CylinderCarouselIndexChangeDetails",
+    "rows": [
+      {
+        "name": "index",
+        "type": "number",
+        "source": "cylinder-carousel.tsx:20"
+      }
+    ]
+  },
+  {
+    "name": "CylinderCarouselParts",
+    "rows": [
+      {
+        "name": "prev?",
+        "type": "ButtonRootProps",
+        "source": "cylinder-carousel.tsx:24"
+      },
+      {
+        "name": "next?",
+        "type": "ButtonRootProps",
+        "source": "cylinder-carousel.tsx:25"
+      }
+    ]
+  }
+]

@@ -554,6 +554,22 @@ describe("the committed JSON tables", () => {
     }
   });
 
+  it("let the code's row replace the site sheet's row of the same name", () => {
+    const effects = collectSiteEffects();
+    for (const { effect, tables } of effects) {
+      for (const table of tables) {
+        const names = table.rows.map((row) => row.name);
+        expect(new Set(names).size, `${effect} ${table.name}`).toBe(names.length);
+      }
+    }
+    const rows = effects
+      .find((entry) => entry.effect === "cylinder-carousel")
+      ?.tables.flatMap((table) => table.rows);
+    const row = (name: string) => rows?.find((candidate) => candidate.name === name);
+    expect(row("--sui-cylinder-carousel-turn")?.group).toBe("written");
+    expect(row("data-cylinder-carousel-item")?.type).toBe('"current" | "side" | "behind"');
+  });
+
   it("leaves no orphan behind when a component goes away", () => {
     const expected = new Set([
       ...collected

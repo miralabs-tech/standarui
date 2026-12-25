@@ -391,6 +391,7 @@ import {
   TooltipTrigger,
 } from "../src/components/tooltip";
 import { TreeView } from "../src/components/tree-view";
+import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
 import { Marquee } from "../src/site/marquee";
 import { SplitText } from "../src/site/split-text";
@@ -1664,6 +1665,21 @@ describe("server rendering", () => {
     expect(html).toContain('<div data-flip-card-front="">Lamp</div>');
     expect(html).toContain('<div data-flip-card-back="" inert="">Steel</div>');
     expect(html).toContain('aria-pressed="false"');
+    expect(html).not.toMatch(/\sstyle=/);
+  });
+
+  it("renders a cylinder carousel as a list, every slide in it", () => {
+    const html = renderToString(
+      <CylinderCarousel label="Products" prevLabel="Previous" nextLabel="Next">
+        <span>Lamp</span>
+        <span>Chair</span>
+      </CylinderCarousel>,
+    );
+
+    expect(html).toMatch(/^<div[^>]* data-cylinder-carousel="list"/);
+    expect(html).toContain('<li data-cylinder-carousel-item=""><span>Lamp</span></li>');
+    expect(html).toContain('<li data-cylinder-carousel-item=""><span>Chair</span></li>');
+    expect(html).not.toContain("aria-current");
     expect(html).not.toMatch(/\sstyle=/);
   });
 });
