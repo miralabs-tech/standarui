@@ -1,0 +1,22 @@
+@import "./base.css";
+
+/* How long the change from one page to the next takes. */
+@property --sui-page-transition-duration {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 300ms;
+}
+
+@layer sui.site {
+  @view-transition {
+    navigation: auto;
+    types: sui-page;
+  }
+
+  :root:active-view-transition-type(sui-page)::view-transition-group(*),
+  :root:active-view-transition-type(sui-page)::view-transition-image-pair(*),
+  :root:active-view-transition-type(sui-page)::view-transition-old(*),
+  :root:active-view-transition-type(sui-page)::view-transition-new(*) {
+    animation-duration: calc(var(--sui-page-transition-duration) * var(--sui-motion));
+  }
+}

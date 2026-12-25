@@ -1,0 +1,14 @@
+[
+  {
+    "name": "PageTransitionCssVars",
+    "rows": [
+      {
+        "name": "--sui-page-transition-duration",
+        "type": "<time>",
+        "notes": "How long the change from one page to the next takes. Defaults to 300ms.",
+        "source": "page-transition.css:4",
+        "group": "read"
+      }
+    ]
+  }
+]

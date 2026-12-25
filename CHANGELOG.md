@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file. The format foll
 - `wipe-reveal`: an element is uncovered from one side to the other, down, up, left or right, as it scrolls into view.
 - `scroll-morph`: an element starts smaller with rounded corners and grows to its own size and shape as it scrolls into view.
 - `path-draw`: the shapes of an SVG that carry `pathLength="1"` draw themselves as it scrolls into view.
+- `page-transition`: the change from one page of a site to the next is animated by the browser, with a stylesheet and no JavaScript.
 - `stacked-cards`: each card of a list stays in place while the next one slides over it, and the covered card shrinks. It is the first site effect with code, a function given to `ref` next to its sheet.
 - `split-text`: a title is split into words or characters that rise and fade in one after the other as it scrolls into view. It is the first site effect that is a React component.
 - `marquee`: a strip whose content scrolls in a loop, with a pause button, a pause on hover and focus, and items that wrap instead of moving under reduced motion.
