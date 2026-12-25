@@ -53,16 +53,20 @@ const state = (container: HTMLElement): string | null =>
 
 afterEach(() => {
   unmountAll();
+  vi.useRealTimers();
 });
 
 describe("Skeleton", () => {
-  it("never shows a 50 ms load", async () => {
+  it("never shows a 50 ms load", () => {
+    vi.useFakeTimers();
     const onScreen: boolean[] = [];
     const handle = mount(<Account loading />);
     const placeholder = queryPart(handle.container, "placeholder") as HTMLElement;
 
     onScreen.push(getComputedStyle(placeholder).visibility === "visible");
-    await wait(50);
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
     onScreen.push(getComputedStyle(placeholder).visibility === "visible");
     handle.render(<Account loading={false} />);
 

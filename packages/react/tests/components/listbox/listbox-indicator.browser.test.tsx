@@ -15,6 +15,7 @@ import {
   waitFor,
 } from "../../render-harness";
 
+// A 10s glide is still running however late the test looks at it; expectOn finishes the animations itself.
 const CSS = `
   [data-part~="listbox:content"], [data-part~="sidebar:content"] { position: relative; border: 2px solid; padding: 3px; }
   [data-part~="listbox:content"] { height: 100px; overflow: auto; }
@@ -25,7 +26,7 @@ const CSS = `
     inset-block-start: var(--sui-indicator-offset); block-size: var(--sui-indicator-size);
   }
   [data-part~="listbox:indicator"]:not([data-immediate]), [data-part~="sidebar:indicator"]:not([data-immediate]) {
-    transition: inset-block-start 100ms linear, block-size 100ms linear;
+    transition: inset-block-start 10s linear, block-size 10s linear;
   }
   ul { margin: 0; padding: 0; list-style: none; }
 `;
