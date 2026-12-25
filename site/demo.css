@@ -161,6 +161,7 @@
 
 [data-part~="select:item"],
 [data-part~="combobox:item"],
+[data-part~="command-palette:item"],
 [data-part~="menu:item"] {
   display: flex;
   align-items: center;
@@ -172,6 +173,7 @@
 
 [data-part~="select:item"][data-highlighted],
 [data-part~="combobox:item"][data-highlighted],
+[data-part~="command-palette:item"][data-highlighted],
 [data-part~="menu:item"][data-highlighted] {
   background: var(--sui-color-accent);
   color: var(--sui-color-accent-fg);
@@ -179,6 +181,7 @@
 
 [data-part~="select:item"][data-disabled],
 [data-part~="combobox:item"][data-disabled],
+[data-part~="command-palette:item"][data-disabled],
 [data-part~="menu:item"][data-disabled] {
   opacity: 0.5;
   cursor: not-allowed;
@@ -1989,4 +1992,53 @@
 [data-part~="combobox:empty"] {
   padding: var(--sui-space-2) var(--sui-space-3);
   color: var(--sui-color-muted);
+}
+
+/* Command palette. */
+
+[data-demo="command-palette"] {
+  font-family: var(--sui-font-family);
+  font-size: var(--sui-font-size);
+}
+
+[data-part~="dialog:positioner"]:has([data-part~="command-palette:content"]) {
+  place-items: start center;
+  padding-top: 12vh;
+}
+
+[data-part~="command-palette:control"] {
+  width: 100%;
+  height: var(--sui-control-height);
+  padding-inline: var(--sui-space-3);
+  border: 0;
+  border-bottom: 1px solid var(--sui-color-border);
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+[data-part~="command-palette:list"] {
+  max-height: min(20rem, 50vh);
+  overflow: auto;
+}
+
+[data-part~="command-palette:item-group-label"] {
+  padding: var(--sui-space-2) var(--sui-space-3);
+  color: var(--sui-color-muted);
+  font-size: 0.875em;
+}
+
+[data-part~="command-palette:empty"] {
+  padding: var(--sui-space-2) var(--sui-space-3);
+  color: var(--sui-color-muted);
+}
+
+[data-part~="command-palette:footer"] {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sui-space-3);
+  padding: var(--sui-space-2) var(--sui-space-3) 0;
+  color: var(--sui-color-muted);
+  font-size: 0.875em;
 }

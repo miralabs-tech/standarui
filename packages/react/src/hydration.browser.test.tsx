@@ -47,6 +47,7 @@ import { CheckMark } from "./components/check-mark";
 import { CheckboxControl, CheckboxRoot } from "./components/checkbox";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "./components/collapsible";
 import { Combobox } from "./components/combobox";
+import { CommandPalette } from "./components/command-palette";
 import { DistributionBar } from "./components/distribution-bar";
 import { HoldButton } from "./components/hold-button";
 import { IconFill } from "./components/icon-fill";
@@ -225,6 +226,11 @@ describe("hydration", () => {
           name="country"
           options={[{ value: "re", label: "Réunion" }]}
           defaultValue="re"
+        />
+        <CommandPalette
+          label="Commands"
+          options={[{ value: "new", label: "New file" }]}
+          trigger={<ButtonRoot>Open</ButtonRoot>}
         />
         <NumberTicker value={1234.5} announce />
         <IconFill value={0.6} label="Storage used" outline="a" fill="b" />

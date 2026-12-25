@@ -1153,6 +1153,106 @@
       },
       "scope": "combobox"
     },
+    "command-palette": {
+      "aliases": {
+        "CommandPaletteEntry": "CommandPaletteOption<Meta> | ComposedGroup<CommandPaletteOption<Meta>>"
+      },
+      "api": "command-palette.json",
+      "composed": true,
+      "flows": {
+        "CommandPaletteQueryChangeDetails": "out",
+        "CommandPaletteSelectDetails": "out"
+      },
+      "imports": ["dialog"],
+      "parts": [
+        {
+          "key": "content",
+          "part": "command-palette:content"
+        },
+        {
+          "key": "control",
+          "part": "command-palette:control"
+        },
+        {
+          "key": "list",
+          "part": "command-palette:list"
+        },
+        {
+          "key": "itemGroup",
+          "part": "command-palette:item-group"
+        },
+        {
+          "key": "itemGroupLabel",
+          "part": "command-palette:item-group-label"
+        },
+        {
+          "key": "item",
+          "part": "command-palette:item"
+        },
+        {
+          "key": "itemText",
+          "part": "command-palette:item-text"
+        },
+        {
+          "key": "empty",
+          "part": "command-palette:empty"
+        },
+        {
+          "key": "footer",
+          "part": "command-palette:footer"
+        }
+      ],
+      "props": {
+        "CommandPaletteComposedProps": [
+          "closeLabel?",
+          "container?",
+          "emptyLabel?",
+          "filter?",
+          "footer?",
+          "label",
+          "options",
+          "parts?",
+          "renderOption?",
+          "trigger?"
+        ],
+        "CommandPaletteEntry": [],
+        "CommandPaletteMachineProps": [
+          "busy?",
+          "defaultQuery?",
+          "filter?",
+          "getResultsText?",
+          "intents?",
+          "label?",
+          "loopFocus?",
+          "onQueryChange?",
+          "onSecondarySelect?",
+          "onSelect?",
+          "options?",
+          "placeholder?"
+        ],
+        "CommandPaletteOption": ["secondaryLabel?"],
+        "CommandPaletteParts": [
+          "backdrop?",
+          "closeTrigger?",
+          "content?",
+          "control?",
+          "empty?",
+          "footer?",
+          "item?",
+          "itemGroup?",
+          "itemGroupLabel?",
+          "itemText?",
+          "list?",
+          "portal?",
+          "positioner?",
+          "trigger?"
+        ],
+        "CommandPaletteQueryChangeDetails": ["query"],
+        "CommandPaletteSelectDetails": ["value"],
+        "UseCommandPaletteProps": []
+      },
+      "scope": "command-palette"
+    },
     "date-field": {
       "aliases": {
         "DateGranularity": "\"day\" | \"hour\" | \"minute\" | \"second\"",

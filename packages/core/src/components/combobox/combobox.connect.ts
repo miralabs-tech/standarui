@@ -1,4 +1,4 @@
-import { flattenEntries } from "../../collection/options";
+import { flattenEntries, getEnabledOptions, getOptionMove } from "../../collection/options";
 import { ariaAttr, boolAttr, dataAttr } from "../../dom/attrs";
 import { isComposingEvent } from "../../dom/event";
 import type { NormalizeProps, PropTypes } from "../../machine/prop-types";
@@ -15,12 +15,7 @@ import {
   getPositionerId,
   getRootId,
 } from "./combobox.dom";
-import {
-  getActiveOption,
-  getEnabledOptions,
-  getValueText,
-  getVisibleEntries,
-} from "./combobox.list";
+import { getActiveOption, getValueText, getVisibleEntries } from "./combobox.list";
 import type { ComboboxApi, ComboboxSchema } from "./combobox.types";
 
 export function connect<T extends PropTypes>(
@@ -83,13 +78,11 @@ export function connect<T extends PropTypes>(
     }
 
     // Escape belongs to the dismissable layer.
-    if (arrow) {
+    const move = getOptionMove(key);
+    if (move !== null) {
       event.preventDefault();
       if (event.altKey && key === "ArrowUp") send({ type: "HIGHLIGHT.COMMIT" });
-      else send({ type: "HIGHLIGHT.MOVE", action: key === "ArrowDown" ? "next" : "prev" });
-    } else if (key === "PageDown" || key === "PageUp") {
-      event.preventDefault();
-      send({ type: "HIGHLIGHT.PAGE", direction: key === "PageDown" ? 1 : -1 });
+      else send({ type: "HIGHLIGHT.MOVE", move });
     } else if (key === "Enter") {
       // Never the form's while the list is out: this Enter answers the list.
       event.preventDefault();

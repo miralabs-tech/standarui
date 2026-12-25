@@ -3,6 +3,8 @@
  * and a hidden option still has a label, a place in the count and a text to match.
  */
 
+import { getNextIndex } from "../focus/roving-focus";
+
 export interface OptionItem {
   readonly value: string;
   readonly label: string;
@@ -64,8 +66,70 @@ export function filterEntries<Option extends OptionItem>(
   return kept;
 }
 
+/** Without a `filter` the built-in one runs; `null` hands the entries back as given. */
+export function searchEntries<Option extends OptionItem>(
+  entries: readonly OptionEntry<Option>[],
+  query: string,
+  filter: ((option: Option, query: string) => boolean) | null | undefined,
+): readonly OptionEntry<Option>[] {
+  if (filter === null || query.trim() === "") return entries;
+  return filterEntries(
+    entries,
+    filter === undefined ? createOptionMatcher(query) : (option) => filter(option, query),
+  );
+}
+
 export function flattenEntries<Option extends OptionItem>(
   entries: readonly OptionEntry<Option>[],
 ): readonly Option[] {
   return entries.flatMap((entry) => (isOptionGroup(entry) ? entry.options : [entry]));
+}
+
+export function getEnabledOptions<Option extends OptionItem>(
+  entries: readonly OptionEntry<Option>[],
+): readonly Option[] {
+  return flattenEntries(entries).filter((option) => option.disabled !== true);
+}
+
+export type OptionMove = "next" | "prev" | "pageDown" | "pageUp";
+
+/** A key, or the gamepad intent it is the twin of. */
+export function getOptionMove(input: string): OptionMove | null {
+  switch (input) {
+    case "ArrowDown":
+    case "moveDown":
+      return "next";
+    case "ArrowUp":
+    case "moveUp":
+      return "prev";
+    case "PageDown":
+    case "pageDown":
+      return "pageDown";
+    case "PageUp":
+    case "pageUp":
+      return "pageUp";
+    default:
+      return null;
+  }
+}
+
+const PAGE_SIZE = 10;
+
+export function moveOption<Option extends OptionItem>(
+  options: readonly Option[],
+  current: Option | null,
+  move: OptionMove,
+  loop: boolean,
+): Option | null {
+  const index = current === null ? -1 : options.indexOf(current);
+  if (move === "next" || move === "prev") {
+    return options[getNextIndex(index, move, { count: options.length, loop })] ?? null;
+  }
+  const target = index + (move === "pageDown" ? PAGE_SIZE : -PAGE_SIZE);
+  return options[Math.min(Math.max(target, 0), options.length - 1)] ?? null;
+}
+
+export function getDefaultResultsText(count: number): string {
+  if (count === 0) return "No results";
+  return count === 1 ? "1 result" : `${count} results`;
 }

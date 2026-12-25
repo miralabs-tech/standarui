@@ -1,0 +1,309 @@
+[
+  {
+    "name": "CommandPaletteMachineProps",
+    "rows": [
+      {
+        "name": "options?",
+        "type": "readonly OptionEntry<CommandPaletteOption>[]",
+        "notes": "Commands and groups of commands, in the order they are shown.",
+        "source": "command-palette.types.ts:24"
+      },
+      {
+        "name": "filter?",
+        "type": "((option: CommandPaletteOption, query: string) => boolean) | null",
+        "notes": "Replaces the built-in filter, which looks for every typed word in the label and the keywords, whatever the case and the accents. `null` shows `options` as given, for an app that searches by itself from `onQueryChange`.",
+        "source": "command-palette.types.ts:30"
+      },
+      {
+        "name": "defaultQuery?",
+        "type": "string",
+        "source": "command-palette.types.ts:31"
+      },
+      {
+        "name": "onQueryChange?",
+        "type": "((details: CommandPaletteQueryChangeDetails) => void)",
+        "source": "command-palette.types.ts:32"
+      },
+      {
+        "name": "busy?",
+        "type": "boolean",
+        "notes": "The app is still searching: nothing is announced. With `filter={null}` nothing is highlighted on its own either, because the options shown may answer an older query.",
+        "source": "command-palette.types.ts:37"
+      },
+      {
+        "name": "onSelect?",
+        "type": "((details: CommandPaletteSelectDetails) => void)",
+        "source": "command-palette.types.ts:39"
+      },
+      {
+        "name": "onSecondarySelect?",
+        "type": "((details: CommandPaletteSelectDetails) => void)",
+        "notes": "The second action of an option that has a `secondaryLabel`.",
+        "source": "command-palette.types.ts:41"
+      },
+      {
+        "name": "loopFocus?",
+        "type": "boolean",
+        "notes": "Arrows wrap at both ends. On by default.",
+        "source": "command-palette.types.ts:44"
+      },
+      {
+        "name": "label?",
+        "type": "string",
+        "notes": "The accessible name of the field and of the list.",
+        "source": "command-palette.types.ts:46"
+      },
+      {
+        "name": "placeholder?",
+        "type": "string",
+        "source": "command-palette.types.ts:47"
+      },
+      {
+        "name": "getResultsText?",
+        "type": "((count: number) => string)",
+        "notes": "What a screen reader hears when typing changes the results. In English by default.",
+        "source": "command-palette.types.ts:49"
+      },
+      {
+        "name": "intents?",
+        "type": "IntentScopeHost | null",
+        "notes": "The intent bus the gamepad drives the list through. `null` disables the pad.",
+        "source": "command-palette.types.ts:52"
+      }
+    ]
+  },
+  {
+    "name": "CommandPaletteComposedProps",
+    "extends": "Omit<UseDialogProps, \"label\" | \"role\">, Omit<UseCommandPaletteProps, \"options\" | \"filter\" | \"label\">",
+    "rows": [
+      {
+        "name": "trigger?",
+        "type": "ComposedTrigger",
+        "source": "composed.tsx:65"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "Names the dialog, the field and the list.",
+        "source": "composed.tsx:67"
+      },
+      {
+        "name": "options",
+        "type": "readonly CommandPaletteEntry<Meta>[]",
+        "source": "composed.tsx:68"
+      },
+      {
+        "name": "filter?",
+        "type": "| ((option: CommandPaletteOption<Meta>, query: string) => boolean) | null",
+        "source": "composed.tsx:69"
+      },
+      {
+        "name": "emptyLabel?",
+        "type": "ReactNode",
+        "source": "composed.tsx:73"
+      },
+      {
+        "name": "footer?",
+        "type": "ReactNode",
+        "source": "composed.tsx:74"
+      },
+      {
+        "name": "closeLabel?",
+        "type": "string",
+        "notes": "Names the close button, and the part is placed only when it is given.",
+        "source": "composed.tsx:76"
+      },
+      {
+        "name": "container?",
+        "type": "PortalProps[\"container\"]",
+        "source": "composed.tsx:77"
+      },
+      {
+        "name": "renderOption?",
+        "type": "| ((option: CommandPaletteOption<Meta>, defaults: ReactNode) => ReactNode)",
+        "source": "composed.tsx:78"
+      },
+      {
+        "name": "parts?",
+        "type": "CommandPaletteParts",
+        "source": "composed.tsx:81"
+      }
+    ]
+  },
+  {
+    "name": "CommandPaletteOption",
+    "extends": "OptionItem",
+    "rows": [
+      {
+        "name": "secondaryLabel?",
+        "type": "string",
+        "notes": "Names the second action, run by Alt+Enter, Alt+click or the gamepad's `secondary` button. Without it the option has none, and those do nothing.",
+        "source": "command-palette.types.ts:11"
+      }
+    ]
+  },
+  {
+    "name": "CommandPaletteQueryChangeDetails",
+    "rows": [
+      {
+        "name": "query",
+        "type": "string",
+        "source": "command-palette.types.ts:19"
+      }
+    ]
+  },
+  {
+    "name": "CommandPaletteSelectDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string",
+        "source": "command-palette.types.ts:15"
+      }
+    ]
+  },
+  {
+    "name": "UseCommandPaletteProps",
+    "extends": "commandPalette.CommandPaletteMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "CommandPaletteEntry",
+    "definition": "CommandPaletteOption<Meta> | ComposedGroup<CommandPaletteOption<Meta>>",
+    "rows": []
+  },
+  {
+    "name": "CommandPaletteParts",
+    "rows": [
+      {
+        "name": "trigger?",
+        "type": "DialogParts[\"trigger\"]",
+        "source": "composed.tsx:41"
+      },
+      {
+        "name": "portal?",
+        "type": "DialogParts[\"portal\"]",
+        "source": "composed.tsx:42"
+      },
+      {
+        "name": "backdrop?",
+        "type": "DialogParts[\"backdrop\"]",
+        "source": "composed.tsx:43"
+      },
+      {
+        "name": "positioner?",
+        "type": "DialogParts[\"positioner\"]",
+        "source": "composed.tsx:44"
+      },
+      {
+        "name": "content?",
+        "type": "DialogParts[\"content\"]",
+        "source": "composed.tsx:45"
+      },
+      {
+        "name": "closeTrigger?",
+        "type": "DialogParts[\"closeTrigger\"]",
+        "source": "composed.tsx:46"
+      },
+      {
+        "name": "control?",
+        "type": "PartProps<\"input\">",
+        "source": "composed.tsx:47"
+      },
+      {
+        "name": "list?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:48"
+      },
+      {
+        "name": "itemGroup?",
+        "type": "Omit<PartProps<\"div\">, \"id\">",
+        "source": "composed.tsx:49"
+      },
+      {
+        "name": "itemGroupLabel?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:50"
+      },
+      {
+        "name": "item?",
+        "type": "| Omit< PartProps<\"div\">, \"id\" | \"ref\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-controls\" >",
+        "source": "composed.tsx:51"
+      },
+      {
+        "name": "itemText?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:57"
+      },
+      {
+        "name": "empty?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:58"
+      },
+      {
+        "name": "footer?",
+        "type": "PartProps<\"div\">",
+        "source": "composed.tsx:59"
+      }
+    ]
+  },
+  {
+    "name": "CommandPaletteAnatomy",
+    "rows": [
+      {
+        "name": "content",
+        "type": "[data-part~=\"command-palette:content\"]",
+        "notes": "CommandPaletteContent",
+        "source": "command-palette.anatomy.ts:15"
+      },
+      {
+        "name": "control",
+        "type": "[data-part~=\"command-palette:control\"]",
+        "notes": "CommandPaletteControl",
+        "source": "command-palette.anatomy.ts:16"
+      },
+      {
+        "name": "list",
+        "type": "[data-part~=\"command-palette:list\"]",
+        "notes": "CommandPaletteList",
+        "source": "command-palette.anatomy.ts:17"
+      },
+      {
+        "name": "itemGroup",
+        "type": "[data-part~=\"command-palette:item-group\"]",
+        "notes": "CommandPaletteItemGroup",
+        "source": "command-palette.anatomy.ts:18"
+      },
+      {
+        "name": "itemGroupLabel",
+        "type": "[data-part~=\"command-palette:item-group-label\"]",
+        "notes": "CommandPaletteItemGroupLabel",
+        "source": "command-palette.anatomy.ts:19"
+      },
+      {
+        "name": "item",
+        "type": "[data-part~=\"command-palette:item\"]",
+        "notes": "CommandPaletteItem",
+        "source": "command-palette.anatomy.ts:20"
+      },
+      {
+        "name": "itemText",
+        "type": "[data-part~=\"command-palette:item-text\"]",
+        "notes": "CommandPaletteItemText",
+        "source": "command-palette.anatomy.ts:21"
+      },
+      {
+        "name": "empty",
+        "type": "[data-part~=\"command-palette:empty\"]",
+        "notes": "CommandPaletteEmpty",
+        "source": "command-palette.anatomy.ts:22"
+      },
+      {
+        "name": "footer",
+        "type": "[data-part~=\"command-palette:footer\"]",
+        "notes": "CommandPaletteFooter",
+        "source": "command-palette.anatomy.ts:23"
+      }
+    ]
+  }
+]

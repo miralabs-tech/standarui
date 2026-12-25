@@ -1,4 +1,4 @@
-import { getPartId } from "../../machine/ids";
+import { getPartId, toIdKey } from "../../machine/ids";
 import type { Scope } from "../../machine/scope";
 
 const COMPONENT = "combobox";
@@ -25,11 +25,6 @@ export function getContentId(scope: Scope): string {
 
 export function getListId(scope: Scope): string {
   return getPartId(scope, COMPONENT, "list");
-}
-
-/** An id with a space in it is two references to whoever reads it from an ARIA attribute. */
-function toIdKey(key: string): string {
-  return key.replace(/[%\s]/g, (char) => `%${char.charCodeAt(0).toString(16)}`);
 }
 
 export function getItemId(scope: Scope, value: string): string {

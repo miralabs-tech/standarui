@@ -122,6 +122,7 @@ import {
   ColorPickerTransparencyGrid,
 } from "./components/color-picker";
 import { Combobox } from "./components/combobox";
+import { CommandPalette } from "./components/command-palette";
 import {
   DateFieldControl,
   DateFieldDecrementTrigger,
@@ -1084,6 +1085,24 @@ describe("server rendering", () => {
     expect(html).not.toContain("aria-labelledby");
     // `aria-controls` is posed only while open, and the surface it names is here.
     expect(danglingIdRefs(html)).toEqual([]);
+  });
+
+  it("renders command-palette over a dialog, open, with no dangling IDREF", () => {
+    const html = renderToString(
+      <CommandPalette
+        label="Commands"
+        options={[{ value: "new", label: "New file" }]}
+        trigger={<ButtonRoot>Open</ButtonRoot>}
+        defaultOpen
+        parts={{ portal: { disabled: true } }}
+      />,
+    );
+
+    expect(html).toContain('data-scope="command-palette dialog"');
+    expect(html).toContain('data-part="command-palette:content dialog:content"');
+    expect(html).toContain('role="combobox"');
+    expect(danglingIdRefs(html)).toEqual([]);
+    expect(html).not.toMatch(/\sstyle=/);
   });
 
   it("renders tree-view with one reachable tab stop", () => {
