@@ -15,7 +15,14 @@
 
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { collect, collectEffects, JSON_OUTPUT_DIR, jsonName, renderJson } from "./api-reference";
+import {
+  collect,
+  collectEffects,
+  collectSiteEffects,
+  JSON_OUTPUT_DIR,
+  jsonName,
+  renderJson,
+} from "./api-reference";
 import { collectManifest, MANIFEST_FILE, RENAMES_FILE, renderManifest } from "./component-manifest";
 
 const collected = collect();
@@ -53,7 +60,7 @@ for (const entry of collected) {
   for (const table of entry.tables) rows += table.rows.length;
 }
 
-for (const { effect, tables: own } of collectEffects()) {
+for (const { effect, tables: own } of [...collectEffects(), ...collectSiteEffects()]) {
   if (own.length === 0) continue;
   writeFileSync(path.join(JSON_OUTPUT_DIR, jsonName(effect)), renderJson(own), "utf8");
 }

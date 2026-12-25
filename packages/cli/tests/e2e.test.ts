@@ -202,6 +202,50 @@ describe("an effect", () => {
   });
 });
 
+describe("a site effect", () => {
+  let effectApp = "";
+  let previous = "";
+
+  beforeAll(() => {
+    previous = app;
+    effectApp = mkdtempSync(path.join(tmpdir(), "standarui-e2e-site-"));
+    writeFileSync(
+      path.join(effectApp, "package.json"),
+      `${JSON.stringify({ name: "site-fixture", version: "0.0.0", private: true }, null, 2)}\n`,
+    );
+    app = effectApp;
+  });
+
+  afterAll(() => {
+    app = previous;
+    rmSync(effectApp, { recursive: true, force: true });
+  });
+
+  it("adds its two sheets without core-base, and prints them", async () => {
+    writeFileSync(
+      path.join(app, "standarui.json"),
+      JSON.stringify({
+        dirs: {
+          core: "src/standarui/core",
+          react: "src/standarui/react",
+          styles: "src/standarui/styles",
+        },
+        aliases: { core: "@/standarui/core", react: "@/standarui/react" },
+      }),
+    );
+    logs.length = 0;
+    expect(await run(["add", "scroll-reveal", "--no-install", "--registry", registry])).toBe(0);
+    const lock = JSON.parse(read("standarui.lock.json")) as Lockfile;
+    expect(Object.keys(lock.items)).toEqual(["scroll-reveal", "site-base"]);
+    for (const name of ["base", "scroll-reveal"]) {
+      const file = `src/standarui/styles/site/${name}.css`;
+      expect(existsSync(path.join(app, file)), file).toBe(true);
+      expect(logs.join("\n")).toContain(file);
+    }
+    expect(existsSync(path.join(app, "src/standarui/core"))).toBe(false);
+  });
+});
+
 describe("usage", () => {
   it("exits 1 on an unknown command and 0 on --version", async () => {
     expect(await run(["nope"])).toBe(1);

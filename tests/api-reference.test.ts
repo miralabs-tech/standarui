@@ -19,6 +19,7 @@ import {
   type ApiTable,
   collect,
   collectEffects,
+  collectSiteEffects,
   findTypeAlias,
   isDeclaredInRepo,
   JSON_OUTPUT_DIR,
@@ -545,6 +546,14 @@ describe("the committed JSON tables", () => {
     }
   });
 
+  it("match the site effects' sheets too", () => {
+    expect(collectSiteEffects().map((entry) => entry.effect)).toContain("scroll-reveal");
+    for (const { effect, tables } of collectSiteEffects()) {
+      const file = path.join(JSON_OUTPUT_DIR, jsonName(effect));
+      expect(readFileSync(file, "utf8"), effect).toBe(renderJson(tables));
+    }
+  });
+
   it("leaves no orphan behind when a component goes away", () => {
     const expected = new Set([
       ...collected
@@ -553,6 +562,7 @@ describe("the committed JSON tables", () => {
       ...collectEffects()
         .filter((entry) => entry.tables.length > 0)
         .map((entry) => jsonName(entry.effect)),
+      ...collectSiteEffects().map((entry) => jsonName(entry.effect)),
     ]);
     const onDisk = readdirSync(JSON_OUTPUT_DIR).filter(
       (name) => name.endsWith(".json") && name !== "manifest.json" && name !== "renames.json",

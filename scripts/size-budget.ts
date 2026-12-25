@@ -10,7 +10,7 @@
 // Gzip sizes are Bun's default level, which reads a little heavier than
 // `gzip -9` — cite one or the other, never mix.
 
-import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 // Declared locally rather than through `@types/bun`: that package ships its own
@@ -58,6 +58,7 @@ interface Budget {
   /** Workspace package, from the repo root. Defaults to the core. */
   readonly dist?: string;
   readonly note?: string;
+  readonly sheet?: string;
 }
 
 function distOf(budget: Budget): string {
@@ -1832,6 +1833,30 @@ const budgets: readonly Budget[] = [
   ...composedBudgets(),
 ];
 
+const SITE_LIMITS: Readonly<Record<string, number>> = {
+  base: 0.25 * KB, // measured 0.17
+  "scroll-reveal": 0.5 * KB, // measured 0.27
+};
+
+const siteDir = path.join(rootDir, "packages/core/src/site");
+
+function siteBudgets(): Budget[] {
+  return readdirSync(siteDir)
+    .filter((file) => file.endsWith(".css"))
+    .sort()
+    .map((file): Budget => {
+      const name = path.basename(file, ".css");
+      return {
+        name: `site/${name}`,
+        entries: [],
+        sheet: path.join(siteDir, file),
+        limit: SITE_LIMITS[name] ?? null,
+        ceiling: "SITE_LIMITS",
+        note: "the sheet alone — what it imports has its own line",
+      };
+    });
+}
+
 interface Measurement {
   readonly budget: Budget;
   readonly minified: number;
@@ -1840,7 +1865,7 @@ interface Measurement {
 
 const scratchFiles: string[] = [];
 
-async function bundle(budget: Budget, source: string): Promise<Measurement> {
+async function bundle(budget: Budget, source: string, extension = "js"): Promise<Measurement> {
   const dist = distOf(budget);
   const missing = budget.entries.filter((entry) => !existsSync(path.join(dist, entry)));
   if (missing.length > 0) {
@@ -1854,7 +1879,7 @@ async function bundle(budget: Budget, source: string): Promise<Measurement> {
   // temp directory would itself match the `../../*` patterns meant for the shared
   // layers, and the component under measurement would vanish from its own bundle.
   // dist is gitignored, and the file is removed either way.
-  const entryFile = path.join(dist, `__size-${budget.name.replace(/\W+/g, "-")}.js`);
+  const entryFile = path.join(dist, `__size-${budget.name.replace(/\W+/g, "-")}.${extension}`);
   scratchFiles.push(entryFile);
   writeFileSync(entryFile, source);
 
@@ -1880,6 +1905,10 @@ async function bundle(budget: Budget, source: string): Promise<Measurement> {
 }
 
 function measure(budget: Budget): Promise<Measurement> {
+  if (budget.sheet !== undefined) {
+    const sheet = readFileSync(budget.sheet, "utf8").replace(/\r\n/g, "\n");
+    return bundle(budget, sheet.replace(/^@import[^;]*;\n/gm, ""), "css");
+  }
   return bundle(budget, budget.entries.map((entry) => `export * from "./${entry}";`).join("\n"));
 }
 
@@ -1980,7 +2009,7 @@ const failures: string[] = [];
 
 try {
   const results: Measurement[] = [];
-  for (const budget of budgets) results.push(await measure(budget));
+  for (const budget of [...budgets, ...siteBudgets()]) results.push(await measure(budget));
   for (const family of families) results.push(await measureFamily(family));
 
   const width = Math.max(...results.map((result) => result.budget.name.length));

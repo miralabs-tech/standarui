@@ -841,6 +841,97 @@ export function collectEffects(): { effect: string; tables: ApiTable[] }[] {
   });
 }
 
+const siteDir = path.join(root, "packages/core/src/site");
+
+function commentAbove(source: string, start: number): string | undefined {
+  const before = source.slice(0, start).trimEnd();
+  if (!before.endsWith("*/")) return undefined;
+  const text = before
+    .slice(before.lastIndexOf("/*") + 2, -2)
+    .replace(/\s+/g, " ")
+    .trim();
+  return text === "" ? undefined : text;
+}
+
+function siteAttributes(source: string, effect: string, file: string): ApiRow[] {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "));
+  const selector = new RegExp(
+    `\\[(data-${effect}(?:-[\\w-]+)?)(?:[~|^$*]?=\\s*["']?([^"'\\]]*)["']?)?\\s*\\]`,
+    "g",
+  );
+  const found = new Map<
+    string,
+    { values: Set<string>; offset: number; notes: string | undefined }
+  >();
+  for (const match of code.matchAll(selector)) {
+    const name = match[1] as string;
+    const before = code.slice(0, match.index);
+    const boundary = Math.max(...["{", "}", ";"].map((mark) => before.lastIndexOf(mark))) + 1;
+    const start = boundary + code.slice(boundary).search(/\S/);
+    const notes = commentAbove(source, start);
+    const entry = found.get(name) ?? { values: new Set<string>(), offset: match.index, notes };
+    if (entry.notes === undefined && notes !== undefined) {
+      entry.notes = notes;
+      entry.offset = match.index;
+    }
+    if (match[2] !== undefined) entry.values.add(match[2]);
+    found.set(name, entry);
+  }
+  return [...found].map(([name, entry]) => ({
+    name,
+    type:
+      entry.values.size === 0 ? '""' : [...entry.values].map((value) => `"${value}"`).join(" | "),
+    notes: entry.notes,
+    source: `${file}:${lineOf(source, entry.offset)}`,
+    group: undefined,
+  }));
+}
+
+function siteCssVars(source: string, file: string): ApiRow[] {
+  return [...source.matchAll(/@property\s+(--[\w-]+)\s*\{([^}]*)\}/g)].map((match) => {
+    const body = match[2] as string;
+    const syntax = /syntax:\s*["']([^"']*)["']/.exec(body)?.[1] ?? "*";
+    const initial = /initial-value:\s*([^;]+)/.exec(body)?.[1]?.trim();
+    const notes = [
+      commentAbove(source, match.index),
+      initial === undefined ? undefined : `Defaults to ${initial}.`,
+    ]
+      .filter((part) => part !== undefined)
+      .join(" ");
+    return {
+      name: match[1] as string,
+      type: syntax,
+      notes: notes === "" ? undefined : notes,
+      source: `${file}:${lineOf(source, match.index)}`,
+      group: "read",
+    };
+  });
+}
+
+export function siteSheets(): string[] {
+  return readdirSync(siteDir)
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => path.basename(file, ".css"))
+    .sort();
+}
+
+export function collectSiteEffects(): { effect: string; tables: ApiTable[] }[] {
+  return siteSheets()
+    .filter((effect) => effect !== "base")
+    .map((effect) => {
+      const file = `${effect}.css`;
+      const source = readFileSync(path.join(siteDir, file), "utf8").replace(/\r\n/g, "\n");
+      const prefix = pascalCase(effect);
+      const tables = [
+        { name: `${prefix}Attributes`, rows: siteAttributes(source, effect, file) },
+        { name: `${prefix}CssVars`, rows: siteCssVars(source, file) },
+      ]
+        .filter((table) => table.rows.length > 0)
+        .map((table) => ({ ...table, extends: undefined, definition: undefined }));
+      return { effect, tables };
+    });
+}
+
 export function collect(): ComponentApi[] {
   // The union of both packages, not the core's list: `alert-dialog` is a React
   // composed layer over the dialog machine and has no core folder at all, so
