@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "wipe-reveal",
+  "type": "registry:site",
+  "version": "0.5.0",
+  "registryDependencies": [
+    "site-base"
+  ],
+  "files": [
+    {
+      "layer": "styles",
+      "path": "site/wipe-reveal.css",
+      "sha256": "7bf1d20a06944eea91c265f7d761baaf477e1a9b4bed2a256841b34e21317935",
+      "content": "@import \"./base.css\";\n\n/* Where in its crossing of the viewport the element is fully uncovered. */\n@property --sui-wipe-reveal-end {\n  syntax: \"<percentage>\";\n  inherits: true;\n  initial-value: 40%;\n}\n\n@layer sui.site {\n  @supports (animation-timeline: view()) {\n    /* The element is uncovered as it scrolls into view: down (the default), up, left or right. */\n    [data-wipe-reveal] {\n      --_t: 0;\n      --_r: 0;\n      --_b: 1;\n      --_l: 0;\n\n      animation:\n        sui-wipe-reveal linear backwards,\n        sui-wipe-reveal-finish linear forwards;\n      animation-timeline: view(), scroll();\n      animation-range:\n        cover 0% cover min(var(--sui-wipe-reveal-end), 60vh),\n        calc(100% - 20vh) 100%;\n    }\n\n    [data-wipe-reveal=\"up\"] {\n      --_b: 0;\n      --_t: 1;\n    }\n\n    [data-wipe-reveal=\"left\"] {\n      --_b: 0;\n      --_l: 1;\n    }\n\n    [data-wipe-reveal=\"right\"] {\n      --_b: 0;\n      --_r: 1;\n    }\n  }\n\n  [data-wipe-reveal]:focus-within {\n    animation: none;\n  }\n\n  @keyframes sui-wipe-reveal {\n    from {\n      clip-path: inset(\n        calc(100% * var(--_t) * var(--sui-motion) - 2rem * (1 - var(--_t) * var(--sui-motion)))\n          calc(100% * var(--_r) * var(--sui-motion) - 2rem * (1 - var(--_r) * var(--sui-motion)))\n          calc(100% * var(--_b) * var(--sui-motion) - 2rem * (1 - var(--_b) * var(--sui-motion)))\n          calc(100% * var(--_l) * var(--sui-motion) - 2rem * (1 - var(--_l) * var(--sui-motion)))\n      );\n    }\n\n    to {\n      clip-path: inset(-2rem);\n    }\n  }\n\n  @keyframes sui-wipe-reveal-finish {\n    to {\n      clip-path: inset(-2rem);\n    }\n  }\n}\n"
+    }
+  ]
+}

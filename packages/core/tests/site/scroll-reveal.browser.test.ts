@@ -66,6 +66,13 @@ describe("scroll-reveal", () => {
     expect(await state(node)).toEqual(shown);
   });
 
+  it("leaves no animation in effect past the end", async () => {
+    const { scroller, node } = scene();
+    scroller.scrollTop = 150;
+    expect(await state(node)).toEqual(shown);
+    expect(node.getAnimations()[0]?.effect?.getComputedTiming().progress ?? null).toBeNull();
+  });
+
   it("is tuned by the distance variable", async () => {
     const { node } = scene();
     node.style.setProperty("--sui-scroll-reveal-distance", "60px");

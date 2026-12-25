@@ -1,0 +1,68 @@
+@import "./base.css";
+
+/* Where in its crossing of the viewport the element is fully uncovered. */
+@property --sui-wipe-reveal-end {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 40%;
+}
+
+@layer sui.site {
+  @supports (animation-timeline: view()) {
+    /* The element is uncovered as it scrolls into view: down (the default), up, left or right. */
+    [data-wipe-reveal] {
+      --_t: 0;
+      --_r: 0;
+      --_b: 1;
+      --_l: 0;
+
+      animation:
+        sui-wipe-reveal linear backwards,
+        sui-wipe-reveal-finish linear forwards;
+      animation-timeline: view(), scroll();
+      animation-range:
+        cover 0% cover min(var(--sui-wipe-reveal-end), 60vh),
+        calc(100% - 20vh) 100%;
+    }
+
+    [data-wipe-reveal="up"] {
+      --_b: 0;
+      --_t: 1;
+    }
+
+    [data-wipe-reveal="left"] {
+      --_b: 0;
+      --_l: 1;
+    }
+
+    [data-wipe-reveal="right"] {
+      --_b: 0;
+      --_r: 1;
+    }
+  }
+
+  [data-wipe-reveal]:focus-within {
+    animation: none;
+  }
+
+  @keyframes sui-wipe-reveal {
+    from {
+      clip-path: inset(
+        calc(100% * var(--_t) * var(--sui-motion) - 2rem * (1 - var(--_t) * var(--sui-motion)))
+          calc(100% * var(--_r) * var(--sui-motion) - 2rem * (1 - var(--_r) * var(--sui-motion)))
+          calc(100% * var(--_b) * var(--sui-motion) - 2rem * (1 - var(--_b) * var(--sui-motion)))
+          calc(100% * var(--_l) * var(--sui-motion) - 2rem * (1 - var(--_l) * var(--sui-motion)))
+      );
+    }
+
+    to {
+      clip-path: inset(-2rem);
+    }
+  }
+
+  @keyframes sui-wipe-reveal-finish {
+    to {
+      clip-path: inset(-2rem);
+    }
+  }
+}

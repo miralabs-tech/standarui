@@ -1,0 +1,25 @@
+[
+  {
+    "name": "WipeRevealAttributes",
+    "rows": [
+      {
+        "name": "data-wipe-reveal",
+        "type": "\"up\" | \"left\" | \"right\"",
+        "notes": "The element is uncovered as it scrolls into view: down (the default), up, left or right.",
+        "source": "wipe-reveal.css:13"
+      }
+    ]
+  },
+  {
+    "name": "WipeRevealCssVars",
+    "rows": [
+      {
+        "name": "--sui-wipe-reveal-end",
+        "type": "<percentage>",
+        "notes": "Where in its crossing of the viewport the element is fully uncovered. Defaults to 40%.",
+        "source": "wipe-reveal.css:4",
+        "group": "read"
+      }
+    ]
+  }
+]

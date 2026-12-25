@@ -11,7 +11,7 @@
   @supports (animation-timeline: view()) {
     /* The element fades and rises into place as it scrolls into view. */
     [data-scroll-reveal] {
-      animation: sui-scroll-reveal linear both;
+      animation: sui-scroll-reveal linear backwards;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 40vh);
     }

@@ -10,8 +10,8 @@
     {
       "layer": "styles",
       "path": "site/scroll-reveal.css",
-      "sha256": "e77aba709164addd403a8768197f0756819345c6aaa6c2116d6f0b34812f38ae",
-      "content": "@import \"./base.css\";\n\n/* How far the element rises while it fades in. */\n@property --sui-scroll-reveal-distance {\n  syntax: \"<length>\";\n  inherits: true;\n  initial-value: 24px;\n}\n\n@layer sui.site {\n  @supports (animation-timeline: view()) {\n    /* The element fades and rises into place as it scrolls into view. */\n    [data-scroll-reveal] {\n      animation: sui-scroll-reveal linear both;\n      animation-timeline: view();\n      animation-range: entry 0% entry min(100%, 40vh);\n    }\n  }\n\n  [data-scroll-reveal]:focus-within {\n    animation: none;\n  }\n\n  @keyframes sui-scroll-reveal {\n    from {\n      opacity: calc(1 - var(--sui-motion));\n      translate: 0 calc(var(--sui-scroll-reveal-distance) * var(--sui-motion));\n    }\n  }\n}\n"
+      "sha256": "9a03c93d46942fd07f7ab5c8611de839581035571031404d30c84b2fb4f341d7",
+      "content": "@import \"./base.css\";\n\n/* How far the element rises while it fades in. */\n@property --sui-scroll-reveal-distance {\n  syntax: \"<length>\";\n  inherits: true;\n  initial-value: 24px;\n}\n\n@layer sui.site {\n  @supports (animation-timeline: view()) {\n    /* The element fades and rises into place as it scrolls into view. */\n    [data-scroll-reveal] {\n      animation: sui-scroll-reveal linear backwards;\n      animation-timeline: view();\n      animation-range: entry 0% entry min(100%, 40vh);\n    }\n  }\n\n  [data-scroll-reveal]:focus-within {\n    animation: none;\n  }\n\n  @keyframes sui-scroll-reveal {\n    from {\n      opacity: calc(1 - var(--sui-motion));\n      translate: 0 calc(var(--sui-scroll-reveal-distance) * var(--sui-motion));\n    }\n  }\n}\n"
     }
   ]
 }

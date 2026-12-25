@@ -2314,3 +2314,28 @@
   background: var(--sui-color-surface);
   color: var(--sui-color-fg);
 }
+
+[data-demo="wipe-reveal"] {
+  padding: var(--sui-space-4);
+}
+
+[data-demo="wipe-reveal"] > section {
+  display: grid;
+  gap: var(--sui-space-3);
+  inline-size: 20rem;
+  max-inline-size: 100%;
+  max-height: 16rem;
+  padding: var(--sui-space-3);
+  overflow: auto;
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+}
+
+[data-demo="wipe-reveal"] > section > div {
+  min-height: 5rem;
+  padding: var(--sui-space-4);
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-surface);
+  color: var(--sui-color-fg);
+}
