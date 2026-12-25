@@ -17,7 +17,7 @@ export const scrollVideo: Effect = (node) => {
     const box = stage.getBoundingClientRect();
     const room = track.height - box.height;
     const near = track.top < 2 * view.innerHeight && track.bottom > -view.innerHeight;
-    if (room > 0 && near) video.preload = "auto";
+    if (room > 0 && near && video.preload !== "auto") video.preload = "auto";
     if (video.seeking || !Number.isFinite(video.duration)) return;
     const share = room > 0 ? Math.min(Math.max((box.top - track.top) / room, 0), 1) : 0;
     // WebKit keeps the old picture when the exact end is asked.
