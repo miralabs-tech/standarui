@@ -144,6 +144,16 @@ describe("the registry items", () => {
     expect(base?.files.filter((file) => file.path.startsWith("site/"))).toEqual([]);
   });
 
+  it("makes a site effect depend on the component its module uses", () => {
+    const entry = items.find((candidate) => candidate.name === "marquee");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "react:site/marquee.tsx",
+      "styles:site/marquee.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "site-base", "toggle"]);
+  });
+
   it("refuses the code of a site effect that has no sheet", () => {
     const copy = mkdtempSync(path.join(tmpdir(), "standarui-registry-"));
     try {

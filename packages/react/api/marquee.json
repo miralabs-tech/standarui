@@ -1,0 +1,110 @@
+[
+  {
+    "name": "MarqueeProps",
+    "extends": "Omit<PartProps<\"div\">, \"children\" | \"asChild\">",
+    "rows": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "notes": "The items. They are rendered twice, the copy hidden from assistive technology: give them no id.",
+        "source": "marquee.tsx:16"
+      },
+      {
+        "name": "pauseLabel",
+        "type": "string",
+        "notes": "Names the pause button, which stays pressed while the strip is paused.",
+        "source": "marquee.tsx:18"
+      },
+      {
+        "name": "paused?",
+        "type": "boolean",
+        "notes": "Controlled: present means the app owns the value.",
+        "source": "marquee.tsx:20"
+      },
+      {
+        "name": "defaultPaused?",
+        "type": "boolean",
+        "source": "marquee.tsx:21"
+      },
+      {
+        "name": "onPausedChange?",
+        "type": "((details: MarqueePausedChangeDetails) => void)",
+        "source": "marquee.tsx:22"
+      },
+      {
+        "name": "parts?",
+        "type": "MarqueeParts",
+        "notes": "Props of the pause button. Its children replace the label on screen, for an icon.",
+        "source": "marquee.tsx:24"
+      }
+    ]
+  },
+  {
+    "name": "MarqueeAttributes",
+    "rows": [
+      {
+        "name": "data-marquee-viewport",
+        "type": "\"swapped\"",
+        "notes": "The window the content moves through.",
+        "source": "marquee.css:19"
+      },
+      {
+        "name": "data-marquee-content",
+        "type": "\"\"",
+        "notes": "The content, and its copy that fills the end of the loop.",
+        "source": "marquee.css:25"
+      },
+      {
+        "name": "data-marquee",
+        "type": "\"running\" | \"paused\"",
+        "notes": "On the root: the strip moves, or waits.",
+        "source": "marquee.css:53"
+      },
+      {
+        "name": "data-marquee-trigger",
+        "type": "\"\"",
+        "notes": "The pause button: not shown when nothing moves.",
+        "source": "marquee.css:80"
+      }
+    ]
+  },
+  {
+    "name": "MarqueeCssVars",
+    "rows": [
+      {
+        "name": "--sui-marquee-duration",
+        "type": "<time>",
+        "notes": "How long one loop takes: a longer content moves faster. Defaults to 20s.",
+        "source": "marquee.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-marquee-gap",
+        "type": "<length>",
+        "notes": "The space between two items, and between the end and the start of the loop. Defaults to 32px.",
+        "source": "marquee.css:11",
+        "group": "read"
+      }
+    ]
+  },
+  {
+    "name": "MarqueePausedChangeDetails",
+    "rows": [
+      {
+        "name": "paused",
+        "type": "boolean",
+        "source": "marquee.tsx:7"
+      }
+    ]
+  },
+  {
+    "name": "MarqueeParts",
+    "rows": [
+      {
+        "name": "trigger?",
+        "type": "ToggleRootProps",
+        "source": "marquee.tsx:11"
+      }
+    ]
+  }
+]

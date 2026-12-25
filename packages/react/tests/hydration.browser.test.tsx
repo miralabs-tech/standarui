@@ -76,6 +76,7 @@ import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "../src/components
 import { ToolbarItem, ToolbarRoot } from "../src/components/toolbar";
 import { TreeView } from "../src/components/tree-view";
 import { composeRefs } from "../src/compose-refs";
+import { Marquee } from "../src/site/marquee";
 import { SplitText } from "../src/site/split-text";
 
 const hosts: HTMLElement[] = [];
@@ -218,6 +219,9 @@ describe("hydration", () => {
         <Skeleton loading label="Loading" placeholder={<SkeletonBlock lines={2} />} />
         <TextShimmer active>Thinking</TextShimmer>
         <SplitText by="character">Rise into place</SplitText>
+        <Marquee pauseLabel="Pause">
+          <a href="#news">News</a>
+        </Marquee>
         <Steps
           label="Delivery"
           steps={[

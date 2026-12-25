@@ -27,6 +27,7 @@ import {
   TabsRoot,
   TabsTrigger,
 } from "../src/components/tabs";
+import { Marquee } from "../src/site/marquee";
 import { SplitText } from "../src/site/split-text";
 import { useVirtualizer } from "../src/use-virtualizer";
 import type { ParityCase } from "./composed.harness";
@@ -85,6 +86,17 @@ describe("server HTML carries no inline style", () => {
     const html = renderToString(<SplitText by={by}>Rise into place</SplitText>);
 
     expect(html).toContain("data-split-text-unit");
+    expect(html).not.toMatch(INLINE_STYLE);
+  });
+
+  it("leaves a marquee unstyled", () => {
+    const html = renderToString(
+      <Marquee pauseLabel="Pause">
+        <span>News</span>
+      </Marquee>,
+    );
+
+    expect(html).toContain("data-marquee-content");
     expect(html).not.toMatch(INLINE_STYLE);
   });
 
