@@ -76,6 +76,7 @@ import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "../src/components
 import { ToolbarItem, ToolbarRoot } from "../src/components/toolbar";
 import { TreeView } from "../src/components/tree-view";
 import { composeRefs } from "../src/compose-refs";
+import { FlipCard } from "../src/site/flip-card";
 import { Marquee } from "../src/site/marquee";
 import { SplitText } from "../src/site/split-text";
 
@@ -222,6 +223,7 @@ describe("hydration", () => {
         <Marquee pauseLabel="Pause">
           <a href="#news">News</a>
         </Marquee>
+        <FlipCard flipLabel="Details" front="Lamp" back="Brushed steel" />
         <Steps
           label="Delivery"
           steps={[

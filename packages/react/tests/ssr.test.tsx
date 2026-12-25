@@ -391,6 +391,7 @@ import {
   TooltipTrigger,
 } from "../src/components/tooltip";
 import { TreeView } from "../src/components/tree-view";
+import { FlipCard } from "../src/site/flip-card";
 import { Marquee } from "../src/site/marquee";
 import { SplitText } from "../src/site/split-text";
 
@@ -1653,6 +1654,16 @@ describe("server rendering", () => {
     );
     expect(html.match(/<span>News<\/span>/g)).toHaveLength(2);
     expect(html).toContain('<div data-marquee-content="" aria-hidden="true" inert="">');
+    expect(html).not.toMatch(/\sstyle=/);
+  });
+
+  it("renders a flip card on its front, its back inert", () => {
+    const html = renderToString(<FlipCard flipLabel="Details" front="Lamp" back="Steel" />);
+
+    expect(html).toMatch(/^<div[^>]* data-flip-card="front"/);
+    expect(html).toContain('<div data-flip-card-front="">Lamp</div>');
+    expect(html).toContain('<div data-flip-card-back="" inert="">Steel</div>');
+    expect(html).toContain('aria-pressed="false"');
     expect(html).not.toMatch(/\sstyle=/);
   });
 });

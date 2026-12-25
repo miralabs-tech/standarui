@@ -477,6 +477,10 @@
       "layer": "react",
       "path": "components/sidebar/index.ts"
     },
+    "@standarui/react/site/flip-card": {
+      "layer": "react",
+      "path": "site/flip-card.tsx"
+    },
     "@standarui/react/site/marquee": {
       "layer": "react",
       "path": "site/marquee.tsx"
@@ -795,6 +799,17 @@
         "react-base"
       ],
       "files": 9
+    },
+    {
+      "name": "flip-card",
+      "type": "registry:site",
+      "registryDependencies": [
+        "core-base",
+        "react-base",
+        "site-base",
+        "toggle"
+      ],
+      "files": 2
     },
     {
       "name": "hold-button",
