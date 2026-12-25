@@ -113,31 +113,6 @@
     ]
   },
   {
-    "name": "Row",
-    "rows": [
-      {
-        "name": "day",
-        "type": "string",
-        "source": "bar-chart.typecheck.ts:4"
-      },
-      {
-        "name": "done",
-        "type": "number",
-        "source": "bar-chart.typecheck.ts:5"
-      },
-      {
-        "name": "planned",
-        "type": "number | null",
-        "source": "bar-chart.typecheck.ts:6"
-      },
-      {
-        "name": "note",
-        "type": "boolean",
-        "source": "bar-chart.typecheck.ts:7"
-      }
-    ]
-  },
-  {
     "name": "BarChartCategoryKey",
     "definition": "[keyof Row] extends [never] ? string : { [K in keyof Row]-?: Row[K] extends string | number ? K : never; }[keyof Row] & string",
     "rows": []

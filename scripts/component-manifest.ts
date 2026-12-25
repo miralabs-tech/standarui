@@ -64,10 +64,7 @@ function flowsOf(all: ReadonlyMap<string, ApiTables>): Map<string, Record<string
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true, recursive: true })
-    .filter(
-      (entry) =>
-        entry.isFile() && /\.tsx?$/.test(entry.name) && !/\.(test|parity)\./.test(entry.name),
-    )
+    .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name))
     .map((entry) => path.join(entry.parentPath, entry.name));
 }
 

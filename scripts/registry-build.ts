@@ -22,10 +22,6 @@ import type {
 const LAYERS: readonly CodeLayer[] = ["core", "react"];
 const NAV_FILES: Readonly<Record<CodeLayer, string>> = { core: "nav.ts", react: "nav.tsx" };
 const API_FILES: readonly string[] = ["manifest.json", "renames.json"];
-const HARNESS_FILES: ReadonlySet<string> = new Set([
-  "core:components/harness.ts",
-  "core:components/node-harness.ts",
-]);
 
 export interface SourceFile {
   readonly key: string;
@@ -38,24 +34,9 @@ export interface CollectedRegistry {
   readonly items: readonly RegistryItem[];
   readonly index: RegistryIndex;
   readonly sources: readonly SourceFile[];
-  readonly excluded: ReadonlySet<string>;
-  readonly onlyImportedByExcluded: readonly string[];
   readonly movedIntoComponents: ReadonlyMap<string, string>;
   readonly baseImportsOfComponents: readonly string[];
   readonly importsOfEffects: readonly string[];
-}
-
-export function isExcludedByName(layer: CodeLayer, relPath: string): boolean {
-  const base = path.posix.basename(relPath);
-  return (
-    /\.test\./.test(base) ||
-    /\.parity\.tsx$/.test(base) ||
-    /\.typecheck\.ts$/.test(base) ||
-    /\.bench\.ts$/.test(base) ||
-    base === "composed.harness.tsx" ||
-    base === "render-harness.tsx" ||
-    HARNESS_FILES.has(`${layer}:${relPath}`)
-  );
 }
 
 function toLf(text: string): string {
@@ -117,8 +98,7 @@ function expandPattern(layer: CodeLayer, stem: string, sourceKeys: ReadonlySet<s
   const [prefix, suffix] = stem.split("*") as [string, string];
   const found = [...sourceKeys]
     .filter((key) => key.startsWith(`${layer}:${prefix}`) && key.endsWith(`${suffix}.ts`))
-    .map((key) => key.slice(layer.length + 1))
-    .filter((rel) => !isExcludedByName(layer, rel));
+    .map((key) => key.slice(layer.length + 1));
   if (found.length === 0) throw new Error(`export ${stem} of packages/${layer} has no source`);
   return found;
 }
@@ -258,25 +238,6 @@ export function collectRegistry(root: string): CollectedRegistry {
     }
   }
 
-  const excluded = new Set(
-    sources.filter((file) => isExcludedByName(file.layer, file.path)).map((file) => file.key),
-  );
-  const onlyImportedByExcluded: string[] = [];
-  for (let changed = true; changed; ) {
-    changed = false;
-    for (const file of sources) {
-      if (excluded.has(file.key) || roots.has(file.key)) continue;
-      const from = importers.get(file.key);
-      if (from === undefined || from.size === 0) continue;
-      if ([...from].every((key) => excluded.has(key))) {
-        excluded.add(file.key);
-        onlyImportedByExcluded.push(file.key);
-        changed = true;
-      }
-    }
-  }
-
-  const kept = sources.filter((file) => !excluded.has(file.key));
   const version = readPackage(root, "core").version as string;
   const navDependency = peerRanges(root, "core", ["@standarx/nav"]);
   const reactDependencies = peerRanges(root, "react", ["react", "react-dom"]);
@@ -287,15 +248,14 @@ export function collectRegistry(root: string): CollectedRegistry {
     !isNav(file) && !file.path.startsWith("components/") && effectOf(file.path) === null;
 
   const movedIntoComponents = new Map<string, string>();
-  for (const file of kept.filter(isBase)) {
+  for (const file of sources.filter(isBase)) {
     const components = new Set<string>();
     for (const target of imports.get(file.key) ?? []) {
-      if (excluded.has(target)) continue;
       const component = componentOf(pathOf(target));
       if (component !== null) components.add(component);
     }
     if (components.size === 0) continue;
-    const from = [...(importers.get(file.key) ?? [])].filter((key) => !excluded.has(key));
+    const from = [...(importers.get(file.key) ?? [])];
     if (from.length === 0 || from.some((key) => componentOf(pathOf(key)) === null)) {
       throw new Error(
         `${file.key} imports a component but is also used outside components, so it cannot move into one`,
@@ -314,16 +274,16 @@ export function collectRegistry(root: string): CollectedRegistry {
     isBase(file) && !movedIntoComponents.has(file.key);
 
   const baseImportsOfComponents: string[] = [];
-  for (const file of kept.filter((entry) => isNav(entry) || isBaseItemFile(entry))) {
+  for (const file of sources.filter((entry) => isNav(entry) || isBaseItemFile(entry))) {
     for (const target of imports.get(file.key) ?? []) {
-      if (!excluded.has(target) && ownerOf(target) !== null) {
+      if (ownerOf(target) !== null) {
         baseImportsOfComponents.push(`${file.key} -> ${target}`);
       }
     }
   }
 
   const importsOfEffects: string[] = [];
-  for (const file of kept.filter((entry) => effectOf(entry.path) === null)) {
+  for (const file of sources.filter((entry) => effectOf(entry.path) === null)) {
     for (const target of imports.get(file.key) ?? []) {
       if (effectOf(pathOf(target)) !== null) importsOfEffects.push(`${file.key} -> ${target}`);
     }
@@ -336,12 +296,12 @@ export function collectRegistry(root: string): CollectedRegistry {
   }
 
   const items: RegistryItem[] = [
-    item(version, "nav", "registry:nav", kept.filter(isNav), [], navDependency),
+    item(version, "nav", "registry:nav", sources.filter(isNav), [], navDependency),
     item(
       version,
       "core-base",
       "registry:base",
-      kept.filter((file) => file.layer === "core" && isBaseItemFile(file)),
+      sources.filter((file) => file.layer === "core" && isBaseItemFile(file)),
       ["nav"],
       {},
     ),
@@ -349,18 +309,17 @@ export function collectRegistry(root: string): CollectedRegistry {
       version,
       "react-base",
       "registry:base",
-      kept.filter((file) => file.layer === "react" && isBaseItemFile(file)),
+      sources.filter((file) => file.layer === "react" && isBaseItemFile(file)),
       ["core-base", "nav"],
       reactDependencies,
     ),
   ];
 
   for (const name of [...componentNames].sort(compare)) {
-    const own = kept.filter((file) => ownerOf(file.key) === name);
+    const own = sources.filter((file) => ownerOf(file.key) === name);
     const others = new Set<string>();
     for (const file of own) {
       for (const target of imports.get(file.key) ?? []) {
-        if (excluded.has(target)) continue;
         const other = ownerOf(target);
         if (other !== null && other !== name) others.add(other);
       }
@@ -377,7 +336,7 @@ export function collectRegistry(root: string): CollectedRegistry {
     );
   }
 
-  for (const file of kept) {
+  for (const file of sources) {
     const name = effectOf(file.path);
     if (name === null) continue;
     const others = new Set<string>();
@@ -423,8 +382,6 @@ export function collectRegistry(root: string): CollectedRegistry {
     items,
     index,
     sources,
-    excluded,
-    onlyImportedByExcluded: onlyImportedByExcluded.sort(compare),
     movedIntoComponents,
     baseImportsOfComponents,
     importsOfEffects,
