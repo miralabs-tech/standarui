@@ -10,6 +10,7 @@ export const scrollVideo: Effect = (node) => {
   const video = node?.querySelector("video");
   if (!node || !view || !stage || !video) return undefined;
   let asked = video.currentTime;
+  let repeated = Number.NaN;
 
   const follow = (): void => {
     const track = node.getBoundingClientRect();
@@ -35,12 +36,14 @@ export const scrollVideo: Effect = (node) => {
       asked = video.currentTime;
       follow();
     }),
-    // WebKit loses a seek made before the first frame is there.
-    addDomEvent(video, "loadeddata", () => {
-      asked = Number.NaN;
+    addDomEvent(video, "seeked", () => {
+      // WebKit can lose a seek made before the first frame: it is asked again, once.
+      if (asked !== repeated && Math.abs(video.currentTime - asked) > HALF_FRAME) {
+        repeated = asked;
+        asked = Number.NaN;
+      }
       follow();
     }),
-    addDomEvent(video, "seeked", follow),
   ];
   return () => {
     resize.disconnect();

@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { scrollVideo } from "../../src/site/scroll-video";
+import "../../src/site/scroll-video.css";
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 const event = (node: EventTarget, name: string, ms = 4000): Promise<void> =>
@@ -34,60 +36,33 @@ it("probe", { timeout: 120_000 }, async () => {
     return `fresh gpu ${slow(video)} fresh cpu ${fast(video)} time ${video.currentTime.toFixed(4)}`;
   };
 
-  const strategies: Record<string, (video: HTMLVideoElement) => void> = {
-    metadata: (video) => {
-      video.addEventListener("loadedmetadata", () => {
-        video.currentTime = 1;
-      });
-    },
-    data: (video) => {
-      video.addEventListener("loadeddata", () => {
-        video.currentTime = 1;
-      });
-    },
-    "metadata+data": (video) => {
-      for (const name of ["loadedmetadata", "loadeddata"]) {
-        video.addEventListener(name, () => {
-          video.currentTime = 1;
-        });
-      }
-    },
-    "metadata, once more at seeked if lost": (video) => {
-      let again = true;
-      video.addEventListener("loadedmetadata", () => {
-        video.currentTime = 1;
-      });
-      video.addEventListener("seeked", () => {
-        if (!again || Math.abs(video.currentTime - 1) < 0.1) return;
-        again = false;
-        video.currentTime = 1;
-      });
-    },
-    canplay: (video) => {
-      video.addEventListener("canplay", () => {
-        if (video.currentTime === 0) video.currentTime = 1;
-      });
-    },
-  };
-  for (const [name, install] of Object.entries(strategies)) {
-    for (const round of [1, 2]) {
-      const video = document.createElement("video");
-      video.muted = true;
-      video.preload = "none";
-      document.body.replaceChildren(video);
-      const events: string[] = [];
-      for (const type of ["loadedmetadata", "loadeddata", "canplay", "seeked"]) {
-        video.addEventListener(type, () => events.push(`${type}:${video.currentTime.toFixed(2)}`));
-      }
-      install(video);
-      video.src = `${new URL("./scroll-video.mp4", import.meta.url).href}?${round}`;
-      video.preload = "auto";
-      await wait(1500);
-      const middle = both(video);
-      video.currentTime = 2 - 1 / 60;
-      await wait(1000);
-      lines.push(`way ${name} ${round}: middle ${middle} | end ${both(video)} | ${events.join(" ")}`);
+  for (const round of [1, 2, 3]) {
+    const section = document.createElement("section");
+    section.dataset.scrollVideo = "";
+    const stage = document.createElement("div");
+    const video = document.createElement("video");
+    video.muted = true;
+    video.preload = "none";
+    stage.append(video);
+    section.append(stage);
+    const after = document.createElement("div");
+    after.style.height = "300vh";
+    const events: string[] = [];
+    for (const name of ["loadedmetadata", "loadeddata", "seeking", "seeked"]) {
+      video.addEventListener(name, () => events.push(`${name}:${video.currentTime.toFixed(2)}`));
     }
+    video.src = `${new URL("./scroll-video.mp4", import.meta.url).href}?${round}`;
+    document.body.replaceChildren(section, after);
+    const stop = scrollVideo(section);
+    const span = (): number => section.offsetHeight - stage.offsetHeight;
+    window.scrollTo(0, span() / 2);
+    await wait(1500);
+    const middle = both(video);
+    window.scrollTo(0, span());
+    await wait(1200);
+    lines.push(`way effect ${round}: middle ${middle} | end ${both(video)} | ${events.join(" ")}`);
+    stop?.();
+    window.scrollTo(0, 0);
   }
   expect(`\n${lines.join("\n")}\n`).toBe("");
 });
