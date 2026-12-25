@@ -1,0 +1,111 @@
+[
+  {
+    "name": "ParticlesProps",
+    "extends": "Omit<PartProps<\"div\">, \"children\" | \"asChild\">",
+    "rows": [
+      {
+        "name": "children?",
+        "type": "ReactNode",
+        "notes": "The content, shown over the dots.",
+        "source": "particles.tsx:21"
+      },
+      {
+        "name": "pauseLabel",
+        "type": "string",
+        "notes": "Names the pause button, which stays pressed while the dots are paused.",
+        "source": "particles.tsx:23"
+      },
+      {
+        "name": "paused?",
+        "type": "boolean",
+        "notes": "Controlled: present means the app owns the value.",
+        "source": "particles.tsx:25"
+      },
+      {
+        "name": "defaultPaused?",
+        "type": "boolean",
+        "source": "particles.tsx:26"
+      },
+      {
+        "name": "onPausedChange?",
+        "type": "((details: ParticlesPausedChangeDetails) => void)",
+        "source": "particles.tsx:27"
+      },
+      {
+        "name": "parts?",
+        "type": "ParticlesParts",
+        "notes": "Props of the pause button. Its children replace the label on screen, for an icon.",
+        "source": "particles.tsx:29"
+      }
+    ]
+  },
+  {
+    "name": "ParticlesAttributes",
+    "rows": [
+      {
+        "name": "data-particles-canvas",
+        "type": "\"\"",
+        "notes": "The dots, behind the content, in its text colour.",
+        "source": "particles.css:32"
+      },
+      {
+        "name": "data-particles-trigger",
+        "type": "\"\"",
+        "notes": "The pause button: not shown when nothing moves.",
+        "source": "particles.css:47"
+      },
+      {
+        "name": "data-particles",
+        "type": "\"running\" | \"paused\"",
+        "notes": "On the root: the dots move, or wait.",
+        "source": "particles.tsx:16"
+      }
+    ]
+  },
+  {
+    "name": "ParticlesCssVars",
+    "rows": [
+      {
+        "name": "--sui-particles-gap",
+        "type": "<length>",
+        "notes": "The average space between two dots, at least 8px: the smaller it is, the more dots there are. Defaults to 60px.",
+        "source": "particles.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-particles-size",
+        "type": "<length>",
+        "notes": "How wide the largest dots are. The smallest are half as wide. Defaults to 4px.",
+        "source": "particles.css:11",
+        "group": "read"
+      },
+      {
+        "name": "--sui-particles-speed",
+        "type": "<length>",
+        "notes": "How far the fastest dots travel in one second. The slowest travel half as far. Defaults to 20px.",
+        "source": "particles.css:18",
+        "group": "read"
+      }
+    ]
+  },
+  {
+    "name": "ParticlesPausedChangeDetails",
+    "rows": [
+      {
+        "name": "paused",
+        "type": "boolean",
+        "source": "particles.tsx:7"
+      }
+    ]
+  },
+  {
+    "name": "ParticlesParts",
+    "rows": [
+      {
+        "name": "trigger?",
+        "type": "ToggleRootProps",
+        "source": "particles.tsx:11"
+      }
+    ]
+  }
+]

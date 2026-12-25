@@ -164,6 +164,16 @@ describe("the registry items", () => {
     expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "site-base", "toggle"]);
   });
 
+  it("gives particles the toggle their button is made of", () => {
+    const entry = items.find((candidate) => candidate.name === "particles");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "react:site/particles.tsx",
+      "styles:site/particles.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "site-base", "toggle"]);
+  });
+
   it("gives a flip card the toggle its button is made of", () => {
     const entry = items.find((candidate) => candidate.name === "flip-card");
     expect(entry?.type).toBe("registry:site");

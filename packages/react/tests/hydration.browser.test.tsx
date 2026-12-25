@@ -79,6 +79,7 @@ import { composeRefs } from "../src/compose-refs";
 import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
 import { Marquee } from "../src/site/marquee";
+import { Particles } from "../src/site/particles";
 import { SplitText } from "../src/site/split-text";
 
 const hosts: HTMLElement[] = [];
@@ -224,6 +225,9 @@ describe("hydration", () => {
         <Marquee pauseLabel="Pause">
           <a href="#news">News</a>
         </Marquee>
+        <Particles pauseLabel="Pause">
+          <a href="#lamps">Lamps</a>
+        </Particles>
         <FlipCard flipLabel="Details" front="Lamp" back="Brushed steel" />
         <CylinderCarousel label="Products" prevLabel="Previous" nextLabel="Next">
           <a href="#lamp">Lamp</a>

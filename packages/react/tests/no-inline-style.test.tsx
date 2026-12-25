@@ -30,6 +30,7 @@ import {
 import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
 import { Marquee } from "../src/site/marquee";
+import { Particles } from "../src/site/particles";
 import { SplitText } from "../src/site/split-text";
 import { useVirtualizer } from "../src/use-virtualizer";
 import type { ParityCase } from "./composed.harness";
@@ -99,6 +100,17 @@ describe("server HTML carries no inline style", () => {
     );
 
     expect(html).toContain("data-marquee-content");
+    expect(html).not.toMatch(INLINE_STYLE);
+  });
+
+  it("leaves particles unstyled", () => {
+    const html = renderToString(
+      <Particles pauseLabel="Pause">
+        <span>Lamps</span>
+      </Particles>,
+    );
+
+    expect(html).toContain("data-particles-canvas");
     expect(html).not.toMatch(INLINE_STYLE);
   });
 

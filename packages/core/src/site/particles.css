@@ -1,0 +1,52 @@
+@import "./base.css";
+
+/* The average space between two dots, at least 8px: the smaller it is, the more dots there are. */
+@property --sui-particles-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 60px;
+}
+
+/* How wide the largest dots are. The smallest are half as wide. */
+@property --sui-particles-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 4px;
+}
+
+/* How far the fastest dots travel in one second. The slowest travel half as far. */
+@property --sui-particles-speed {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@layer sui.site {
+  /* On the root: the dots move, or wait. */
+  [data-particles] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* The dots, behind the content, in its text colour. */
+  [data-particles-canvas] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    /* A change of one of these values ends a transition, which tells the code to draw again. */
+    transition: 1ms;
+    transition-property:
+      color, --sui-motion, --sui-particles-gap, --sui-particles-size, --sui-particles-speed;
+  }
+
+  @container style(--sui-motion: 0) {
+    /* The pause button: not shown when nothing moves. */
+    [data-particles-trigger] {
+      /* biome-ignore lint/complexity/noImportantStyles: an app button rule must not bring the button back. */
+      display: none !important;
+    }
+  }
+}

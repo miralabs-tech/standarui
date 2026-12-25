@@ -4582,6 +4582,12 @@
       "reads": ["--sui-page-transition-duration"],
       "styles": "site/page-transition.css"
     },
+    "particles": {
+      "api": "particles.json",
+      "attributes": ["data-particles", "data-particles-canvas", "data-particles-trigger"],
+      "reads": ["--sui-particles-gap", "--sui-particles-size", "--sui-particles-speed"],
+      "styles": "site/particles.css"
+    },
     "path-draw": {
       "api": "path-draw.json",
       "attributes": ["data-path-draw"],

@@ -394,6 +394,7 @@ import { TreeView } from "../src/components/tree-view";
 import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
 import { Marquee } from "../src/site/marquee";
+import { Particles } from "../src/site/particles";
 import { SplitText } from "../src/site/split-text";
 
 /**
@@ -1655,6 +1656,22 @@ describe("server rendering", () => {
     );
     expect(html.match(/<span>News<\/span>/g)).toHaveLength(2);
     expect(html).toContain('<div data-marquee-content="" aria-hidden="true" inert="">');
+    expect(html).not.toMatch(/\sstyle=/);
+  });
+
+  it("renders particles running, the canvas hidden before the button and the content", () => {
+    const html = renderToString(
+      <Particles pauseLabel="Pause">
+        <span>Lamps</span>
+      </Particles>,
+    );
+
+    expect(html).toMatch(/^<div[^>]* data-particles="running"/);
+    expect(html).toContain('<canvas data-particles-canvas="" aria-hidden="true"></canvas>');
+    expect(html.indexOf("data-particles-canvas")).toBeLessThan(
+      html.indexOf("data-particles-trigger"),
+    );
+    expect(html.indexOf("data-particles-trigger")).toBeLessThan(html.indexOf("<span>Lamps</span>"));
     expect(html).not.toMatch(/\sstyle=/);
   });
 
