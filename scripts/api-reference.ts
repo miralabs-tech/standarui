@@ -847,6 +847,7 @@ export function collectEffects(): { effect: string; tables: ApiTable[] }[] {
 }
 
 const siteDir = path.join(root, "packages/core/src/site");
+const reactSiteDir = path.join(root, "packages/react/src/site");
 
 function commentAbove(source: string, start: number): string | undefined {
   const before = source.slice(0, start).trimEnd();
@@ -933,16 +934,20 @@ export function collectSiteEffects(): { effect: string; tables: ApiTable[] }[] {
       ]
         .filter((table) => table.rows.length > 0)
         .map((table) => ({ ...table, extends: undefined, definition: undefined }));
-      const module = path.join(siteDir, `${effect}.ts`);
+      const modules = [
+        path.join(siteDir, `${effect}.ts`),
+        path.join(reactSiteDir, `${effect}.tsx`),
+      ].filter((module) => existsSync(module));
       const tables = new Map(sheetTables.map((table) => [table.name, table]));
-      for (const table of existsSync(module) ? moduleTables(module) : []) {
+      for (const table of modules.flatMap(moduleTables)) {
         const sheet = tables.get(table.name);
         tables.set(
           table.name,
           sheet === undefined ? table : { ...sheet, rows: [...sheet.rows, ...table.rows] },
         );
       }
-      return { effect, tables: [...tables.values()] };
+      const rank = (table: ApiTable): number => (table.name.endsWith("Props") ? 0 : 1);
+      return { effect, tables: [...tables.values()].sort((a, b) => rank(a) - rank(b)) };
     });
 }
 

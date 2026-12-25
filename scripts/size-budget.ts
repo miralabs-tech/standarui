@@ -1840,10 +1840,15 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
   "scroll-morph": 0.5 * KB, // measured 0.36
   "path-draw": 0.5 * KB, // measured 0.33
   "stacked-cards": 0.5 * KB, // measured 0.37
+  "split-text": 0.75 * KB, // measured 0.51
 };
 
 const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
   "stacked-cards": 1 * KB, // measured 0.75
+};
+
+const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {
+  "split-text": 0.75 * KB, // measured 0.60
 };
 
 const siteDir = path.join(rootDir, "packages/core/src/site");
@@ -1861,6 +1866,26 @@ function siteCodeBudgets(): Budget[] {
         ceiling: "SITE_CODE_LIMITS",
         external: ["../*"],
         note: "the code alone — the sheet has its own line",
+      };
+    });
+}
+
+const reactSiteDir = path.join(rootDir, "packages/react/src/site");
+
+function siteReactBudgets(): Budget[] {
+  return readdirSync(reactSiteDir)
+    .filter((file) => file.endsWith(".tsx"))
+    .sort()
+    .map((file): Budget => {
+      const name = path.basename(file, ".tsx");
+      return {
+        name: `site/${name} (react)`,
+        dist: "packages/react/dist",
+        entries: [`site/${name}.js`],
+        limit: SITE_REACT_LIMITS[name] ?? null,
+        ceiling: "SITE_REACT_LIMITS",
+        external: [...REACT_EXTERNAL, "@standarui/core/*", "../*"],
+        note: "the component alone — the sheet has its own line",
       };
     });
 }
@@ -2034,7 +2059,7 @@ const failures: string[] = [];
 
 try {
   const results: Measurement[] = [];
-  for (const budget of [...budgets, ...siteBudgets(), ...siteCodeBudgets()])
+  for (const budget of [...budgets, ...siteBudgets(), ...siteCodeBudgets(), ...siteReactBudgets()])
     results.push(await measure(budget));
   for (const family of families) results.push(await measureFamily(family));
 

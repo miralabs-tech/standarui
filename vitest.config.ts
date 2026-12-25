@@ -13,6 +13,7 @@ const alias: { find: RegExp; replacement: string }[] = [
   // The React adapter is mapped to source for the same reason as core: a test
   // must never report on the last build.
   { find: /^@standarui\/react\/virtualizer$/, replacement: `${react}/use-virtualizer.ts` },
+  { find: /^@standarui\/react\/site\/([a-z][a-z-]*)$/, replacement: `${react}/site/$1.tsx` },
   { find: /^@standarui\/react\/([a-z][a-z-]*)$/, replacement: `${react}/components/$1/index.ts` },
   { find: /^@standarui\/react$/, replacement: `${react}/index.ts` },
   { find: /^@standarui\/core\/reactivity$/, replacement: `${core}/reactivity.ts` },

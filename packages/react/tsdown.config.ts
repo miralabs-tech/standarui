@@ -1,7 +1,7 @@
 import { defineConfig, type UserConfig } from "tsdown";
 
 const config: UserConfig = defineConfig({
-  entry: ["src/index.ts", "src/use-virtualizer.ts", "src/components/*/index.ts"],
+  entry: ["src/index.ts", "src/use-virtualizer.ts", "src/components/*/index.ts", "src/site/*.tsx"],
   format: ["esm"],
   platform: "neutral",
   unbundle: true,
@@ -15,6 +15,10 @@ const config: UserConfig = defineConfig({
       const renamed: Record<string, string> = {};
       for (const [subpath, target] of Object.entries(exports)) {
         const component = subpath.replace(/^\.\/components\//, "./");
+        if (component.startsWith("./site/")) {
+          renamed["./site/*"] = "./dist/site/*.js";
+          continue;
+        }
         renamed[component === "./use-virtualizer" ? "./virtualizer" : component] = target;
       }
       // The generated props tables (`bun run docs:api`), which have no entry

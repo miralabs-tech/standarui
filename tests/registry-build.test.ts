@@ -132,6 +132,18 @@ describe("the registry items", () => {
     expect(base?.files.filter((file) => file.path.startsWith("site/"))).toEqual([]);
   });
 
+  it("puts the React module of a site effect in the item of its sheet", () => {
+    const entry = items.find((candidate) => candidate.name === "split-text");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "react:site/split-text.tsx",
+      "styles:site/split-text.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "site-base"]);
+    const base = items.find((candidate) => candidate.name === "react-base");
+    expect(base?.files.filter((file) => file.path.startsWith("site/"))).toEqual([]);
+  });
+
   it("refuses the code of a site effect that has no sheet", () => {
     const copy = mkdtempSync(path.join(tmpdir(), "standarui-registry-"));
     try {

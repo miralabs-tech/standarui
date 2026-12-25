@@ -257,6 +257,19 @@ describe("a site effect", () => {
       expect(existsSync(path.join(app, file)), file).toBe(true);
     }
   });
+
+  it("copies the React module of an effect that has one", async () => {
+    logs.length = 0;
+    expect(await run(["add", "split-text", "--no-install", "--registry", registry])).toBe(0);
+    const lock = JSON.parse(read("standarui.lock.json")) as Lockfile;
+    expect(Object.keys(lock.items)).toContain("react-base");
+    for (const file of [
+      "src/standarui/styles/site/split-text.css",
+      "src/standarui/react/site/split-text.tsx",
+    ]) {
+      expect(existsSync(path.join(app, file)), file).toBe(true);
+    }
+  });
 });
 
 describe("usage", () => {

@@ -27,6 +27,7 @@ import {
   TabsRoot,
   TabsTrigger,
 } from "../src/components/tabs";
+import { SplitText } from "../src/site/split-text";
 import { useVirtualizer } from "../src/use-virtualizer";
 import type { ParityCase } from "./composed.harness";
 
@@ -77,6 +78,13 @@ describe("server HTML carries no inline style", () => {
     );
 
     expect(html).toContain("<input");
+    expect(html).not.toMatch(INLINE_STYLE);
+  });
+
+  it.each(["word", "character"] as const)("leaves a split-text by %s unstyled", (by) => {
+    const html = renderToString(<SplitText by={by}>Rise into place</SplitText>);
+
+    expect(html).toContain("data-split-text-unit");
     expect(html).not.toMatch(INLINE_STYLE);
   });
 

@@ -107,7 +107,11 @@ function requestsOf(file: SourceFile): string[] {
 function expandPattern(layer: CodeLayer, stem: string, sourceKeys: ReadonlySet<string>): string[] {
   const [prefix, suffix] = stem.split("*") as [string, string];
   const found = [...sourceKeys]
-    .filter((key) => key.startsWith(`${layer}:${prefix}`) && key.endsWith(`${suffix}.ts`))
+    .filter(
+      (key) =>
+        key.startsWith(`${layer}:${prefix}`) &&
+        (key.endsWith(`${suffix}.ts`) || key.endsWith(`${suffix}.tsx`)),
+    )
     .map((key) => key.slice(layer.length + 1));
   if (found.length === 0) throw new Error(`export ${stem} of packages/${layer} has no source`);
   return found;
@@ -127,7 +131,7 @@ function readExports(
       const stem = target.slice("./dist/".length, -".js".length);
       if (subpath.includes("*")) {
         for (const rel of expandPattern(layer, stem, sourceKeys)) {
-          const name = path.posix.basename(rel, ".ts");
+          const name = path.posix.basename(rel).replace(/\.tsx?$/, "");
           const specifier = `@standarui/${layer}/${subpath.slice(2).replace("*", name)}`;
           specifiers.set(specifier, { layer, path: rel });
         }
@@ -181,7 +185,7 @@ function effectOf(relPath: string): string | null {
 }
 
 function siteOf(relPath: string): string | null {
-  const match = /^site\/([^/]+)\.ts$/.exec(relPath);
+  const match = /^site\/([^/]+)\.tsx?$/.exec(relPath);
   return match?.[1] ?? null;
 }
 
@@ -396,31 +400,37 @@ export function collectRegistry(root: string): CollectedRegistry {
     );
   }
 
-  const modules = new Map<string, CodeSource>();
+  const modules = new Map<string, CodeSource[]>();
   for (const file of code) {
-    const name = file.layer === "core" ? siteOf(file.path) : null;
+    const name = siteOf(file.path);
     if (name === null) continue;
     if (!sourceKeys.has(`styles:site/${name}.css`)) {
       throw new Error(`${file.key} has no sheet site/${name}.css`);
     }
-    modules.set(name, file);
+    modules.set(name, [...(modules.get(name) ?? []), file]);
   }
 
   for (const file of sheets) {
     const name = sheetName(file);
-    const module = modules.get(name);
+    const own = modules.get(name) ?? [];
     const needs = new Set(sheetDependencies(file, sourceKeys));
-    for (const target of (module && imports.get(module.key)) ?? []) {
+    for (const target of own.flatMap((module) => [...(imports.get(module.key) ?? [])])) {
       const other = effectOf(pathOf(target)) ?? ownerOf(target);
       if (other !== null) needs.add(other);
     }
+    const bases =
+      own.length === 0
+        ? []
+        : own.some((module) => module.layer === "react")
+          ? ["core-base", "react-base"]
+          : ["core-base"];
     items.push(
       item(
         version,
         sheetItemName(name),
         name === "base" ? "registry:base" : "registry:site",
-        module === undefined ? [file] : [module, file],
-        [...(module === undefined ? [] : ["core-base"]), ...[...needs].sort(compare)],
+        [...own, file],
+        [...bases, ...[...needs].sort(compare)],
         {},
       ),
     );

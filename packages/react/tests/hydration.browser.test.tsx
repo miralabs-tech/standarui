@@ -76,6 +76,7 @@ import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "../src/components
 import { ToolbarItem, ToolbarRoot } from "../src/components/toolbar";
 import { TreeView } from "../src/components/tree-view";
 import { composeRefs } from "../src/compose-refs";
+import { SplitText } from "../src/site/split-text";
 
 const hosts: HTMLElement[] = [];
 let errors: unknown[][];
@@ -216,6 +217,7 @@ describe("hydration", () => {
         </MeterRoot>
         <Skeleton loading label="Loading" placeholder={<SkeletonBlock lines={2} />} />
         <TextShimmer active>Thinking</TextShimmer>
+        <SplitText by="character">Rise into place</SplitText>
         <Steps
           label="Delivery"
           steps={[

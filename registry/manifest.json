@@ -4510,6 +4510,18 @@
       "reads": ["--sui-scroll-reveal-distance"],
       "styles": "site/scroll-reveal.css"
     },
+    "split-text": {
+      "api": "split-text.json",
+      "attributes": [
+        "data-split-text",
+        "data-split-text-label",
+        "data-split-text-unit",
+        "data-split-text-word"
+      ],
+      "channels": ["--sui-split-text-count", "--sui-split-text-index"],
+      "reads": ["--sui-split-text-distance", "--sui-split-text-end"],
+      "styles": "site/split-text.css"
+    },
     "stacked-cards": {
       "api": "stacked-cards.json",
       "attributes": ["data-stacked-cards"],

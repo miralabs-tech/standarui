@@ -14,9 +14,10 @@ const declaredIn = (text: string): string[] =>
   [...stripComments(text).matchAll(/@property\s+(--sui-[\w-]+)/g)].map((m) => m[1] as string);
 
 const writtenBy = (name: string): string[] =>
-  existsSync(path.join(dir, `${name}.ts`))
-    ? [...read(`${name}.ts`).matchAll(/"(--sui-[\w-]+)"\s*:/g)].map((m) => m[1] as string)
-    : [];
+  [`${name}.ts`, `../../../react/src/site/${name}.tsx`]
+    .filter((file) => existsSync(path.join(dir, file)))
+    .flatMap((file) => [...read(file).matchAll(/"(--sui-[\w-]+)"\s*:/g)])
+    .map((m) => m[1] as string);
 
 const commented = (text: string, offset: number): boolean => {
   const code = stripComments(text).slice(0, offset);
