@@ -1,0 +1,82 @@
+[
+  {
+    "name": "SplitTextProps",
+    "extends": "Omit<PartProps<\"span\">, \"children\" | \"asChild\">",
+    "rows": [
+      {
+        "name": "children",
+        "type": "string",
+        "notes": "The text. A short title reads best.",
+        "source": "split-text.tsx:16"
+      },
+      {
+        "name": "by?",
+        "type": "\"word\" | \"character\"",
+        "notes": "What moves on its own, \"word\" by default. \"character\" separates the joined letters of scripts such as Arabic.",
+        "source": "split-text.tsx:18"
+      }
+    ]
+  },
+  {
+    "name": "SplitTextAttributes",
+    "rows": [
+      {
+        "name": "data-split-text-label",
+        "type": "\"\"",
+        "notes": "The whole text, for a screen reader: the pieces are hidden from it.",
+        "source": "split-text.css:19"
+      },
+      {
+        "name": "data-split-text-word",
+        "type": "\"\"",
+        "notes": "A word that is split by character: it does not break across lines.",
+        "source": "split-text.css:31"
+      },
+      {
+        "name": "data-split-text-unit",
+        "type": "\"\"",
+        "notes": "What moves on its own: a word or a character.",
+        "source": "split-text.css:36"
+      },
+      {
+        "name": "data-split-text",
+        "type": "\"\"",
+        "notes": "On the root: its pieces appear one after the other as it scrolls into view.",
+        "source": "split-text.css:42"
+      }
+    ]
+  },
+  {
+    "name": "SplitTextCssVars",
+    "rows": [
+      {
+        "name": "--sui-split-text-distance",
+        "type": "<length>",
+        "notes": "How far each piece rises while it fades in. Defaults to 16px.",
+        "source": "split-text.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-split-text-end",
+        "type": "<percentage>",
+        "notes": "Where in its crossing of the viewport the whole text is shown. Defaults to 40%.",
+        "source": "split-text.css:11",
+        "group": "read"
+      },
+      {
+        "name": "--sui-split-text-index",
+        "type": "\"<integer>\"",
+        "notes": "On each piece: its rank, from 0.",
+        "source": "split-text.tsx:9",
+        "group": "written"
+      },
+      {
+        "name": "--sui-split-text-count",
+        "type": "\"<integer>\"",
+        "notes": "On the root: how many pieces there are.",
+        "source": "split-text.tsx:11",
+        "group": "written"
+      }
+    ]
+  }
+]

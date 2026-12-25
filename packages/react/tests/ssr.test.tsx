@@ -391,6 +391,7 @@ import {
   TooltipTrigger,
 } from "../src/components/tooltip";
 import { TreeView } from "../src/components/tree-view";
+import { SplitText } from "../src/site/split-text";
 
 /**
  * Every id an `aria-*` IDREF attribute points at has to exist in the same markup.
@@ -1627,5 +1628,14 @@ describe("server rendering", () => {
     expect(html).toContain('type="email"');
     expect(html).toContain("<textarea");
     expect(html).toContain('type="submit"');
+  });
+
+  it("renders a split-text with its whole text and its pieces", () => {
+    // biome-ignore lint/a11y/useHeadingContent: the component gives the heading its content
+    const html = renderToString(<SplitText render={<h2 />}>Rise into place</SplitText>);
+
+    expect(html).toMatch(/^<h2[^>]* data-split-text=""/);
+    expect(html).toContain('<span data-split-text-label="">Rise into place</span>');
+    expect(html.match(/data-split-text-unit=""/g)).toHaveLength(3);
   });
 });

@@ -1,0 +1,79 @@
+@import "./base.css";
+
+/* How far each piece rises while it fades in. */
+@property --sui-split-text-distance {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+/* Where in its crossing of the viewport the whole text is shown. */
+@property --sui-split-text-end {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 40%;
+}
+
+@layer sui.site {
+  /* The whole text, for a screen reader: the pieces are hidden from it. */
+  [data-split-text-label] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* A word that is split by character: it does not break across lines. */
+  [data-split-text-word] {
+    display: inline-block;
+  }
+
+  /* What moves on its own: a word or a character. */
+  [data-split-text-unit] {
+    display: inline-block;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* On the root: its pieces appear one after the other as it scrolls into view. */
+    [data-split-text] {
+      view-timeline: --sui-split-text block;
+    }
+
+    [data-split-text-unit] {
+      --_end: min(var(--sui-split-text-end), 50vh);
+      --_index: var(--sui-split-text-index, 0);
+      --_count: var(--sui-split-text-count, 1);
+
+      animation:
+        sui-split-text linear backwards,
+        sui-split-text-finish linear forwards;
+      animation-timeline: --sui-split-text, scroll();
+      animation-range:
+        cover calc(var(--_end) * 0.6 * var(--_index) / var(--_count)) cover
+        calc(var(--_end) * (0.4 + 0.6 * (var(--_index) + 1) / var(--_count))),
+        calc(100% - 20vh) 100%;
+    }
+  }
+
+  [data-split-text]:focus-within {
+    view-timeline: none;
+  }
+
+  @keyframes sui-split-text {
+    from {
+      opacity: calc(1 - var(--sui-motion));
+      translate: 0 calc(var(--sui-split-text-distance) * var(--sui-motion));
+    }
+  }
+
+  @keyframes sui-split-text-finish {
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

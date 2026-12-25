@@ -2420,3 +2420,27 @@
   background: var(--sui-color-surface);
   color: var(--sui-color-fg);
 }
+
+[data-demo="split-text"] {
+  padding: var(--sui-space-4);
+}
+
+[data-demo="split-text"] > section {
+  inline-size: 20rem;
+  max-inline-size: 100%;
+  max-height: 16rem;
+  padding: var(--sui-space-3);
+  overflow: auto;
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+}
+
+[data-demo="split-text"] p {
+  margin: 0;
+  color: var(--sui-color-fg);
+}
+
+[data-demo="split-text"] h2 {
+  margin: 16rem 0;
+  color: var(--sui-color-fg);
+}

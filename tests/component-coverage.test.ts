@@ -55,6 +55,11 @@ function foldersIn(dir: string): string[] {
 const components = foldersIn(path.join(root, "packages/core/src/components"));
 const reactComponents = foldersIn(path.join(root, "packages/react/src/components"));
 
+const reactSiteModules = readdirSync(path.join(root, "packages/react/src/site"))
+  .filter((file) => file.endsWith(".tsx"))
+  .map((file) => path.basename(file, ".tsx"))
+  .sort();
+
 /**
  * Each guard is checked against the folders it can actually cover. A core lands
  * ahead of its adapter within a phase — `dialog`'s machine ships before
@@ -66,7 +71,7 @@ const reactComponents = foldersIn(path.join(root, "packages/react/src/components
  */
 const GUARDS = [
   { file: "packages/core/tests/components/ssr.test.ts", names: components },
-  { file: "packages/react/tests/ssr.test.tsx", names: reactComponents },
+  { file: "packages/react/tests/ssr.test.tsx", names: [...reactComponents, ...reactSiteModules] },
 ] as const;
 
 /**
