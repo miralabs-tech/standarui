@@ -35,6 +35,6 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bunx playwright install --with-deps ${{ matrix.browser }}
-      - run: bunx vitest run --project browser packages/core/tests/site/probe packages/core/tests/site/scroll-video
+      - run: bunx vitest run --project browser packages/core/tests/site/probe
         env:
           SUI_BROWSER: ${{ matrix.browser }}

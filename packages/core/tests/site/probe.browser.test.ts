@@ -56,48 +56,57 @@ it("probe", { timeout: 120_000 }, async () => {
     video.src = new URL("./scroll-video.mp4", import.meta.url).href;
     video.preload = "auto";
   };
-  const cases: Record<string, { sheet?: boolean; scroll?: boolean; preload?: boolean; css?: string }> = {
-    plain: {},
-    preload: { preload: true },
-    sheet: { sheet: true },
-    "sheet scroll": { sheet: true, scroll: true },
-    "sheet scroll preload": { sheet: true, scroll: true, preload: true },
-    cover: { css: "width:300px;height:300px;object-fit:cover" },
-    large: { css: "display:block;width:100%;height:100vh" },
-    "large cover": { css: "display:block;width:100%;height:100vh;object-fit:cover" },
+  const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  const delays: Record<string, () => Promise<void>> = {
+    now: async () => {},
+    "in the frame": frame,
+    "a frame later": async () => {
+      await frame();
+      await frame();
+    },
+    "two frames later": async () => {
+      await frame();
+      await frame();
+      await frame();
+    },
+    "100 ms later": () => wait(100),
   };
-  for (const [name, use] of Object.entries(cases)) {
-    const { video, section, stage } = scene();
-    if (use.sheet) section.dataset.scrollVideo = "";
-    if (use.css) video.style.cssText = use.css;
-    start(video);
-    await wait(1200);
-    const middle = both(video);
-    if (use.scroll) window.scrollTo(0, section.offsetHeight - stage.offsetHeight);
-    if (use.preload) video.preload = "auto";
-    video.currentTime = 2 - 1 / 60;
-    await wait(1000);
-    lines.push(`way ${name}: middle ${middle} | end ${both(video)} | ${video.clientWidth}x${video.clientHeight}`);
-    window.scrollTo(0, 0);
+  for (const length of [3, 1]) {
+    for (const [name, delay] of Object.entries(delays)) {
+      const { video, section, stage } = scene();
+      section.dataset.scrollVideo = "";
+      section.style.setProperty("--sui-scroll-video-length", String(length));
+      start(video);
+      const span = section.offsetHeight - stage.offsetHeight;
+      window.scrollTo(0, span / 2);
+      await wait(1000);
+      const scrolled = new Promise((resolve) => {
+        document.addEventListener("scroll", resolve, { once: true });
+      });
+      window.scrollTo(0, span);
+      await scrolled;
+      await delay();
+      video.currentTime = 2 - 1 / 60;
+      await wait(800);
+      const first = both(video);
+      video.currentTime = 2 - 1 / 50;
+      await wait(500);
+      lines.push(`way length ${length} ${name}: end ${first} | asked again ${both(video)}`);
+      window.scrollTo(0, 0);
+    }
   }
-  {
+  for (const length of [3, 1]) {
     const { video, section, stage } = scene();
     section.dataset.scrollVideo = "";
+    section.style.setProperty("--sui-scroll-video-length", String(length));
     video.src = new URL("./scroll-video.mp4", import.meta.url).href;
     const stop = scrollVideo(section);
     const span = section.offsetHeight - stage.offsetHeight;
     window.scrollTo(0, span / 2);
     await wait(1200);
-    const middle = both(video);
     window.scrollTo(0, span);
     await wait(1000);
-    lines.push(`way effect, preload set once: middle ${middle} | end ${both(video)}`);
-    window.scrollTo(0, span * 0.8);
-    await wait(600);
-    const later = both(video);
-    window.scrollTo(0, span);
-    await wait(600);
-    lines.push(`way   then 0.8: ${later} | end ${both(video)}`);
+    lines.push(`way effect of today, length ${length}: end ${both(video)}`);
     stop?.();
     window.scrollTo(0, 0);
   }
