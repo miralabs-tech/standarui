@@ -80,6 +80,7 @@ function problems(name: string, text: string, base: string): string[] {
   }
   for (const [attribute, ok] of attributes) if (!ok) found.push(`no comment on ${attribute}`);
   if (code.includes("blur(")) found.push("uses blur(");
+  if (code.includes(":dir(")) found.push("uses :dir(, which bundlers rewrite by language");
   if (endsOnCover(code) && !/animation-timeline\s*:[^;}]*\bscroll\(/.test(code)) {
     found.push("ends a range on cover without an animation on scroll()");
   }
@@ -96,7 +97,7 @@ const BAD = `@property --sui-bad-size {
   syntax: "<length>";
 }
 
-[data-bad] {
+[data-bad]:dir(rtl) {
   filter: blur(var(--sui-bad-other));
   animation-range: entry 0% cover min(10%, 1vh);
 }
@@ -121,6 +122,7 @@ describe("the site sheets", () => {
       "no comment on --sui-bad-size",
       "no comment on data-bad",
       "uses blur(",
+      "uses :dir(, which bundlers rewrite by language",
       "ends a range on cover without an animation on scroll()",
       "does not use --sui-motion",
       "has a rule outside @layer sui.site",

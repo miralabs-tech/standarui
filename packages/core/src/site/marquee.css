@@ -23,8 +23,6 @@
 
   /* The content, and its copy that fills the end of the loop. */
   [data-marquee-content] {
-    --_sign: -1;
-
     display: flex;
     flex: none;
     align-items: center;
@@ -36,17 +34,13 @@
     animation: sui-marquee var(--sui-marquee-duration) linear infinite;
   }
 
-  [data-marquee-content]:dir(rtl) {
-    --_sign: 1;
-  }
-
   /* "swapped" when the copy was under the pointer: the original takes its place, so a click reaches it. */
   [data-marquee-viewport="swapped"] > :first-child {
-    transform: translateX(calc(-100% * var(--_sign)));
+    transform: translateX(calc(100% * var(--sui-direction)));
   }
 
   [data-marquee-viewport="swapped"] > :last-child {
-    transform: translateX(calc(100% * var(--_sign)));
+    transform: translateX(calc(-100% * var(--sui-direction)));
   }
 
   /* On the root: the strip moves, or waits. */
@@ -85,7 +79,7 @@
 
   @keyframes sui-marquee {
     to {
-      translate: calc(100% * var(--_sign) * var(--sui-motion));
+      translate: calc(-100% * var(--sui-direction) * var(--sui-motion));
     }
   }
 }

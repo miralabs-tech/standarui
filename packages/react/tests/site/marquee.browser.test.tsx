@@ -155,6 +155,13 @@ describe("marquee", () => {
     }
   });
 
+  it("follows the nearest dir, ltr inside rtl", async () => {
+    const { content, copy } = scene(<div dir="ltr">{strip()}</div>, "rtl");
+    const before = left(content);
+    await vi.waitFor(() => expect(before - left(content)).toBeGreaterThan(1));
+    expect(left(copy)).toBeCloseTo(content.getBoundingClientRect().right, 1);
+  });
+
   it("fills the window with a content shorter than it", () => {
     const { viewport, content, copy } = scene(strip({}, ["Alpha"]));
     expect(content.getBoundingClientRect().width).toBeCloseTo(viewport.clientWidth, 1);

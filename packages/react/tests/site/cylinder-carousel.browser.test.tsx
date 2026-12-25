@@ -281,6 +281,13 @@ describe("cylinder carousel", () => {
     expect(centre(second)).toBeCloseTo(centre(at.ring), 0);
   });
 
+  it("follows the nearest dir, ltr inside rtl", () => {
+    const at = scene(<div dir="ltr">{carousel()}</div>, "rtl");
+    finish(at);
+    const [first, second] = items(at) as [HTMLElement, HTMLElement];
+    expect(centre(second) - centre(first)).toBeGreaterThan(20);
+  });
+
   it("does not widen the page from a narrow ring", () => {
     const at = scene(carousel(), "ltr", 260);
     finish(at);

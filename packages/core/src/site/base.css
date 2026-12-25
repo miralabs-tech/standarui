@@ -5,7 +5,22 @@
   initial-value: 1;
 }
 
+/* 1 where the text runs left to right, -1 where it runs right to left: by dir on the nearest ancestor. */
+@property --sui-direction {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 1;
+}
+
 @layer sui.site {
+  [dir="ltr"] {
+    --sui-direction: 1;
+  }
+
+  [dir="rtl"] {
+    --sui-direction: -1;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     :root {
       --sui-motion: 0;

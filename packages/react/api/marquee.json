@@ -52,13 +52,13 @@
         "name": "data-marquee",
         "type": "\"running\" | \"paused\"",
         "notes": "On the root: the strip moves, or waits.",
-        "source": "marquee.css:53"
+        "source": "marquee.css:47"
       },
       {
         "name": "data-marquee-trigger",
         "type": "\"\"",
         "notes": "The pause button: not shown when nothing moves.",
-        "source": "marquee.css:80"
+        "source": "marquee.css:74"
       },
       {
         "name": "data-marquee-viewport",

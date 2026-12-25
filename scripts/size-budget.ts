@@ -1834,7 +1834,7 @@ const budgets: readonly Budget[] = [
 ];
 
 const SITE_LIMITS: Readonly<Record<string, number>> = {
-  base: 0.25 * KB, // measured 0.17
+  base: 0.25 * KB, // measured 0.20
   "scroll-reveal": 0.5 * KB, // measured 0.27
   "wipe-reveal": 0.5 * KB, // measured 0.38
   "scroll-morph": 0.5 * KB, // measured 0.36
@@ -1842,9 +1842,9 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
   "page-transition": 0.25 * KB, // measured 0.21
   "stacked-cards": 0.5 * KB, // measured 0.37
   "split-text": 0.75 * KB, // measured 0.51
-  marquee: 0.75 * KB, // measured 0.58
+  marquee: 0.75 * KB, // measured 0.48
   "flip-card": 0.5 * KB, // measured 0.37
-  "cylinder-carousel": 0.75 * KB, // measured 0.73
+  "cylinder-carousel": 0.75 * KB, // measured 0.63
   "circle-reveal": 0.5 * KB, // measured 0.35
 };
 
