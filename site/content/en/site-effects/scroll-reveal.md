@@ -11,8 +11,8 @@ The element starts transparent and slightly low, and follows the scroll until it
 
 Import the sheet once. It imports the base shared by the site effects itself.
 
-```css
-@import "@/standarui/styles/site/scroll-reveal.css";
+```ts
+import "@/standarui/styles/site/scroll-reveal.css";
 ```
 
 Add it with `standarui add scroll-reveal`.

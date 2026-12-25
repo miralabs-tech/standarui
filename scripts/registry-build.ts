@@ -113,14 +113,11 @@ function expandPattern(layer: CodeLayer, stem: string, sourceKeys: ReadonlySet<s
   return found;
 }
 
-interface ExportsMap {
-  readonly specifiers: Map<string, RegistrySpecifier>;
-  readonly roots: Set<string>;
-}
-
-function readExports(root: string, sourceKeys: ReadonlySet<string>): ExportsMap {
+function readExports(
+  root: string,
+  sourceKeys: ReadonlySet<string>,
+): Map<string, RegistrySpecifier> {
   const specifiers = new Map<string, RegistrySpecifier>();
-  const roots = new Set<string>();
   for (const layer of LAYERS) {
     const exportsField = readPackage(root, layer).exports as Record<string, unknown>;
     for (const [subpath, target] of Object.entries(exportsField)) {
@@ -133,7 +130,6 @@ function readExports(root: string, sourceKeys: ReadonlySet<string>): ExportsMap 
           const name = path.posix.basename(rel, ".ts");
           const specifier = `@standarui/${layer}/${subpath.slice(2).replace("*", name)}`;
           specifiers.set(specifier, { layer, path: rel });
-          roots.add(`${layer}:${rel}`);
         }
         continue;
       }
@@ -145,10 +141,9 @@ function readExports(root: string, sourceKeys: ReadonlySet<string>): ExportsMap 
       const specifier =
         subpath === "." ? `@standarui/${layer}` : `@standarui/${layer}/${subpath.slice(2)}`;
       specifiers.set(specifier, { layer, path: rel });
-      roots.add(`${layer}:${rel}`);
     }
   }
-  return { specifiers, roots };
+  return specifiers;
 }
 
 function resolveRequest(
@@ -251,7 +246,7 @@ function peerRanges(
 export function collectRegistry(root: string): CollectedRegistry {
   const sources = LAYERS.flatMap((layer) => readSources(root, layer));
   const sourceKeys = new Set(sources.map((file) => file.key));
-  const { specifiers, roots } = readExports(root, sourceKeys);
+  const specifiers = readExports(root, sourceKeys);
   const code = sources.filter(isCode);
   const sheets = sources.filter((file) => !isCode(file));
 

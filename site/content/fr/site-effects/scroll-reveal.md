@@ -11,8 +11,8 @@ L'élément part transparent et un peu bas, puis suit le défilement jusqu'à sa
 
 Importez la feuille une fois. Elle importe elle-même la base commune aux effets de site.
 
-```css
-@import "@/standarui/styles/site/scroll-reveal.css";
+```ts
+import "@/standarui/styles/site/scroll-reveal.css";
 ```
 
 Ajoutez-le avec `standarui add scroll-reveal`.
