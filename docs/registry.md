@@ -21,7 +21,7 @@ An item is one JSON file. The shape is described by
 | Field                  | Meaning                                                                     |
 | ---------------------- | --------------------------------------------------------------------------- |
 | `name`                 | Lowercase letters, digits and `-`, starting with a letter.                  |
-| `type`                 | `registry:base`, `registry:nav` or `registry:component`.                    |
+| `type`                 | `registry:base`, `registry:nav`, `registry:component`, `registry:effect` or `registry:site`. |
 | `version`              | Free text; recorded in the lockfile.                                        |
 | `description`          | Optional.                                                                   |
 | `dependencies`         | Optional map of npm package to range, added to the app's `package.json`.    |
@@ -134,6 +134,10 @@ Imports a file may use: your own relative imports, packages listed in
 The `styles` layer carries compiled CSS: a theme, or the styles of one
 component. Its files are written as they are, with no import rewriting, so a
 `@standarui/...` text inside a styles file is left untouched.
+
+The site effects of `@standarui` (`registry:site` items) use this layer: each
+ships its sheet under `site/`, and imports the shared `site/base.css` of the
+`site-base` item.
 
 - Target: `dirs.styles/<path>`. `dirs.styles` is optional in `standarui.json`
   and defaults to `src/standarui/styles`. `standarui init --styles-dir <dir>`

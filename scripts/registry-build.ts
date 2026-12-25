@@ -16,6 +16,7 @@ import type {
   RegistryFile,
   RegistryIndex,
   RegistryItem,
+  RegistryLayer,
   RegistrySpecifier,
 } from "../packages/cli/src/registry-types";
 
@@ -25,9 +26,13 @@ const API_FILES: readonly string[] = ["manifest.json", "renames.json"];
 
 export interface SourceFile {
   readonly key: string;
-  readonly layer: CodeLayer;
+  readonly layer: RegistryLayer;
   readonly path: string;
   readonly content: string;
+}
+
+interface CodeSource extends SourceFile {
+  readonly layer: CodeLayer;
 }
 
 export interface CollectedRegistry {
@@ -67,14 +72,19 @@ function readSources(root: string, layer: CodeLayer): SourceFile[] {
   for (const entry of readdirSync(srcDir, { recursive: true, encoding: "utf8" })) {
     if (!statSync(path.join(srcDir, entry)).isFile()) continue;
     const rel = entry.split(path.sep).join("/");
+    const owner: RegistryLayer = /^site\/[^/]+\.css$/.test(rel) ? "styles" : layer;
     found.push({
-      key: `${layer}:${rel}`,
-      layer,
+      key: `${owner}:${rel}`,
+      layer: owner,
       path: rel,
       content: toLf(readFileSync(path.join(srcDir, entry), "utf8")),
     });
   }
   return found.sort((a, b) => compare(a.key, b.key));
+}
+
+function isCode(file: SourceFile): file is CodeSource {
+  return file.layer !== "styles";
 }
 
 function requestsOf(file: SourceFile): string[] {
@@ -103,14 +113,11 @@ function expandPattern(layer: CodeLayer, stem: string, sourceKeys: ReadonlySet<s
   return found;
 }
 
-interface ExportsMap {
-  readonly specifiers: Map<string, RegistrySpecifier>;
-  readonly roots: Set<string>;
-}
-
-function readExports(root: string, sourceKeys: ReadonlySet<string>): ExportsMap {
+function readExports(
+  root: string,
+  sourceKeys: ReadonlySet<string>,
+): Map<string, RegistrySpecifier> {
   const specifiers = new Map<string, RegistrySpecifier>();
-  const roots = new Set<string>();
   for (const layer of LAYERS) {
     const exportsField = readPackage(root, layer).exports as Record<string, unknown>;
     for (const [subpath, target] of Object.entries(exportsField)) {
@@ -123,7 +130,6 @@ function readExports(root: string, sourceKeys: ReadonlySet<string>): ExportsMap 
           const name = path.posix.basename(rel, ".ts");
           const specifier = `@standarui/${layer}/${subpath.slice(2).replace("*", name)}`;
           specifiers.set(specifier, { layer, path: rel });
-          roots.add(`${layer}:${rel}`);
         }
         continue;
       }
@@ -135,14 +141,13 @@ function readExports(root: string, sourceKeys: ReadonlySet<string>): ExportsMap 
       const specifier =
         subpath === "." ? `@standarui/${layer}` : `@standarui/${layer}/${subpath.slice(2)}`;
       specifiers.set(specifier, { layer, path: rel });
-      roots.add(`${layer}:${rel}`);
     }
   }
-  return { specifiers, roots };
+  return specifiers;
 }
 
 function resolveRequest(
-  from: SourceFile,
+  from: CodeSource,
   request: string,
   sourceKeys: ReadonlySet<string>,
   specifiers: ReadonlyMap<string, RegistrySpecifier>,
@@ -173,6 +178,27 @@ function componentOf(relPath: string): string | null {
 function effectOf(relPath: string): string | null {
   const match = /^effects\/([^/]+)\.ts$/.exec(relPath);
   return match?.[1] ?? null;
+}
+
+function sheetName(file: SourceFile): string {
+  return path.posix.basename(file.path, ".css");
+}
+
+function sheetItemName(name: string): string {
+  return name === "base" ? "site-base" : name;
+}
+
+function sheetDependencies(file: SourceFile, sourceKeys: ReadonlySet<string>): string[] {
+  const names = new Set<string>();
+  for (const match of file.content.matchAll(/^\s*@import\s+"(\.\/[^"]+\.css)"\s*;/gm)) {
+    const request = match[1] as string;
+    const target = path.posix.join(path.posix.dirname(file.path), request);
+    if (!sourceKeys.has(`styles:${target}`)) {
+      throw new Error(`${file.key} imports ${request}, which does not exist`);
+    }
+    names.add(sheetItemName(path.posix.basename(target, ".css")));
+  }
+  return [...names].sort(compare);
 }
 
 function item(
@@ -220,11 +246,13 @@ function peerRanges(
 export function collectRegistry(root: string): CollectedRegistry {
   const sources = LAYERS.flatMap((layer) => readSources(root, layer));
   const sourceKeys = new Set(sources.map((file) => file.key));
-  const { specifiers, roots } = readExports(root, sourceKeys);
+  const specifiers = readExports(root, sourceKeys);
+  const code = sources.filter(isCode);
+  const sheets = sources.filter((file) => !isCode(file));
 
   const imports = new Map<string, Set<string>>();
   const importers = new Map<string, Set<string>>();
-  for (const file of sources) {
+  for (const file of code) {
     const targets = new Set<string>();
     for (const request of requestsOf(file)) {
       const target = resolveRequest(file, request, sourceKeys, specifiers);
@@ -241,14 +269,14 @@ export function collectRegistry(root: string): CollectedRegistry {
   const version = readPackage(root, "core").version as string;
   const navDependency = peerRanges(root, "core", ["@standarx/nav"]);
   const reactDependencies = peerRanges(root, "react", ["react", "react-dom"]);
-  const isNav = (file: SourceFile): boolean => file.path === NAV_FILES[file.layer];
+  const isNav = (file: CodeSource): boolean => file.path === NAV_FILES[file.layer];
 
   const pathOf = (key: string): string => key.slice(key.indexOf(":") + 1);
-  const isBase = (file: SourceFile): boolean =>
+  const isBase = (file: CodeSource): boolean =>
     !isNav(file) && !file.path.startsWith("components/") && effectOf(file.path) === null;
 
   const movedIntoComponents = new Map<string, string>();
-  for (const file of sources.filter(isBase)) {
+  for (const file of code.filter(isBase)) {
     const components = new Set<string>();
     for (const target of imports.get(file.key) ?? []) {
       const component = componentOf(pathOf(target));
@@ -270,11 +298,11 @@ export function collectRegistry(root: string): CollectedRegistry {
   }
   const ownerOf = (key: string): string | null =>
     movedIntoComponents.get(key) ?? componentOf(pathOf(key));
-  const isBaseItemFile = (file: SourceFile): boolean =>
+  const isBaseItemFile = (file: CodeSource): boolean =>
     isBase(file) && !movedIntoComponents.has(file.key);
 
   const baseImportsOfComponents: string[] = [];
-  for (const file of sources.filter((entry) => isNav(entry) || isBaseItemFile(entry))) {
+  for (const file of code.filter((entry) => isNav(entry) || isBaseItemFile(entry))) {
     for (const target of imports.get(file.key) ?? []) {
       if (ownerOf(target) !== null) {
         baseImportsOfComponents.push(`${file.key} -> ${target}`);
@@ -283,25 +311,25 @@ export function collectRegistry(root: string): CollectedRegistry {
   }
 
   const importsOfEffects: string[] = [];
-  for (const file of sources.filter((entry) => effectOf(entry.path) === null)) {
+  for (const file of code.filter((entry) => effectOf(entry.path) === null)) {
     for (const target of imports.get(file.key) ?? []) {
       if (effectOf(pathOf(target)) !== null) importsOfEffects.push(`${file.key} -> ${target}`);
     }
   }
 
   const componentNames = new Set<string>();
-  for (const file of sources) {
+  for (const file of code) {
     const name = componentOf(file.path);
     if (name !== null) componentNames.add(name);
   }
 
   const items: RegistryItem[] = [
-    item(version, "nav", "registry:nav", sources.filter(isNav), [], navDependency),
+    item(version, "nav", "registry:nav", code.filter(isNav), [], navDependency),
     item(
       version,
       "core-base",
       "registry:base",
-      sources.filter((file) => file.layer === "core" && isBaseItemFile(file)),
+      code.filter((file) => file.layer === "core" && isBaseItemFile(file)),
       ["nav"],
       {},
     ),
@@ -309,14 +337,14 @@ export function collectRegistry(root: string): CollectedRegistry {
       version,
       "react-base",
       "registry:base",
-      sources.filter((file) => file.layer === "react" && isBaseItemFile(file)),
+      code.filter((file) => file.layer === "react" && isBaseItemFile(file)),
       ["core-base", "nav"],
       reactDependencies,
     ),
   ];
 
   for (const name of [...componentNames].sort(compare)) {
-    const own = sources.filter((file) => ownerOf(file.key) === name);
+    const own = code.filter((file) => ownerOf(file.key) === name);
     const others = new Set<string>();
     for (const file of own) {
       for (const target of imports.get(file.key) ?? []) {
@@ -336,7 +364,7 @@ export function collectRegistry(root: string): CollectedRegistry {
     );
   }
 
-  for (const file of sources) {
+  for (const file of code) {
     const name = effectOf(file.path);
     if (name === null) continue;
     const others = new Set<string>();
@@ -351,6 +379,20 @@ export function collectRegistry(root: string): CollectedRegistry {
         "registry:effect",
         [file],
         ["core-base", ...[...others].sort(compare)],
+        {},
+      ),
+    );
+  }
+
+  for (const file of sheets) {
+    const name = sheetName(file);
+    items.push(
+      item(
+        version,
+        sheetItemName(name),
+        name === "base" ? "registry:base" : "registry:site",
+        [file],
+        sheetDependencies(file, sourceKeys),
         {},
       ),
     );

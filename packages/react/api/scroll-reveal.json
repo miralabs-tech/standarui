@@ -1,0 +1,25 @@
+[
+  {
+    "name": "ScrollRevealAttributes",
+    "rows": [
+      {
+        "name": "data-scroll-reveal",
+        "type": "\"\"",
+        "notes": "The element fades and rises into place as it scrolls into view.",
+        "source": "scroll-reveal.css:13"
+      }
+    ]
+  },
+  {
+    "name": "ScrollRevealCssVars",
+    "rows": [
+      {
+        "name": "--sui-scroll-reveal-distance",
+        "type": "<length>",
+        "notes": "How far the element rises while it fades in. Defaults to 24px.",
+        "source": "scroll-reveal.css:4",
+        "group": "read"
+      }
+    ]
+  }
+]

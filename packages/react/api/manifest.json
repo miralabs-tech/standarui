@@ -4491,5 +4491,13 @@
       "channels": ["--sui-virtual-size", "--sui-virtual-start"]
     }
   },
+  "site": {
+    "scroll-reveal": {
+      "api": "scroll-reveal.json",
+      "attributes": ["data-scroll-reveal"],
+      "reads": ["--sui-scroll-reveal-distance"],
+      "styles": "site/scroll-reveal.css"
+    }
+  },
   "version": "0.5.0"
 }

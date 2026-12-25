@@ -7,12 +7,14 @@ import type {
   ManifestEffect,
   ManifestPart,
   ManifestShared,
+  ManifestSiteEffect,
   SheetNames,
 } from "../packages/cli/src/manifest-diff";
 import {
   anatomyFile,
   collect,
   collectEffects,
+  collectSiteEffects,
   jsonName,
   sharedReactCssVars,
 } from "./api-reference";
@@ -168,9 +170,24 @@ export async function collectManifest(): Promise<ComponentManifest> {
       ...Object.fromEntries(Object.entries(listed).filter(([, names]) => names.length > 0)),
     };
   }
+  const site: Record<string, ManifestSiteEffect> = {};
+  for (const { effect, tables } of collectSiteEffects()) {
+    const rowsOf = (suffix: string): string[] =>
+      tables
+        .filter((table) => table.name.endsWith(suffix))
+        .flatMap((table) => table.rows.map((row) => row.name))
+        .sort();
+    const listed = { attributes: rowsOf("Attributes"), reads: rowsOf("CssVars") };
+    site[effect] = {
+      api: jsonName(effect),
+      styles: `site/${effect}.css`,
+      ...Object.fromEntries(Object.entries(listed).filter(([, names]) => names.length > 0)),
+    };
+  }
   return {
     schema: 1,
     effects,
+    site,
     version,
     components,
     ...(Object.keys(reactBase).length === 0 ? {} : { shared: { "react-base": reactBase } }),

@@ -91,6 +91,9 @@ const config: ViteUserConfig = defineConfig({
               emulateReducedMotion: async (context, reducedMotion: "reduce" | null) => {
                 await context.page.emulateMedia({ reducedMotion });
               },
+              emulatePrint: async (context, media: "print" | null) => {
+                await context.page.emulateMedia({ media });
+              },
               // What a test file starting beside this one does to it under Firefox:
               // another page takes the window's focus, and this document keeps its
               // focused element but loses `document.hasFocus()`.

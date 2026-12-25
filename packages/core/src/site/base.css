@@ -1,0 +1,30 @@
+/* 1 when motion is on, 0 when it is reduced: by data-motion on the nearest ancestor, else by the system. */
+@property --sui-motion {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer sui.site {
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --sui-motion: 0;
+    }
+  }
+
+  [data-motion="full"] {
+    --sui-motion: 1;
+  }
+
+  [data-motion="reduced"],
+  [data-motion="none"] {
+    --sui-motion: 0;
+  }
+
+  @media print {
+    :root,
+    [data-motion] {
+      --sui-motion: 0;
+    }
+  }
+}

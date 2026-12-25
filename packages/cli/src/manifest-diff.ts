@@ -35,6 +35,14 @@ export interface ComponentManifest {
   readonly components: Readonly<Record<string, ManifestComponent>>;
   readonly shared?: Readonly<Record<string, ManifestShared>>;
   readonly effects?: Readonly<Record<string, ManifestEffect>>;
+  readonly site?: Readonly<Record<string, ManifestSiteEffect>>;
+}
+
+export interface ManifestSiteEffect {
+  readonly api: string;
+  readonly styles: string;
+  readonly attributes?: readonly string[];
+  readonly reads?: readonly string[];
 }
 
 export interface ManifestEffect {

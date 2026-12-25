@@ -6,7 +6,8 @@ export type RegistryItemType =
   | "registry:nav"
   | "registry:base"
   | "registry:component"
-  | "registry:effect";
+  | "registry:effect"
+  | "registry:site";
 
 export interface RegistryFile {
   readonly layer: RegistryLayer;

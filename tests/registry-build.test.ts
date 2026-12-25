@@ -105,6 +105,20 @@ describe("the registry items", () => {
     expect(collectRegistry(root).importsOfEffects).toEqual([]);
   });
 
+  it("gives each site sheet its own item, out of the bases", () => {
+    const filesOf = (name: string): string[] | undefined =>
+      items.find((entry) => entry.name === name)?.files.map((file) => `${file.layer}:${file.path}`);
+    const base = items.find((entry) => entry.name === "site-base");
+    expect(base?.type).toBe("registry:base");
+    expect(base?.registryDependencies).toEqual([]);
+    expect(filesOf("site-base")).toEqual(["styles:site/base.css"]);
+    const reveal = items.find((entry) => entry.name === "scroll-reveal");
+    expect(reveal?.type).toBe("registry:site");
+    expect(reveal?.registryDependencies).toEqual(["site-base"]);
+    expect(filesOf("scroll-reveal")).toEqual(["styles:site/scroll-reveal.css"]);
+    expect(filesOf("core-base")?.filter((file) => file.includes("site/"))).toEqual([]);
+  });
+
   it("leaves checkbox-group depending on checkbox through the component graph", () => {
     const group = items.find((entry) => entry.name === "checkbox-group");
     expect(group?.registryDependencies).toContain("checkbox");

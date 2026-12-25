@@ -970,6 +970,14 @@
       "files": 10
     },
     {
+      "name": "scroll-reveal",
+      "type": "registry:site",
+      "registryDependencies": [
+        "site-base"
+      ],
+      "files": 1
+    },
+    {
       "name": "search-field",
       "type": "registry:component",
       "registryDependencies": [
@@ -1015,6 +1023,12 @@
         "drawer"
       ],
       "files": 5
+    },
+    {
+      "name": "site-base",
+      "type": "registry:base",
+      "registryDependencies": [],
+      "files": 1
     },
     {
       "name": "skeleton",

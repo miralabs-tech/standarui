@@ -6,7 +6,15 @@
   "$defs": {
     "layer": { "enum": ["core", "react", "styles"] },
     "codeLayer": { "enum": ["core", "react"] },
-    "itemType": { "enum": ["registry:nav", "registry:base", "registry:component", "registry:effect"] },
+    "itemType": {
+      "enum": [
+        "registry:nav",
+        "registry:base",
+        "registry:component",
+        "registry:effect",
+        "registry:site"
+      ]
+    },
     "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "dependencyName": { "type": "string", "pattern": "^(@[a-z][a-z0-9-]*/)?[a-z][a-z0-9-]*$" },
     "file": {

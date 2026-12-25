@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `scroll-reveal`, the first site effect: an element fades and rises into place as it scrolls into view, with an attribute and a stylesheet and no JavaScript. Site effects are a new family for showcase pages: `standarui add` copies their sheets into the styles folder.
+
 ### Fixed
 
 - `bar-chart`: its API reference no longer lists a `Row` type that came from a test file. `Row` is a type parameter.
