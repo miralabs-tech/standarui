@@ -226,6 +226,7 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   "icon-fill": 0.25 * KB, // measured 0.21
   "number-field": 0.5 * KB, // measured 0.27
   combobox: 0.75 * KB, // measured 0.58
+  "command-palette": 1 * KB, // measured 0.81
   "number-ticker": 0.25 * KB, // measured 0.20
   "reorder-list": 0.5 * KB, // measured 0.36
   "swipe-actions": 0.5 * KB, // measured 0.25
@@ -1118,7 +1119,14 @@ const budgets: readonly Budget[] = [
   {
     name: "combobox",
     entries: ["components/combobox/index.js"],
-    limit: 5 * KB, // measured 4.91
+    limit: 5 * KB, // measured 4.70
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
+    name: "command-palette",
+    entries: ["components/command-palette/index.js"],
+    limit: 2.5 * KB, // measured 2.42
     external: ["../../*"],
     note: "component only — the engine is external",
   },
@@ -1664,6 +1672,7 @@ const budgets: readonly Budget[] = [
     { name: "icon-fill", limit: 0.5 * KB }, // measured 0.45
     { name: "number-field", limit: 1 * KB }, // measured 0.91
     { name: "combobox", limit: 1.75 * KB }, // measured 1.73
+    { name: "command-palette", limit: 1.25 * KB }, // measured 1.00
     { name: "number-ticker", limit: 0.75 * KB }, // measured 0.61
     { name: "reorder-list", limit: 1 * KB }, // measured 0.83
     { name: "swipe-actions", limit: 1 * KB }, // measured 0.96

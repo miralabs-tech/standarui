@@ -73,6 +73,10 @@
       "layer": "core",
       "path": "components/combobox/index.ts"
     },
+    "@standarui/core/command-palette": {
+      "layer": "core",
+      "path": "components/command-palette/index.ts"
+    },
     "@standarui/core/date-field": {
       "layer": "core",
       "path": "components/date-field/index.ts"
@@ -348,6 +352,10 @@
     "@standarui/react/combobox": {
       "layer": "react",
       "path": "components/combobox/index.ts"
+    },
+    "@standarui/react/command-palette": {
+      "layer": "react",
+      "path": "components/command-palette/index.ts"
     },
     "@standarui/react/date-field": {
       "layer": "react",
@@ -680,6 +688,16 @@
       "registryDependencies": [
         "core-base",
         "react-base"
+      ],
+      "files": 10
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base",
+        "dialog"
       ],
       "files": 10
     },

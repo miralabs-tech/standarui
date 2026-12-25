@@ -33,6 +33,7 @@
     "./color-picker": "./dist/components/color-picker/index.js",
     "./color-picker/eyedropper": "./dist/components/color-picker/eyedropper.js",
     "./combobox": "./dist/components/combobox/index.js",
+    "./command-palette": "./dist/components/command-palette/index.js",
     "./date-field": "./dist/components/date-field/index.js",
     "./date-picker": "./dist/components/date-picker/index.js",
     "./dialog": "./dist/components/dialog/index.js",

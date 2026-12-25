@@ -29,6 +29,7 @@ import { connect as clipboard, machine as clipboardMachine } from "./clipboard";
 import { connect as collapsible, machine as collapsibleMachine } from "./collapsible";
 import { connect as colorPicker, machine as colorPickerMachine } from "./color-picker";
 import { connect as combobox, machine as comboboxMachine } from "./combobox";
+import { connect as commandPalette, machine as commandPaletteMachine } from "./command-palette";
 import { connect as dateField, machine as dateFieldMachine } from "./date-field";
 import { connect as datePicker, machine as datePickerMachine } from "./date-picker";
 import { connect as dialog, machine as dialogMachine } from "./dialog";
@@ -213,6 +214,15 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   "icon-fill": asEntry(null, iconFill),
   "number-field": asEntry(numberFieldMachine, numberField),
   combobox: asEntry(comboboxMachine, combobox),
+  "command-palette": {
+    machine: commandPaletteMachine,
+    part: "content",
+    props: (service, normalize) =>
+      (commandPalette as ConnectFor<{ getContentProps(): Record<string, unknown> }>)(
+        service,
+        normalize,
+      ).getContentProps(),
+  },
   "number-ticker": asEntry(numberTickerMachine, numberTicker),
   "reorder-list": asEntry(reorderListMachine, reorderList),
   "swipe-actions": asEntry(swipeActionsMachine, swipeActions),

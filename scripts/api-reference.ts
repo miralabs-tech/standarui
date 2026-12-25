@@ -535,6 +535,7 @@ export const SHARED_VOCABULARY: readonly string[] = [
   "DateFieldRootProps",
   "DateValue",
   "DialogComposedProps",
+  "DialogParts",
   "Direction",
   "DismissReason",
   "EffectCleanup",
@@ -549,6 +550,7 @@ export const SHARED_VOCABULARY: readonly string[] = [
   "PortalProps",
   "RangeMarks",
   "Rect",
+  "UseDialogProps",
 ];
 
 /** A cited type, as the table that defines it. */
