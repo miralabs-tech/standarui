@@ -11,7 +11,7 @@ export const scrollVideo: Effect = (node) => {
   if (!node || !view || !stage || !video) return undefined;
   let asked = video.currentTime;
   let last = Number.NaN;
-  let frame = 0;
+  let again = 0;
 
   const follow = (): void => {
     const track = node.getBoundingClientRect();
@@ -19,16 +19,13 @@ export const scrollVideo: Effect = (node) => {
     const jump = Math.abs(track.top - last);
     last = track.top;
     if (jump > box.height) {
-      // WebKit keeps the old picture when the video left the screen in the frame of the seek.
-      view.cancelAnimationFrame(frame);
-      frame = view.requestAnimationFrame(() => {
-        frame = view.requestAnimationFrame(() => {
-          frame = 0;
-          follow();
-        });
-      });
+      // WebKit can keep the old picture when the video left the screen for an instant.
+      view.clearTimeout(again);
+      again = view.setTimeout(() => {
+        asked = Number.NaN;
+        follow();
+      }, 150);
     }
-    if (frame) return;
     const room = track.height - box.height;
     const near = track.top < 2 * view.innerHeight && track.bottom > -view.innerHeight;
     if (room > 0 && near) video.preload = "auto";
@@ -59,7 +56,7 @@ export const scrollVideo: Effect = (node) => {
   ];
   return () => {
     resize.disconnect();
-    view.cancelAnimationFrame(frame);
+    view.clearTimeout(again);
     for (const dispose of disposers) dispose();
   };
 };

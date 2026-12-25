@@ -23,11 +23,8 @@ afterEach(async () => {
 const frames = (): Promise<void> =>
   new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
-// A scroll longer than the video is followed two frames after its event.
-const settled = async (): Promise<void> => {
-  await frames();
-  await frames();
-};
+// Longer than the delay after which a long scroll is asked again.
+const later = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 400));
 
 interface Media {
   duration: number;
@@ -102,7 +99,7 @@ async function scrollToShare(
 ): Promise<void> {
   const top = window.scrollY + section.getBoundingClientRect().top;
   window.scrollTo(0, top + share * room(section, stage) + extra);
-  await settled();
+  await frames();
 }
 
 // The scroll event is sent by hand so the effect runs within this task.
@@ -138,14 +135,14 @@ describe("scroll-video", () => {
     await commands.emulateReducedMotion("reduce");
     const { section } = await scene({ install: false });
     section.style.setProperty("--sui-scroll-video-height", "200px");
-    expect(height(section)).toBeCloseTo(200, 0);
+    await expect.poll(() => height(section)).toBeCloseTo(200, 0);
   });
 
   it("takes one height in print", async () => {
     const { section } = await scene({ install: false });
     section.style.setProperty("--sui-scroll-video-height", "200px");
     await commands.emulatePrint("print");
-    expect(height(section)).toBeCloseTo(200, 0);
+    await expect.poll(() => height(section)).toBeCloseTo(200, 0);
   });
 
   it("keeps its first child at the top while the section scrolls", async () => {
@@ -166,7 +163,7 @@ describe("scroll-video", () => {
     await scrollToShare(section, stage, 1, window.innerHeight / 2);
     expect(media.time).toBeCloseTo(2 - 1 / 60, 3);
     window.scrollTo(0, 0);
-    await settled();
+    await frames();
     expect(media.time).toBe(0);
   });
 
@@ -186,14 +183,14 @@ describe("scroll-video", () => {
     await frames();
 
     scroller.scrollTop = 100 + 450;
-    await settled();
+    await frames();
     expect(media.time).toBeCloseTo(1, 1);
     expect(stage.getBoundingClientRect().top).toBeCloseTo(0, 0);
     scroller.scrollTop = 100 + 900;
-    await settled();
+    await frames();
     expect(media.time).toBeCloseTo(2 - 1 / 60, 3);
     scroller.scrollTop = 0;
-    await settled();
+    await frames();
     expect(media.time).toBe(0);
   });
 
@@ -209,61 +206,80 @@ describe("scroll-video", () => {
     expect(media.asked[0]).toBeCloseTo(1.5, 1);
   });
 
-  it("waits after a scroll longer than the video, then asks its position", async () => {
-    const { section, stage, media } = await scene();
+  it("asks at once after a long scroll, then once more where the scroll is by then", async () => {
+    const { section, stage, media } = await scene({ before: 0 });
     scrollNow(section, stage, 0.5);
-    expect(media.asked).toEqual([]);
-    await settled();
     expect(media.asked).toHaveLength(1);
     expect(media.asked[0]).toBeCloseTo(1, 1);
-  });
-
-  it("asks at once after a scroll shorter than the video", async () => {
-    const { section, stage, media } = await scene();
-    await scrollToShare(section, stage, 0.25);
-    scrollNow(section, stage, 0.45);
+    scrollNow(section, stage, 0.6);
     expect(media.asked).toHaveLength(2);
-    expect(media.asked[1]).toBeCloseTo(0.9, 1);
+    await later();
+    expect(media.asked).toHaveLength(3);
+    expect(media.asked[2]).toBeCloseTo(1.2, 1);
   });
 
-  it("keeps the position of a long scroll when seeked comes before its frame", async () => {
-    const { section, stage, video, media } = await scene();
-    scrollNow(section, stage, 0.5);
-    video.dispatchEvent(new Event("seeked"));
-    expect(media.asked).toEqual([]);
-    await settled();
+  it("asks only once after a scroll shorter than the video", async () => {
+    const { section, stage, media } = await scene({ before: 0 });
+    scrollNow(section, stage, 0.25);
     expect(media.asked).toHaveLength(1);
-    expect(media.asked[0]).toBeCloseTo(1, 1);
+    await later();
+    expect(media.asked).toHaveLength(1);
   });
 
-  it("asks only the last of two long scrolls in a row", async () => {
-    const { section, stage, media } = await scene();
+  it("asks again only once after two long scrolls in a row", async () => {
+    const { section, stage, media } = await scene({ before: 0 });
     scrollNow(section, stage, 0.5);
     scrollNow(section, stage, 1);
-    expect(media.asked).toEqual([]);
-    await settled();
+    expect(media.asked).toHaveLength(2);
+    await later();
+    expect(media.asked).toHaveLength(3);
+    expect(media.asked[2]).toBeCloseTo(2 - 1 / 60, 3);
+  });
+
+  it("asks again at seeked when a seek is under way after a long scroll", async () => {
+    const { section, stage, video, media } = await scene({ before: 0 });
+    scrollNow(section, stage, 0.5);
+    media.seeking = true;
+    await later();
     expect(media.asked).toHaveLength(1);
-    expect(media.asked[0]).toBeCloseTo(2 - 1 / 60, 3);
+    media.seeking = false;
+    video.dispatchEvent(new Event("seeked"));
+    expect(media.asked).toHaveLength(2);
+    expect(media.asked[1]).toBeCloseTo(1, 1);
+    await later();
+    expect(media.asked).toHaveLength(2);
+  });
+
+  it("repeats a long scroll only once on a video that stays at 0", async () => {
+    const { section, stage, video, media } = await scene({ before: 0, stuck: true });
+    scrollNow(section, stage, 0.5);
+    await later();
+    expect(media.asked).toHaveLength(2);
+    video.dispatchEvent(new Event("seeked"));
+    document.dispatchEvent(new Event("scroll"));
+    await later();
+    expect(media.asked).toHaveLength(2);
   });
 
   it("never asks the same position twice from a video that stays at 0", async () => {
-    const { section, stage, video, media } = await scene({ stuck: true });
-    await scrollToShare(section, stage, 0.5);
+    const { section, stage, video, media } = await scene({ before: 0, stuck: true });
+    await scrollToShare(section, stage, 0.25);
     video.dispatchEvent(new Event("seeked"));
     video.dispatchEvent(new Event("seeked"));
     document.dispatchEvent(new Event("scroll"));
+    await later();
     expect(media.time).toBe(0);
     expect(media.asked).toHaveLength(1);
   });
 
   it("does not ask a move shorter than 1/60 s", async () => {
-    const { section, stage, media } = await scene();
-    await scrollToShare(section, stage, 0.5);
+    const { section, stage, media } = await scene({ before: 0 });
+    await scrollToShare(section, stage, 0.25);
     expect(media.asked).toHaveLength(1);
     const frame = room(section, stage) / media.duration / 60;
-    await scrollToShare(section, stage, 0.5, Math.floor(frame / 2));
+    await scrollToShare(section, stage, 0.25, Math.floor(frame / 2));
     expect(media.asked).toHaveLength(1);
-    await scrollToShare(section, stage, 0.5, Math.ceil(frame * 2));
+    await scrollToShare(section, stage, 0.25, Math.ceil(frame * 2));
     expect(media.asked).toHaveLength(2);
   });
 
@@ -282,34 +298,34 @@ describe("scroll-video", () => {
   );
 
   it("places a new source at the scroll position", async () => {
-    const { section, stage, video, media } = await scene();
-    await scrollToShare(section, stage, 0.5);
+    const { section, stage, video, media } = await scene({ before: 0 });
+    await scrollToShare(section, stage, 0.25);
     media.time = 0;
     video.dispatchEvent(new Event("loadedmetadata"));
     expect(media.asked).toHaveLength(2);
-    expect(media.time).toBeCloseTo(1, 1);
+    expect(media.time).toBeCloseTo(0.5, 1);
   });
 
   it("asks its position again once the first frame is there", async () => {
-    const { section, stage, video, media } = await scene();
-    await scrollToShare(section, stage, 0.5);
+    const { section, stage, video, media } = await scene({ before: 0 });
+    await scrollToShare(section, stage, 0.25);
     media.seeking = true;
     video.dispatchEvent(new Event("loadeddata"));
     media.time = 0;
     media.seeking = false;
     video.dispatchEvent(new Event("seeked"));
     expect(media.asked).toHaveLength(2);
-    expect(media.time).toBeCloseTo(1, 1);
+    expect(media.time).toBeCloseTo(0.5, 1);
   });
 
   it("asks for the file only within one screen of the section", async () => {
     const { video } = await scene({ before: 3 });
     expect(video.preload).toBe("none");
     window.scrollTo(0, window.innerHeight * 0.5);
-    await settled();
+    await frames();
     expect(video.preload).toBe("none");
     window.scrollTo(0, window.innerHeight * 1.5);
-    await settled();
+    await frames();
     expect(video.preload).toBe("auto");
   });
 
@@ -317,7 +333,7 @@ describe("scroll-video", () => {
     await commands.emulateReducedMotion("reduce");
     const { video, media } = await scene();
     window.scrollTo(0, window.innerHeight);
-    await settled();
+    await frames();
     expect(video.preload).toBe("none");
     expect(media.asked).toEqual([]);
   });
@@ -343,12 +359,12 @@ describe("scroll-video", () => {
     expect(video.preload).toBe("none");
   });
 
-  it("asks nothing when cleaned up while a frame is pending", async () => {
-    const { section, stage, media, dispose } = await scene();
+  it("does not repeat a long scroll once cleaned up", async () => {
+    const { section, stage, media, dispose } = await scene({ before: 0 });
     scrollNow(section, stage, 0.5);
     dispose();
-    await settled();
-    expect(media.asked).toEqual([]);
+    await later();
+    expect(media.asked).toHaveLength(1);
   });
 
   it("returns nothing without a node, a video or a child", () => {

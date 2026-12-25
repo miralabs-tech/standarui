@@ -1853,7 +1853,7 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
 const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
   "stacked-cards": 1 * KB, // measured 0.75
   "circle-reveal": 0.25 * KB, // measured 0.09
-  "scroll-video": 0.75 * KB, // measured 0.56
+  "scroll-video": 0.75 * KB, // measured 0.55
 };
 
 const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {
