@@ -973,6 +973,14 @@
       "files": 10
     },
     {
+      "name": "page-transition",
+      "type": "registry:site",
+      "registryDependencies": [
+        "site-base"
+      ],
+      "files": 1
+    },
+    {
       "name": "pagination",
       "type": "registry:component",
       "registryDependencies": [

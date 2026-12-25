@@ -4547,6 +4547,11 @@
       "reads": ["--sui-marquee-duration", "--sui-marquee-gap"],
       "styles": "site/marquee.css"
     },
+    "page-transition": {
+      "api": "page-transition.json",
+      "reads": ["--sui-page-transition-duration"],
+      "styles": "site/page-transition.css"
+    },
     "path-draw": {
       "api": "path-draw.json",
       "attributes": ["data-path-draw"],

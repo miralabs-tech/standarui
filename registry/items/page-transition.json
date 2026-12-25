@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema.json",
+  "name": "page-transition",
+  "type": "registry:site",
+  "version": "0.5.0",
+  "registryDependencies": [
+    "site-base"
+  ],
+  "files": [
+    {
+      "layer": "styles",
+      "path": "site/page-transition.css",
+      "sha256": "eb7dc2c9aa110a041bd59574fec7497d28e235961cf8ced34d6a6a8c321ffab2",
+      "content": "@import \"./base.css\";\n\n/* How long the change from one page to the next takes. */\n@property --sui-page-transition-duration {\n  syntax: \"<time>\";\n  inherits: true;\n  initial-value: 300ms;\n}\n\n@layer sui.site {\n  @view-transition {\n    navigation: auto;\n    types: sui-page;\n  }\n\n  :root:active-view-transition-type(sui-page)::view-transition-group(*),\n  :root:active-view-transition-type(sui-page)::view-transition-image-pair(*),\n  :root:active-view-transition-type(sui-page)::view-transition-old(*),\n  :root:active-view-transition-type(sui-page)::view-transition-new(*) {\n    animation-duration: calc(var(--sui-page-transition-duration) * var(--sui-motion));\n  }\n}\n"
+    }
+  ]
+}

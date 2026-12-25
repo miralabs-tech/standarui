@@ -1,0 +1,107 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { commands } from "vitest/browser";
+import { morphView } from "../../src/effects/morph-view";
+import "../../src/site/page-transition.css";
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
+  }
+}
+
+const root = document.documentElement;
+
+afterEach(async () => {
+  vi.restoreAllMocks();
+  root.removeAttribute("data-motion");
+  root.style.removeProperty("--sui-page-transition-duration");
+  for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
+  await commands.emulateReducedMotion(null);
+});
+
+async function read(transition: ViewTransition): Promise<number[]> {
+  await transition.ready;
+  const durations = document
+    .getAnimations()
+    .map((animation) => Number(animation.effect?.getComputedTiming().duration));
+  transition.skipTransition();
+  await transition.finished;
+  return [...new Set(durations)];
+}
+
+const page = (): Promise<number[]> =>
+  read(document.startViewTransition({ update() {}, types: ["sui-page"] }));
+
+function css(text: string): void {
+  const style = document.createElement("style");
+  style.dataset.test = "";
+  style.textContent = text;
+  document.head.append(style);
+}
+
+interface ViewTransitionRule extends CSSRule {
+  readonly navigation: string;
+  readonly types: Iterable<string>;
+}
+
+const Rule = (globalThis as { CSSViewTransitionRule?: new () => ViewTransitionRule })
+  .CSSViewTransitionRule;
+
+function rulesOf(list: CSSRuleList): CSSRule[] {
+  return [...list].flatMap((rule) => [
+    rule,
+    ...("cssRules" in rule ? rulesOf(rule.cssRules as CSSRuleList) : []),
+  ]);
+}
+
+describe("page-transition", () => {
+  it("lasts 300 ms on every animation", async () => {
+    expect(await page()).toEqual([300]);
+  });
+
+  it("is tuned by the duration variable", async () => {
+    root.style.setProperty("--sui-page-transition-duration", "120ms");
+    expect(await page()).toEqual([120]);
+  });
+
+  it("takes no time under data-motion reduced", async () => {
+    root.setAttribute("data-motion", "reduced");
+    expect(await page()).toEqual([0]);
+  });
+
+  it("follows the system preference, which data-motion full vetoes", async () => {
+    root.style.setProperty("--sui-page-transition-duration", "120ms");
+    await commands.emulateReducedMotion("reduce");
+    expect(await page()).toEqual([0]);
+    root.setAttribute("data-motion", "full");
+    expect(await page()).toEqual([120]);
+  });
+
+  it("leaves a transition without the type to the browser", async () => {
+    expect(await read(document.startViewTransition(() => {}))).toEqual([250]);
+  });
+
+  it("leaves the transition of morphView to the browser", async () => {
+    const start = vi.spyOn(document, "startViewTransition");
+    const done = morphView(() => {});
+    const transition = start.mock.results[0]?.value as ViewTransition;
+    expect(await read(transition)).toEqual([250]);
+    await done;
+  });
+
+  it.skipIf(!Rule)("opts the page into the transition of a navigation", () => {
+    const found = [...document.styleSheets]
+      .flatMap((sheet) => rulesOf(sheet.cssRules))
+      .filter((rule): rule is ViewTransitionRule => Rule !== undefined && rule instanceof Rule);
+    expect(found.map((rule) => [rule.navigation, [...rule.types]])).toEqual([
+      ["auto", ["sui-page"]],
+    ]);
+  });
+
+  it("loses to an unlayered app rule", async () => {
+    css(
+      "::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1s; }",
+    );
+    expect(await page()).toEqual([1000]);
+  });
+});

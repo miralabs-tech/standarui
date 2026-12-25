@@ -16,6 +16,8 @@ await morphView(() => flushSync(() => setItems(next)));
 
 Add it with `standarui add morph-view`.
 
+For the change from one page of a site to the next, see [Page Transition](../site-effects/page-transition.md).
+
 ```demo morph-view-basic
 ```
 
