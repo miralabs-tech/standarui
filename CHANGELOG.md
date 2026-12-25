@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- `dialog`, `menu`, `popover`, `select`, `date-picker` and `color-picker`: the page no longer scrolls behind an open surface when the app sets `overflow` on `html`, and its sticky elements stay in place. An `overflow-x` or `overflow-y` written inline on `body` is given back on close.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

@@ -1,8 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { commands } from "vitest/browser";
 import { hideOthers } from "../../src/a11y/aria-hidden";
 import { getLiveAnnouncer } from "../../src/a11y/live-announcer";
 import { isScrollLocked, lockScroll } from "../../src/a11y/scroll-lock";
 import { getVisuallyHiddenProps, visuallyHiddenStyle } from "../../src/a11y/visually-hidden";
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    wheel: (x: number, y: number, deltaX: number, deltaY: number) => Promise<void>;
+  }
+}
 
 const cleanups: VoidFunction[] = [];
 
@@ -264,5 +271,66 @@ describe("lockScroll", () => {
 
     second();
     expect(isScrollLocked(document)).toBe(false);
+  });
+
+  async function wheel(read: () => number): Promise<number> {
+    const from = read();
+    await commands.wheel(50, 50, 0, 200);
+    await tick(300);
+    return read() - from;
+  }
+
+  it.each([
+    "html { overflow-y: scroll }",
+    "html { overflow-x: hidden }",
+    "html { overflow-x: clip }",
+    "html { overflow-y: scroll } body { overflow-x: hidden }",
+    "body { overflow-y: scroll }",
+  ])("stops the page under %s, and moves nothing", async (css) => {
+    const host = mount(`
+      <style>${css}</style>
+      <div id="header" style="position: sticky; top: 0; height: 20px"></div>
+      <div style="height: 300vh"></div>
+    `);
+    const header = host.querySelector("#header") as HTMLElement;
+    cleanups.push(() => window.scrollTo(0, 0));
+    window.scrollTo(0, 100);
+    const before = header.getBoundingClientRect();
+
+    const release = lockScroll(document);
+    cleanups.push(release);
+    const locked = header.getBoundingClientRect();
+    expect([locked.top, locked.width]).toEqual([before.top, before.width]);
+    expect(await wheel(() => window.scrollY)).toBe(0);
+    expect(window.scrollY).toBe(100);
+
+    release();
+    expect(await wheel(() => window.scrollY)).toBeGreaterThan(0);
+  });
+
+  it("stops a body that scrolls inside a fixed html", async () => {
+    mount(`
+      <style>html { overflow: hidden; height: 100% } body { overflow: auto; height: 100% }</style>
+      <div style="height: 300vh"></div>
+    `);
+    const { body } = document;
+    cleanups.push(() => body.scrollTo(0, 0));
+
+    const release = lockScroll(document);
+    cleanups.push(release);
+    expect(await wheel(() => body.scrollTop)).toBe(0);
+
+    release();
+    expect(await wheel(() => body.scrollTop)).toBeGreaterThan(0);
+  });
+
+  it.each(["html", "body"])("gives back an overflow written inline on one axis of %s", (tag) => {
+    const { style } = document.querySelector(tag) as HTMLElement;
+    style.overflowY = "scroll";
+    cleanups.push(() => style.removeProperty("overflow-y"));
+
+    lockScroll(document)();
+
+    expect([style.overflowX, style.overflowY]).toEqual(["", "scroll"]);
   });
 });
