@@ -19,7 +19,8 @@ export const scrollVideo: Effect = (node) => {
     if (room > 0 && near) video.preload = "auto";
     if (video.seeking || !Number.isFinite(video.duration)) return;
     const share = room > 0 ? Math.min(Math.max((box.top - track.top) / room, 0), 1) : 0;
-    const time = share * video.duration;
+    // WebKit keeps the old picture when the exact end is asked.
+    const time = Math.min(share * video.duration, video.duration - HALF_FRAME);
     // Against what was asked, not where the video is: a server without ranges keeps it at 0 for ever.
     if (Math.abs(time - asked) < HALF_FRAME) return;
     asked = time;
