@@ -1,0 +1,24 @@
+{
+  "$schema": "../schema.json",
+  "name": "scroll-video",
+  "type": "registry:site",
+  "version": "0.6.0",
+  "registryDependencies": [
+    "core-base",
+    "site-base"
+  ],
+  "files": [
+    {
+      "layer": "core",
+      "path": "site/scroll-video.ts",
+      "sha256": "97f0a85482455ae79d3ed9af2389908af4e10982e2ccbb894f36b131e8c454c4",
+      "content": "import { addDomEvent } from \"../dom/event\";\nimport type { Effect } from \"../types\";\n\nconst HALF_FRAME = 1 / 60;\n\n/** For the element that carries `data-scroll-video` and holds the video. */\nexport const scrollVideo: Effect = (node) => {\n  const view = node?.ownerDocument.defaultView;\n  const stage = node?.firstElementChild;\n  const video = node?.querySelector(\"video\");\n  if (!node || !view || !stage || !video) return undefined;\n  let asked = video.currentTime;\n\n  const follow = (): void => {\n    const track = node.getBoundingClientRect();\n    const box = stage.getBoundingClientRect();\n    const room = track.height - box.height;\n    const near = track.top < 2 * view.innerHeight && track.bottom > -view.innerHeight;\n    if (room > 0 && near) video.preload = \"auto\";\n    if (video.seeking || !Number.isFinite(video.duration)) return;\n    const share = room > 0 ? Math.min(Math.max((box.top - track.top) / room, 0), 1) : 0;\n    const time = share * video.duration;\n    // Against what was asked, not where the video is: a server without ranges keeps it at 0 for ever.\n    if (Math.abs(time - asked) < HALF_FRAME) return;\n    asked = time;\n    video.currentTime = time;\n  };\n\n  const resize = new view.ResizeObserver(follow);\n  resize.observe(node);\n  const disposers = [\n    addDomEvent(node.ownerDocument, \"scroll\", follow, { capture: true, passive: true }),\n    addDomEvent(video, \"loadedmetadata\", () => {\n      asked = video.currentTime;\n      follow();\n    }),\n    // WebKit loses a seek made before the first frame is there.\n    addDomEvent(video, \"loadeddata\", () => {\n      asked = Number.NaN;\n      follow();\n    }),\n    addDomEvent(video, \"seeked\", follow),\n  ];\n  return () => {\n    resize.disconnect();\n    for (const dispose of disposers) dispose();\n  };\n};\n"
+    },
+    {
+      "layer": "styles",
+      "path": "site/scroll-video.css",
+      "sha256": "8388ba1fda9a40f9a9041bfb38dfeaace6ee10da36660e00b1056907683710b3",
+      "content": "@import \"./base.css\";\n\n/* How tall the video is on the screen. */\n@property --sui-scroll-video-height {\n  syntax: \"<length>\";\n  inherits: true;\n  initial-value: 100vh;\n}\n\n/* How far the page scrolls while the video plays, in heights of the video. */\n@property --sui-scroll-video-length {\n  syntax: \"<number>\";\n  inherits: true;\n  initial-value: 3;\n}\n\n@layer sui.site {\n  /* On the section: the height it adds is the scroll that plays the video. */\n  [data-scroll-video] {\n    block-size: calc(\n      var(--sui-scroll-video-height) *\n      (1 + var(--sui-scroll-video-length) * var(--sui-motion))\n    );\n  }\n\n  /* Its first child stays on the screen while the section scrolls. */\n  [data-scroll-video] > :first-child {\n    position: sticky;\n    inset-block-start: 0;\n    block-size: var(--sui-scroll-video-height);\n  }\n\n  [data-scroll-video] video {\n    display: block;\n    inline-size: 100%;\n    block-size: 100%;\n    object-fit: cover;\n  }\n}\n"
+    }
+  ]
+}

@@ -2576,3 +2576,27 @@
   background: var(--sui-color-accent);
   color: var(--sui-color-accent-fg);
 }
+
+[data-demo="scroll-video"] {
+  padding: var(--sui-space-4);
+}
+
+[data-demo="scroll-video"] > section {
+  --sui-scroll-video-height: 20rem;
+  --sui-scroll-video-length: 2;
+
+  inline-size: 20rem;
+  max-inline-size: 100%;
+  max-height: 20rem;
+  overflow: auto;
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+}
+
+[data-demo="scroll-video"] p {
+  position: absolute;
+  inset-inline: var(--sui-space-4);
+  inset-block-end: var(--sui-space-4);
+  margin: 0;
+  color: white;
+}
