@@ -108,6 +108,8 @@ export interface ListboxSchema extends MachineSchema {
     typeahead: TypeaheadState;
     /** The collection as of the last sync — the focus rescue reads it. */
     orderedValues: readonly string[];
+    /** The focus is in the content, or was until its row left the page. */
+    focused: boolean;
   };
   computed: {
     multiple: boolean;

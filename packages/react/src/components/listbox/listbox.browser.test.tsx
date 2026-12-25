@@ -91,6 +91,20 @@ function People(props: Omit<ListboxRootProps, "children">): React.ReactNode {
   );
 }
 
+function Names({ values }: { values: readonly string[] }): React.ReactNode {
+  return (
+    <ListboxRoot>
+      <ListboxContent>
+        {values.map((value) => (
+          <ListboxItem key={value} value={value}>
+            <ListboxItemText>{value}</ListboxItemText>
+          </ListboxItem>
+        ))}
+      </ListboxContent>
+    </ListboxRoot>
+  );
+}
+
 const row = (container: HTMLElement, value: string): HTMLElement => {
   const node = container.querySelector<HTMLElement>(`[data-value="${value}"]`);
   if (node === null) throw new Error(`no row for "${value}"`);
@@ -206,6 +220,33 @@ describe("listbox in React", () => {
     // The consumer's handler runs first, and `preventDefault` is a real veto —
     // `mergeProps`' ordering rule, held at the part boundary.
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("moves the focus to the neighbour when the focused row is removed", async () => {
+    const { container, render } = mount(<Names values={["ada", "alan"]} />);
+    await settle();
+    fire(() => row(container, "ada").focus());
+    await settle();
+
+    render(<Names values={["alan"]} />);
+    await settle();
+
+    expect(document.activeElement).toBe(row(container, "alan"));
+  });
+
+  it("leaves the focus alone when the row is removed after the user has left", async () => {
+    const { container, render } = mount(<Names values={["ada", "alan"]} />);
+    await settle();
+    fire(() => row(container, "ada").focus());
+    await settle();
+    fire(() => row(container, "ada").blur());
+    await settle();
+
+    render(<Names values={["alan"]} />);
+    await settle();
+
+    expect(document.activeElement).toBe(document.body);
+    expect(row(container, "alan").hasAttribute("data-highlighted")).toBe(true);
   });
 
   it("passes axe in both modes", async () => {

@@ -166,6 +166,33 @@ describe("tree-view in React", () => {
     expect(queryParts(container, "item")).toHaveLength(2);
   });
 
+  it("moves the focus to the neighbour when the focused row is removed", async () => {
+    const { container, render } = mount(<TreeView label="Files" items={FILES} />);
+    await settle();
+    fire(() => row(container, "src").focus());
+    await settle();
+
+    render(<TreeView label="Files" items={FILES.slice(1)} />);
+    await settle();
+
+    expect(document.activeElement).toBe(row(container, "readme"));
+  });
+
+  it("leaves the focus alone when the row is removed after the user has left", async () => {
+    const { container, render } = mount(<TreeView label="Files" items={FILES} />);
+    await settle();
+    fire(() => row(container, "src").focus());
+    await settle();
+    fire(() => row(container, "src").blur());
+    await settle();
+
+    render(<TreeView label="Files" items={FILES.slice(1)} />);
+    await settle();
+
+    expect(document.activeElement).toBe(document.body);
+    expect(row(container, "readme").hasAttribute("data-highlighted")).toBe(true);
+  });
+
   it("passes axe in both modes", async () => {
     const single = mount(
       <TreeView

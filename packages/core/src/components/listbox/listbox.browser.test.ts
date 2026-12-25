@@ -534,6 +534,23 @@ describe("listbox under a changing collection", () => {
     expect(focusedValue()).toBe("grace");
   });
 
+  it("leaves the focus alone when the row is removed after the user has left", async () => {
+    const harness = scene({ props: { selectionMode: "multiple" } });
+    await settle();
+    enter(harness);
+    press("ArrowDown");
+    press("ArrowDown");
+    expect(focusedValue()).toBe("grace");
+
+    (document.activeElement as HTMLElement).blur();
+    await settle();
+    row(harness, "grace").remove();
+    await settle();
+
+    expect(document.activeElement).toBe(document.body);
+    expect(highlighted(harness)).toBe("barbara");
+  });
+
   it("keeps a selection whose row has been filtered away", async () => {
     const harness = scene({ props: { selectionMode: "multiple" } });
     await settle();
