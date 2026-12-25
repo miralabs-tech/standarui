@@ -299,22 +299,33 @@ describe("liquid-reveal", () => {
     expect(hit(host, 245, 100)).toBe(host);
   });
 
-  it("follows at once with a lag of 0ms, and late with a long one", async () => {
+  it.each(["0ms", "-1s"])("follows at once with a lag of %s, and comes to rest", async (lag) => {
     const parts = scene();
-    const { host, layer } = parts;
+    const { host, layer, frames } = parts;
     host.style.setProperty("--sui-liquid-reveal-size", "40px");
-    host.style.setProperty("--sui-liquid-reveal-lag", "0ms");
+    host.style.setProperty("--sui-liquid-reveal-lag", lag);
     move(host, 60, 150);
     await frame();
     expectDisc(layer, 60, 150, 40);
     move(host, 340, 150);
     await frame();
     expectDisc(layer, 340, 150, 40);
-
-    host.style.setProperty("--sui-liquid-reveal-lag", "60s");
-    move(host, 60, 150);
+    await frame();
+    const asked = frames.mock.calls.length;
     for (let count = 0; count < 5; count += 1) await frame();
-    expect(outlineOf(layer).right).toBeGreaterThan(300);
+    expect(frames.mock.calls.length).toBe(asked);
+  });
+
+  it("follows late with a long lag", async () => {
+    const parts = scene();
+    const { host, layer } = parts;
+    host.style.setProperty("--sui-liquid-reveal-size", "40px");
+    move(host, 60, 150);
+    await settle(parts);
+    host.style.setProperty("--sui-liquid-reveal-lag", "60s");
+    move(host, 340, 150);
+    for (let count = 0; count < 5; count += 1) await frame();
+    expect(outlineOf(layer).left).toBeLessThan(60);
   });
 
   it("shows nothing with a size of 0px, and comes to rest", async () => {

@@ -92,7 +92,10 @@ export const liquidReveal: Effect = (node) => {
   let last = 0;
 
   const tick = (now: number): void => {
-    const lag = Number.parseFloat(style.getPropertyValue("--sui-liquid-reveal-lag")) || 0;
+    const lag = Math.max(
+      Number.parseFloat(style.getPropertyValue("--sui-liquid-reveal-lag")) || 0,
+      0,
+    );
     const seconds = last === 0 ? 1 / 60 : Math.min(now - last, 50) / 1000;
     const step = 1 - Math.exp((-seconds * DROPS) / lag);
     const wanted = node.getAttribute("data-spotlight") === "pointer" ? 1 : 0;
