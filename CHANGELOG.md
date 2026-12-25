@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - `toast`: a tap with a finger or a pen on its action or close button that slips by a few pixels presses the button again.
+- API reference: it lists every composed component of a file, so `ListItem` and two `sidebar` components now have their props table.
 - `dialog`, `menu`, `popover`, `select`, `date-picker` and `color-picker`: the page no longer scrolls behind an open surface when the app sets `overflow` on `html`, and its sticky elements stay in place. An `overflow-x` or `overflow-y` written inline on `body` is given back on close.
 - `standarui update --write` no longer ends in an error after writing when it is run by `bunx --bun`.
 - `standarui update --write`: git ignores its backup folder.

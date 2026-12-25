@@ -40,6 +40,47 @@
     ]
   },
   {
+    "name": "ListItemComposedProps",
+    "extends": "ListRowOptions, Omit<PartProps<\"li\", ListRowOptions>, \"children\" | \"title\">",
+    "rows": [
+      {
+        "name": "leading?",
+        "type": "ReactNode",
+        "notes": "An image or an icon, flush with the row's start edge.",
+        "source": "composed.tsx:50"
+      },
+      {
+        "name": "title",
+        "type": "Exclude<ReactNode, null | undefined | boolean>",
+        "notes": "The row's one line of text.",
+        "source": "composed.tsx:52"
+      },
+      {
+        "name": "subtitle?",
+        "type": "ReactNode",
+        "notes": "The second line, for a `tall` row.",
+        "source": "composed.tsx:54"
+      },
+      {
+        "name": "trailing?",
+        "type": "ReactNode",
+        "notes": "The detail at the end. On an acting row the chevron follows it.",
+        "source": "composed.tsx:56"
+      },
+      {
+        "name": "action?",
+        "type": "ComposedTrigger",
+        "notes": "The element the row's content is placed in, handed to the action part's `render`: an `<a href>` or a `<button>`. Never placed as children.",
+        "source": "composed.tsx:61"
+      },
+      {
+        "name": "parts?",
+        "type": "ListItemParts",
+        "source": "composed.tsx:62"
+      }
+    ]
+  },
+  {
     "name": "ListVariant",
     "definition": "\"inset\" | \"plain\"",
     "rows": []
@@ -68,6 +109,63 @@
         "source": "composed.tsx:23"
       }
     ]
+  },
+  {
+    "name": "ListRowOptions",
+    "rows": [
+      {
+        "name": "size?",
+        "type": "ListRowSize",
+        "notes": "Defaults to `\"regular\"`.",
+        "source": "list.ts:60"
+      },
+      {
+        "name": "chevron?",
+        "type": "ListRowChevron",
+        "notes": "Defaults to `\"auto\"`.",
+        "source": "list.ts:62"
+      }
+    ]
+  },
+  {
+    "name": "ListItemParts",
+    "rows": [
+      {
+        "name": "action?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:39"
+      },
+      {
+        "name": "leading?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:40"
+      },
+      {
+        "name": "title?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:41"
+      },
+      {
+        "name": "subtitle?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:42"
+      },
+      {
+        "name": "trailing?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:43"
+      }
+    ]
+  },
+  {
+    "name": "ListRowSize",
+    "definition": "\"regular\" | \"tall\"",
+    "rows": []
+  },
+  {
+    "name": "ListRowChevron",
+    "definition": "\"auto\" | \"none\"",
+    "rows": []
   },
   {
     "name": "ListAnatomy",

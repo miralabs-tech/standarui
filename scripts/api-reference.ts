@@ -340,6 +340,17 @@ export function findInterface(
   return entry === undefined ? undefined : toInterface(source, comments, entry, fileName);
 }
 
+function findInterfaces(
+  source: string,
+  fileName: string,
+  matches: (name: string) => boolean,
+): ApiInterface[] {
+  const { comments, found } = declarations(source, fileName, "TSInterfaceDeclaration");
+  return found
+    .filter((candidate) => matches(candidate.name))
+    .map((entry) => toInterface(source, comments, entry, fileName));
+}
+
 export function readInterface(
   source: string,
   fileName: string,
@@ -550,6 +561,7 @@ export const SHARED_VOCABULARY: readonly string[] = [
   "Rect",
   // A type parameter of `bar-chart`, not a type: `listbox` and `table` declare their own `Row`.
   "Row",
+  "UseCollapsibleProps",
   "UseDialogProps",
 ];
 
@@ -991,9 +1003,9 @@ export function collect(): ComponentApi[] {
     const composedFile = path.join(reactComponents, component, "composed.tsx");
     if (existsSync(composedFile)) {
       const source = readFileSync(composedFile, "utf8");
-      const composed = findInterface(source, composedFile, isComposedProps);
-      if (composed === undefined) missing.push(`${pascalCase(component)}ComposedProps`);
-      else interfaces.push(composed);
+      const composed = findInterfaces(source, composedFile, isComposedProps);
+      if (composed.length === 0) missing.push(`${pascalCase(component)}ComposedProps`);
+      else interfaces.push(...composed);
       // `InputComposedProps` is an intersection over the interface above, and the
       // rule it carries lives in the alias rather than in either half.
       const alias = findTypeAlias(source, composedFile, isComposedProps);

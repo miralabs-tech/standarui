@@ -373,6 +373,25 @@ describe("what the generator walks", () => {
     expect(missing, `\n${missing.join("\n")}\n`).toEqual([]);
   });
 
+  it("lists every composed component a file declares", () => {
+    const names = (component: string): string[] =>
+      collected.find((entry) => entry.component === component)?.tables.map((t) => t.name) ?? [];
+    expect(names("list")).toEqual(
+      expect.arrayContaining(["ListItemComposedProps", "ListRowOptions"]),
+    );
+    expect(names("input")).toEqual([
+      "InputMachineProps",
+      "InputBaseComposedProps",
+      "InputComposedProps",
+      "InputShape",
+      "InputValueChangeDetails",
+      "UseInputProps",
+      "InputParts",
+      "InputRevealProps",
+      "InputAnatomy",
+    ]);
+  });
+
   it("covers the whole library, so a new component cannot be quietly skipped", () => {
     // The directories are read again here rather than taken from `collected`,
     // because a floor compared against the generator's own walk cannot fail: a
