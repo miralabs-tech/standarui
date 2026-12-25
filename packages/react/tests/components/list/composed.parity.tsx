@@ -66,6 +66,33 @@ export const parity: readonly ParityCase[] = [
   {
     name: "list",
     composed: (
+      <List id="marked">
+        <ListItem id="save" action={PRESS} title="Save" accent />
+        <ListItem id="delete" action={PRESS} title="Delete" destructive />
+      </List>
+    ),
+    parts: (
+      <ListRoot id="marked">
+        <ListSection>
+          <ListGroup>
+            <ListRow id="save">
+              <ListAction render={PRESS} accent>
+                <ListTitle>Save</ListTitle>
+              </ListAction>
+            </ListRow>
+            <ListRow id="delete">
+              <ListAction render={PRESS} destructive>
+                <ListTitle>Delete</ListTitle>
+              </ListAction>
+            </ListRow>
+          </ListGroup>
+        </ListSection>
+      </ListRoot>
+    ),
+  },
+  {
+    name: "list",
+    composed: (
       <List id="plain" variant="plain">
         <ListItem id="only" title="Only row" />
       </List>

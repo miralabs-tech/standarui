@@ -91,6 +91,81 @@
     ]
   },
   {
+    "name": "SidebarBlockComposedProps",
+    "extends": "SidebarBlockOwn, Omit<PartProps<\"div\", SidebarBlockOwn>, \"children\">",
+    "rows": [
+      {
+        "name": "header?",
+        "type": "ReactNode",
+        "notes": "The section's title, an `h3` over the group. Required for a `collapsible` block.",
+        "source": "composed.tsx:211"
+      },
+      {
+        "name": "children?",
+        "type": "ReactNode",
+        "notes": "The section's entries, most often `SidebarEntry`s.",
+        "source": "composed.tsx:213"
+      },
+      {
+        "name": "collapsible?",
+        "type": "boolean",
+        "notes": "Folds the group away behind a button in the title.",
+        "source": "composed.tsx:215"
+      },
+      {
+        "name": "parts?",
+        "type": "SidebarBlockParts",
+        "source": "composed.tsx:216"
+      }
+    ]
+  },
+  {
+    "name": "SidebarEntryComposedProps",
+    "extends": "Omit<PartProps<\"li\">, \"children\">",
+    "rows": [
+      {
+        "name": "leading?",
+        "type": "ReactNode",
+        "notes": "An icon, drawn before the label.",
+        "source": "composed.tsx:269"
+      },
+      {
+        "name": "label",
+        "type": "Exclude<ReactNode, null | undefined | boolean>",
+        "notes": "The entry's one line of text.",
+        "source": "composed.tsx:271"
+      },
+      {
+        "name": "trailing?",
+        "type": "ReactNode",
+        "notes": "A count or a detail, as text.",
+        "source": "composed.tsx:273"
+      },
+      {
+        "name": "link",
+        "type": "ComposedTrigger",
+        "notes": "The element the entry's content is placed in, handed to the link part's `render`: an `<a href>`, or a `<button>` in a client-side router. Never placed as children.",
+        "source": "composed.tsx:279"
+      },
+      {
+        "name": "current?",
+        "type": "boolean",
+        "notes": "The page on screen: `aria-current=\"page\"` on the link.",
+        "source": "composed.tsx:281"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "composed.tsx:282"
+      },
+      {
+        "name": "parts?",
+        "type": "SidebarEntryParts",
+        "source": "composed.tsx:283"
+      }
+    ]
+  },
+  {
     "name": "SidebarPresentation",
     "definition": "\"auto\" | \"inline\" | \"drawer\"",
     "rows": []
@@ -149,6 +224,61 @@
         "name": "indicator?",
         "type": "PartProps<\"span\">",
         "source": "composed.tsx:78"
+      }
+    ]
+  },
+  {
+    "name": "SidebarBlockOwn",
+    "definition": "Pick<UseCollapsibleProps, \"open\" | \"defaultOpen\" | \"onOpenChange\" | \"dir\">",
+    "rows": []
+  },
+  {
+    "name": "SidebarBlockParts",
+    "rows": [
+      {
+        "name": "header?",
+        "type": "PartProps<\"h3\">",
+        "source": "composed.tsx:199"
+      },
+      {
+        "name": "trigger?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:200"
+      },
+      {
+        "name": "indicator?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:201"
+      },
+      {
+        "name": "group?",
+        "type": "PartProps<\"ul\">",
+        "source": "composed.tsx:202"
+      }
+    ]
+  },
+  {
+    "name": "SidebarEntryParts",
+    "rows": [
+      {
+        "name": "link?",
+        "type": "PartProps<\"a\">",
+        "source": "composed.tsx:261"
+      },
+      {
+        "name": "leading?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:262"
+      },
+      {
+        "name": "label?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:263"
+      },
+      {
+        "name": "trailing?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:264"
       }
     ]
   },

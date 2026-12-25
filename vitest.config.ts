@@ -142,6 +142,29 @@ const config: ViteUserConfig = defineConfig({
                   if (step.type === "up") await mouse.up();
                 }
               },
+              touch: async (
+                context,
+                steps: readonly { type: "start" | "move" | "end"; x: number; y: number }[],
+              ) => {
+                const frame = await context.frame();
+                const box = await (await frame.frameElement()).boundingBox();
+                if (box === null) throw new Error("the test iframe has no box");
+                const width = await frame.evaluate(() => window.innerWidth);
+                const scale = box.width / width;
+                const session = await context.page.context().newCDPSession(context.page);
+                const types = { start: "touchStart", move: "touchMove", end: "touchEnd" } as const;
+                try {
+                  for (const step of steps) {
+                    const point = { x: box.x + step.x * scale, y: box.y + step.y * scale };
+                    await session.send("Input.dispatchTouchEvent", {
+                      type: types[step.type],
+                      touchPoints: step.type === "end" ? [] : [point],
+                    });
+                  }
+                } finally {
+                  await session.detach();
+                }
+              },
             },
           },
         },

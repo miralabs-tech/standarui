@@ -1,6 +1,7 @@
 export {
   anatomy,
   connect,
+  type ListActionOptions,
   type ListApi,
   type ListMachineProps,
   type ListPart,

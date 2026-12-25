@@ -2007,6 +2007,8 @@
     },
     "list": {
       "aliases": {
+        "ListRowChevron": "\"auto\" | \"none\"",
+        "ListRowSize": "\"regular\" | \"tall\"",
         "ListVariant": "\"inset\" | \"plain\""
       },
       "api": "list.json",
@@ -2060,9 +2062,23 @@
         }
       ],
       "props": {
+        "ListActionOptions": ["accent?", "destructive?"],
+        "ListActionProps": [],
         "ListComposedProps": ["children?", "footer?", "header?", "parts?"],
+        "ListItemComposedProps": [
+          "action?",
+          "leading?",
+          "parts?",
+          "subtitle?",
+          "title",
+          "trailing?"
+        ],
+        "ListItemParts": ["action?", "leading?", "subtitle?", "title?", "trailing?"],
         "ListMachineProps": ["variant?"],
         "ListParts": ["footer?", "group?", "header?", "section?"],
+        "ListRowChevron": [],
+        "ListRowOptions": ["chevron?", "size?"],
+        "ListRowSize": [],
         "ListVariant": []
       },
       "scope": "list"
@@ -3240,6 +3256,7 @@
     },
     "sidebar": {
       "aliases": {
+        "SidebarBlockOwn": "Pick<UseCollapsibleProps, \"open\" | \"defaultOpen\" | \"onOpenChange\" | \"dir\">",
         "SidebarPresentation": "\"auto\" | \"inline\" | \"drawer\""
       },
       "api": "sidebar.json",
@@ -3318,6 +3335,9 @@
         }
       ],
       "props": {
+        "SidebarBlockComposedProps": ["children?", "collapsible?", "header?", "parts?"],
+        "SidebarBlockOwn": [],
+        "SidebarBlockParts": ["group?", "header?", "indicator?", "trigger?"],
         "SidebarComposedProps": [
           "children?",
           "container?",
@@ -3332,6 +3352,16 @@
           "parts?",
           "presentation?"
         ],
+        "SidebarEntryComposedProps": [
+          "current?",
+          "disabled?",
+          "label",
+          "leading?",
+          "link",
+          "parts?",
+          "trailing?"
+        ],
+        "SidebarEntryParts": ["label?", "leading?", "link?", "trailing?"],
         "SidebarMachineProps": ["label?", "presentation?"],
         "SidebarParts": [
           "backdrop?",

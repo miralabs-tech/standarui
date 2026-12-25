@@ -211,6 +211,53 @@ describe("List: what the adapter adds", () => {
   });
 });
 
+describe("List: the marks of an action", () => {
+  const unknown = (node: Element): boolean =>
+    node.hasAttribute("accent") || node.hasAttribute("destructive");
+
+  it("writes them on the button and on a substituted link, the name unchanged", () => {
+    const { container } = mount(
+      <List>
+        <ListItem title="Save" accent action={<button type="button" />} />
+        <ListItem title="Delete" destructive action={<a href="/delete" />} />
+      </List>,
+    );
+
+    const [save, remove] = container.querySelectorAll<HTMLElement>('[data-part~="list:action"]');
+    expect(save?.getAttribute("data-accent")).toBe("");
+    expect(save?.hasAttribute("data-destructive")).toBe(false);
+    expect(remove?.tagName).toBe("A");
+    expect(remove?.getAttribute("data-destructive")).toBe("");
+    expect(remove?.hasAttribute("data-accent")).toBe(false);
+    expect([...container.querySelectorAll("*")].filter(unknown)).toEqual([]);
+    expect(save?.textContent).toBe("Save");
+    expect(remove?.textContent).toBe("Delete");
+    expect(save?.hasAttribute("aria-label")).toBe(false);
+    expect(remove?.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("takes them on ListAction itself", () => {
+    const { container } = mount(<ListAction destructive>Delete</ListAction>);
+    const action = part(container, "action");
+
+    expect(action.getAttribute("data-destructive")).toBe("");
+    expect(unknown(action)).toBe(false);
+  });
+
+  it("writes nothing on the li of an item without an action", () => {
+    const { container } = mount(
+      <List>
+        <ListItem title="Plain" accent destructive />
+      </List>,
+    );
+    const row = part(container, "row");
+
+    expect(row.hasAttribute("data-accent")).toBe(false);
+    expect(row.hasAttribute("data-destructive")).toBe(false);
+    expect(unknown(row)).toBe(false);
+  });
+});
+
 describe("List: axe", () => {
   it("passes as an inset list with acting and plain rows", async () => {
     const handle = mount(

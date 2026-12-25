@@ -9,6 +9,7 @@
  * `button` that fits.
  */
 
+import { dataAttr } from "../../dom/attrs";
 import { type Anatomy, type AnatomyPart, createAnatomy } from "../../machine/anatomy";
 import type { NormalizeProps, PropTypes } from "../../machine/prop-types";
 
@@ -62,6 +63,13 @@ export interface ListRowOptions {
   readonly chevron?: ListRowChevron | undefined;
 }
 
+export interface ListActionOptions {
+  /** The main action of the list. Paint only: a destructive action is never an accent one. */
+  readonly accent?: boolean | undefined;
+  /** An action that destroys something. Paint only: the title says what it does. */
+  readonly destructive?: boolean | undefined;
+}
+
 export interface ListApi<T extends PropTypes = PropTypes> {
   readonly variant: ListVariant;
   getRootProps(): T["element"];
@@ -69,7 +77,7 @@ export interface ListApi<T extends PropTypes = PropTypes> {
   getHeaderProps(): T["element"];
   getGroupProps(): T["element"];
   getRowProps(options?: ListRowOptions): T["element"];
-  getActionProps(): T["element"];
+  getActionProps(options?: ListActionOptions): T["element"];
   getLeadingProps(): T["element"];
   getTitleProps(): T["element"];
   getSubtitleProps(): T["element"];
@@ -96,7 +104,12 @@ export function connect<T extends PropTypes>(
         "data-size": options.size ?? "regular",
         ...(options.chevron === "none" ? { "data-chevron": "none" } : {}),
       }),
-    getActionProps: (): T["element"] => normalize.element({ ...parts.action.attrs }),
+    getActionProps: (options: ListActionOptions = {}): T["element"] =>
+      normalize.element({
+        ...parts.action.attrs,
+        "data-destructive": dataAttr(options.destructive),
+        "data-accent": dataAttr(options.accent === true && options.destructive !== true),
+      }),
     getLeadingProps: (): T["element"] => normalize.element({ ...parts.leading.attrs }),
     getTitleProps: (): T["element"] => normalize.element({ ...parts.title.attrs }),
     getSubtitleProps: (): T["element"] => normalize.element({ ...parts.subtitle.attrs }),

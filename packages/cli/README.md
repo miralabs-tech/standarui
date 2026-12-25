@@ -111,7 +111,7 @@ Plans a three-way merge of your files, the base you copied and the registry, wit
 - `standarui.json`: where each layer lives (`dirs`), how it is imported (`aliases`) and the extra registries (`registries`). Header values may use `${VAR}`, read from the environment and never written to a file.
 - `standarui.lock.json`: every copied item, its source and version, and the sha256 of each file as written.
 - `.standarui/base/`: a pristine copy of each written file, the base of a later update, plus the saved `manifest.json` and `renames.json`.
-- `.standarui/backup/`: created by `update --write`, one timestamped folder with the files it was about to change and the previous lockfile.
+- `.standarui/backup/`: created by `update --write`, one timestamped folder with the files it was about to change and the previous lockfile. Git ignores it.
 - The copied sources, under `dirs.core` and `dirs.react`, and the dependencies added to your `package.json`.
 
 ---

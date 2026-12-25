@@ -99,16 +99,21 @@ function rendersButton(props: PartProps<"button">): boolean {
   return isValidElement(props.render) && props.render.type === "button";
 }
 
-export function ListAction(props: PartProps<"button">): ReactNode {
-  const { render, asChild, children, ...elementProps } = props;
+export interface ListActionProps
+  extends list.ListActionOptions,
+    PartProps<"button", list.ListActionOptions> {}
+
+export function ListAction(props: ListActionProps): ReactNode {
+  const [ownProps, rest] = splitProps(props, ["accent", "destructive"] as const);
+  const { render, asChild, children, ...elementProps } = rest;
 
   return useRender({
     render,
     asChild,
     element: "button",
-    props: rendersButton(props)
-      ? { type: "button", ...api.getActionProps() }
-      : api.getActionProps(),
+    props: rendersButton(rest)
+      ? { type: "button", ...api.getActionProps(ownProps) }
+      : api.getActionProps(ownProps),
     elementProps,
     children,
   });

@@ -111,6 +111,27 @@ describe("trackDragAxis — the threshold", () => {
     node.dispatchEvent(pointer("pointermove", 32, { clientX: 150, clientY: 175 }));
     expect(log.starts).toHaveLength(1);
   });
+
+  it("asks a function threshold once per gesture, and takes a new answer each time", () => {
+    const node = surface();
+    const log = recorder();
+    const answers = [20, 8];
+    const threshold = vi.fn(() => answers.shift() ?? 4);
+    track(node, { axis: "block", threshold, ...log });
+
+    node.dispatchEvent(pointer("pointerdown", 0, { clientX: 150, clientY: 150 }));
+    node.dispatchEvent(pointer("pointermove", 16, { clientX: 150, clientY: 160 }));
+    node.dispatchEvent(pointer("pointermove", 32, { clientX: 150, clientY: 165 }));
+    node.dispatchEvent(pointer("pointerup", 48, { clientX: 150, clientY: 165 }));
+    expect(log.starts).toHaveLength(0);
+    expect(threshold).toHaveBeenCalledTimes(1);
+
+    node.dispatchEvent(pointer("pointerdown", 64, { clientX: 150, clientY: 150 }));
+    node.dispatchEvent(pointer("pointermove", 80, { clientX: 150, clientY: 160 }));
+    node.dispatchEvent(pointer("pointerup", 96, { clientX: 150, clientY: 160 }));
+    expect(log.starts).toHaveLength(1);
+    expect(threshold).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("trackDragAxis — the axis", () => {

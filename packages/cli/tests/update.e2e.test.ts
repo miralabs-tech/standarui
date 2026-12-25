@@ -1,5 +1,7 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  copyFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -308,6 +310,41 @@ describe("update --write", () => {
     const backups = readdirSync(path.join(apps.conflict, ".standarui/backup"));
     const backup = path.join(apps.conflict, ".standarui/backup", backups[0] as string);
     expect(readFileSync(path.join(backup, ANATOMY), "utf8")).toBe(localBefore);
+  });
+
+  it("typechecks when bunx runs it", async () => {
+    const app = await createApp("bunx");
+    const bin = path.join(workdir, "bin");
+    mkdirSync(bin);
+    const runtime = process.execPath;
+    const extension = path.extname(runtime);
+    copyFileSync(runtime, path.join(bin, `bun${extension}`));
+    process.execPath = path.join(bin, `bunx${extension}`);
+    try {
+      const result = await run(app, [
+        "update",
+        "select",
+        "--write",
+        "--no-install",
+        "--registry",
+        registryV2,
+      ]);
+      expect(result.err).toBe("");
+      expect(result.out).toContain("Typecheck passed.");
+      expect(result.code).toBe(0);
+    } finally {
+      process.execPath = runtime;
+    }
+  }, 120_000);
+
+  it("keeps the backup out of git", () => {
+    const git = (args: readonly string[]) =>
+      spawnSync("git", args, { cwd: apps.clean, encoding: "utf8" });
+    expect(git(["init"]).status).toBe(0);
+    const status = git(["status", "--porcelain", "--untracked-files=all", "--", ".standarui"]);
+    expect(status.status).toBe(0);
+    expect(status.stdout).toContain(".standarui/base/");
+    expect(status.stdout).not.toContain(".standarui/backup/");
   });
 });
 

@@ -6,7 +6,7 @@
         "name": "variant?",
         "type": "ListVariant",
         "notes": "Defaults to `\"inset\"`.",
-        "source": "list.ts:52"
+        "source": "list.ts:53"
       }
     ]
   },
@@ -18,24 +18,65 @@
         "name": "header?",
         "type": "ReactNode",
         "notes": "The section title, an `h3` over the group.",
-        "source": "composed.tsx:30"
+        "source": "composed.tsx:31"
       },
       {
         "name": "children?",
         "type": "ReactNode",
         "notes": "The rows of the group, most often `ListItem`s.",
-        "source": "composed.tsx:32"
+        "source": "composed.tsx:33"
       },
       {
         "name": "footer?",
         "type": "ReactNode",
         "notes": "The note under the group.",
-        "source": "composed.tsx:34"
+        "source": "composed.tsx:35"
       },
       {
         "name": "parts?",
         "type": "ListParts",
-        "source": "composed.tsx:35"
+        "source": "composed.tsx:36"
+      }
+    ]
+  },
+  {
+    "name": "ListItemComposedProps",
+    "extends": "ListRowOptions, ListActionOptions, Omit<PartProps<\"li\", ListRowOptions & ListActionOptions>, \"children\" | \"title\">",
+    "rows": [
+      {
+        "name": "leading?",
+        "type": "ReactNode",
+        "notes": "An image or an icon, flush with the row's start edge.",
+        "source": "composed.tsx:52"
+      },
+      {
+        "name": "title",
+        "type": "Exclude<ReactNode, null | undefined | boolean>",
+        "notes": "The row's one line of text.",
+        "source": "composed.tsx:54"
+      },
+      {
+        "name": "subtitle?",
+        "type": "ReactNode",
+        "notes": "The second line, for a `tall` row.",
+        "source": "composed.tsx:56"
+      },
+      {
+        "name": "trailing?",
+        "type": "ReactNode",
+        "notes": "The detail at the end. On an acting row the chevron follows it.",
+        "source": "composed.tsx:58"
+      },
+      {
+        "name": "action?",
+        "type": "ComposedTrigger",
+        "notes": "The element the row's content is placed in, handed to the action part's `render`: an `<a href>` or a `<button>`. Never placed as children.",
+        "source": "composed.tsx:63"
+      },
+      {
+        "name": "parts?",
+        "type": "ListItemParts",
+        "source": "composed.tsx:64"
       }
     ]
   },
@@ -50,24 +91,103 @@
       {
         "name": "section?",
         "type": "PartProps<\"section\">",
-        "source": "composed.tsx:20"
+        "source": "composed.tsx:21"
       },
       {
         "name": "header?",
         "type": "PartProps<\"h3\">",
-        "source": "composed.tsx:21"
+        "source": "composed.tsx:22"
       },
       {
         "name": "group?",
         "type": "PartProps<\"ul\">",
-        "source": "composed.tsx:22"
+        "source": "composed.tsx:23"
       },
       {
         "name": "footer?",
         "type": "PartProps<\"p\">",
-        "source": "composed.tsx:23"
+        "source": "composed.tsx:24"
       }
     ]
+  },
+  {
+    "name": "ListRowOptions",
+    "rows": [
+      {
+        "name": "size?",
+        "type": "ListRowSize",
+        "notes": "Defaults to `\"regular\"`.",
+        "source": "list.ts:61"
+      },
+      {
+        "name": "chevron?",
+        "type": "ListRowChevron",
+        "notes": "Defaults to `\"auto\"`.",
+        "source": "list.ts:63"
+      }
+    ]
+  },
+  {
+    "name": "ListActionOptions",
+    "rows": [
+      {
+        "name": "accent?",
+        "type": "boolean",
+        "notes": "The main action of the list. Paint only: a destructive action is never an accent one.",
+        "source": "list.ts:68"
+      },
+      {
+        "name": "destructive?",
+        "type": "boolean",
+        "notes": "An action that destroys something. Paint only: the title says what it does.",
+        "source": "list.ts:70"
+      }
+    ]
+  },
+  {
+    "name": "ListItemParts",
+    "rows": [
+      {
+        "name": "action?",
+        "type": "ListActionProps",
+        "source": "composed.tsx:40"
+      },
+      {
+        "name": "leading?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:41"
+      },
+      {
+        "name": "title?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:42"
+      },
+      {
+        "name": "subtitle?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:43"
+      },
+      {
+        "name": "trailing?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:44"
+      }
+    ]
+  },
+  {
+    "name": "ListRowSize",
+    "definition": "\"regular\" | \"tall\"",
+    "rows": []
+  },
+  {
+    "name": "ListRowChevron",
+    "definition": "\"auto\" | \"none\"",
+    "rows": []
+  },
+  {
+    "name": "ListActionProps",
+    "extends": "list.ListActionOptions, PartProps<\"button\", list.ListActionOptions>",
+    "rows": []
   },
   {
     "name": "ListAnatomy",
@@ -76,67 +196,67 @@
         "name": "root",
         "type": "[data-part~=\"list:root\"]",
         "notes": "ListRoot",
-        "source": "list.ts:29"
+        "source": "list.ts:30"
       },
       {
         "name": "section",
         "type": "[data-part~=\"list:section\"]",
         "notes": "ListSection",
-        "source": "list.ts:30"
+        "source": "list.ts:31"
       },
       {
         "name": "header",
         "type": "[data-part~=\"list:header\"]",
         "notes": "ListHeader",
-        "source": "list.ts:31"
+        "source": "list.ts:32"
       },
       {
         "name": "group",
         "type": "[data-part~=\"list:group\"]",
         "notes": "ListGroup",
-        "source": "list.ts:32"
+        "source": "list.ts:33"
       },
       {
         "name": "row",
         "type": "[data-part~=\"list:row\"]",
         "notes": "ListRow",
-        "source": "list.ts:33"
+        "source": "list.ts:34"
       },
       {
         "name": "action",
         "type": "[data-part~=\"list:action\"]",
         "notes": "ListAction",
-        "source": "list.ts:34"
+        "source": "list.ts:35"
       },
       {
         "name": "leading",
         "type": "[data-part~=\"list:leading\"]",
         "notes": "ListLeading",
-        "source": "list.ts:35"
+        "source": "list.ts:36"
       },
       {
         "name": "title",
         "type": "[data-part~=\"list:title\"]",
         "notes": "ListTitle",
-        "source": "list.ts:36"
+        "source": "list.ts:37"
       },
       {
         "name": "subtitle",
         "type": "[data-part~=\"list:subtitle\"]",
         "notes": "ListSubtitle",
-        "source": "list.ts:37"
+        "source": "list.ts:38"
       },
       {
         "name": "trailing",
         "type": "[data-part~=\"list:trailing\"]",
         "notes": "ListTrailing",
-        "source": "list.ts:38"
+        "source": "list.ts:39"
       },
       {
         "name": "footer",
         "type": "[data-part~=\"list:footer\"]",
         "notes": "ListFooter",
-        "source": "list.ts:39"
+        "source": "list.ts:40"
       }
     ]
   }

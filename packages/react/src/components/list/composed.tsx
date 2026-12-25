@@ -1,9 +1,10 @@
-import type { ListMachineProps, ListRowOptions } from "@standarui/core/list";
+import type { ListActionOptions, ListMachineProps, ListRowOptions } from "@standarui/core/list";
 import type { ReactNode } from "react";
 import type { ComposedTrigger } from "../../composed";
 import type { PartProps } from "../../create-part";
 import {
   ListAction,
+  type ListActionProps,
   ListFooter,
   ListGroup,
   ListHeader,
@@ -36,7 +37,7 @@ export interface ListComposedProps
 }
 
 export interface ListItemParts {
-  readonly action?: PartProps<"button"> | undefined;
+  readonly action?: ListActionProps | undefined;
   readonly leading?: PartProps<"span"> | undefined;
   readonly title?: PartProps<"span"> | undefined;
   readonly subtitle?: PartProps<"span"> | undefined;
@@ -45,7 +46,8 @@ export interface ListItemParts {
 
 export interface ListItemComposedProps
   extends ListRowOptions,
-    Omit<PartProps<"li", ListRowOptions>, "children" | "title"> {
+    ListActionOptions,
+    Omit<PartProps<"li", ListRowOptions & ListActionOptions>, "children" | "title"> {
   /** An image or an icon, flush with the row's start edge. */
   readonly leading?: ReactNode;
   /** The row's one line of text. */
@@ -79,7 +81,7 @@ export function List(props: ListComposedProps): ReactNode {
 }
 
 export function ListItem(props: ListItemComposedProps): ReactNode {
-  const { leading, title, subtitle, trailing, action, parts, ...row } = props;
+  const { leading, title, subtitle, trailing, action, accent, destructive, parts, ...row } = props;
 
   const content = (
     <>
@@ -95,7 +97,7 @@ export function ListItem(props: ListItemComposedProps): ReactNode {
       {action === undefined ? (
         content
       ) : (
-        <ListAction render={action} {...parts?.action}>
+        <ListAction render={action} accent={accent} destructive={destructive} {...parts?.action}>
           {content}
         </ListAction>
       )}

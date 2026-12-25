@@ -1,4 +1,5 @@
 export type {
+  ListActionOptions,
   ListMachineProps,
   ListPart,
   ListRowChevron,
@@ -16,6 +17,7 @@ export {
 } from "./composed";
 export {
   ListAction,
+  type ListActionProps,
   type ListApi,
   ListFooter,
   ListGroup,

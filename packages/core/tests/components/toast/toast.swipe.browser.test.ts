@@ -1,5 +1,6 @@
 import axe from "axe-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { commands, server } from "vitest/browser";
 import { connect } from "../../../src/components/toast/toast.connect";
 import { machine } from "../../../src/components/toast/toast.machine";
 import { createToaster } from "../../../src/components/toast/toast.store";
@@ -16,6 +17,14 @@ import { createPresence, type Presence } from "../../../src/presence/presence";
 import { type ApplyProps, type DomPropTypes, mountMachine, unmountAll } from "../harness";
 
 type Api = ToastApi<DomPropTypes>;
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    touch: (
+      steps: readonly { type: "start" | "move" | "end"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
 
 const SHEET = `
   [data-part~="toast:root"] { display: block; box-sizing: border-box; width: 200px; height: 60px; }
@@ -439,5 +448,72 @@ describe("toast swipe — what the sheet is handed", () => {
     hold(card, 40);
     await check();
     drop(card, 40);
+  });
+});
+
+describe("toast swipe — a tap that slips", () => {
+  const click = (node: Element): void => {
+    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+  };
+  const slips = [6, -6, 12, -12, 15, -15];
+
+  describe.each(["touch", "pen"] as const)("%s", (kind) => {
+    it.each(slips)("presses the action after a slip of %i px", (slip) => {
+      const scene = render();
+      const card = scene.card(scene.create());
+      const action = card.children[1] as HTMLButtonElement;
+      hold(action, slip, kind);
+      expect(card.hasAttribute("data-swiping")).toBe(false);
+      drop(action, slip, kind);
+      click(action);
+      expect(scene.clicks).toHaveBeenCalledTimes(1);
+      expect(scene.reasons).toEqual([]);
+    });
+
+    it.each(slips)("presses the close button after a slip of %i px", (slip) => {
+      const scene = render();
+      const card = scene.card(scene.create());
+      const close = card.children[2] as HTMLButtonElement;
+      hold(close, slip, kind);
+      expect(card.hasAttribute("data-swiping")).toBe(false);
+      drop(close, slip, kind);
+      click(close);
+      expect(scene.reasons).toEqual(["close-trigger"]);
+    });
+
+    it.each(slips)("swipes from the title after a slip of %i px", (slip) => {
+      const scene = render({ toaster: { placement: "top" } });
+      const card = scene.card(scene.create());
+      const title = card.children[0] as HTMLElement;
+      hold(title, slip, kind);
+      expect(card.hasAttribute("data-swiping")).toBe(true);
+      drop(title, slip, kind);
+    });
+
+    it("swipes a press on the action that travels far, without calling it", () => {
+      const scene = render();
+      const card = scene.card(scene.create());
+      const action = card.children[1] as HTMLButtonElement;
+      swipe(action, 150, kind);
+      click(action);
+      expect(scene.reasons).toEqual(["swipe"]);
+      expect(scene.clicks).not.toHaveBeenCalled();
+    });
+  });
+
+  it.skipIf(server.browser !== "chromium")("presses the action under a real finger", async () => {
+    const scene = render();
+    const card = scene.card(scene.create());
+    const action = card.children[1] as HTMLButtonElement;
+    const box = action.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    await commands.touch([
+      { type: "start", x, y },
+      { type: "move", x: x + 12, y },
+      { type: "end", x: x + 12, y },
+    ]);
+    await vi.waitFor(() => expect(scene.clicks).toHaveBeenCalledTimes(1));
+    expect(scene.reasons).toEqual([]);
   });
 });
