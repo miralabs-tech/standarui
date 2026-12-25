@@ -1,0 +1,137 @@
+[
+  {
+    "name": "FlipCardProps",
+    "extends": "Omit<PartProps<\"div\">, \"children\" | \"asChild\">",
+    "rows": [
+      {
+        "name": "front",
+        "type": "ReactNode",
+        "source": "flip-card.tsx:22"
+      },
+      {
+        "name": "back",
+        "type": "ReactNode",
+        "source": "flip-card.tsx:23"
+      },
+      {
+        "name": "flipLabel",
+        "type": "string",
+        "notes": "Names the button, which stays pressed while the back shows.",
+        "source": "flip-card.tsx:25"
+      },
+      {
+        "name": "flipped?",
+        "type": "boolean",
+        "notes": "Controlled: present means the app owns the value.",
+        "source": "flip-card.tsx:27"
+      },
+      {
+        "name": "defaultFlipped?",
+        "type": "boolean",
+        "source": "flip-card.tsx:28"
+      },
+      {
+        "name": "onFlippedChange?",
+        "type": "((details: FlipCardFlippedChangeDetails) => void)",
+        "source": "flip-card.tsx:29"
+      },
+      {
+        "name": "parts?",
+        "type": "FlipCardParts",
+        "notes": "Props of the faces and of the button. The button's children replace the label on screen, for an icon.",
+        "source": "flip-card.tsx:31"
+      }
+    ]
+  },
+  {
+    "name": "FlipCardAttributes",
+    "rows": [
+      {
+        "name": "data-flip-card-faces",
+        "type": "\"\"",
+        "notes": "The two faces, one over the other: the card is as tall as the taller one.",
+        "source": "flip-card.css:26"
+      },
+      {
+        "name": "data-flip-card",
+        "type": "\"front\" | \"back\"",
+        "notes": "On the root: the face that shows.",
+        "source": "flip-card.css:33"
+      },
+      {
+        "name": "data-flip-card-front",
+        "type": "\"\"",
+        "notes": "The front.",
+        "source": "flip-card.css:42"
+      },
+      {
+        "name": "data-flip-card-back",
+        "type": "\"\"",
+        "notes": "The back.",
+        "source": "flip-card.css:47"
+      },
+      {
+        "name": "data-flip-card-trigger",
+        "type": "\"\"",
+        "notes": "The button that turns the card.",
+        "source": "flip-card.tsx:18"
+      }
+    ]
+  },
+  {
+    "name": "FlipCardCssVars",
+    "rows": [
+      {
+        "name": "--sui-flip-card-duration",
+        "type": "<time>",
+        "notes": "How long the card takes to turn. Defaults to 600ms.",
+        "source": "flip-card.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-flip-card-perspective",
+        "type": "<length>",
+        "notes": "How far the eye is: a smaller value makes a deeper turn. Defaults to 1000px.",
+        "source": "flip-card.css:11",
+        "group": "read"
+      },
+      {
+        "name": "--sui-flip-card-turn",
+        "type": "<number>",
+        "notes": "Where the turn is, from 0 for the front to 1 for the back. The sheet moves it. Defaults to 0.",
+        "source": "flip-card.css:18",
+        "group": "read"
+      }
+    ]
+  },
+  {
+    "name": "FlipCardFlippedChangeDetails",
+    "rows": [
+      {
+        "name": "flipped",
+        "type": "boolean",
+        "source": "flip-card.tsx:7"
+      }
+    ]
+  },
+  {
+    "name": "FlipCardParts",
+    "rows": [
+      {
+        "name": "front?",
+        "type": "PartProps<\"div\">",
+        "source": "flip-card.tsx:11"
+      },
+      {
+        "name": "back?",
+        "type": "PartProps<\"div\">",
+        "source": "flip-card.tsx:12"
+      },
+      {
+        "name": "trigger?",
+        "type": "ToggleRootProps",
+        "source": "flip-card.tsx:13"
+      }
+    ]
+  }
+]

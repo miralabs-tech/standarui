@@ -27,6 +27,7 @@ import {
   TabsRoot,
   TabsTrigger,
 } from "../src/components/tabs";
+import { FlipCard } from "../src/site/flip-card";
 import { Marquee } from "../src/site/marquee";
 import { SplitText } from "../src/site/split-text";
 import { useVirtualizer } from "../src/use-virtualizer";
@@ -97,6 +98,13 @@ describe("server HTML carries no inline style", () => {
     );
 
     expect(html).toContain("data-marquee-content");
+    expect(html).not.toMatch(INLINE_STYLE);
+  });
+
+  it("leaves a flip card unstyled", () => {
+    const html = renderToString(<FlipCard flipLabel="Details" front="Lamp" back="Steel" />);
+
+    expect(html).toContain("data-flip-card-faces");
     expect(html).not.toMatch(INLINE_STYLE);
   });
 

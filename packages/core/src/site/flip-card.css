@@ -1,0 +1,73 @@
+@import "./base.css";
+
+/* How long the card takes to turn. */
+@property --sui-flip-card-duration {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 600ms;
+}
+
+/* How far the eye is: a smaller value makes a deeper turn. */
+@property --sui-flip-card-perspective {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1000px;
+}
+
+/* Where the turn is, from 0 for the front to 1 for the back. The sheet moves it. */
+@property --sui-flip-card-turn {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer sui.site {
+  /* The two faces, one over the other: the card is as tall as the taller one. */
+  [data-flip-card-faces] {
+    display: grid;
+    perspective: var(--sui-flip-card-perspective);
+    transition: --sui-flip-card-turn var(--sui-flip-card-duration) ease-in-out;
+  }
+
+  /* On the root: the face that shows. */
+  [data-flip-card="front"] [data-flip-card-faces] {
+    --sui-flip-card-turn: 0;
+  }
+
+  [data-flip-card="back"] [data-flip-card-faces] {
+    --sui-flip-card-turn: 1;
+  }
+
+  /* The front. */
+  [data-flip-card-front] {
+    --_angle: calc(180deg * var(--sui-flip-card-turn) * var(--sui-motion));
+  }
+
+  /* The back. */
+  [data-flip-card-back] {
+    --_angle: calc((180deg * var(--sui-flip-card-turn) - 180deg) * var(--sui-motion));
+  }
+
+  [data-flip-card-front],
+  [data-flip-card-back] {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    rotate: y var(--_angle);
+    opacity: clamp(0, cos(var(--_angle)) * 1000, 1);
+  }
+
+  @container style(--sui-motion: 0) {
+    [data-flip-card-front],
+    [data-flip-card-back] {
+      rotate: none;
+    }
+
+    [data-flip-card-front] {
+      opacity: calc(1 - var(--sui-flip-card-turn));
+    }
+
+    [data-flip-card-back] {
+      opacity: var(--sui-flip-card-turn);
+    }
+  }
+}

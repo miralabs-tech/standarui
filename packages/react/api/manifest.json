@@ -4492,6 +4492,18 @@
     }
   },
   "site": {
+    "flip-card": {
+      "api": "flip-card.json",
+      "attributes": [
+        "data-flip-card",
+        "data-flip-card-back",
+        "data-flip-card-faces",
+        "data-flip-card-front",
+        "data-flip-card-trigger"
+      ],
+      "reads": ["--sui-flip-card-duration", "--sui-flip-card-perspective", "--sui-flip-card-turn"],
+      "styles": "site/flip-card.css"
+    },
     "marquee": {
       "api": "marquee.json",
       "attributes": [

@@ -154,6 +154,16 @@ describe("the registry items", () => {
     expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "site-base", "toggle"]);
   });
 
+  it("gives a flip card the toggle its button is made of", () => {
+    const entry = items.find((candidate) => candidate.name === "flip-card");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "react:site/flip-card.tsx",
+      "styles:site/flip-card.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "site-base", "toggle"]);
+  });
+
   it("refuses the code of a site effect that has no sheet", () => {
     const copy = mkdtempSync(path.join(tmpdir(), "standarui-registry-"));
     try {
