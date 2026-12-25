@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
 ### Added
 
 - `list`: `accent` and `destructive` mark an action row, written as `data-accent` and `data-destructive` for your styles.
@@ -145,7 +147,8 @@ First release. Only the CLI is published, as `@standarx/ui` (its command is `sta
 - Third-party registries by namespace, with headers that read `${VAR}` from the environment and are sent only to their own registry.
 - [docs/registry.md](./docs/registry.md): the registry format, how to declare or publish a third-party registry, the lockfile and the security notes.
 
-[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/miralabs-tech/standarui/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/miralabs-tech/standarui/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/miralabs-tech/standarui/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/miralabs-tech/standarui/compare/v0.3.0...v0.4.0

@@ -2,7 +2,7 @@
   "$schema": "../schema.json",
   "name": "morph-view",
   "type": "registry:effect",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "registryDependencies": [
     "core-base"
   ],
