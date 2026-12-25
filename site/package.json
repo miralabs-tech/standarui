@@ -10,7 +10,7 @@
   "dependencies": {
     "@standarui/core": "file:../packages/core",
     "@standarui/react": "file:../packages/react",
-    "@standarx/mdocs": "^0.5.0",
+    "@standarx/mdocs": "^0.5.2",
     "@standarx/nav": "^0.4.2"
   },
   "overrides": {
