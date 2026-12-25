@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - `list`: `accent` and `destructive` mark an action row, written as `data-accent` and `data-destructive` for your styles.
+- `particles`: dots that drift slowly on a canvas behind a content, with a pause button, and a still image under reduced motion.
 
 ### Fixed
 

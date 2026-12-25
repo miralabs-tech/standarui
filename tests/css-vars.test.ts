@@ -62,6 +62,16 @@ function literalsOutsideComments(): Map<string, string[]> {
   return found;
 }
 
+function sheetProperties(): string[] {
+  const dir = path.join(root, "packages/core/src/site");
+  return readdirSync(dir)
+    .filter((file) => file.endsWith(".css"))
+    .flatMap((file) => {
+      const code = readFileSync(path.join(dir, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      return [...code.matchAll(/@property\s+(--sui-[\w-]+)/g)].map((match) => match[1] as string);
+    });
+}
+
 function declaredInterfaces(): Declared[] {
   const declared: Declared[] = [];
   for (const file of sourceFiles()) {
@@ -92,9 +102,10 @@ describe("the --sui-* custom properties the engine writes or reads", () => {
     expect(literals.size).toBeGreaterThan(50);
   });
 
-  it("declares every name found in the sources in a CssVars interface", () => {
+  it("declares every name found in the sources in a CssVars interface or a site sheet", () => {
+    const registered = new Set(sheetProperties());
     const missing = [...literals]
-      .filter(([name]) => !declaredNames.has(name))
+      .filter(([name]) => !declaredNames.has(name) && !registered.has(name))
       .map(([name, files]) => `${name} (${[...new Set(files)].join(", ")})`);
     expect(missing, `\n${missing.join("\n")}\n`).toEqual([]);
   });

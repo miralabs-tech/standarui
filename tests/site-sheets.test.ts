@@ -86,7 +86,7 @@ function problems(name: string, text: string, base: string): string[] {
   }
   if (isBase) {
     if (!declaredIn(text).includes("--sui-motion")) found.push("does not declare --sui-motion");
-  } else if (!code.includes("var(--sui-motion")) {
+  } else if (!/(?:var|style)\(\s*--sui-motion/.test(code)) {
     found.push("does not use --sui-motion");
   }
   if (outsideLayer(code) !== "") found.push("has a rule outside @layer sui.site");

@@ -1846,6 +1846,7 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
   "flip-card": 0.5 * KB, // measured 0.37
   "cylinder-carousel": 0.75 * KB, // measured 0.63
   "circle-reveal": 0.5 * KB, // measured 0.35
+  particles: 0.5 * KB, // measured 0.28
 };
 
 const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
@@ -1858,6 +1859,7 @@ const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {
   marquee: 1 * KB, // measured 0.84
   "flip-card": 0.5 * KB, // measured 0.49
   "cylinder-carousel": 1.5 * KB, // measured 1.37
+  particles: 1.25 * KB, // measured 1.18
 };
 
 const siteDir = path.join(rootDir, "packages/core/src/site");
