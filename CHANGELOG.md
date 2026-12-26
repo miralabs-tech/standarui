@@ -4,8 +4,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- `toggle-group`: in a single-choice group, the d-pad of a gamepad now checks the segment it moves to, as the arrow keys and `radio-group` do.
+
 ### Fixed
 
+- `toggle-group`: with `spatialPlugin({ mode: "app" })`, the arrow keys of a single-choice group check the segment they move to again, instead of only moving the focus.
 - `toggle-group`: the pill follows the selected segment when the text of the group's label changes size.
 - `toggle-group` and `tabs`: in a strip that scrolls, a click between two segments or in the padding no longer takes the focus off the segment, so the arrows keep moving between them instead of scrolling the strip.
 - `tabs`: in Firefox, a tab selected while the strip is still scrolling to another one is brought into view, instead of being left out of it.

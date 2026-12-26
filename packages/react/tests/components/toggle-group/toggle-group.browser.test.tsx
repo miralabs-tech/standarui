@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { commands, page } from "vitest/browser";
 import { FieldLabel, FieldRoot } from "../../../src/components/field/field";
@@ -10,6 +11,7 @@ import {
   ToggleGroupScrollbar,
   ToggleGroupThumb,
 } from "../../../src/components/toggle-group/toggle-group";
+import { type InputSystem, NavProvider, useInputSystem } from "../../../src/nav";
 import {
   expectNoAxeViolations,
   fire,
@@ -487,6 +489,48 @@ describe("ToggleGroupRoot — a press on the strip itself", () => {
     await settle();
 
     expect(document.activeElement).toBe(first);
+  });
+});
+
+describe("ToggleGroupRoot — the pad", () => {
+  let input: InputSystem | null = null;
+
+  function Capture(): React.ReactNode {
+    const system = useInputSystem();
+    useEffect(() => {
+      input = system;
+    }, [system]);
+    return null;
+  }
+
+  afterEach(() => {
+    input = null;
+  });
+
+  async function moveRight(intents?: null): Promise<ReturnType<typeof vi.fn>> {
+    const onValueChange = vi.fn();
+    const { container } = mount(
+      <NavProvider>
+        <Capture />
+        <ToggleGroupRoot aria-label="Range" intents={intents} onValueChange={onValueChange}>
+          <ToggleGroupItem value="day">Day</ToggleGroupItem>
+          <ToggleGroupItem value="week">Week</ToggleGroupItem>
+        </ToggleGroupRoot>
+      </NavProvider>,
+    );
+    await settle();
+    fire(() => items(container)[0]?.focus());
+    fire(() => input?.emit({ intent: "moveRight", source: "gamepad" }));
+    await settle();
+    return onValueChange;
+  }
+
+  it("takes the d-pad from a provider, with no prop to pass", async () => {
+    expect(await moveRight()).toHaveBeenCalledWith({ value: ["week"] });
+  });
+
+  it("answers no pad at all when the consumer opts out", async () => {
+    expect(await moveRight(null)).not.toHaveBeenCalled();
   });
 });
 

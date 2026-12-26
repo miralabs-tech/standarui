@@ -3,6 +3,7 @@ import * as toggleGroup from "@standarui/core/toggle-group";
 import { createContext, type ReactNode, useContext } from "react";
 import { createPart, type PartProps } from "../../create-part";
 import { inheritFromField, useFieldContext } from "../../field-context";
+import { useIntentScopeHost } from "../../nav";
 import { normalizeProps, type ReactPropTypes } from "../../normalize-props";
 import { createPartContext } from "../../part-context";
 import { splitProps } from "../../split-props";
@@ -18,7 +19,15 @@ export interface UseToggleGroupProps
     MachineRuntimeProps {}
 
 export function useToggleGroup(props: UseToggleGroupProps): ToggleGroupApi {
-  return toggleGroup.connect(useMachine(toggleGroup.machine, props), normalizeProps);
+  const host = useIntentScopeHost();
+
+  return toggleGroup.connect(
+    useMachine(toggleGroup.machine, {
+      ...props,
+      intents: props.intents === undefined ? host : props.intents,
+    }),
+    normalizeProps,
+  );
 }
 
 export const MACHINE_PROPS = [
@@ -36,6 +45,7 @@ export const MACHINE_PROPS = [
   "sizing",
   "describedBy",
   "labelledBy",
+  "intents",
   "onValueChange",
 ] as const;
 

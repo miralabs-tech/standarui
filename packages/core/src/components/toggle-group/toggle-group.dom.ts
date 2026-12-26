@@ -1,4 +1,4 @@
-import { query, queryAll } from "../../dom/query";
+import { contains, query, queryAll } from "../../dom/query";
 import { getPartId } from "../../machine/ids";
 import type { Scope } from "../../machine/scope";
 
@@ -34,6 +34,10 @@ export function getThumbId(scope: Scope): string {
 
 export function getRootEl(scope: Scope): HTMLElement | null {
   return scope.getById(getRootId(scope));
+}
+
+export function ownsFocus(scope: Scope): boolean {
+  return contains(getRootEl(scope), scope.getActiveElement());
 }
 
 export function getScrollbarEl(scope: Scope): HTMLElement | null {

@@ -21,9 +21,10 @@
  * happens to be identical.
  */
 
+import { getItemValue, getNextItem } from "../../collection/dom-collection";
 import { observeChildren, observeResize } from "../../dom/observers";
 import { resolveDir } from "../../dom/text-dir";
-import { getInitialIndex, getNextIndex } from "../../focus/roving-focus";
+import { getInitialIndex, getNextIndex, getRovingIntentAction } from "../../focus/roving-focus";
 import { trackInlineScrollbar } from "../../interaction/inline-scrollbar";
 import { scrollIntoInlineView, trackInlineScrollEdges } from "../../interaction/scroll-edges";
 import { createMachine } from "../../machine/create-machine";
@@ -45,6 +46,7 @@ import {
   getScrollbarEl,
   getThumbEl,
   hasLabel,
+  ownsFocus,
 } from "./toggle-group.dom";
 import type { ToggleGroupSchema } from "./toggle-group.types";
 
@@ -104,6 +106,7 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
       deselectable: props.multiple ?? false,
       loopFocus: true,
       sizing: "equal",
+      intents: null,
       ...props,
     };
   },
@@ -138,7 +141,14 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
     return "idle";
   },
 
-  effects: ["trackModality", "trackItems", "trackIndicator", "trackScrollEdges", "trackScrollbar"],
+  effects: [
+    "trackModality",
+    "trackItems",
+    "trackIndicator",
+    "trackScrollEdges",
+    "trackScrollbar",
+    "captureIntents",
+  ],
 
   watch({ context, prop, scope, track, action }) {
     // The item list is a dependency like any other. Reading it here means an
@@ -452,6 +462,43 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
           stopItems();
           stopRoot();
         };
+      },
+
+      /**
+       * The d-pad of a single-choice group, on the terms `radio-group` sets: a
+       * move toward an enabled segment focuses and checks it, a keyboard arrow is
+       * answered `"native"` so the item's own handler serves it, and everything
+       * else is declined so the spatial engine can carry the focus out.
+       */
+      captureIntents({ prop, context, scope, send }) {
+        const host = prop("intents");
+        if (host === null || host === undefined) return;
+
+        return host.pushScope(
+          (event) => {
+            if (prop("multiple") || prop("disabled") || !ownsFocus(scope)) return false;
+
+            const action = getRovingIntentAction(event.intent, {
+              orientation: prop("orientation"),
+              dir: resolveDir(prop("dir"), getRootEl(scope)),
+            });
+            if (action !== "next" && action !== "prev") return false;
+
+            const current = context.get("focusedValue");
+            if (current === null) return false;
+
+            const target = getNextItem(getItemEls(scope), current, action, false);
+            if (target === null) return false;
+            const value = getItemValue(target);
+            if (value === "" || value === current) return false;
+
+            if (event.source === "keyboard") return "native";
+
+            send({ type: "ITEM.NAVIGATE", action, value: current });
+            return true;
+          },
+          { within: () => getRootEl(scope) },
+        );
       },
     },
   },
