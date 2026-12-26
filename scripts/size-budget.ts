@@ -1389,7 +1389,7 @@ const budgets: readonly Budget[] = [
     // clock units it has just gained (CDC §5.2), and `label` gives the segment
     // group a name it simply could not have outside a `field`. Measured 5.294
     // (5421 B) — the quarter above a measurement is the ratified rule.
-    limit: 5.5 * KB, // measured 5.294 (5421 B)
+    limit: 6 * KB, // measured 5.84 with separators and a pasted date
     external: ["../../*"],
     note: "a value composed unit by unit, plus the whole of `time-field`",
   },
@@ -2026,7 +2026,7 @@ const families: readonly Budget[] = [
       "utils/plain-date.js",
       "utils/date-format.js",
     ],
-    limit: 15.25 * KB, // measured 15 383 B
+    limit: 15.75 * KB, // measured 15.73 with separators and a pasted date
     external: ["../../*"],
     note: "CDC §5.1 « Date picker (plafond absolu) » — the whole family as one payload",
   },
