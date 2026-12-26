@@ -53,7 +53,14 @@ function rectOf(node: Element): Rect {
 }
 
 function viewportRect(win: Window): Rect {
-  return { x: 0, y: 0, width: win.innerWidth, height: win.innerHeight };
+  // A phone keyboard shrinks the visual viewport only; under a pinch zoom it is just a lens.
+  const visual = win.visualViewport?.scale === 1 ? win.visualViewport : null;
+  return {
+    x: 0,
+    y: visual?.offsetTop ?? 0,
+    width: win.innerWidth,
+    height: visual?.height ?? win.innerHeight,
+  };
 }
 
 /** Every ancestor that can scroll, plus the window — those are the things that move it. */
@@ -175,6 +182,11 @@ export function trackPosition(
     }
   }
   disposers.push(addDomEvent(win, "resize", schedule, { passive: true }));
+  const visual = win.visualViewport;
+  if (visual != null) {
+    disposers.push(addDomEvent(visual, "resize", schedule, { passive: true }));
+    disposers.push(addDomEvent(visual, "scroll", schedule, { passive: true }));
+  }
 
   return () => {
     scheduled?.();

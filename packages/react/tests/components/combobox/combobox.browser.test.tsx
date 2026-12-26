@@ -113,6 +113,26 @@ describe("combobox in React", () => {
     await waitFor(() => expect(listShown()).toBe(false));
   });
 
+  it("sizes the open list against the visual viewport, not the window", async () => {
+    const viewport = Object.assign(new EventTarget(), { offsetTop: 0, height: 300, scale: 1 });
+    const original = Object.getOwnPropertyDescriptor(window, "visualViewport");
+    Object.defineProperty(window, "visualViewport", { configurable: true, get: () => viewport });
+    try {
+      mount(<Combobox aria-label="Country" options={OPTIONS} />);
+      await typeOver("o");
+      const room = () =>
+        Number.parseFloat(
+          part("positioner").style.getPropertyValue("--sui-available-height") || "NaN",
+        );
+      await waitFor(() => {
+        expect(room()).toBeLessThanOrEqual(300 - control().getBoundingClientRect().bottom);
+      });
+    } finally {
+      if (original === undefined) Reflect.deleteProperty(window, "visualViewport");
+      else Object.defineProperty(window, "visualViewport", original);
+    }
+  });
+
   it("chooses with a real click and keeps the focus in the field", async () => {
     const onValueChange = vi.fn();
     mount(
