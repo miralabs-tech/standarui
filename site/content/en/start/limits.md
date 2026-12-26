@@ -19,6 +19,9 @@ By default, `spatialPlugin()` does not move the focus on a keyboard arrow. With 
 
 - an arrow moves the focus to the neighbour in that direction on screen, and when the focus moves, the browser's own action (scrolling, moving a native control) is cancelled;
 - a component that answers an arrow itself keeps it. A radio group leaves it to the browser between two radios, and at an end lets the focus leave the group;
+- a slider and a splitter handle keep the two arrows of their own axis, even at a bound, and the two others move the focus on;
+- a date segment keeps up and down, which change it, and on a read-only field they move the focus on. Left and right walk the segments, and leave the field from the first or the last one;
+- the saturation and brightness area of the color picker keeps an arrow while it can change the color; at the bound that arrow points to, it moves the focus on;
 - in a text field, the arrows stay with the caret. With `allowVerticalInText` on the provider, up and down leave the field too.
 
 ## Accessibility
