@@ -16,6 +16,7 @@ import type {
   DateFieldApi,
   DateFieldMachineProps,
   DateFieldSchema,
+  DateFieldValue,
   DateSegment,
   DateSegmentType,
 } from "../../../src/components/date-field/date-field.types";
@@ -205,6 +206,77 @@ describe("date-field typing", () => {
 
     expect(onValueChange).toHaveBeenLastCalledWith({ value: { year: 2026, month: 4, day: 9 } });
     expect(harness.api().valueAsString).toBe("2026-04-09");
+  });
+
+  describe("controlled", () => {
+    const APRIL_9: DateFieldValue = { year: 2026, month: 4, day: 9 };
+
+    /** A parent that holds the value, and may refuse what the field reports. */
+    function controlled(
+      value: DateFieldValue | null,
+      accepts: (next: DateFieldValue | null) => boolean = () => true,
+    ) {
+      const harness = run({
+        value,
+        onValueChange: (details) => {
+          if (accepts(details.value)) harness.setProps({ value: details.value });
+        },
+      });
+      return harness;
+    }
+
+    it("draws the digits typed while the value is still null", () => {
+      const harness = controlled(null);
+
+      type(harness, "month", [4]);
+      expect(text(harness.api().segments)).toBe("04/--/----");
+
+      type(harness, "day", [9]);
+      type(harness, "year", [2, 0, 2, 6]);
+      expect(harness.api().value).toEqual(APRIL_9);
+    });
+
+    it("keeps the other units when one is emptied", () => {
+      const harness = controlled(APRIL_9);
+      harness.service.send({ type: "SEGMENT.CLEAR", segment: "month" });
+
+      expect(text(harness.api().segments)).toBe("--/09/2026");
+      expect(harness.api().value).toBeNull();
+    });
+
+    it("forgets the typing once the parent has set a date", () => {
+      const harness = controlled(null);
+      type(harness, "month", [4]);
+
+      harness.setProps({ value: APRIL_9 });
+      harness.setProps({ value: null });
+
+      expect(text(harness.api().segments)).toBe("--/--/----");
+    });
+
+    it("forgets an emptied unit the parent refused", () => {
+      const harness = controlled(APRIL_9, (next) => next !== null);
+      harness.service.send({ type: "SEGMENT.CLEAR", segment: "month" });
+      expect(text(harness.api().segments)).toBe("04/09/2026");
+
+      harness.setProps({ value: null });
+
+      expect(text(harness.api().segments)).toBe("--/--/----");
+    });
+
+    it("keeps the typing when the parent refuses the date it completes", () => {
+      const harness = controlled(null, (next) => next === null || next.year >= 2026);
+      type(harness, "month", [4]);
+      type(harness, "day", [9]);
+
+      harness.service.send({ type: "SEGMENT.INPUT", segment: "year", digit: 2 });
+      expect(text(harness.api().segments)).toBe("04/09/----");
+
+      for (const digit of [0, 2, 6]) {
+        harness.service.send({ type: "SEGMENT.INPUT", segment: "year", digit });
+      }
+      expect(harness.api().value).toEqual(APRIL_9);
+    });
   });
 
   it("empties a segment back to its placeholder", () => {

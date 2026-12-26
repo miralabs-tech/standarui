@@ -72,6 +72,14 @@ function layout(params: Params): SegmentContext {
   };
 }
 
+/** `null` cannot say which units are typed, so the draft answers for it. */
+function controlledParts(
+  value: DateFieldValue | null | undefined,
+  draft: DateSegmentValues,
+): DateSegmentValues | undefined {
+  return value === null ? draft : value && toSegmentValues(value);
+}
+
 /**
  * Where an arrow starts from on an empty segment, and the one place a clock is
  * read. It is called from `adjustSegment` alone — never from a computed value —
@@ -175,17 +183,25 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
   },
 
   context({ prop, bindable }) {
+    const draft = bindable<DateSegmentValues>(() => ({
+      defaultValue: EMPTY_SEGMENT_VALUES,
+      isEqual: segmentValuesEqual,
+    }));
     return {
+      draft,
       parts: bindable<DateSegmentValues>(() => ({
         defaultValue: toSegmentValues(prop("defaultValue")),
         // Passed through rather than normalised on every read: a controlled value
         // belongs to the consumer, and the segments clamp what they draw.
-        value: prop("value") === undefined ? undefined : toSegmentValues(prop("value")),
+        value: controlledParts(prop("value"), draft.get()),
         // Without this, every write of a fresh record — which is every write —
         // would report a change and re-render, forever.
         isEqual: segmentValuesEqual,
-        onChange: (parts) =>
-          prop("onValueChange")?.({ value: composeDateValue(parts, prop("granularity")) }),
+        onChange: (parts) => {
+          const value = composeDateValue(parts, prop("granularity"));
+          prop("onValueChange")?.({ value });
+          if (value === null) draft.set(parts);
+        },
         debugLabel: "date-field value",
       })),
       focusedSegment: bindable<DateSegmentType | null>(() => ({ defaultValue: null })),
@@ -228,7 +244,11 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
 
   effects: ["trackModality", "trackFormReset"],
 
-  watch({ prop, track, action }) {
+  watch({ prop, context, track, action }) {
+    track(
+      () => [prop("value"), context.get("draft")],
+      () => action(["dropDraft"]),
+    );
     // Only a granularity that *grew* has anything to do here, and the action
     // answers for that: the other direction needs nothing, because the value is
     // composed from the parts and a coarser granularity simply stops asking for
@@ -315,6 +335,10 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
     actions: {
       setValue({ context, event }) {
         if (event.type === "VALUE.SET") context.set("parts", toSegmentValues(event.value));
+      },
+
+      dropDraft({ context, prop }) {
+        if (prop("value")) context.set("draft", EMPTY_SEGMENT_VALUES);
       },
 
       clearValue({ context }) {
