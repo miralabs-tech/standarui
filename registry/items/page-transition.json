@@ -2,7 +2,7 @@
   "$schema": "../schema.json",
   "name": "page-transition",
   "type": "registry:site",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "registryDependencies": [
     "site-base"
   ],
