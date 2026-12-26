@@ -14,11 +14,11 @@ afterEach(() => {
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function setup() {
+async function setup(duration = 300) {
   const onConfirm = vi.fn();
   const handle = mount(
     <main style={{ padding: 40 }}>
-      <HoldButton duration={300} confirmAgainText="Press again to delete" onConfirm={onConfirm}>
+      <HoldButton duration={duration} confirmAgainText="Press again to delete" onConfirm={onConfirm}>
         Delete the file
       </HoldButton>
     </main>,
@@ -84,7 +84,8 @@ describe("HoldButton", () => {
   });
 
   it("cancels when the pointer leaves", async () => {
-    const { node, at, state, onConfirm } = await setup();
+    // A hold no slow machine can complete before the mouse is out.
+    const { node, at, state, onConfirm } = await setup(10_000);
     await commands.mouse([{ type: "down", ...at }]);
     await vi.waitFor(() => expect(state()).toBe("holding"), { interval: 10 });
     await commands.mouse([{ type: "move", x: at.x, y: node.getBoundingClientRect().bottom + 60 }]);
