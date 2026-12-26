@@ -11,7 +11,7 @@
 
 import { getTabbables } from "@standarui/core";
 import { useEffect } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DateFieldControl,
   DateFieldDecrementTrigger,
@@ -30,12 +30,13 @@ import {
 } from "../../../src/components/dialog/dialog";
 import { FieldErrorText, FieldLabel, FieldRoot } from "../../../src/components/field/field";
 import type { InputSystem } from "../../../src/nav";
-import { NavProvider, useInputSystem } from "../../../src/nav";
+import { NavProvider, spatialPlugin, useInputSystem } from "../../../src/nav";
 import {
   expectNoAxeViolations,
   fire,
   mount,
   queryPart,
+  realKey,
   settle,
   unmountAll,
   waitFor,
@@ -362,5 +363,103 @@ describe("date-field — axe", () => {
     await settle();
 
     await expectNoAxeViolations(handle.container);
+  });
+});
+
+describe("date-field — real keys in the spatial engine's app mode", () => {
+  const APP = [spatialPlugin({ mode: "app" })];
+  let sheet: HTMLStyleElement | null = null;
+
+  beforeEach(() => {
+    sheet = document.createElement("style");
+    sheet.textContent = `[data-part~="date-field:control"] { display: flex; gap: 4px; }`;
+    document.head.append(sheet);
+  });
+
+  afterEach(() => {
+    sheet?.remove();
+    sheet = null;
+  });
+
+  async function focusSegment(type: string, props: BornProps = {}): Promise<HTMLElement> {
+    const { container } = mount(
+      <NavProvider plugins={APP}>
+        <div style={{ display: "grid", justifyItems: "center", gap: 40, width: 600 }}>
+          <button type="button">Above</button>
+          <div style={{ display: "flex", gap: 40 }}>
+            <button type="button">Before</button>
+            <Born bare defaultValue={{ year: 2026, month: 4, day: 9 }} {...props} />
+            <button type="button">After</button>
+          </div>
+          <button type="button">Below</button>
+        </div>
+      </NavProvider>,
+    );
+    await settle();
+    const node = segment(container, type);
+    fire(() => node.focus());
+    await waitFor(() => expect(document.activeElement).toBe(node));
+    return node;
+  }
+
+  const focused = (): string | null => document.activeElement?.textContent ?? null;
+
+  it.each([
+    ["{ArrowUp}", "5"],
+    ["{ArrowDown}", "3"],
+    ["{PageUp}", "12"],
+    ["{PageDown}", "1"],
+  ])("adjusts on %s and keeps the focus on the segment", async (key, expected) => {
+    const month = await focusSegment("month");
+
+    await realKey(key);
+
+    expect(document.activeElement).toBe(month);
+    expect(month.getAttribute("aria-valuenow")).not.toBe("4");
+    if (key.startsWith("{Arrow")) expect(month.getAttribute("aria-valuenow")).toBe(expected);
+  });
+
+  it.each([
+    ["month", "{ArrowRight}", "day"],
+    ["year", "{ArrowLeft}", "day"],
+    ["day", "{Home}", "month"],
+    ["day", "{End}", "year"],
+  ])("walks from the %s on %s", async (from, key, to) => {
+    await focusSegment(from);
+
+    await realKey(key);
+
+    expect(document.activeElement?.getAttribute("data-segment")).toBe(to);
+  });
+
+  it.each([
+    ["month", "{ArrowLeft}", "Before"],
+    ["year", "{ArrowRight}", "After"],
+  ])("leaves the field from the %s on %s", async (from, key, button) => {
+    await focusSegment(from);
+
+    await realKey(key);
+
+    expect(focused()).toBe(button);
+  });
+
+  it("mirrors the two ends right to left", async () => {
+    const month = await focusSegment("month", { dir: "rtl" });
+
+    await realKey("{ArrowLeft}");
+
+    expect(document.activeElement?.getAttribute("data-segment")).toBe("day");
+    expect(document.activeElement).not.toBe(month);
+  });
+
+  it.each([
+    ["{ArrowUp}", "Above"],
+    ["{ArrowDown}", "Below"],
+  ])("lets a read-only field go on %s", async (key, button) => {
+    await focusSegment("day", { readOnly: true });
+
+    await realKey(key);
+
+    expect(focused()).toBe(button);
   });
 });
