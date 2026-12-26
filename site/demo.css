@@ -2557,6 +2557,41 @@
   color: var(--sui-color-fg);
 }
 
+[data-demo="image-sphere"] {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--sui-space-4);
+}
+
+[data-demo="image-sphere"] [data-image-sphere] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sui-space-3);
+  inline-size: 26rem;
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+
+[data-demo="image-sphere"] [data-image-sphere-prev] {
+  justify-self: end;
+}
+
+[data-demo="image-sphere"] [data-image-sphere-next] {
+  justify-self: start;
+}
+
+[data-demo="image-sphere"] [data-image-sphere-stage] {
+  grid-column: 1 / -1;
+}
+
+[data-demo="image-sphere"] [data-image-sphere="list"] img {
+  border-radius: var(--sui-radius-md);
+}
+
+[data-demo="image-sphere"] [data-image-sphere-item] a {
+  color: var(--sui-color-fg);
+}
+
 [data-demo="circle-reveal"] {
   box-sizing: border-box;
   inline-size: 20rem;
