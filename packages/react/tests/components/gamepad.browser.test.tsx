@@ -45,7 +45,7 @@ import {
 } from "../../src/components/toggle-group/toggle-group";
 import type { InputSystem } from "../../src/nav";
 import { NavProvider, spatialPlugin, useInputSystem } from "../../src/nav";
-import { fire, mount, queryPart, queryParts, settle, unmountAll } from "../render-harness";
+import { fire, mount, queryPart, queryParts, realKey, settle, unmountAll } from "../render-harness";
 
 declare module "vitest/browser" {
   interface BrowserCommands {
@@ -394,7 +394,7 @@ describe("the gamepad's d-pad, through a visually hidden input", () => {
     );
   });
 
-  it("moves along the segments of a toggle group, with its frame or without, as it does between controls", async () => {
+  it("moves along the segments of a toggle group, with its frame or without, and checks each one it lands on", async () => {
     const options = [
       { value: "day", label: "Day" },
       { value: "week", label: "Week" },
@@ -424,14 +424,45 @@ describe("the gamepad's d-pad, through a visually hidden input", () => {
           input?.emit({ intent, source: "gamepad" });
         });
         await frames(2);
-        path.push(document.activeElement?.getAttribute("data-value") ?? "none");
+        const landed = document.activeElement;
+        path.push(`${landed?.getAttribute("data-value")}:${landed?.getAttribute("data-state")}`);
       }
       reached.push(path);
       unmountAll();
     }
 
     expect(reached[1]).toEqual(reached[0]);
-    expect(reached[1]).toEqual(["week", "month", "week"]);
+    expect(reached[1]).toEqual(["week:on", "month:on", "week:on"]);
+  });
+
+  it("checks with the real arrows of a toggle group, and leaves it at the end", async () => {
+    const onValueChange = vi.fn();
+    const { container } = mount(
+      scene(
+        <div style={{ display: "flex", gap: 16 }}>
+          <ToggleGroupRoot aria-label="Range" defaultValue={["day"]} onValueChange={onValueChange}>
+            <ToggleGroupItem value="day">Day</ToggleGroupItem>
+            <ToggleGroupItem value="week">Week</ToggleGroupItem>
+          </ToggleGroupRoot>
+          <ButtonRoot data-testid="beside">Beside</ButtonRoot>
+        </div>,
+      ),
+    );
+    await settle();
+    const items = queryParts(container, "item");
+    if (!document.hasFocus()) window.focus();
+    fire(() => items[0]?.focus());
+    await settle();
+
+    await realKey("{ArrowRight}");
+    await frames(2);
+    expect(document.activeElement).toBe(items[1]);
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: ["week"] });
+
+    await realKey("{ArrowRight}");
+    await frames(2);
+    expect(document.activeElement).toBe(container.querySelector('[data-testid="beside"]'));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 
   it("enters a checkbox from both sides", async () => {

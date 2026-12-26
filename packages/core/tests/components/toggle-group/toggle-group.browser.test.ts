@@ -7,7 +7,7 @@ import type {
   ToggleGroupMachineProps,
   ToggleGroupSchema,
 } from "../../../src/components/toggle-group/toggle-group.types";
-import { setInputModality } from "../../../src/nav";
+import { createIntentBus, type IntentBus, setInputModality } from "../../../src/nav";
 import { type ApplyProps, type DomPropTypes, mountMachine, unmountAll } from "../harness";
 
 type Api = ToggleGroupApi<DomPropTypes>;
@@ -654,12 +654,12 @@ describe("toggle-group — sizing", () => {
     try {
       const harness = renderContent({ defaultValue: ["day"] });
       await frame();
-      // The scroll edge tracker's, on the root, then the indicator's: the root and
-      // each of the three segments.
-      expect(created).toBe(5);
+      // The scroll edge tracker's, on the root, then the indicator's: the root, the
+      // label and each of the three segments.
+      expect(created).toBe(6);
 
       harness.setProps({ sizing: "content" });
-      expect(created).toBe(5);
+      expect(created).toBe(6);
     } finally {
       window.ResizeObserver = Original;
     }
@@ -881,5 +881,118 @@ describe("toggle-group — the name handed down to it, beside its own", () => {
     const label = harness.host.querySelector('[data-part~="toggle-group:label"]');
 
     expect(harness.part("root").getAttribute("aria-labelledby")).toBe(label?.id);
+  });
+});
+
+describe("toggle-group on a d-pad", () => {
+  function withPad(props: ToggleGroupMachineProps = {}, disabledValue?: string) {
+    const bus = createIntentBus();
+    const reached: string[] = [];
+    bus.pushScope(
+      (event) => {
+        reached.push(`${event.source}:${event.intent}`);
+        return false;
+      },
+      { base: true },
+    );
+    const onValueChange = vi.fn();
+    const harness = render({ intents: bus, onValueChange, ...props }, disabledValue);
+    const pad = (
+      intent: Parameters<IntentBus["dispatch"]>[0]["intent"],
+      source: "gamepad" | "keyboard" = "gamepad",
+    ): boolean => bus.dispatch({ intent, source }).consumed;
+    return { harness, pad, reached, onValueChange };
+  }
+
+  it("checks the segment it moves to, and says so once", () => {
+    const { harness, pad, onValueChange } = withPad({ defaultValue: ["day"] });
+    items(harness)[0]?.focus();
+
+    expect(pad("moveRight")).toBe(true);
+
+    expect(document.activeElement).toBe(items(harness)[1]);
+    expect(harness.api().value).toEqual(["week"]);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves at both ends and off its axis, though the arrows wrap", () => {
+    const { harness, pad, reached } = withPad({ defaultValue: ["day"] });
+    items(harness)[0]?.focus();
+
+    expect(pad("moveLeft")).toBe(false);
+    expect(pad("moveDown")).toBe(false);
+    items(harness)[2]?.focus();
+    expect(pad("moveRight")).toBe(false);
+
+    expect(reached).toEqual(["gamepad:moveLeft", "gamepad:moveDown", "gamepad:moveRight"]);
+    expect(document.activeElement).toBe(items(harness)[2]);
+    expect(harness.api().value).toEqual(["day"]);
+  });
+
+  it("steps over a disabled segment", () => {
+    const { harness, pad } = withPad({ defaultValue: ["day"] }, "week");
+    items(harness)[0]?.focus();
+
+    expect(pad("moveRight")).toBe(true);
+
+    expect(document.activeElement).toBe(items(harness)[2]);
+    expect(harness.api().value).toEqual(["month"]);
+  });
+
+  it("mirrors the pad in RTL", () => {
+    const { harness, pad } = withPad({ defaultValue: ["week"], dir: "rtl" });
+    items(harness)[1]?.focus();
+
+    expect(pad("moveRight")).toBe(true);
+
+    expect(harness.api().value).toEqual(["day"]);
+  });
+
+  it("claims nothing in multiple mode", () => {
+    const { harness, pad, reached, onValueChange } = withPad({ multiple: true });
+    items(harness)[0]?.focus();
+
+    expect(pad("moveRight")).toBe(false);
+    expect(pad("moveRight", "keyboard")).toBe(false);
+
+    expect(reached).toEqual(["gamepad:moveRight", "keyboard:moveRight"]);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("claims nothing while the group is disabled or the focus is on no segment", () => {
+    const { harness, pad, reached } = withPad({ disabled: true });
+    pad("moveRight");
+    harness.setProps({ disabled: false });
+    const link = document.createElement("button");
+    harness.part("root").append(link);
+    link.focus();
+
+    expect(pad("moveRight")).toBe(false);
+
+    expect(reached).toEqual(["gamepad:moveRight", "gamepad:moveRight"]);
+    expect(harness.api().value).toEqual([]);
+  });
+
+  it("keeps the engine off the keyboard arrows it serves natively, but hands it the ends", () => {
+    const { harness, pad, reached } = withPad({ defaultValue: ["day"] });
+    items(harness)[0]?.focus();
+
+    expect(pad("moveRight", "keyboard")).toBe(false);
+    expect(reached).toEqual([]);
+    expect(harness.api().value).toEqual(["day"]);
+
+    expect(pad("moveLeft", "keyboard")).toBe(false);
+    expect(reached).toEqual(["keyboard:moveLeft"]);
+  });
+
+  it("moves the focus and asks once when the parent refuses the value", () => {
+    const { harness, pad, onValueChange } = withPad({ value: ["day"] });
+    items(harness)[0]?.focus();
+
+    expect(pad("moveRight")).toBe(true);
+
+    expect(document.activeElement).toBe(items(harness)[1]);
+    expect(harness.api().value).toEqual(["day"]);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 });

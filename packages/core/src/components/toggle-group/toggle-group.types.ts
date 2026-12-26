@@ -1,6 +1,7 @@
 import type { RovingAction } from "../../focus/roving-focus";
 import type { PropTypes } from "../../machine/prop-types";
 import type { MachineSchema } from "../../machine/types";
+import type { IntentScopeHost } from "../../nav";
 import type { Direction, InputModality, Orientation } from "../../types";
 
 export interface ToggleGroupValueChangeDetails {
@@ -49,6 +50,8 @@ export interface ToggleGroupMachineProps {
   readonly describedBy?: string | undefined;
   /** Id of the text naming this control when it has no label part — a `field` supplies it. */
   readonly labelledBy?: string | undefined;
+  /** Where the d-pad comes from; `null` leaves the pad to the page. */
+  readonly intents?: IntentScopeHost | null | undefined;
   readonly onValueChange?: ((details: ToggleGroupValueChangeDetails) => void) | undefined;
 }
 
@@ -59,6 +62,7 @@ export interface ResolvedToggleGroupMachineProps extends ToggleGroupMachineProps
   readonly deselectable: boolean;
   readonly loopFocus: boolean;
   readonly sizing: ToggleGroupSizing;
+  readonly intents: IntentScopeHost | null;
 }
 
 export interface ToggleGroupSchema extends MachineSchema {
@@ -104,7 +108,13 @@ export interface ToggleGroupSchema extends MachineSchema {
     | "settleIndicator"
     | "remeasureIndicator";
   guard: "isInteractive";
-  effect: "trackModality" | "trackItems" | "trackIndicator" | "trackScrollEdges" | "trackScrollbar";
+  effect:
+    | "trackModality"
+    | "trackItems"
+    | "trackIndicator"
+    | "trackScrollEdges"
+    | "trackScrollbar"
+    | "captureIntents";
 }
 
 export interface ToggleGroupApi<T extends PropTypes = PropTypes> {

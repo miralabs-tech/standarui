@@ -735,6 +735,25 @@ describe("tabs — an overflowing bar", () => {
   });
 });
 
+describe("tabs — a selection that comes while the strip still scrolls", () => {
+  it("ends with the last tab chosen in view", async () => {
+    const spec: TabSpec[] = ["one", "two", "three", "four", "five", "six"].map((value) => ({
+      value,
+      width: 80,
+      height: 30,
+    }));
+    const scene = render({ defaultValue: "one" }, spec, { narrow: true });
+    scene.harness.host.querySelector('[data-slot="root"]')?.removeAttribute("data-motion");
+    await vi.waitFor(() => expect(scene.list().hasAttribute("data-scroll-inline")).toBe(true));
+
+    scene.tab("six").click();
+    scene.tab("one").click();
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    expect(scene.list().scrollLeft).toBe(0);
+  });
+});
+
 describe("tabs — a tab the edge cuts, reached by the focus", () => {
   const CUT: readonly TabSpec[] = [
     { value: "one", width: 60, height: 30 },

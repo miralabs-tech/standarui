@@ -6,67 +6,73 @@
         "name": "dir?",
         "type": "Direction",
         "notes": "Not defaulted, deliberately: left unset the resolved page direction governs, so a subtree inside an RTL region inherits instead of being reset to `ltr`.",
-        "source": "toggle-group.types.ts:27"
+        "source": "toggle-group.types.ts:28"
       },
       {
         "name": "orientation?",
         "type": "Orientation",
-        "source": "toggle-group.types.ts:28"
+        "source": "toggle-group.types.ts:29"
       },
       {
         "name": "value?",
         "type": "readonly string[]",
         "notes": "Controlled. Always an array — single selection is an array of at most one.",
-        "source": "toggle-group.types.ts:30"
+        "source": "toggle-group.types.ts:31"
       },
       {
         "name": "defaultValue?",
         "type": "readonly string[]",
-        "source": "toggle-group.types.ts:31"
+        "source": "toggle-group.types.ts:32"
       },
       {
         "name": "multiple?",
         "type": "boolean",
-        "source": "toggle-group.types.ts:32"
+        "source": "toggle-group.types.ts:33"
       },
       {
         "name": "disabled?",
         "type": "boolean",
-        "source": "toggle-group.types.ts:33"
+        "source": "toggle-group.types.ts:34"
       },
       {
         "name": "deselectable?",
         "type": "boolean",
         "notes": "Whether clicking the selected item clears it. Defaults to `multiple`: a radio group has no deselect, and single mode *is* a radio group. Turning it on makes a nullable control, which is no longer the APG pattern.",
-        "source": "toggle-group.types.ts:39"
+        "source": "toggle-group.types.ts:40"
       },
       {
         "name": "loopFocus?",
         "type": "boolean",
-        "source": "toggle-group.types.ts:40"
+        "source": "toggle-group.types.ts:41"
       },
       {
         "name": "sizing?",
         "type": "ToggleGroupSizing",
         "notes": "`\"equal\"` cuts the track into equal columns, `\"content\"` sizes each segment by its own label; the pill is placed from a measurement of the active segment's layout box either way. A group can switch at runtime. A horizontal group wider than its room scrolls along its line; nothing folds.",
-        "source": "toggle-group.types.ts:47"
+        "source": "toggle-group.types.ts:48"
       },
       {
         "name": "describedBy?",
         "type": "string",
         "notes": "Ids of the text describing this control — a `field` supplies them.",
-        "source": "toggle-group.types.ts:49"
+        "source": "toggle-group.types.ts:50"
       },
       {
         "name": "labelledBy?",
         "type": "string",
         "notes": "Id of the text naming this control when it has no label part — a `field` supplies it.",
-        "source": "toggle-group.types.ts:51"
+        "source": "toggle-group.types.ts:52"
+      },
+      {
+        "name": "intents?",
+        "type": "IntentScopeHost | null",
+        "notes": "Where the d-pad comes from; `null` leaves the pad to the page.",
+        "source": "toggle-group.types.ts:54"
       },
       {
         "name": "onValueChange?",
         "type": "((details: ToggleGroupValueChangeDetails) => void)",
-        "source": "toggle-group.types.ts:52"
+        "source": "toggle-group.types.ts:55"
       }
     ]
   },
@@ -103,7 +109,7 @@
       {
         "name": "value",
         "type": "readonly string[]",
-        "source": "toggle-group.types.ts:7"
+        "source": "toggle-group.types.ts:8"
       }
     ]
   },

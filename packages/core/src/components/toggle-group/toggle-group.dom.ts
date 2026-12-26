@@ -1,4 +1,4 @@
-import { query, queryAll } from "../../dom/query";
+import { contains, query, queryAll } from "../../dom/query";
 import { getPartId } from "../../machine/ids";
 import type { Scope } from "../../machine/scope";
 
@@ -36,6 +36,10 @@ export function getRootEl(scope: Scope): HTMLElement | null {
   return scope.getById(getRootId(scope));
 }
 
+export function ownsFocus(scope: Scope): boolean {
+  return contains(getRootEl(scope), scope.getActiveElement());
+}
+
 export function getScrollbarEl(scope: Scope): HTMLElement | null {
   return scope.getById(getScrollbarId(scope));
 }
@@ -64,10 +68,14 @@ export function getItemEl(scope: Scope, value: string): HTMLElement | null {
   return getItemEls(scope).find((item) => item.dataset.value === value) ?? null;
 }
 
+export function getLabelEl(scope: Scope): HTMLElement | null {
+  return query<HTMLElement>(getRootEl(scope), '[data-part~="toggle-group:label"]');
+}
+
 /**
  * `aria-labelledby` may only point at an id that exists, so whether the label
  * part was rendered is a fact to read rather than assume.
  */
 export function hasLabel(scope: Scope): boolean {
-  return query(getRootEl(scope), '[data-part~="toggle-group:label"]') !== null;
+  return getLabelEl(scope) !== null;
 }
