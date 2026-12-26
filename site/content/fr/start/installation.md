@@ -58,3 +58,17 @@ import { Select } from "@/standarui/react/components/select";
 ```
 
 `StandaruiNavProvider` se place une seule fois à la racine de l'app : les composants y prennent leurs intentions.
+
+Le provider lit ses options quand il construit son système d'entrée. Déclarez les plugins hors du composant, comme ici, ou mémoïsez-les : des plugins créés pendant un rendu sont de nouveaux objets à chaque fois, et le provider détruit alors son système d'entrée pour en construire un autre.
+
+```tsx
+import { StandaruiNavProvider } from "@/standarui/react";
+import { spatialPlugin } from "@standarx/nav/spatial";
+import type { ReactNode } from "react";
+
+const plugins = [spatialPlugin()];
+
+export function App({ children }: { children: ReactNode }): ReactNode {
+  return <StandaruiNavProvider plugins={plugins}>{children}</StandaruiNavProvider>;
+}
+```
