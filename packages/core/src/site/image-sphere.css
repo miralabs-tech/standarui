@@ -1,0 +1,132 @@
+@import "./base.css";
+
+/* How wide an image is while the images are a list. */
+@property --sui-image-sphere-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 160px;
+}
+
+/* The space between two images, in the list and on the front of the sphere. */
+@property --sui-image-sphere-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+/* How long the sphere takes to bring an image to the front. */
+@property --sui-image-sphere-duration {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 600ms;
+}
+
+/* How opaque the images behind the sphere are, seen through the gaps: 0 hides them. */
+@property --sui-image-sphere-back {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.25;
+}
+
+@layer sui.site {
+  /* Holds the sphere and the images. */
+  [data-image-sphere-stage] {
+    position: relative;
+  }
+
+  /* The sphere: not shown until the code draws it. */
+  [data-image-sphere-canvas] {
+    display: none;
+  }
+
+  /* The images: a list that wraps, until they stand on the sphere. */
+  [data-image-sphere-list] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sui-image-sphere-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* An image and its title: on the sphere, only the title of the one that faces is shown. */
+  [data-image-sphere-item] {
+    box-sizing: border-box;
+    inline-size: var(--sui-image-sphere-width);
+    max-inline-size: 100%;
+  }
+
+  [data-image-sphere-item] img {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  /* The two buttons: not shown while the images are a list. */
+  [data-image-sphere="list"] [data-image-sphere-prev],
+  [data-image-sphere="list"] [data-image-sphere-next] {
+    /* biome-ignore lint/complexity/noImportantStyles: an app button rule must not bring the button back. */
+    display: none !important;
+  }
+
+  @container style(--sui-motion: 0) {
+    [data-image-sphere-prev],
+    [data-image-sphere-next] {
+      /* biome-ignore lint/complexity/noImportantStyles: an app button rule must not bring the button back. */
+      display: none !important;
+    }
+  }
+
+  @container style(--sui-motion: 1) {
+    /* On the root: "list" until the code draws, then "sphere". */
+    [data-image-sphere="sphere"] [data-image-sphere-stage] {
+      display: grid;
+      grid-template-columns: 100%;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    [data-image-sphere="sphere"] [data-image-sphere-canvas] {
+      display: block;
+      grid-area: 1 / 1;
+      inline-size: 100%;
+      aspect-ratio: 1;
+      /* The size of the drawing must not widen a container that fits its content. */
+      contain: size;
+      contain-intrinsic-inline-size: 300px;
+      /* A change of one of these values ends a transition, which tells the code to draw again. */
+      transition: 1ms;
+      transition-property:
+        --sui-motion, --sui-direction, --sui-image-sphere-gap, --sui-image-sphere-back;
+    }
+
+    [data-image-sphere="sphere"] [data-image-sphere-list] {
+      display: grid;
+      grid-area: 2 / 1;
+      justify-items: center;
+    }
+
+    [data-image-sphere="sphere"] [data-image-sphere-item] {
+      grid-area: 1 / 1;
+      inline-size: auto;
+    }
+
+    [data-image-sphere="sphere"] [data-image-sphere-item="other"] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Over its drawing on the sphere, so that a press on the image is a press on its link. */
+    [data-image-sphere="sphere"] [data-image-sphere-item] img {
+      position: absolute;
+      inset-block-start: calc(var(--sui-image-sphere-middle) - var(--sui-image-sphere-side) / 2);
+      inset-inline: 0;
+      inline-size: var(--sui-image-sphere-side);
+      max-inline-size: none;
+      block-size: var(--sui-image-sphere-side);
+      margin-inline: auto;
+      object-fit: contain;
+      opacity: 0;
+    }
+  }
+}

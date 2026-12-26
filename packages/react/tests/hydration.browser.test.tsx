@@ -78,6 +78,7 @@ import { TreeView } from "../src/components/tree-view";
 import { composeRefs } from "../src/compose-refs";
 import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
+import { ImageSphere } from "../src/site/image-sphere";
 import { Marquee } from "../src/site/marquee";
 import { Particles } from "../src/site/particles";
 import { SplitText } from "../src/site/split-text";
@@ -233,6 +234,16 @@ describe("hydration", () => {
           <a href="#lamp">Lamp</a>
           <a href="#chair">Chair</a>
         </CylinderCarousel>
+        <ImageSphere label="Projects" prevLabel="Previous" nextLabel="Next">
+          <a href="#harbour">
+            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+            Harbour
+          </a>
+          <a href="#orchard">
+            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+            Orchard
+          </a>
+        </ImageSphere>
         <Steps
           label="Delivery"
           steps={[

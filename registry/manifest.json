@@ -4566,6 +4566,26 @@
       "reads": ["--sui-flip-card-duration", "--sui-flip-card-perspective", "--sui-flip-card-turn"],
       "styles": "site/flip-card.css"
     },
+    "image-sphere": {
+      "api": "image-sphere.json",
+      "attributes": [
+        "data-image-sphere",
+        "data-image-sphere-canvas",
+        "data-image-sphere-item",
+        "data-image-sphere-list",
+        "data-image-sphere-next",
+        "data-image-sphere-prev",
+        "data-image-sphere-stage"
+      ],
+      "channels": ["--sui-image-sphere-middle", "--sui-image-sphere-side"],
+      "reads": [
+        "--sui-image-sphere-back",
+        "--sui-image-sphere-duration",
+        "--sui-image-sphere-gap",
+        "--sui-image-sphere-width"
+      ],
+      "styles": "site/image-sphere.css"
+    },
     "liquid-reveal": {
       "api": "liquid-reveal.json",
       "attributes": ["data-liquid-reveal"],

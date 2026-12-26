@@ -41,6 +41,9 @@ const browser = (process.env.SUI_BROWSER ?? "chromium") as PlaywrightBrowser;
 // files take turns; the other engines keep one mouse per page and run in parallel.
 const sharedMouse = browser === "firefox";
 
+// Firefox has no WebGL without a window on a machine without a graphics card.
+const headed = process.env.SUI_HEADED === "1";
+
 const config: ViteUserConfig = defineConfig({
   test: {
     projects: [
@@ -75,13 +78,14 @@ const config: ViteUserConfig = defineConfig({
           // Benchmarks are arithmetic; they have no business booting a browser.
           benchmark: { include: [] },
           fileParallelism: !sharedMouse,
+          provide: { headed },
           // Pre-bundled up front: discovering React mid-run makes Vite reload the
           // page under the test that triggered it.
           deps: { optimizer: { web: { include: ["react", "react-dom", "react-dom/client"] } } },
           browser: {
             enabled: true,
             provider: playwright(),
-            headless: true,
+            headless: !headed,
             screenshotFailures: false,
             instances: [{ browser }],
             // A forced-colours theme is a page setting, out of reach of the test

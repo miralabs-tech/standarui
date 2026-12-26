@@ -393,6 +393,7 @@ import {
 import { TreeView } from "../src/components/tree-view";
 import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
+import { ImageSphere } from "../src/site/image-sphere";
 import { Marquee } from "../src/site/marquee";
 import { Particles } from "../src/site/particles";
 import { SplitText } from "../src/site/split-text";
@@ -1696,6 +1697,31 @@ describe("server rendering", () => {
     expect(html).toMatch(/^<div[^>]* data-cylinder-carousel="list"/);
     expect(html).toContain('<li data-cylinder-carousel-item=""><span>Lamp</span></li>');
     expect(html).toContain('<li data-cylinder-carousel-item=""><span>Chair</span></li>');
+    expect(html).not.toContain("aria-current");
+    expect(html).not.toMatch(/\sstyle=/);
+  });
+
+  it("renders an image sphere as a list, its buttons before it", () => {
+    const html = renderToString(
+      <ImageSphere label="Projects" prevLabel="Previous" nextLabel="Next">
+        <a href="#harbour">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+          Harbour
+        </a>
+        <a href="#orchard">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+          Orchard
+        </a>
+      </ImageSphere>,
+    );
+
+    expect(html).toMatch(/^<div[^>]* data-image-sphere="list"/);
+    expect(html).toMatch(/<canvas[^>]* aria-hidden="true"/);
+    expect(html.indexOf("data-image-sphere-next")).toBeLessThan(
+      html.indexOf("data-image-sphere-list"),
+    );
+    expect(html).toContain('href="#harbour"');
+    expect(html).toContain('href="#orchard"');
     expect(html).not.toContain("aria-current");
     expect(html).not.toMatch(/\sstyle=/);
   });

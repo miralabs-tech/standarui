@@ -29,6 +29,7 @@ import {
 } from "../src/components/tabs";
 import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
+import { ImageSphere } from "../src/site/image-sphere";
 import { Marquee } from "../src/site/marquee";
 import { Particles } from "../src/site/particles";
 import { SplitText } from "../src/site/split-text";
@@ -130,6 +131,24 @@ describe("server HTML carries no inline style", () => {
     );
 
     expect(html).toContain("data-cylinder-carousel-ring");
+    expect(html).not.toMatch(INLINE_STYLE);
+  });
+
+  it("leaves an image sphere unstyled", () => {
+    const html = renderToString(
+      <ImageSphere label="Projects" prevLabel="Previous" nextLabel="Next">
+        <a href="#harbour">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+          Harbour
+        </a>
+        <a href="#orchard">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+          Orchard
+        </a>
+      </ImageSphere>,
+    );
+
+    expect(html).toContain("data-image-sphere-canvas");
     expect(html).not.toMatch(INLINE_STYLE);
   });
 

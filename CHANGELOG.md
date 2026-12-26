@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `image-sphere`: images on a sphere that turns by hand, by key or by gamepad, drawn with WebGL, with their titles and links, and a plain list under reduced motion.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

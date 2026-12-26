@@ -1849,6 +1849,7 @@ const SITE_LIMITS: Readonly<Record<string, number>> = {
   particles: 0.5 * KB, // measured 0.28
   "scroll-video": 0.5 * KB, // measured 0.25
   "liquid-reveal": 0.5 * KB, // measured 0.28
+  "image-sphere": 0.75 * KB, // measured 0.61
 };
 
 const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
@@ -1856,6 +1857,7 @@ const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
   "circle-reveal": 0.25 * KB, // measured 0.09
   "scroll-video": 0.75 * KB, // measured 0.55
   "liquid-reveal": 1.5 * KB, // measured 1.29
+  "image-sphere": 3.75 * KB, // measured 3.68
 };
 
 const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {
@@ -1864,6 +1866,7 @@ const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {
   "flip-card": 0.5 * KB, // measured 0.49
   "cylinder-carousel": 1.5 * KB, // measured 1.37
   particles: 1.25 * KB, // measured 1.18
+  "image-sphere": 1.5 * KB, // measured 1.29
 };
 
 const siteDir = path.join(rootDir, "packages/core/src/site");
