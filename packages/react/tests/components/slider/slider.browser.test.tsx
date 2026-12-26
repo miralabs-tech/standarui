@@ -35,11 +35,12 @@ import {
   useSliderContext,
 } from "../../../src/components/slider/slider";
 import type { InputSystem } from "../../../src/nav";
-import { NavProvider, useInputSystem } from "../../../src/nav";
+import { NavProvider, spatialPlugin, useInputSystem } from "../../../src/nav";
 import {
   expectNoAxeViolations,
   fire,
   mount,
+  realKey,
   settle,
   unmountAll,
   waitFor,
@@ -454,5 +455,31 @@ describe("slider — axe", () => {
     await settle();
 
     await expectNoAxeViolations(handle.container);
+  });
+});
+
+describe("SliderRoot — real keys in the spatial engine's app mode", () => {
+  const APP = [spatialPlugin({ mode: "app" })];
+
+  it("adjusts on ArrowRight and keeps the focus on the thumb", async () => {
+    const { container } = mount(
+      <NavProvider plugins={APP}>
+        <div style={{ display: "flex", gap: 40 }}>
+          <button type="button">Before</button>
+          <Volume defaultValue={[50]} />
+          <button type="button">After</button>
+        </div>
+      </NavProvider>,
+    );
+    size(container);
+    await settle();
+    const thumb = part(container, "thumb");
+    fire(() => thumb.focus());
+    await waitFor(() => expect(document.activeElement).toBe(thumb));
+
+    await realKey("{ArrowRight}");
+
+    expect(document.activeElement).toBe(thumb);
+    expect(thumb.getAttribute("aria-valuenow")).toBe("51");
   });
 });

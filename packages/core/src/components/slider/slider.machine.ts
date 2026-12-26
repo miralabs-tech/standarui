@@ -40,7 +40,7 @@ import {
   toValueArray,
 } from "../../utils/range";
 import { getControlEl, getRootEl, getThumbEl, hasPart } from "./slider.dom";
-import { resolveDirection, toAdjustEvent } from "./slider.props";
+import { isSliderIntent, resolveDirection, toAdjustEvent } from "./slider.props";
 import type { SliderRange, SliderSchema } from "./slider.types";
 
 /** How far the pointer has to travel before the click it leaves behind is eaten. */
@@ -507,8 +507,9 @@ export const machine: Machine<SliderSchema> = createMachine<SliderSchema>({
         const host = prop("intents");
         if (host === null) return;
         return host.pushScope((event) => {
-          if (event.intent !== "select" || event.source === "keyboard") return false;
           if (prop("disabled") || prop("readOnly")) return false;
+          if (event.source === "keyboard") return isSliderIntent(event.intent) ? "native" : false;
+          if (event.intent !== "select") return false;
           const index = context.get("focusedIndex");
           if (index < 0) return false;
           send({ type: "THUMB.ENGAGE", index });

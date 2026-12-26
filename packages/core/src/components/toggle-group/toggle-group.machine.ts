@@ -168,7 +168,7 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
     "ITEM.CLICK": { guard: "isInteractive", actions: ["selectItem", "revealItem"] },
     "VALUE.SET": { actions: ["setValue"] },
     "ITEM.FOCUS": { actions: ["setFocusedValue", "revealFocused"] },
-    "ITEM.BLUR": { actions: ["clearFocus"] },
+    "ITEM.BLUR": { actions: ["clearFocus", "syncItems"] },
     "ITEM.NAVIGATE": { guard: "isInteractive", actions: ["navigate"] },
     "ITEMS.SYNC": { actions: ["syncItems", "remeasureIndicator"] },
     "INDICATOR.MEASURE": { actions: ["remeasureIndicator"] },
@@ -274,7 +274,7 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
       // than about the value array (motion.md §2.9). The tab
       // stop is settled here too: without one the whole composite would be
       // unreachable by Tab until something had been selected.
-      syncItems({ context, scope }) {
+      syncItems({ context, prop, scope }) {
         const items = getItemEls(scope);
         const values = getItemValues(scope);
         const selected = context.get("value")[0];
@@ -317,6 +317,11 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
         };
 
         const tabbable = context.get("tabbableValue");
+        const outside = !prop("multiple") && context.get("focusedValue") === null;
+        if (outside && enabled(selected)) {
+          context.set("tabbableValue", selected ?? null);
+          return;
+        }
         if (enabled(tabbable ?? undefined)) return;
         const first = getInitialIndex({ count: items.length, isDisabled });
         context.set(

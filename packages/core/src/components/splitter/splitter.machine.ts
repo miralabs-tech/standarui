@@ -4,7 +4,12 @@ import { resolveDir } from "../../dom/text-dir";
 import { trackDragAxis } from "../../interaction/drag-axis";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine, MachineParams, Transition } from "../../machine/types";
-import { getInputModality, pushEngageScope, trackInputModality } from "../../nav";
+import {
+  type EngageIntent,
+  getInputModality,
+  pushEngageScope,
+  trackInputModality,
+} from "../../nav";
 import type { InputModality } from "../../types";
 import { isDev } from "../../utils/env";
 import { warn } from "../../utils/invariant";
@@ -457,8 +462,12 @@ export const machine: Machine<SplitterSchema> = createMachine<SplitterSchema>({
         const host = prop("intents");
         if (host === null) return;
         return host.pushScope((event) => {
-          if (event.intent !== "select" || event.source === "keyboard") return false;
           if (prop("disabled")) return false;
+          if (event.source === "keyboard") {
+            const intent = event.intent as EngageIntent;
+            return isAdjustable(intent, prop("orientation"), prop("panelSide")) ? "native" : false;
+          }
+          if (event.intent !== "select") return false;
           send({ type: "HANDLE.ENGAGE" });
           return true;
         });

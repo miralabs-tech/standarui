@@ -8,6 +8,7 @@
  * both, which is why the mirror lives in exactly one function.
  */
 
+import type { NavigationIntent } from "../../nav";
 import type { Direction, Orientation } from "../../types";
 import type { SliderAdjustEvent, SliderAdjustment, SliderIntent } from "./slider.types";
 
@@ -60,6 +61,10 @@ const KEY_INTENTS: Readonly<Record<string, SliderIntent>> = {
   Home: "home",
   End: "end",
 };
+
+export function isSliderIntent(intent: NavigationIntent): intent is SliderIntent {
+  return (Object.values(KEY_INTENTS) as readonly string[]).includes(intent);
+}
 
 /** The eight APG keys, mapped onto the same intents the pad produces. */
 export function getKeyIntent(key: string): SliderIntent | null {

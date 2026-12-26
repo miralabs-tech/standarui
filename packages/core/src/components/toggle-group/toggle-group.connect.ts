@@ -70,7 +70,7 @@ export function connect<T extends PropTypes>(
         role: multiple ? "group" : "radiogroup",
         // Only when the label part is actually rendered: a dangling IDREF names
         // nothing and stops a consumer's own `aria-label` from winning.
-        "aria-labelledby": context.get("hasLabel") ? getLabelId(scope) : undefined,
+        "aria-labelledby": context.get("hasLabel") ? getLabelId(scope) : prop("labelledBy"),
         "aria-describedby": prop("describedBy"),
         // `aria-orientation` is supported on `radiogroup` and not on `group`
         // (ARIA 1.2). The styles read `data-orientation` either way.

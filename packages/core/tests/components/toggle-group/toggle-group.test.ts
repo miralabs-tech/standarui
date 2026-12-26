@@ -113,3 +113,11 @@ describe("toggle-group — the frame and the drawn bar", () => {
     expect(api.getThumbProps()["style"]).toBeUndefined();
   });
 });
+
+describe("toggle-group — the name handed down to it", () => {
+  it("is named by `labelledBy` when it renders no label of its own", () => {
+    const root = build({ labelledBy: "outer" }).api().getRootProps();
+
+    expect(root["aria-labelledby"]).toBe("outer");
+  });
+});
