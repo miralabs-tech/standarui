@@ -218,9 +218,9 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   // The two one-part aliases, and the floor of the whole layer: each is a bare
   // name over a single root, which is the entire point of them. `<Badge>` and
   // `<Separator>` exist because a library where `<Card>` is a name and these are
-  // not has a rule nobody can state. Neither is a re-export: `composed-demo.test.ts`
-  // reads exports with `export function`, so the alias is a real function, and
-  // these two numbers are what that costs over an `export {…as…}`.
+  // not has a rule nobody can state. Neither is a re-export: a real function gives
+  // the composed props somewhere to live, and these two numbers are what that costs
+  // over an `export {…as…}`.
   badge: 0.25 * KB, // measured 0.12
   separator: 0.25 * KB, // measured 0.13
   skeleton: 0.25 * KB, // measured 0.24

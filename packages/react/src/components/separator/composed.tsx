@@ -13,13 +13,9 @@
  * what the two of them cost.
  *
  * **A function that spreads, never a re-export.** The spec writes this alias as
- * `export { SeparatorRoot as Separator }`; it cannot be one.
- * `scripts/composed-demo.test.ts` reads a composed module's exports by matching
- * `export function` followed by a capitalised name, so a re-export publishes a
- * name that guard cannot see — it reports "no export found" and the layer becomes
- * invisible to the one check that asks whether a reader is ever shown it. The
- * function is also what gives `SeparatorComposedProps` somewhere to live, which
- * is what puts the composed name in `bun run docs:api`.
+ * `export { SeparatorRoot as Separator }`; writing the function instead gives
+ * `SeparatorComposedProps` somewhere to live, which is what puts the composed
+ * name in `bun run docs:api`.
  *
  * **The rule inside a collection is not this component.** A reader meets the same
  * idea at two altitudes: `<Separator>` here, and `{ separator: true }` — the
