@@ -386,9 +386,9 @@ function ownColumn(
 }
 
 function currentLink(column: HTMLElement | null): HTMLElement | null {
-  const link = column?.querySelector<HTMLElement>(
-    '[aria-current="page"], [data-part~="sidebar:link"]',
-  );
+  const link =
+    column?.querySelector<HTMLElement>('[aria-current="page"]') ??
+    column?.querySelector<HTMLElement>('[data-part~="sidebar:link"]');
   return link != null && link.getClientRects().length > 0 ? link : null;
 }
 
@@ -442,13 +442,15 @@ export function SidebarDrawer(props: SidebarDrawerProps): ReactNode {
     const doc = element.ownerDocument;
     const column = ownColumn(scope, doc, element.getAttribute("aria-label"));
 
-    const duplicated = [...element.querySelectorAll("[id]")].find(
-      (candidate) => doc.getElementById(candidate.id) !== candidate,
-    );
-    warn(
-      isDev() && duplicated !== undefined,
-      `a sidebar writes its children twice while the drawer is open, and the id "${duplicated?.id}" is in both — leave the ids out of them`,
-    );
+    if (isDev()) {
+      const duplicated = [...element.querySelectorAll("[id]")].find(
+        (candidate) => doc.getElementById(candidate.id) !== candidate,
+      );
+      warn(
+        duplicated !== undefined,
+        `a sidebar writes its children twice while the drawer is open, and the id "${duplicated?.id}" is in both — leave the ids out of them`,
+      );
+    }
 
     return () => {
       if (leftForDesktop.current) {

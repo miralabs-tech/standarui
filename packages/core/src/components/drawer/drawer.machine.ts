@@ -680,7 +680,8 @@ export const machine: Machine<DrawerSchema> = createMachine<DrawerSchema>({
           dir: prop("dir"),
           threshold: controlThreshold(from),
           isDisabled: () => !prop("draggable") || prop("disabled"),
-          canStart: (event) => gestureBelongsToSurface(params, event.target),
+          canStart: (event) =>
+            !event.defaultPrevented && gestureBelongsToSurface(params, event.target),
           onDragStart: () => send({ type: "CONTENT.DRAG_START" }),
           // Converted once, here, so nothing downstream ever has to ask which way
           // an edge points — and the velocity with it, since the release table
