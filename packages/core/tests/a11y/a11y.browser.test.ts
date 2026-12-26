@@ -161,6 +161,24 @@ describe("hideOthers", () => {
     expect(pick("plain").hasAttribute("inert")).toBe(true);
   });
 
+  it("spares a sibling opened from a layer inside the given one, at any depth", () => {
+    const host = mount(`
+      <div id="dialog"></div>
+      <div data-sui-layer-parent="d1"><div id="menu"></div></div>
+      <div id="submenu" data-sui-layer-parent="menu"></div>
+      <div data-sui-layer-parent="d2"><div id="other"></div></div>
+      <div id="stranger" data-sui-layer-parent="other"></div>
+    `);
+    const pick = (id: string): HTMLElement => host.querySelector(`#${id}`) as HTMLElement;
+
+    cleanups.push(hideOthers([pick("dialog")], { inert: true, layer: "d1" }));
+
+    expect(pick("submenu").hasAttribute("aria-hidden")).toBe(false);
+    expect(pick("submenu").hasAttribute("inert")).toBe(false);
+    expect(pick("stranger").getAttribute("aria-hidden")).toBe("true");
+    expect(pick("stranger").hasAttribute("inert")).toBe(true);
+  });
+
   it("never marks an element that holds a kept one, whichever walk reaches it (R65)", () => {
     const surface = mount(`<div id="positioner"><div id="content"></div></div>`);
     const portal = mount(`<div id="wrap"><button id="widget"></button></div>`);

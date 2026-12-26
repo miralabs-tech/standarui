@@ -27,6 +27,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../../src/components/dialog/dialog";
+import {
+  MenuContent,
+  MenuItem,
+  MenuItemText,
+  MenuPortal,
+  MenuPositioner,
+  MenuRoot,
+  MenuTrigger,
+  MenuTriggerItem,
+} from "../../../src/components/menu/menu";
 import { NumberField } from "../../../src/components/number-field/composed";
 import { SearchField } from "../../../src/components/search-field/composed";
 import { useParentLayerId } from "../../../src/layer-context";
@@ -812,4 +822,65 @@ describe("dialog — a trigger with its own id", () => {
       await waitFor(() => expect(document.activeElement).toBe(trigger));
     });
   }
+});
+
+describe("dialog — a kept menu and its submenu inside", () => {
+  it("leaves the submenu live, and its items answer a real click", async () => {
+    const onSelect = vi.fn();
+    mount(
+      <Scene
+        modal
+        body={
+          <MenuRoot keepMounted>
+            <MenuTrigger>Actions</MenuTrigger>
+            <MenuPortal>
+              <MenuPositioner>
+                <MenuContent>
+                  <MenuRoot keepMounted onSelect={onSelect}>
+                    <MenuTriggerItem value="share">
+                      <MenuItemText>Share</MenuItemText>
+                    </MenuTriggerItem>
+                    <MenuPortal>
+                      <MenuPositioner>
+                        <MenuContent>
+                          <MenuItem value="copy-link">
+                            <MenuItemText>Copy link</MenuItemText>
+                          </MenuItem>
+                        </MenuContent>
+                      </MenuPositioner>
+                    </MenuPortal>
+                  </MenuRoot>
+                </MenuContent>
+              </MenuPositioner>
+            </MenuPortal>
+          </MenuRoot>
+        }
+      />,
+    );
+    await settle();
+    fire(() => part("trigger").click());
+    await settle();
+    const find = (selector: string): HTMLElement => {
+      const node = document.querySelector<HTMLElement>(selector);
+      if (node === null) throw new Error(`nothing at ${selector}`);
+      return node;
+    };
+
+    fire(() => find('[data-part~="menu:trigger"]').click());
+    await settle();
+    fire(() => find('[data-part~="menu:trigger-item"]').click());
+    await settle();
+    const item = find('[data-part~="menu:item"][data-value="copy-link"]');
+    await waitFor(() => expect(item.checkVisibility({ visibilityProperty: true })).toBe(true));
+    expect(item.closest("[inert]")).toBeNull();
+
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await userEvent.click(item);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await settle();
+    await waitFor(() => expect(onSelect).toHaveBeenCalled());
+  });
 });

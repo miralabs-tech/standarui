@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file. The format foll
 - `dialog` and `popover`: in WebKit, a surface opened by a click and closed with Escape gives the focus back to its trigger instead of losing it on the page.
 - `dialog` and `popover`: a controlled surface without a trigger no longer calls `onDismiss` with `focus-outside` while it closes.
 - `dialog`: a trigger given an `id` of its own is still recognised: pressing it while the dialog is open reports no `focus-outside`, and the surface takes its direction.
+- `dialog`: a submenu of a menu kept mounted inside a modal dialog is no longer inert: its items can be pressed.
 
 ## [0.9.0] - 2026-12-26
 

@@ -40,6 +40,16 @@ function shouldSkip(node: Element): boolean {
   return tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" || tag === "TEMPLATE";
 }
 
+function descendsFrom(node: Element, layer: string): boolean {
+  const root = node.getRootNode() as Document | ShadowRoot;
+  let parent = node.getAttribute("data-sui-layer-parent");
+  while (parent !== null && parent !== layer) {
+    const owner = root.getElementById(parent)?.closest("[data-sui-layer-parent]");
+    parent = owner?.getAttribute("data-sui-layer-parent") ?? null;
+  }
+  return parent === layer;
+}
+
 export function hideOthers(
   targets: readonly (HTMLElement | null | undefined)[],
   options: AriaHiddenOptions = {},
@@ -58,11 +68,7 @@ export function hideOthers(
       for (const sibling of parent.children) {
         if (sibling === node || marked.has(sibling) || shouldSkip(sibling)) continue;
         if (kept.some((spared) => spared.contains(sibling) || sibling.contains(spared))) continue;
-        if (
-          options.layer !== undefined &&
-          sibling.getAttribute("data-sui-layer-parent") === options.layer
-        )
-          continue;
+        if (options.layer !== undefined && descendsFrom(sibling, options.layer)) continue;
 
         const count = counts.get(sibling) ?? 0;
         if (count === 0) {
