@@ -177,7 +177,7 @@ export function proxyTabFocus(
 
     if (!event.shiftKey && (last === null || current === last || nested)) {
       const next = outside(DOCUMENT_POSITION_FOLLOWING)[0] ?? null;
-      if (next === null && reachable === null) return;
+      if (next === null && (reachable === null || last === null)) return;
       event.preventDefault();
       claimTab(event);
       focusElement(next ?? reachable);
