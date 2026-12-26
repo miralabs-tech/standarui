@@ -299,6 +299,7 @@ export function connect<T extends PropTypes>(
       normalize.element({
         ...parts.contextTrigger.attrs,
         id: getContextTriggerId(scope),
+        "data-controls": contentId,
         // Programmatically focusable, never in the tab order: this part *is* the
         // anchor, so it has to be able to take the focus back when the surface
         // goes. A right mousedown blurs whatever was focused before the machine

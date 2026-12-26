@@ -33,6 +33,7 @@ import { trackDismissableLayer } from "../../interaction/dismissable";
 import { getLayerStack, isEscapeLikeDismissal } from "../../interaction/layer-stack";
 import { trackLongPress } from "../../interaction/long-press";
 import { createMachine } from "../../machine/create-machine";
+import { getDocumentEl } from "../../machine/scope";
 import type { Machine } from "../../machine/types";
 import { isFocusVisible, trackInputModality } from "../../nav";
 import { trackPosition } from "../../positioner/track-position";
@@ -247,7 +248,7 @@ export const machine: Machine<TooltipSchema> = createMachine<TooltipSchema>({
        * tooltip to show, and that is a silence rather than a crash.
        */
       waitOpenDelay({ prop, scope, send }) {
-        const doc = getTriggerEl(scope)?.ownerDocument;
+        const doc = getDocumentEl(scope)?.ownerDocument;
         const win = doc?.defaultView;
         if (doc === undefined || win === null || win === undefined) return;
         const delay = isTooltipWarm(doc) ? prop("warmDelay") : prop("openDelay");

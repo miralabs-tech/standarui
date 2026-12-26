@@ -1,3 +1,4 @@
+import { findTriggerEl } from "../../dom/trigger";
 import { getPartId } from "../../machine/ids";
 import type { Scope } from "../../machine/scope";
 
@@ -16,7 +17,13 @@ export function getContentId(scope: Scope): string {
 }
 
 export function getTriggerEl(scope: Scope): HTMLElement | null {
-  return scope.getById(getTriggerId(scope));
+  return findTriggerEl(
+    scope,
+    `${COMPONENT}:trigger`,
+    getTriggerId(scope),
+    getContentId(scope),
+    "aria-describedby",
+  );
 }
 
 /** The floating element: what gets the translate, never the content. */

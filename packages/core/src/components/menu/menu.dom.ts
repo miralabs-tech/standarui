@@ -15,6 +15,7 @@ import {
   queryItems,
 } from "../../collection/dom-collection";
 import { contains } from "../../dom/query";
+import { findTriggerEl } from "../../dom/trigger";
 import { getPartId } from "../../machine/ids";
 import { getDocumentEl, type Scope } from "../../machine/scope";
 
@@ -94,11 +95,17 @@ export function getCancelTriggerId(scope: Scope): string {
 }
 
 export function getTriggerEl(scope: Scope): HTMLElement | null {
-  return scope.getById(getTriggerId(scope));
+  return findTriggerEl(scope, `${COMPONENT}:trigger`, getTriggerId(scope), getContentId(scope));
 }
 
 export function getContextTriggerEl(scope: Scope): HTMLElement | null {
-  return scope.getById(getContextTriggerId(scope));
+  return findTriggerEl(
+    scope,
+    `${COMPONENT}:context-trigger`,
+    getContextTriggerId(scope),
+    getContentId(scope),
+    "data-controls",
+  );
 }
 
 /**
