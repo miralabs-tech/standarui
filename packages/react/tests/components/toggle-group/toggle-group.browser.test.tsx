@@ -13,6 +13,7 @@ import {
   expectNoAxeViolations,
   fire,
   mount,
+  realKey,
   settle,
   unmountAll,
   waitFor,
@@ -370,5 +371,70 @@ describe("ToggleGroupRoot inside a Field", () => {
     await waitFor(() =>
       expect(page.getByRole("radiogroup", { name: "Period" }).elements()).toHaveLength(1),
     );
+  });
+});
+
+describe("ToggleGroupRoot — the tab stop after a value changed from outside", () => {
+  function scene(value: readonly string[], multiple = false): React.ReactElement {
+    return (
+      <>
+        <button type="button">Before</button>
+        <ToggleGroupRoot aria-label="Range" multiple={multiple} value={value}>
+          <ToggleGroupItem value="day">Day</ToggleGroupItem>
+          <ToggleGroupItem value="week">Week</ToggleGroupItem>
+          <ToggleGroupItem value="month">Month</ToggleGroupItem>
+        </ToggleGroupRoot>
+        <button type="button">After</button>
+      </>
+    );
+  }
+
+  function before(container: HTMLElement): void {
+    fire(() => container.querySelector("button")?.focus());
+  }
+
+  it("is entered on the checked segment", async () => {
+    const handle = mount(scene(["day"]));
+    await settle();
+    handle.render(scene(["month"]));
+    await settle();
+
+    before(handle.container);
+    await realKey("{Tab}");
+
+    expect(document.activeElement).toBe(items(handle.container)[2]);
+  });
+
+  it("is entered on the checked segment when the value changed while the focus was inside", async () => {
+    const handle = mount(scene(["day"]));
+    await settle();
+    before(handle.container);
+    await realKey("{Tab}");
+    expect(document.activeElement).toBe(items(handle.container)[0]);
+
+    handle.render(scene(["month"]));
+    await settle();
+    await realKey("{Tab}");
+    expect(document.activeElement?.textContent).toBe("After");
+    await realKey("{Shift>}{Tab}{/Shift}");
+
+    expect(document.activeElement).toBe(items(handle.container)[2]);
+  });
+
+  it("keeps the last focused item in multiple mode", async () => {
+    const handle = mount(scene(["day"], true));
+    await settle();
+    before(handle.container);
+    await realKey("{Tab}");
+    await realKey("{ArrowRight}");
+    await realKey("{Tab}");
+    expect(document.activeElement?.textContent).toBe("After");
+
+    handle.render(scene(["month"], true));
+    await settle();
+    before(handle.container);
+    await realKey("{Tab}");
+
+    expect(document.activeElement).toBe(items(handle.container)[1]);
   });
 });
