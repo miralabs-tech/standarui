@@ -297,3 +297,38 @@ describe("ReorderList", () => {
     expect(moved).toEqual(motion === "full" ? [["-10px", "0px"]] : []);
   });
 });
+
+describe("reorder-list default drawing", () => {
+  const buttons = ["handle", "move-up", "move-down"] as const;
+  const list = (parts?: Parameters<typeof ReorderList<string>>[0]["parts"]) => (
+    <ReorderList
+      aria-label="Tasks"
+      items={["a"]}
+      getKey={(item) => item}
+      getLabel={(item) => item}
+      moveUpLabel={(name) => `Move ${name} up`}
+      moveDownLabel={(name) => `Move ${name} down`}
+      parts={parts}
+    />
+  );
+
+  it("is a part of its own", () => {
+    const { container } = mount(list());
+    for (const name of buttons) {
+      const drawn = queryParts(container, `reorder-list:${name}`)[0]?.children;
+      expect(drawn).toHaveLength(1);
+      expect(drawn?.[0]?.getAttribute("data-part")).toBe("reorder-list:glyph");
+    }
+  });
+
+  it("gives way to a child from the app", () => {
+    const own = { children: <svg data-own="" /> };
+    const { container } = mount(list({ handle: own, moveUp: own, moveDown: own }));
+    for (const name of buttons) {
+      const drawn = queryParts(container, `reorder-list:${name}`)[0]?.children;
+      expect(drawn).toHaveLength(1);
+      expect(drawn?.[0]?.hasAttribute("data-own")).toBe(true);
+    }
+    expect(queryParts(container, "reorder-list:glyph")).toHaveLength(0);
+  });
+});

@@ -1,6 +1,6 @@
 import { type Anatomy, type AnatomyPart, createAnatomy } from "../../machine/anatomy";
 
-export type ReorderListPart = "root" | "item" | "handle" | "moveUp" | "moveDown";
+export type ReorderListPart = "root" | "item" | "handle" | "moveUp" | "moveDown" | "glyph";
 
 export const anatomy: Anatomy<ReorderListPart> = createAnatomy("reorder-list").parts(
   "root",
@@ -8,6 +8,7 @@ export const anatomy: Anatomy<ReorderListPart> = createAnatomy("reorder-list").p
   "handle",
   "moveUp",
   "moveDown",
+  "glyph",
 );
 
 export const parts: Record<ReorderListPart, AnatomyPart> = anatomy.build();

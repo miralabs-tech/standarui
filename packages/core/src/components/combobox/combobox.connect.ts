@@ -182,6 +182,8 @@ export function connect<T extends PropTypes>(
         },
       }),
 
+    getGlyphProps: (): T["element"] => normalize.element({ ...parts.glyph.attrs }),
+
     getHiddenInputProps: (): T["input"] =>
       normalize.input({
         ...parts.hiddenInput.attrs,

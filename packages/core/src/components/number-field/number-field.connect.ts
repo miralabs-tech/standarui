@@ -171,6 +171,8 @@ export function connect<T extends PropTypes>(
     getIncrementTriggerProps: (): T["button"] => trigger(1),
     getDecrementTriggerProps: (): T["button"] => trigger(-1),
 
+    getGlyphProps: (): T["element"] => normalize.element({ ...parts.glyph.attrs }),
+
     getHiddenInputProps: (): T["input"] =>
       normalize.input({
         ...parts.hiddenInput.attrs,

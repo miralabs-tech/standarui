@@ -66,4 +66,5 @@ export interface ReorderListApi<T extends PropTypes = PropTypes> {
   getHandleProps(options: { readonly key: string }): T["element"];
   getMoveUpProps(options: { readonly key: string }): T["button"];
   getMoveDownProps(options: { readonly key: string }): T["button"];
+  getGlyphProps(): T["element"];
 }

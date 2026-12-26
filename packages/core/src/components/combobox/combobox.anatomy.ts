@@ -4,6 +4,7 @@ export type ComboboxPart =
   | "root"
   | "control"
   | "trigger"
+  | "glyph"
   | "hiddenInput"
   | "positioner"
   | "content"
@@ -19,6 +20,7 @@ export const anatomy: Anatomy<ComboboxPart> = createAnatomy("combobox").parts(
   "root",
   "control",
   "trigger",
+  "glyph",
   "hiddenInput",
   "positioner",
   "content",
