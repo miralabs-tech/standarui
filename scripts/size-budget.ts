@@ -427,9 +427,12 @@ const budgets: readonly Budget[] = [
     // already happened, component by component, and every one of those subpaths has
     // its own line. What is left here is the shared primitives, and a consumer
     // reaches them by name — nobody downloads this bundle.
+    //
+    // 17 → 17.25 on 2026-12-26: the line stood at 17.00, and marking a handled
+    // Escape in the dismissable layer took it to 17.01.
     name: "core root export",
     entries: ["index.js"],
-    limit: 17 * KB, // measured 16.26 with drag-axis, 15.79 without
+    limit: 17.25 * KB, // measured 17.01
     note: "the whole shared surface as one payload — no consumer pays it all",
   },
   {

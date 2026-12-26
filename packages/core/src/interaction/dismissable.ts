@@ -87,6 +87,7 @@ export function trackDismissableLayer(
     options.onEscapeKeyDown?.(event);
     if (event.defaultPrevented || options.dismissOnEscape === false) return;
     layer.dismiss("escape");
+    event.preventDefault();
   };
 
   const disposeEscape = addDomEvent(doc, "keydown", onKeyDown);
