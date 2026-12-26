@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ButtonRoot } from "../../../src/components/button/button";
 import {
   DialogContent,
@@ -483,5 +483,65 @@ describe("popover — opened while nothing has the focus", () => {
         else expect(document.activeElement).not.toBe(trigger);
       });
     }
+  }
+});
+
+describe("popover — controlled without a trigger", () => {
+  for (const modal of [true, false]) {
+    it(`reports no dismissal while closing, modal ${modal}`, async () => {
+      const onDismiss = vi.fn();
+      let change: (open: boolean) => void = () => {};
+      function Driven(): React.ReactNode {
+        const [open, setOpen] = useState(false);
+        change = setOpen;
+        return (
+          <>
+            <button type="button" id="opener" onClick={() => setOpen(true)}>
+              Open
+            </button>
+            <PopoverRoot
+              modal={modal}
+              open={open}
+              onOpenChange={(details) => setOpen(details.open)}
+              onDismiss={onDismiss}
+            >
+              <PopoverPortal>
+                <PopoverPositioner>
+                  <PopoverContent>
+                    <PopoverTitle>Share</PopoverTitle>
+                    <input aria-label="Link" />
+                    <PopoverCloseTrigger>Done</PopoverCloseTrigger>
+                  </PopoverContent>
+                </PopoverPositioner>
+              </PopoverPortal>
+            </PopoverRoot>
+          </>
+        );
+      }
+      mount(<Driven />);
+      await settle();
+      const opener = document.querySelector<HTMLElement>("#opener");
+      const openIt = async (): Promise<void> => {
+        fire(() => {
+          opener?.focus();
+          opener?.click();
+        });
+        await settle();
+        fire(() => part(document.body, "content").querySelector("input")?.focus());
+      };
+      const gone = (): void =>
+        expect(document.querySelector('[data-part~="popover:content"]')).toBeNull();
+
+      await openIt();
+      fire(() => part(document.body, "close-trigger").click());
+      await waitFor(gone);
+
+      await openIt();
+      fire(() => change(false));
+      await waitFor(gone);
+      await settle();
+
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
   }
 });

@@ -196,7 +196,8 @@ export const machine: Machine<PopoverSchema> = createMachine<PopoverSchema>({
       isOpen: ({ context }) => context.get("open"),
 
       /** Read live from the props, never snapshotted into the layer at install. */
-      canDismiss({ prop, event }) {
+      canDismiss({ prop, context, event }) {
+        if (!context.get("open")) return false;
         if (event.type !== "CONTENT.DISMISS") return false;
         if (isEscapeLikeDismissal(event.reason)) return prop("closeOnEscape");
         if (event.reason === "focus-outside") return prop("closeOnFocusOutside");

@@ -191,7 +191,8 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
        * layer at install time: a consumer that flips `closeOnEscape` while the
        * dialog is open means it from that moment, not from the next open.
        */
-      canDismiss({ prop, event }) {
+      canDismiss({ prop, context, event }) {
+        if (!context.get("open")) return false;
         if (event.type !== "CONTENT.DISMISS") return false;
         if (isEscapeLikeDismissal(event.reason)) return prop("closeOnEscape");
         return prop("closeOnInteractOutside");

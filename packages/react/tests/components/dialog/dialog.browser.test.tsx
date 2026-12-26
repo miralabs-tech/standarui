@@ -11,7 +11,7 @@
  */
 
 import { isScrollLocked } from "@standarui/core";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ButtonRoot } from "../../../src/components/button/button";
 import {
@@ -704,5 +704,64 @@ describe("dialog — opened while nothing has the focus", () => {
         else expect(document.activeElement).not.toBe(trigger);
       });
     }
+  }
+});
+
+describe("dialog — controlled without a trigger", () => {
+  for (const modal of [true, false]) {
+    it(`reports no dismissal while closing, modal ${modal}`, async () => {
+      const onDismiss = vi.fn();
+      let change: (open: boolean) => void = () => {};
+      function Driven(): ReactNode {
+        const [open, setOpen] = useState(false);
+        change = setOpen;
+        return (
+          <>
+            <button type="button" id="opener" onClick={() => setOpen(true)}>
+              Open
+            </button>
+            <DialogRoot
+              modal={modal}
+              open={open}
+              onOpenChange={(details) => setOpen(details.open)}
+              onDismiss={onDismiss}
+            >
+              <DialogPortal>
+                <DialogBackdrop />
+                <DialogPositioner>
+                  <DialogContent>
+                    <DialogTitle>Rename file</DialogTitle>
+                    <input aria-label="New name" />
+                    <DialogCloseTrigger>Close</DialogCloseTrigger>
+                  </DialogContent>
+                </DialogPositioner>
+              </DialogPortal>
+            </DialogRoot>
+          </>
+        );
+      }
+      mount(<Driven />);
+      await settle();
+      const opener = document.querySelector<HTMLElement>("#opener");
+      const openIt = async (): Promise<void> => {
+        fire(() => {
+          opener?.focus();
+          opener?.click();
+        });
+        await settle();
+        fire(() => part("content").querySelector("input")?.focus());
+      };
+
+      await openIt();
+      fire(() => part("close-trigger").click());
+      await waitFor(() => expect(query("content")).toBeNull());
+
+      await openIt();
+      fire(() => change(false));
+      await waitFor(() => expect(query("content")).toBeNull());
+      await settle();
+
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
   }
 });
