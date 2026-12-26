@@ -163,31 +163,37 @@
         "name": "root",
         "type": "[data-part~=\"number-field:root\"]",
         "notes": "NumberFieldRoot",
-        "source": "number-field.anatomy.ts:11"
+        "source": "number-field.anatomy.ts:12"
       },
       {
         "name": "control",
         "type": "[data-part~=\"number-field:control\"]",
         "notes": "NumberFieldControl",
-        "source": "number-field.anatomy.ts:12"
+        "source": "number-field.anatomy.ts:13"
       },
       {
         "name": "incrementTrigger",
         "type": "[data-part~=\"number-field:increment-trigger\"]",
         "notes": "NumberFieldIncrementTrigger",
-        "source": "number-field.anatomy.ts:13"
+        "source": "number-field.anatomy.ts:14"
       },
       {
         "name": "decrementTrigger",
         "type": "[data-part~=\"number-field:decrement-trigger\"]",
         "notes": "NumberFieldDecrementTrigger",
-        "source": "number-field.anatomy.ts:14"
+        "source": "number-field.anatomy.ts:15"
+      },
+      {
+        "name": "glyph",
+        "type": "[data-part~=\"number-field:glyph\"]",
+        "notes": "",
+        "source": "number-field.anatomy.ts:16"
       },
       {
         "name": "hiddenInput",
         "type": "[data-part~=\"number-field:hidden-input\"]",
         "notes": "NumberFieldHiddenInput",
-        "source": "number-field.anatomy.ts:15"
+        "source": "number-field.anatomy.ts:17"
       }
     ]
   }

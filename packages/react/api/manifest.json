@@ -1041,6 +1041,10 @@
           "part": "combobox:trigger"
         },
         {
+          "key": "glyph",
+          "part": "combobox:glyph"
+        },
+        {
           "key": "hiddenInput",
           "part": "combobox:hidden-input"
         },
@@ -2469,6 +2473,10 @@
           "part": "number-field:decrement-trigger"
         },
         {
+          "key": "glyph",
+          "part": "number-field:glyph"
+        },
+        {
           "key": "hiddenInput",
           "part": "number-field:hidden-input"
         }
@@ -2904,6 +2912,10 @@
         {
           "key": "moveDown",
           "part": "reorder-list:move-down"
+        },
+        {
+          "key": "glyph",
+          "part": "reorder-list:glyph"
         }
       ],
       "props": {
@@ -3077,7 +3089,8 @@
         "SelectEntry": "SelectOption<V, Meta> | ComposedGroup<SelectOption<V, Meta>> | ComposedSeparator",
         "SelectOption": "Omit< CoreSelectItemProps, \"value\" | \"label\" > & ComposedDecoration<Meta> & { readonly value: V; readonly label: string; }",
         "SelectPresentation": "\"popup\" | \"sheet\"",
-        "SelectPresentationProp": "\"auto\" | SelectPresentation"
+        "SelectPresentationProp": "\"auto\" | SelectPresentation",
+        "SelectValue": "M extends true ? readonly string[] : string | null"
       },
       "api": "select.json",
       "channels": [
@@ -3093,6 +3106,7 @@
         "SelectDismissDetails": "out",
         "SelectHighlightChangeDetails": "out",
         "SelectOpenChangeDetails": "out",
+        "SelectValue": "both",
         "SelectValueChangeDetails": "out"
       },
       "imports": [],
@@ -3197,6 +3211,7 @@
           "loopFocus?",
           "matchWidth?",
           "modal?",
+          "multiple?",
           "name?",
           "offset?",
           "onDismiss?",
@@ -3242,6 +3257,7 @@
         "SelectPortalProps": ["children?"],
         "SelectPresentation": [],
         "SelectPresentationProp": [],
+        "SelectValue": [],
         "SelectValueChangeDetails": ["value"],
         "SelectValueTextProps": ["placeholder?"],
         "UseSelectProps": []
