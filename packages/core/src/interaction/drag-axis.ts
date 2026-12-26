@@ -125,6 +125,12 @@ export function trackDragAxis(
   let threshold = DEFAULT_THRESHOLD_PX;
   const disabled = (): boolean => options.isDisabled?.() ?? false;
 
+  const onOwnDraggable = (target: Node | null): boolean => {
+    const element = target?.nodeType === 1 ? (target as Element) : target?.parentElement;
+    const own = element?.closest('[draggable="true" i]');
+    return own !== null && own !== undefined && node.contains(own);
+  };
+
   const coordinateOf = (event: PointerEvent): number =>
     axis === "block" ? event.clientY : event.clientX;
 
@@ -240,6 +246,7 @@ export function trackDragAxis(
       }
       if (disabled() || !isPrimaryPointer(event)) return;
       swallowClick = false;
+      if (onOwnDraggable(event.target as Node | null)) return;
       if (options.canStart?.(event) === false) return;
       pointerId = event.pointerId;
       started = false;
@@ -286,10 +293,7 @@ export function trackDragAxis(
     // made `draggable="true"` itself: that is a drag-and-drop someone asked for.
     addDomEvent(node, "dragstart", (event: DragEvent) => {
       if (pointerId === null) return;
-      const target = event.target as Node | null;
-      const element = target?.nodeType === 1 ? (target as Element) : target?.parentElement;
-      const own = element?.closest('[draggable="true" i]');
-      if (own !== null && own !== undefined && node.contains(own)) return;
+      if (onOwnDraggable(event.target as Node | null)) return;
       event.preventDefault();
     }),
 

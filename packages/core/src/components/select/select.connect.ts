@@ -299,6 +299,8 @@ export function connect<T extends PropTypes, M extends boolean = false>(
           // Touch waits for the click: a surface that opened under a finger
           // would swallow the tap that was meant to reach the button.
           if (event.pointerType === "touch") return;
+          // The mouse press's default would take the focus back to the trigger.
+          event.preventDefault();
           send({ type: "TRIGGER.POINTERDOWN" });
         },
         onClick(event) {

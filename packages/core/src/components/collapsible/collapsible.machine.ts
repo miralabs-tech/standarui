@@ -143,9 +143,10 @@ export const machine: Machine<CollapsibleSchema> = createMachine<CollapsibleSche
         const transition = style.transitionDuration;
         // Suspend the motion to read the size at rest: entering `closed`, the
         // exit animation is already applied at t=0 and would freeze the
-        // measurement on the previous variable.
+        // measurement on the previous variable. A closing node keeps its
+        // transition: suspended, it would read and jump to the closed size.
         style.animationName = "none";
-        style.transitionDuration = "0s";
+        if (content.getAttribute("data-state") !== "closed") style.transitionDuration = "0s";
         const rect = content.getBoundingClientRect();
         style.setProperty("--sui-collapsible-height", `${rect.height}px`);
         style.setProperty("--sui-collapsible-width", `${rect.width}px`);

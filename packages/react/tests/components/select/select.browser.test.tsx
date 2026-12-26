@@ -373,6 +373,24 @@ describe("select in React", () => {
     }
   });
 
+  it("takes the focus to the listbox on a real click, then closes on a second one", async () => {
+    mount(<Demo />);
+    await settle();
+    const trigger = queryPart(document.body, "trigger") as HTMLElement;
+
+    await realClick(trigger);
+    await waitFor(() => expect(document.activeElement?.closest('[role="listbox"]')).not.toBeNull());
+
+    await realKey("{ArrowDown}");
+    await waitFor(() =>
+      expect(document.querySelector("[data-highlighted]")?.textContent).toBe("banana"),
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await realClick(trigger);
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
+  });
+
   it("inherits the field's wiring: the label names the trigger, the flags reach the machine", async () => {
     mount(
       <FieldRoot invalid required>
