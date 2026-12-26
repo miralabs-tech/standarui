@@ -44,5 +44,5 @@ Une animation agréable une fois devient une attente à la centième. Ce qu'on f
 
 - N'animez ni l'entrée ni la sortie d'une surface ouverte par un raccourci, comme [Command Palette](../components/command-palette.md) : c'est votre feuille de style qui les écrit, elle peut n'en écrire aucune.
 - `selectionFlash={false}` sur Select ferme la liste sans le bref clignotement qui confirme un choix.
-- `data-motion="none"` sur un élément coupe le mouvement de tout ce qu'il contient.
+- `data-motion="none"` sur un élément n'arrête que ce que la bibliothèque pilote, comme ses défilements animés, ses effets et ses animations de repli. Les animations écrites dans votre feuille de style continuent, sauf si elle lit aussi cet attribut.
 - Gardez le mouvement pour ce qui est rare, ou pour montrer d'où vient un élément.
