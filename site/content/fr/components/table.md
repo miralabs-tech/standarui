@@ -9,6 +9,8 @@ Une ligne qui a des `children` se déplie par son bouton ou par les flèches dro
 
 `selectionMode` ajoute une sélection, avec les plages à Maj et les bascules à Ctrl en `"multiple"`, et `selectAllLabel` ajoute des cases à cocher. Un clic sélectionne alors la ligne, et un double-clic ou Entrée appelle `onAction`. Avec `selectOnClick={false}`, un clic simple appelle `onAction`, et la sélection passe par les cases, la touche Espace ou un clic avec Ctrl ou Maj.
 
+Au doigt, deux touchers font le double-clic : donnez aux lignes `touch-action: manipulation` dans votre feuille de style, sinon un double toucher zoome la page, et `selectOnClick={false}` ouvre une ligne d'un seul toucher.
+
 ```demo table-basic
 ```
 
@@ -26,6 +28,10 @@ Une ligne qui a des `children` se déplie par son bouton ou par les flèches dro
 [data-part~="table:row"] {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
+}
+
+[data-part~="table:row"] {
+  touch-action: manipulation;
 }
 
 [data-sui-virtual] {

@@ -44,5 +44,5 @@ An animation that is pleasant once is a delay the hundredth time. What people do
 
 - Leave out the entry and exit animations of a surface opened by a shortcut, such as [Command Palette](../components/command-palette.md): your stylesheet writes them, so it can write none.
 - `selectionFlash={false}` on Select closes the list without the short blink that confirms a choice.
-- `data-motion="none"` on an element turns motion off for everything inside it.
+- `data-motion="none"` on an element only stops what the library drives, such as its smooth scrolls, its effects and its collapse animations. The animations written in your sheet go on unless the sheet reads the attribute too.
 - Keep movement for what is rare, or for what shows where something came from.
