@@ -30,61 +30,61 @@
       {
         "name": "loading?",
         "type": "boolean",
-        "notes": "Busy: activation is refused, the label keeps its width and `aria-busy` says so.",
-        "source": "button.types.ts:26"
+        "notes": "Busy: activation is refused, a submit button does not send its form, the label keeps its width and `aria-busy` says so.",
+        "source": "button.types.ts:27"
       },
       {
         "name": "loadingText?",
         "type": "string",
         "notes": "Announced politely when `loading` turns on. Without it nothing is announced — a spinner appearing is not news a screen reader has to interrupt for.",
-        "source": "button.types.ts:31"
+        "source": "button.types.ts:32"
       },
       {
         "name": "focusableWhenDisabled?",
         "type": "boolean",
         "notes": "Keeps the control focusable while disabled: `aria-disabled` instead of the native attribute. Off by default — a disabled button has no reason to stay in the tab order unless it is a toolbar item (APG).",
-        "source": "button.types.ts:37"
+        "source": "button.types.ts:38"
       },
       {
         "name": "nativeButton?",
         "type": "boolean",
         "notes": "False when the root is not a real `<button>` (a substituted `<div>`, a card). The adapter sets it from what it renders; it decides who activates the control — the browser's click, or the press primitive's synthesised keyboard.",
-        "source": "button.types.ts:43"
+        "source": "button.types.ts:44"
       },
       {
         "name": "onPress?",
         "type": "((details: ButtonPressDetails) => void)",
-        "source": "button.types.ts:44"
+        "source": "button.types.ts:45"
       },
       {
         "name": "action?",
         "type": "((details: ButtonPressDetails) => unknown)",
         "notes": "Runs after `onPress`. A thenable keeps the button pending until it settles.",
-        "source": "button.types.ts:46"
+        "source": "button.types.ts:47"
       },
       {
         "name": "doneText?",
         "type": "string",
         "notes": "Announced politely when an `action` succeeds.",
-        "source": "button.types.ts:48"
+        "source": "button.types.ts:49"
       },
       {
         "name": "doneDuration?",
         "type": "number",
         "notes": "Milliseconds `done` lasts. Default 1500.",
-        "source": "button.types.ts:50"
+        "source": "button.types.ts:51"
       },
       {
         "name": "loadingDelay?",
         "type": "number",
         "notes": "Milliseconds of work before the indicator shows. Default 200.",
-        "source": "button.types.ts:52"
+        "source": "button.types.ts:53"
       },
       {
         "name": "loadingMinDuration?",
         "type": "number",
         "notes": "Milliseconds the indicator stays once shown. Default 400, or 0 without a delay.",
-        "source": "button.types.ts:54"
+        "source": "button.types.ts:55"
       }
     ]
   },

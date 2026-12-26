@@ -79,6 +79,7 @@ export function connect<T extends PropTypes>(
         "data-focus-source": focusSource ?? undefined,
         onClick(event) {
           if (event.defaultPrevented) return;
+          if (ariaDisabled) event.preventDefault();
           send({ type: "ROOT.CLICK", originalEvent: event });
         },
         onKeyDown(event) {

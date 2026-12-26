@@ -21,7 +21,8 @@ export interface ButtonMachineProps {
   readonly size?: ButtonSize | undefined;
   readonly disabled?: boolean | undefined;
   /**
-   * Busy: activation is refused, the label keeps its width and `aria-busy` says so.
+   * Busy: activation is refused, a submit button does not send its form, the label
+   * keeps its width and `aria-busy` says so.
    */
   readonly loading?: boolean | undefined;
   /**

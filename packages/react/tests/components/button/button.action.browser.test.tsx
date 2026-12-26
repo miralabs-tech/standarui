@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Button } from "../../../src/components/button/composed";
-import { expectNoAxeViolations, mount, queryPart, unmountAll } from "../../render-harness";
+import { expectNoAxeViolations, mount, queryPart, realKey, unmountAll } from "../../render-harness";
 
 const SHEET = `
   [data-part~="button:root"] { display: inline-grid; position: relative; }
@@ -127,5 +127,49 @@ describe("Button action", () => {
     );
     root(container).click();
     expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["an action is pending", { action: () => new Promise<void>(() => {}) }, 1],
+    ["it is loading", { loading: true }, 0],
+    ["it is disabled and keeps the focus", { disabled: true, focusableWhenDisabled: true }, 0],
+  ] as const)("does not send its form while %s", async (_, props, sent) => {
+    const submit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const { container } = mount(
+      <form onSubmit={submit}>
+        <input aria-label="name" />
+        <Button type="submit" {...props}>
+          Send
+        </Button>
+      </form>,
+    );
+    root(container).click();
+    await vi.waitFor(() => expect(root(container).getAttribute("aria-disabled")).toBe("true"));
+    root(container).click();
+    expect(submit).toHaveBeenCalledTimes(sent);
+
+    container.querySelector("input")?.focus();
+    await realKey("{Enter}");
+    expect(submit).toHaveBeenCalledTimes(sent);
+  });
+
+  it("does not follow the link it is rendered as while loading", () => {
+    const clicks: boolean[] = [];
+    const listen = (event: MouseEvent): void => {
+      clicks.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener("click", listen);
+    const link = <a href="#busy">Open</a>;
+    const handle = mount(<Button render={link}>Open</Button>);
+    root(handle.container).click();
+    handle.render(
+      <Button render={link} loading>
+        Open
+      </Button>,
+    );
+    root(handle.container).click();
+    window.removeEventListener("click", listen);
+    expect(clicks).toEqual([false, true]);
   });
 });
