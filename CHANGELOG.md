@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file. The format foll
 
 - `sidebar`: `drawerInitialFocus` is exported, so a drawer composed in parts can open on the current page.
 
+### Changed
+
+- `tooltip`: after a tooltip closes, the next one opens on the short delay for a second instead of 300 ms.
+
 ### Fixed
 
 - `select`: with `keepMounted={false}`, a select built from `options` shows the label of its value instead of the placeholder.

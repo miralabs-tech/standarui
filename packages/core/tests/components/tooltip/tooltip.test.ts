@@ -99,7 +99,7 @@ describe("tooltip without a DOM", () => {
     // motion.md §2.4, and the third is this library's decision.
     expect(build().service.prop("openDelay")).toBe(700);
     expect(build().service.prop("warmDelay")).toBe(300);
-    expect(build().service.prop("warmDuration")).toBe(300);
+    expect(build().service.prop("warmDuration")).toBe(1000);
   });
 });
 
