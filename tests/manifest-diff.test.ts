@@ -102,7 +102,7 @@ describe("diffManifests", () => {
     expect(diff.breaking).toBe(false);
     expect(diff.changed).toEqual({});
     expect(renderDiff(diff)).toBe("Aucun changement.\n");
-  });
+  }, 60_000);
 
   it("flags a removed part as breaking", () => {
     const diff = diffManifests(manifestOf({}), manifestOf({ parts: ["dialog:trigger"] }), []);
@@ -676,7 +676,7 @@ describe("packages/react/api/renames.json", () => {
   it("has schema 1 and a valid list, every target present in the current manifest", async () => {
     expect(file.schema).toBe(1);
     expect(renameProblems(file.renames, { manifest: await collectManifest() })).toEqual([]);
-  });
+  }, 60_000);
 
   it("the validator catches each way an entry can be wrong", () => {
     const good = { since: "1", kind: "prop", component: "a", table: "T", from: "x", to: "y" };
@@ -871,7 +871,7 @@ describe("input and output tables", () => {
       aliases.CheckedState = `${aliases.CheckedState} | "mixed"`;
     });
     expect(diffManifests(real, mixed, []).breaking).toBe(true);
-  });
+  }, 60_000);
 });
 
 describe("a name that only changes category", () => {

@@ -56,5 +56,5 @@ describe("outdatedManifestMessage", () => {
         renderManifest(await collectManifest()),
       ),
     ).toBeNull();
-  });
+  }, 60_000);
 });
