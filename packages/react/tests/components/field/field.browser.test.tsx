@@ -11,6 +11,9 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+import { CheckboxGroup } from "../../../src/components/checkbox-group/composed";
+import { ColorPicker } from "../../../src/components/color-picker/composed";
 import { Field } from "../../../src/components/field/composed";
 import { FieldLabel, FieldRoot } from "../../../src/components/field/field";
 import { InputControl, InputRoot } from "../../../src/components/input/input";
@@ -155,5 +158,119 @@ describe("Field", () => {
       </Field>,
     );
     await expectNoAxeViolations(group.container);
+  });
+});
+
+const TOPPINGS = [
+  { value: "basil", label: "Basil" },
+  { value: "olives", label: "Olives" },
+];
+
+describe("Field required where the control cannot say it", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function warnings(warn: { mock: { calls: unknown[][] } }): string[] {
+    return warn.mock.calls.map((call) => String(call[0])).filter((m) => m.includes("requiredText"));
+  }
+
+  it("names a group of checkboxes with the text", async () => {
+    const { container } = mount(
+      <Field group required requiredText="required" label="Toppings">
+        <CheckboxGroup options={TOPPINGS} />
+      </Field>,
+    );
+
+    await expect
+      .element(page.getByRole("group", { name: /^Toppings\s*required$/ }))
+      .toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it("names a color picker with the text", async () => {
+    const { container } = mount(
+      <Field required requiredText="required" label="Tint">
+        <ColorPicker />
+      </Field>,
+    );
+
+    await expect
+      .element(page.getByRole("button", { name: /^Tint\s*required$/ }))
+      .toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it("adds nothing around a control that says it itself", async () => {
+    const warn = vi.spyOn(console, "warn");
+    const { container } = mount(
+      <Field required requiredText="required" label="Display name">
+        <InputRoot>
+          <InputControl />
+        </InputRoot>
+      </Field>,
+    );
+
+    await expect
+      .element(page.getByRole("textbox", { name: "Display name", exact: true }))
+      .toBeInTheDocument();
+    expect(part(container, "required-indicator").getAttribute("aria-hidden")).toBe("true");
+    expect(warnings(warn)).toEqual([]);
+  });
+
+  it("reads a control whose `required` changes with the field's render", async () => {
+    const tree = (required: boolean) => (
+      <Field required requiredText="required" label="Display name">
+        <InputRoot required={required}>
+          <InputControl />
+        </InputRoot>
+      </Field>
+    );
+    const view = mount(tree(true));
+    const indicator = part(view.container, "required-indicator");
+
+    view.render(tree(false));
+    await vi.waitFor(() => {
+      expect(indicator.getAttribute("aria-label")).toBe("required");
+    });
+
+    view.render(tree(true));
+    await vi.waitFor(() => {
+      expect(indicator.getAttribute("aria-hidden")).toBe("true");
+    });
+  });
+
+  it("warns once when the text is missing", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const tree = (label: string) => (
+      <Field group required label={label}>
+        <CheckboxGroup options={TOPPINGS} />
+      </Field>
+    );
+    const view = mount(tree("Toppings"));
+
+    await vi.waitFor(() => {
+      expect(warnings(warn)).toHaveLength(1);
+    });
+    view.render(tree("Extras"));
+    expect(warnings(warn)).toHaveLength(1);
+  });
+
+  it("stays quiet with the text, and around a control that says it", () => {
+    const warn = vi.spyOn(console, "warn");
+    mount(
+      <Field group required requiredText="required" label="Toppings">
+        <CheckboxGroup options={TOPPINGS} />
+      </Field>,
+    );
+    mount(
+      <Field required label="Display name">
+        <InputRoot>
+          <InputControl />
+        </InputRoot>
+      </Field>,
+    );
+
+    expect(warnings(warn)).toEqual([]);
   });
 });

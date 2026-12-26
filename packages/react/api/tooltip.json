@@ -29,7 +29,7 @@
       {
         "name": "warmDuration?",
         "type": "number",
-        "notes": "How long the family stays warm after the last tooltip closed.",
+        "notes": "How long the family stays warm after the last tooltip closed. 1000 ms by default.",
         "source": "tooltip.types.ts:33",
         "group": "delays"
       },

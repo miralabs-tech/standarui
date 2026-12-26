@@ -90,6 +90,11 @@ export function connect<T extends PropTypes>(
           "--sui-indicator-offset": indicatorOffset !== null ? `${indicatorOffset}px` : undefined,
           "--sui-indicator-size": indicatorSize !== null ? `${indicatorSize}px` : undefined,
         },
+        onMouseDown(event) {
+          // A press on a strip that scrolls would otherwise focus the scroller itself.
+          if (event.defaultPrevented || event.target !== event.currentTarget) return;
+          event.preventDefault();
+        },
       }),
 
     getLabelProps: (): T["element"] =>

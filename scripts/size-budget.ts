@@ -127,6 +127,7 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   // rule is the quarter-kB immediately above the measurement, so this is 0.75 and not
   // a shave: the alternative was making a correctness fix pay for a rounding rule.
   dialog: 0.75 * KB, // measured 0.503 (515 B)
+  drawer: 0.75 * KB, // measured 0.58
   // The largest of the wave, and structurally so: a collection that is also a
   // **tree** — the narrowing over four entry shapes, three text→flag translations,
   // and the recursive submenu branch that re-enters the whole layer.
@@ -639,7 +640,7 @@ const budgets: readonly Budget[] = [
     // and the `trackScrollbar` effect) measured 3.26 kB (3 340 B); raised to 3.5 — R138.
     name: "toggle-group",
     entries: ["components/toggle-group/index.js"],
-    limit: 3.5 * KB,
+    limit: 3.75 * KB, // measured 3.67 on 2026-12-26 (the d-pad checks as it moves)
     external: ["../../*"],
     note: "component only — the engine is external",
   },
@@ -1389,7 +1390,7 @@ const budgets: readonly Budget[] = [
     // clock units it has just gained (CDC §5.2), and `label` gives the segment
     // group a name it simply could not have outside a `field`. Measured 5.294
     // (5421 B) — the quarter above a measurement is the ratified rule.
-    limit: 5.5 * KB, // measured 5.294 (5421 B)
+    limit: 6 * KB, // measured 5.84 with separators and a pasted date
     external: ["../../*"],
     note: "a value composed unit by unit, plus the whole of `time-field`",
   },
@@ -2026,7 +2027,7 @@ const families: readonly Budget[] = [
       "utils/plain-date.js",
       "utils/date-format.js",
     ],
-    limit: 15.25 * KB, // measured 15 383 B
+    limit: 16 * KB, // measured 15.87 with separators, a pasted date and the app mode
     external: ["../../*"],
     note: "CDC §5.1 « Date picker (plafond absolu) » — the whole family as one payload",
   },

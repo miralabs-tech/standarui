@@ -27,6 +27,7 @@ import {
   compareDates,
   type DateValue,
   daysInMonth,
+  fromISO,
   fromParts,
   MAX_DATE_YEAR,
   MIN_DATE_YEAR,
@@ -376,6 +377,57 @@ export function typeDigit(
     parts: next < min ? parts : withSegment(parts, type, next, hourCycle),
     buffer: `${buffer}${digit}`,
     complete: next * 10 > max,
+  };
+}
+
+const PASTED_ISO = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
+const PASTED_GROUPS = /^(\d+)[\s/.,-]+(\d+)[\s/.,-]+(\d+)$/;
+
+export function parseDateText(
+  text: string,
+  order: readonly DateSegmentType[],
+): DateFieldValue | null {
+  const written = text.trim();
+  const iso = PASTED_ISO.exec(written);
+  if (iso !== null) {
+    const [, year, month, day, hour, minute, second] = iso;
+    const date = fromISO(`${year}-${month}-${day}`);
+    if (date === null) return null;
+    if (hour === undefined) return date;
+    const time = { hour: Number(hour), minute: Number(minute) };
+    if (time.hour > 23 || time.minute > 59 || Number(second ?? 0) > 59) return null;
+    return second === undefined
+      ? { ...date, ...time }
+      : { ...date, ...time, second: Number(second) };
+  }
+  const groups = PASTED_GROUPS.exec(written);
+  if (groups === null) return null;
+  const units = order.filter((type) => type === "year" || type === "month" || type === "day");
+  const at = (type: DateSegmentType): number => units.findIndex((unit) => unit === type) + 1;
+  const read = (type: DateSegmentType): string => groups[at(type)] ?? "";
+  const year = read("year");
+  const month = read("month");
+  const day = read("day");
+  if (year.length !== 4 || month.length > 2 || day.length > 2) return null;
+  return fromISO(`${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`);
+}
+
+export function withHeldTime(
+  value: DateFieldValue,
+  parts: DateSegmentValues,
+  granularity: DateGranularity,
+): DateFieldValue {
+  const { year, month, day } = value;
+  const date = { year, month, day };
+  if (granularity === "day") return date;
+  const hour = value.hour ?? parts.hour;
+  const minute = granularity === "hour" ? null : (value.minute ?? parts.minute);
+  const second = granularity === "second" ? (value.second ?? parts.second) : null;
+  return {
+    ...date,
+    ...(hour === null ? {} : { hour }),
+    ...(minute === null ? {} : { minute }),
+    ...(second === null ? {} : { second }),
   };
 }
 

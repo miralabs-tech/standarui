@@ -444,11 +444,11 @@ export const machine: Machine<TabsSchema> = createMachine<TabsSchema>({
         const trigger = value === null ? null : getTriggerEl(scope, value);
         if (list === null || trigger === null) return;
 
-        const overflows =
-          prop("orientation") === "vertical"
-            ? list.scrollHeight > list.clientHeight
-            : list.scrollWidth > list.clientWidth;
-        if (!overflows) return;
+        if (prop("orientation") !== "vertical") {
+          scrollIntoInlineView(list, trigger);
+          return;
+        }
+        if (list.scrollHeight <= list.clientHeight) return;
 
         trigger.scrollIntoView({
           block: "nearest",

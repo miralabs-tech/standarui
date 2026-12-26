@@ -34,7 +34,13 @@ import { resolveDir } from "../../dom/text-dir";
 import { getNextIndex, type RovingAction } from "../../focus/roving-focus";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine, MachineParams } from "../../machine/types";
-import { focusElement, getInputModality, pushEngageScope, trackInputModality } from "../../nav";
+import {
+  focusElement,
+  getInputModality,
+  type NavigationIntent,
+  pushEngageScope,
+  trackInputModality,
+} from "../../nav";
 import type { InputModality } from "../../types";
 import { getToday } from "../../utils/date-format";
 import { getControlEl, getHiddenInputEl, getSegmentEl } from "./date-field.dom";
@@ -163,6 +169,26 @@ function toRovingAction(
   return (intent === "moveRight") === rtl ? "prev" : "next";
 }
 
+function answersKey(intent: NavigationIntent, params: Params): boolean {
+  const current = params.context.get("focusedSegment");
+  if (current === null) return false;
+  if (
+    intent === "moveUp" ||
+    intent === "moveDown" ||
+    intent === "pageUp" ||
+    intent === "pageDown"
+  ) {
+    return params.computed("isEditable");
+  }
+  if (intent !== "moveLeft" && intent !== "moveRight" && intent !== "home" && intent !== "end") {
+    return false;
+  }
+  const types = order(params);
+  const index = types.indexOf(current);
+  const action = toRovingAction(intent, params);
+  return getNextIndex(index, action, { count: types.length, loop: false }) !== index;
+}
+
 export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>({
   props({ props }) {
     return {
@@ -265,6 +291,7 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
     "SEGMENT.FOCUS": { target: "focused", actions: ["setFocusedSegment", "captureFocusSource"] },
     "SEGMENT.BLUR": { target: "idle", actions: ["clearFocusedSegment", "clearFocusSource"] },
     "SEGMENT.MOVE": { actions: ["moveSegment"] },
+    "SEGMENT.ADVANCE": { guard: "isEditable", actions: ["advanceSegment"] },
     "SEGMENT.INPUT": { guard: "isEditable", actions: ["appendDigit"] },
     "SEGMENT.INCREMENT": { guard: "isEditable", actions: ["adjustSegment"] },
     "SEGMENT.DECREMENT": { guard: "isEditable", actions: ["adjustSegment"] },
@@ -334,7 +361,9 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
 
     actions: {
       setValue({ context, event }) {
-        if (event.type === "VALUE.SET") context.set("parts", toSegmentValues(event.value));
+        if (event.type !== "VALUE.SET") return;
+        context.set("parts", toSegmentValues(event.value));
+        context.set("typeBuffer", "");
       },
 
       dropDraft({ context, prop }) {
@@ -369,6 +398,15 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
         // never reach whatever comes after the control.
         const next = types[getNextIndex(index, event.action, { count: types.length, loop: false })];
         if (next !== undefined) focusSegment(params, next);
+      },
+
+      advanceSegment(params) {
+        const { context, event } = params;
+        if (event.type !== "SEGMENT.ADVANCE") return;
+        if (context.get("typeBuffer") === "") return;
+        if (context.get("focusedSegment") !== event.segment) return;
+        const next = neighbour(order(params), event.segment);
+        if (next !== null) focusSegment(params, next);
       },
 
       adjustSegment(params) {
@@ -526,11 +564,15 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
        * around it, and a keyboard engage would hand Escape the power to rewind a
        * date the user had settled on.
        */
-      captureSelectIntent({ prop, context, send }) {
+      captureSelectIntent(params) {
+        const { prop, context, send } = params;
         const host = prop("intents");
         if (host === null) return;
         return host.pushScope((event) => {
-          if (event.intent !== "select" || event.source === "keyboard") return false;
+          if (event.source === "keyboard") {
+            return answersKey(event.intent, params) ? "native" : false;
+          }
+          if (event.intent !== "select") return false;
           if (prop("disabled") || prop("readOnly")) return false;
           if (context.get("focusedSegment") === null) return false;
           send({ type: "ENGAGE.START" });
