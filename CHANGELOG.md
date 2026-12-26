@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `sidebar`: `drawerInitialFocus` is exported, so a drawer composed in parts can open on the current page.
+
 ### Fixed
 
 - `select`: with `keepMounted={false}`, a select built from `options` shows the label of its value instead of the placeholder.
