@@ -19,6 +19,7 @@ import {
   getItemGroupLabelId,
   getItemId,
   getPositionerId,
+  getSelectedValues,
   getTriggerId,
   getValueTextId,
 } from "./select.dom";
@@ -29,6 +30,7 @@ import type {
   SelectItemIndicatorProps,
   SelectItemProps,
   SelectSchema,
+  SelectValue,
 } from "./select.types";
 
 /**
@@ -61,10 +63,10 @@ function getTriggerOpenAction(key: string): RovingAction | null {
   }
 }
 
-export function connect<T extends PropTypes>(
+export function connect<T extends PropTypes, M extends boolean = false>(
   service: Service<SelectSchema>,
   normalize: NormalizeProps<T>,
-): SelectApi<T> {
+): SelectApi<T, M> {
   const { context, computed, prop, refs, send, scope } = service;
 
   const open = context.get("open");
@@ -80,6 +82,8 @@ export function connect<T extends PropTypes>(
   const triggerId = getTriggerId(scope);
   const contentId = getContentId(scope);
   const value = context.get("value");
+  const chosen = getSelectedValues(value);
+  const multiple = prop("multiple") === true;
   const valueLabel = context.get("valueLabel");
   const hasValue = computed("hasValue");
   const highlightedValue = context.get("highlightedValue");
@@ -199,7 +203,7 @@ export function connect<T extends PropTypes>(
   function itemProps(item: SelectItemProps): HTMLProps {
     const itemDisabled = disabled || item.disabled === true;
     const highlighted = !itemDisabled && highlightedValue === item.value;
-    const selected = value === item.value;
+    const selected = chosen.includes(item.value);
 
     return {
       id: getItemId(scope, item.value),
@@ -234,7 +238,7 @@ export function connect<T extends PropTypes>(
     };
   }
 
-  return {
+  const api: SelectApi<T, boolean> = {
     open,
     value,
     valueLabel,
@@ -249,12 +253,12 @@ export function connect<T extends PropTypes>(
       send({ type: "OPEN.SET", open: next });
     },
 
-    setValue(next: string | null): void {
+    setValue(next: SelectValue<boolean>): void {
       send({ type: "VALUE.SET", value: next });
     },
 
     clearValue(): void {
-      send({ type: "VALUE.SET", value: null });
+      send({ type: "VALUE.SET", value: multiple ? [] : null });
     },
 
     setHighlightedValue(next: string | null): void {
@@ -357,7 +361,7 @@ export function connect<T extends PropTypes>(
 
     /**
      * The form mirror: a real `<select>`, visually hidden, carrying only the
-     * selection (the adapter renders the one `<option>`). Never focusable and
+     * selection (the adapter renders one `<option>` per chosen value). Never focusable and
      * never named — the trigger is the control people use; this one is what the
      * form submits, validates and autofills.
      */
@@ -372,12 +376,18 @@ export function connect<T extends PropTypes>(
         form: prop("form"),
         required,
         disabled,
-        value: value ?? "",
+        ...(multiple ? { multiple: true } : {}),
+        value: multiple ? chosen : (value ?? ""),
         onChange(event) {
           // Autofill is the only writer that can reach a hidden mirror; report
           // it into the machine rather than silently diverging from it.
           const mirror = event.currentTarget as HTMLSelectElement | null;
           if (mirror === null) return;
+          if (multiple) {
+            const next = Array.from(mirror.selectedOptions, (option) => option.value);
+            send({ type: "VALUE.SET", value: next });
+            return;
+          }
           send({ type: "VALUE.SET", value: mirror.value === "" ? null : mirror.value });
         },
       }),
@@ -415,6 +425,7 @@ export function connect<T extends PropTypes>(
         dir: context.get("surfaceDir") ?? dir,
         tabIndex: -1,
         "aria-orientation": "vertical",
+        ...(multiple ? { "aria-multiselectable": "true" as const } : {}),
         // The trigger names the surface; an explicit `label` prop wins over it
         // (the menu's arbitrage). Never both.
         "aria-labelledby": prop("label") === undefined ? triggerId : undefined,
@@ -474,7 +485,7 @@ export function connect<T extends PropTypes>(
       normalize.element({
         ...parts.itemIndicator.attrs,
         "aria-hidden": ariaAttr(true),
-        "data-state": value === indicator.value ? "checked" : "unchecked",
+        "data-state": chosen.includes(indicator.value) ? "checked" : "unchecked",
       }),
 
     /**
@@ -512,4 +523,5 @@ export function connect<T extends PropTypes>(
         },
       }),
   };
+  return api as SelectApi<T, M>;
 }

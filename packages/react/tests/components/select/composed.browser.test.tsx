@@ -15,7 +15,7 @@
  * **disabled option in first position**, and at least one **gamepad intent**.
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import { Select } from "../../../src/components/select/composed";
@@ -302,5 +302,184 @@ describe("the composed select — axe", () => {
 
     expect(queryParts(document.body, "item").length).toBe(3);
     await expectNoAxeViolations(document.body);
+  });
+});
+
+describe("the composed select — several values", () => {
+  const rows = (): HTMLElement[] => queryParts(document.body, "item");
+  const text = (): string | null => trigger().textContent;
+
+  async function click(index: number): Promise<void> {
+    fire(() => rows()[index]?.click());
+    await settle();
+  }
+
+  async function open(): Promise<void> {
+    fire(() => trigger().click());
+    await settle();
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute("role")).toBe("option");
+    });
+  }
+
+  function form(): HTMLFormElement {
+    const node = document.querySelector("form");
+    if (node === null) throw new Error("no form");
+    return node;
+  }
+
+  const submitted = (): FormDataEntryValue[] => new FormData(form()).getAll("fruit");
+
+  it("toggles by click and by the pad's A, stays open and names both values", async () => {
+    const onValueChange = vi.fn();
+    mount(
+      withPad(
+        <Select
+          multiple
+          label="Fruit"
+          placeholder="Pick"
+          options={MINIMAL}
+          onValueChange={onValueChange}
+        />,
+      ),
+    );
+    await settle();
+    expect(text()).toBe("Pick");
+    await open();
+
+    await click(1);
+    await click(0);
+    expect(text()).toBe("Banana, Apple");
+    expect(trigger().getAttribute("aria-expanded")).toBe("true");
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: ["banana", "apple"] });
+
+    fire(() => rows()[2]?.focus());
+    fire(() =>
+      rows()[2]?.dispatchEvent(
+        new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse" }),
+      ),
+    );
+    pressA();
+    await waitFor(() => expect(text()).toBe("Banana, Apple, Cherry"));
+    pressA();
+    await waitFor(() => expect(text()).toBe("Banana, Apple"));
+    expect(trigger().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("submits each value and gives the initial ones back on reset", async () => {
+    mount(
+      <form>
+        <Select multiple label="Fruit" name="fruit" defaultValue={["banana"]} options={MINIMAL} />
+      </form>,
+    );
+    await settle();
+    expect(submitted()).toEqual(["banana"]);
+
+    fire(() => form().reset());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await settle();
+    expect(submitted()).toEqual(["banana"]);
+
+    await open();
+    await click(2);
+    expect(submitted()).toEqual(["banana", "cherry"]);
+    fire(() => form().reset());
+    await waitFor(() => expect(text()).toBe("Banana"));
+    expect(submitted()).toEqual(["banana"]);
+  });
+
+  it("fails `required` while nothing is chosen", async () => {
+    mount(
+      <form>
+        <Select multiple required label="Fruit" name="fruit" options={MINIMAL} />
+      </form>,
+    );
+    await settle();
+    expect(form().checkValidity()).toBe(false);
+    await open();
+    await click(0);
+    expect(form().checkValidity()).toBe(true);
+  });
+
+  it("names every chosen value from the options while the list is not mounted", async () => {
+    mount(
+      <Select
+        multiple
+        label="Fruit"
+        keepMounted={false}
+        defaultValue={["cherry", "apple"]}
+        options={MINIMAL}
+      />,
+    );
+    await settle();
+    expect(queryPart(document.body, "content")).toBeNull();
+    expect(text()).toBe("Cherry, Apple");
+  });
+
+  it("names a value the parent added while the list is not mounted", async () => {
+    function Host(): React.ReactNode {
+      const [value, setValue] = useState<readonly string[]>(["apple"]);
+      return (
+        <>
+          <button type="button" data-testid="add" onClick={() => setValue(["apple", "cherry"])}>
+            Add
+          </button>
+          <Select multiple label="Fruit" keepMounted={false} value={value} options={MINIMAL} />
+        </>
+      );
+    }
+    mount(<Host />);
+    await settle();
+    await open();
+    fire(() => press("Escape"));
+    await waitFor(() => expect(queryPart(document.body, "content")).toBeNull());
+
+    fire(() => document.querySelector<HTMLButtonElement>('[data-testid="add"]')?.click());
+    await settle();
+    expect(text()).toBe("Apple, Cherry");
+  });
+
+  it("stays open in the sheet, where the cancel card only closes", async () => {
+    document.documentElement.setAttribute("data-sui-density", "touch");
+    try {
+      mount(<Select multiple label="Fruit" cancelLabel="Done" options={MINIMAL} />);
+      await settle();
+      await open();
+      expect(queryPart(document.body, "content")?.getAttribute("data-presentation")).toBe("sheet");
+      await click(0);
+      await click(1);
+      expect(trigger().getAttribute("aria-expanded")).toBe("true");
+      fire(() => queryPart(document.body, "cancel-trigger")?.click());
+      await settle();
+      expect(trigger().getAttribute("aria-expanded")).toBe("false");
+      expect(text()).toBe("Apple, Banana");
+    } finally {
+      document.documentElement.removeAttribute("data-sui-density");
+    }
+  });
+
+  it("open: an axe-clean multiselectable listbox", async () => {
+    const host = landmarkedPortalHost();
+    try {
+      mount(
+        <main>
+          <Select
+            multiple
+            label="Fruit"
+            defaultOpen
+            defaultValue={["banana", "cherry"]}
+            container={host}
+            options={MINIMAL}
+          />
+        </main>,
+      );
+      await settle();
+      expect(queryPart(document.body, "content")?.getAttribute("aria-multiselectable")).toBe(
+        "true",
+      );
+      await expectNoAxeViolations(document.body);
+    } finally {
+      host.remove();
+    }
   });
 });

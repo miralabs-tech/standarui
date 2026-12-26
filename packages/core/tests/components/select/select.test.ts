@@ -596,3 +596,77 @@ describe("select — a whole life cycle with no document in the room", () => {
     expect(() => harness.service.stop()).not.toThrow();
   });
 });
+
+describe("select — several values", () => {
+  type Several = SelectApi<PlainPropTypes, true>;
+
+  function several(props: SelectMachineProps<true> = {}) {
+    const harness = connectWithoutDom<SelectSchema, Several>({
+      machine,
+      connect,
+      id: "m1",
+      props: { multiple: true, defaultOpen: true, ...props },
+    });
+    harness.service.start();
+    return harness;
+  }
+
+  it("starts empty, stays open and toggles a row on each click", () => {
+    const onValueChange = vi.fn();
+    const harness = several({ onValueChange });
+    expect(harness.api().value).toEqual([]);
+    expect(harness.api().hasValue).toBe(false);
+
+    harness.service.send({ type: "ITEM.CLICK", value: "apple" });
+    harness.service.send({ type: "ITEM.CLICK", value: "banana" });
+    expect(harness.api().value).toEqual(["apple", "banana"]);
+    harness.service.send({ type: "ITEM.CLICK", value: "apple" });
+    expect(harness.api().value).toEqual(["banana"]);
+    expect(harness.api().open).toBe(true);
+    expect(onValueChange.mock.calls).toEqual([
+      [{ value: ["apple"] }],
+      [{ value: ["apple", "banana"] }],
+      [{ value: ["banana"] }],
+    ]);
+  });
+
+  it("closes on a choice when the app asks for it", () => {
+    const harness = several({ closeOnSelect: true, selectionFlash: false });
+    harness.service.send({ type: "ITEM.CLICK", value: "apple" });
+    expect(harness.api().open).toBe(false);
+  });
+
+  it("marks the listbox, the rows and the indicators", () => {
+    const api = several({ defaultValue: ["apple", "banana"] }).api();
+    expect(api.getContentProps()["aria-multiselectable"]).toBe("true");
+    expect(api.getItemProps({ value: "banana" })["aria-selected"]).toBe("true");
+    expect(api.getItemProps({ value: "cherry" })["aria-selected"]).toBe("false");
+    expect(api.getItemIndicatorProps({ value: "apple" })["data-state"]).toBe("checked");
+    expect("aria-multiselectable" in build().api().getContentProps()).toBe(false);
+    expect("multiple" in build().api().getHiddenSelectProps()).toBe(false);
+  });
+
+  it("mirrors an array onto a multiple native select", () => {
+    const mirror = several({ defaultValue: ["apple", "banana"] })
+      .api()
+      .getHiddenSelectProps();
+    expect(mirror.multiple).toBe(true);
+    expect(mirror.value).toEqual(["apple", "banana"]);
+  });
+
+  it("leaves a controlled value the parent refuses", () => {
+    const onValueChange = vi.fn();
+    const harness = several({ value: ["apple"], onValueChange });
+    harness.service.send({ type: "ITEM.CLICK", value: "banana" });
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith({ value: ["apple", "banana"] });
+    expect(harness.api().value).toEqual(["apple"]);
+  });
+
+  it("clears to an empty array and resets to the initial one", () => {
+    const harness = several({ defaultValue: ["apple"] });
+    harness.api().clearValue();
+    expect(harness.api().value).toEqual([]);
+    harness.service.send({ type: "FORM.RESET" });
+    expect(harness.api().value).toEqual(["apple"]);
+  });
+});

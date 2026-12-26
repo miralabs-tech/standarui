@@ -36,6 +36,11 @@ export const ITEM_SELECTOR = '[data-part~="select:item"]';
 const ITEM_TEXT_SELECTOR = '[data-part~="select:item-text"]';
 const SYMBOL_SELECTOR = '[data-part~="select:item-symbol"]';
 
+export function getSelectedValues(value: string | readonly string[] | null): readonly string[] {
+  if (value === null) return [];
+  return typeof value === "string" ? [value] : value;
+}
+
 export function getTriggerId(scope: Scope): string {
   return getPartId(scope, COMPONENT, "trigger");
 }
