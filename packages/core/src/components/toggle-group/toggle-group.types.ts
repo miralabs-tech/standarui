@@ -47,6 +47,8 @@ export interface ToggleGroupMachineProps {
   readonly sizing?: ToggleGroupSizing | undefined;
   /** Ids of the text describing this control — a `field` supplies them. */
   readonly describedBy?: string | undefined;
+  /** Id of the text naming this control when it has no label part — a `field` supplies it. */
+  readonly labelledBy?: string | undefined;
   readonly onValueChange?: ((details: ToggleGroupValueChangeDetails) => void) | undefined;
 }
 

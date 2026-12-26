@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file. The format foll
 - `dialog` and the other overlays: one Escape closes one layer. Two dialogs mounted open together no longer both close on the same key press.
 - `date-field` and `date-picker`: a date can be typed while the value is `null`. Until now an empty `date-picker`, or a `date-field` given `value={null}`, dropped every digit. Emptying one unit of a controlled date also keeps the other units.
 - `slider` and `splitter`: in the app mode of the spatial engine, the arrow keys move the thumb or resize the panel again instead of moving the focus away.
+- `toggle-group`: inside a `Field`, a group with no label of its own now takes the field's label as its accessible name.
 
 ## [0.9.0] - 2026-12-26
 

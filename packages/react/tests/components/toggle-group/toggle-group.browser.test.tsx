@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+import { FieldLabel, FieldRoot } from "../../../src/components/field/field";
 import {
   ToggleGroupFrame,
   ToggleGroupIndicator,
@@ -7,7 +9,14 @@ import {
   ToggleGroupScrollbar,
   ToggleGroupThumb,
 } from "../../../src/components/toggle-group/toggle-group";
-import { expectNoAxeViolations, fire, mount, unmountAll } from "../../render-harness";
+import {
+  expectNoAxeViolations,
+  fire,
+  mount,
+  settle,
+  unmountAll,
+  waitFor,
+} from "../../render-harness";
 
 function Segments(props: {
   readonly multiple?: boolean;
@@ -342,5 +351,24 @@ describe("ToggleGroupFrame", () => {
     );
 
     await expectNoAxeViolations(handle.container);
+  });
+});
+
+describe("ToggleGroupRoot inside a Field", () => {
+  it("takes its accessible name from the field's label", async () => {
+    mount(
+      <FieldRoot>
+        <FieldLabel>Period</FieldLabel>
+        <ToggleGroupRoot>
+          <ToggleGroupItem value="day">Day</ToggleGroupItem>
+          <ToggleGroupItem value="week">Week</ToggleGroupItem>
+        </ToggleGroupRoot>
+      </FieldRoot>,
+    );
+    await settle();
+
+    await waitFor(() =>
+      expect(page.getByRole("radiogroup", { name: "Period" }).elements()).toHaveLength(1),
+    );
   });
 });
