@@ -346,7 +346,8 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
         const id = getContentId(scope);
         return trapFocus(content, {
           initialFocus: () => resolveInitialFocus(prop("initialFocus"), prop("role"), scope),
-          finalFocus: () => prop("finalFocus")?.() ?? refs.get("finalFocusEl"),
+          finalFocus: () =>
+            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope),
           restoreFocus: prop("restoreFocus"),
           loop: true,
           // A layer opened from the surface is portalled out of it and declares
@@ -376,7 +377,7 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
           const inside = contains(content, scope.getActiveElement());
           dispose();
           if (!inside) return;
-          const target = prop("finalFocus")?.() ?? refs.get("finalFocusEl");
+          const target = prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope);
           restoreFocus(target, content);
         };
       },

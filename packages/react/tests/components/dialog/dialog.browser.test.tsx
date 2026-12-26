@@ -682,3 +682,27 @@ describe("dialog — axe", () => {
     await expectNoAxeViolations(part("positioner"));
   });
 });
+
+describe("dialog — opened while nothing has the focus", () => {
+  for (const modal of [true, false]) {
+    for (const restore of [true, false]) {
+      it(`${restore ? "gives" : "does not give"} the focus to the trigger on Escape, modal ${modal}`, async () => {
+        mount(<Scene modal={modal} restoreFocus={restore} />);
+        await settle();
+        const trigger = part("trigger");
+        expect(document.activeElement).toBe(document.body);
+        fire(() => trigger.click());
+        await settle();
+        if (!modal) fire(() => part("content").querySelector("input")?.focus());
+        await waitFor(() => expect(part("content").contains(document.activeElement)).toBe(true));
+
+        await realKey("{Escape}");
+
+        await waitFor(() => expect(query("content")).toBeNull());
+        await settle();
+        if (restore) await waitFor(() => expect(document.activeElement).toBe(trigger));
+        else expect(document.activeElement).not.toBe(trigger);
+      });
+    }
+  }
+});

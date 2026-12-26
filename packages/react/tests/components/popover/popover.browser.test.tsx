@@ -460,3 +460,28 @@ describe("popover — restoreFocus off", () => {
     expect(document.activeElement).not.toBe(trigger);
   });
 });
+
+describe("popover — opened while nothing has the focus", () => {
+  for (const modal of [true, false]) {
+    for (const restore of [true, false]) {
+      it(`${restore ? "gives" : "does not give"} the focus to the trigger on Escape, modal ${modal}`, async () => {
+        mount(<Share modal={modal} restoreFocus={restore} />);
+        await settle();
+        const trigger = part(document.body, "trigger");
+        expect(document.activeElement).toBe(document.body);
+        fire(() => trigger.click());
+        const content = part(document.body, "content");
+        await waitFor(() => expect(content.contains(document.activeElement)).toBe(true));
+
+        await realKey("{Escape}");
+
+        await waitFor(() =>
+          expect(document.querySelector('[data-part~="popover:content"]')).toBeNull(),
+        );
+        await settle();
+        if (restore) await waitFor(() => expect(document.activeElement).toBe(trigger));
+        else expect(document.activeElement).not.toBe(trigger);
+      });
+    }
+  }
+});
