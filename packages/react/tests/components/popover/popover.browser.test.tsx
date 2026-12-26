@@ -437,3 +437,26 @@ describe("popover and menu triggers — inside a modal dialog, before a link", (
     expect(document.activeElement?.id).toBe("after");
   });
 });
+
+describe("popover — restoreFocus off", () => {
+  it("does not give the focus back to its trigger on a real Escape when it traps", async () => {
+    mount(<Share modal trapFocus restoreFocus={false} />);
+    await settle();
+    const trigger = part(document.body, "trigger");
+    fire(() => {
+      trigger.focus();
+      trigger.click();
+    });
+    await settle();
+    const content = part(document.body, "content");
+    await waitFor(() => expect(content.contains(document.activeElement)).toBe(true));
+
+    await realKey("{Escape}");
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-part~="popover:content"]')).toBeNull(),
+    );
+    await settle();
+    expect(document.activeElement).not.toBe(trigger);
+  });
+});

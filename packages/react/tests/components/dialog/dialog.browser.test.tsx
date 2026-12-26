@@ -377,6 +377,26 @@ describe("dialog — the parenthood only React can infer", () => {
   });
 });
 
+describe("dialog — restoreFocus off", () => {
+  it("does not give the focus back to its trigger on a real Escape", async () => {
+    mount(<Scene modal restoreFocus={false} />);
+    await settle();
+    const trigger = part("trigger");
+    fire(() => {
+      trigger.focus();
+      trigger.click();
+    });
+    await settle();
+    await waitFor(() => expect(part("content").contains(document.activeElement)).toBe(true));
+
+    await realKey("{Escape}");
+
+    await waitFor(() => expect(query("content")).toBeNull());
+    await settle();
+    expect(document.activeElement).not.toBe(trigger);
+  });
+});
+
 describe("dialog — the gamepad, through the provider", () => {
   let input: InputSystem | null = null;
 

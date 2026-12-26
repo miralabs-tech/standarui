@@ -72,8 +72,7 @@ export function trapFocus(
 
   const traps = activeTraps(doc);
   traps.push(node);
-  const restoreTo =
-    options.restoreFocus === false ? null : (doc.activeElement as HTMLElement | null);
+  const restoreTo = doc.activeElement as HTMLElement | null;
   const enabled = (): boolean => options.isDisabled?.() !== true && traps.at(-1) === node;
   const inChildLayer = (target: Node | null): boolean =>
     !contains(node, target) && options.owns?.(target) === true;
@@ -269,6 +268,7 @@ export function trapFocus(
     for (let index = disposers.length - 1; index >= 0; index--) disposers[index]?.();
     const position = traps.lastIndexOf(node);
     if (position !== -1) traps.splice(position, 1);
+    if (options.restoreFocus === false) return;
     const target = options.finalFocus?.() ?? restoreTo;
     // Only restore what is still in the document: the element that opened the
     // layer may have been unmounted with it.
