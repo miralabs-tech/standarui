@@ -19,7 +19,7 @@ import { type DateValue, toISO } from "@standarui/core/calendar";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it } from "vitest";
-import { commands, userEvent } from "vitest/browser";
+import { commands, server, userEvent } from "vitest/browser";
 import {
   CalendarCaption,
   CalendarCell,
@@ -1180,4 +1180,38 @@ describe("date-picker in React — clearing from the keyboard", () => {
       expect(document.activeElement).toBe(part(container, "trigger"));
     });
   }
+});
+
+describe("date-picker — a pasted date", () => {
+  it("fills an empty picker by a paste", async () => {
+    const source = document.createElement("input");
+    source.value = "12/26/2026";
+    document.body.append(source);
+    source.select();
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    await userEvent.copy();
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    source.remove();
+
+    const { container } = mount(<Due />);
+    fire(() => segment(container, "month").focus());
+    // Playwright's Firefox delivers a Ctrl+V to editable elements only.
+    if (server.browser === "firefox") {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", "12/26/2026");
+      const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "clipboardData", { value: clipboardData });
+      fire(() => segment(container, "month").dispatchEvent(event));
+    } else {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+      await userEvent.paste();
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await settle();
+
+    await waitFor(() => {
+      expect(fieldPart(container, "hidden-input").getAttribute("value")).toBe("2026-12-26");
+    });
+    expect(segment(container, "year").textContent).toBe("2026");
+  });
 });

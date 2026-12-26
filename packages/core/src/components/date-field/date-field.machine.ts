@@ -335,7 +335,9 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
 
     actions: {
       setValue({ context, event }) {
-        if (event.type === "VALUE.SET") context.set("parts", toSegmentValues(event.value));
+        if (event.type !== "VALUE.SET") return;
+        context.set("parts", toSegmentValues(event.value));
+        context.set("typeBuffer", "");
       },
 
       dropDraft({ context, prop }) {

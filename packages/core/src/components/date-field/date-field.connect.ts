@@ -13,7 +13,7 @@ import {
   getRootId,
   getSegmentId,
 } from "./date-field.dom";
-import { toISOValue } from "./date-field.segments";
+import { editableSegments, parseDateText, toISOValue, withHeldTime } from "./date-field.segments";
 import type {
   DateFieldApi,
   DateFieldSchema,
@@ -253,6 +253,16 @@ export function connect<T extends PropTypes>(
           if (action === null) return;
           event.preventDefault();
           send({ type: "SEGMENT.MOVE", action });
+        },
+        onPaste(event: ClipboardEvent) {
+          if (event.defaultPrevented || !editable) return;
+          const read = parseDateText(
+            event.clipboardData?.getData("text/plain") ?? "",
+            editableSegments(computed("segments")),
+          );
+          if (read === null) return;
+          event.preventDefault();
+          send({ type: "VALUE.SET", value: withHeldTime(read, context.get("parts"), granularity) });
         },
         onFocus(event: FocusEvent) {
           if (!event.defaultPrevented) send({ type: "SEGMENT.FOCUS", segment: type });
