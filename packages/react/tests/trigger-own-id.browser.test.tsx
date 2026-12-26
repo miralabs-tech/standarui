@@ -47,7 +47,7 @@ import { fire, mount, queryPart, realKey, settle, unmountAll, waitFor } from "./
 declare module "vitest/browser" {
   interface BrowserCommands {
     mouse: (
-      steps: { type: "move" | "down" | "up" | "wheel"; x: number; y: number }[],
+      steps: readonly { type: "down" | "move" | "up"; x: number; y: number }[],
     ) => Promise<void>;
   }
 }
