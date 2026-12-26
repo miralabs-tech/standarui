@@ -1,0 +1,301 @@
+[
+  {
+    "name": "ImageSphereProps",
+    "extends": "Omit<PartProps<\"div\">, \"children\" | \"asChild\">",
+    "rows": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "notes": "The images: one per child, which holds an `img`, and its title and link if it has any.",
+        "source": "image-sphere.tsx:49"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "Names the sphere.",
+        "source": "image-sphere.tsx:51"
+      },
+      {
+        "name": "prevLabel",
+        "type": "string",
+        "notes": "Names the button that shows the previous image.",
+        "source": "image-sphere.tsx:53"
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "notes": "Names the button that shows the next image.",
+        "source": "image-sphere.tsx:55"
+      },
+      {
+        "name": "index?",
+        "type": "number",
+        "notes": "The image that faces, from 0. Controlled: present means the app owns the value.",
+        "source": "image-sphere.tsx:57"
+      },
+      {
+        "name": "defaultIndex?",
+        "type": "number",
+        "source": "image-sphere.tsx:58"
+      },
+      {
+        "name": "onIndexChange?",
+        "type": "((details: ImageSphereIndexChangeDetails) => void)",
+        "source": "image-sphere.tsx:59"
+      },
+      {
+        "name": "parts?",
+        "type": "ImageSphereParts",
+        "notes": "Props of the two buttons. Their children replace the label on screen, for an icon.",
+        "source": "image-sphere.tsx:61"
+      }
+    ]
+  },
+  {
+    "name": "ImageSphereAttributes",
+    "rows": [
+      {
+        "name": "data-image-sphere-stage",
+        "type": "\"\"",
+        "notes": "Holds the sphere and the images.",
+        "source": "image-sphere.css:33"
+      },
+      {
+        "name": "data-image-sphere-canvas",
+        "type": "\"\"",
+        "notes": "The sphere: not shown until the code draws it.",
+        "source": "image-sphere.css:38"
+      },
+      {
+        "name": "data-image-sphere-list",
+        "type": "\"\"",
+        "notes": "The images: a list that wraps, until they stand on the sphere.",
+        "source": "image-sphere.css:43"
+      },
+      {
+        "name": "data-image-sphere-prev",
+        "type": "\"\"",
+        "notes": "The two buttons: not shown while the images are a list.",
+        "source": "image-sphere.css:65"
+      },
+      {
+        "name": "data-image-sphere-next",
+        "type": "\"\"",
+        "notes": "The two buttons: not shown while the images are a list.",
+        "source": "image-sphere.css:66"
+      },
+      {
+        "name": "data-image-sphere",
+        "type": "\"list\" | \"sphere\"",
+        "notes": "On the root: \"list\" until the sphere is drawn, and where it cannot be.",
+        "source": "image-sphere.tsx:34"
+      },
+      {
+        "name": "data-image-sphere-item",
+        "type": "\"current\" | \"other\"",
+        "notes": "An image: \"current\" faces, \"other\" is elsewhere on the sphere.",
+        "source": "image-sphere.tsx:36"
+      }
+    ]
+  },
+  {
+    "name": "ImageSphereCssVars",
+    "rows": [
+      {
+        "name": "--sui-image-sphere-width",
+        "type": "<length>",
+        "notes": "How wide an image is while the images are a list. Defaults to 160px.",
+        "source": "image-sphere.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-image-sphere-gap",
+        "type": "<length>",
+        "notes": "The space between two images, in the list and on the front of the sphere. Defaults to 16px.",
+        "source": "image-sphere.css:11",
+        "group": "read"
+      },
+      {
+        "name": "--sui-image-sphere-duration",
+        "type": "<time>",
+        "notes": "How long the sphere takes to bring an image to the front. Defaults to 600ms.",
+        "source": "image-sphere.css:18",
+        "group": "read"
+      },
+      {
+        "name": "--sui-image-sphere-back",
+        "type": "<number>",
+        "notes": "How opaque the images behind the sphere are, seen through the gaps: 0 hides them. Defaults to 0.25.",
+        "source": "image-sphere.css:25",
+        "group": "read"
+      },
+      {
+        "name": "--sui-image-sphere-side",
+        "type": "\"<length>\"",
+        "notes": "On the stage: the side of the square the image that faces fits in.",
+        "source": "image-sphere.tsx:42",
+        "group": "written"
+      },
+      {
+        "name": "--sui-image-sphere-middle",
+        "type": "\"<length>\"",
+        "notes": "On the stage: how far the middle of the sphere is from its top.",
+        "source": "image-sphere.tsx:44",
+        "group": "written"
+      }
+    ]
+  },
+  {
+    "name": "ImageSphereOptions",
+    "rows": [
+      {
+        "name": "stage",
+        "type": "HTMLElement",
+        "notes": "Holds the canvas and the list. A drag that starts in it turns the sphere.",
+        "source": "image-sphere.ts:9"
+      },
+      {
+        "name": "canvas",
+        "type": "HTMLCanvasElement",
+        "source": "image-sphere.ts:10"
+      },
+      {
+        "name": "list",
+        "type": "HTMLElement",
+        "notes": "One child per image. The first `img` of each is drawn.",
+        "source": "image-sphere.ts:12"
+      },
+      {
+        "name": "onPick",
+        "type": "(index: number) => void",
+        "notes": "An image was clicked, or a drag ended on it.",
+        "source": "image-sphere.ts:14"
+      },
+      {
+        "name": "onFail",
+        "type": "VoidFunction",
+        "notes": "The sphere cannot be drawn, so the list has to be shown.",
+        "source": "image-sphere.ts:16"
+      }
+    ]
+  },
+  {
+    "name": "ImageSphereHandle",
+    "rows": [
+      {
+        "name": "update",
+        "type": "(index: number): void",
+        "notes": "Reads the images of the list again, and brings one to the front. The first call starts there.",
+        "source": "image-sphere.ts:21"
+      },
+      {
+        "name": "neighbour",
+        "type": "(move: ImageSphereMove): number | undefined",
+        "notes": "The image next to the one that faces, or `undefined` at the edge.",
+        "source": "image-sphere.ts:23"
+      },
+      {
+        "name": "destroy",
+        "type": "(): void",
+        "source": "image-sphere.ts:24"
+      }
+    ]
+  },
+  {
+    "name": "Place",
+    "rows": [
+      {
+        "name": "ring",
+        "type": "number",
+        "source": "image-sphere.ts:28"
+      },
+      {
+        "name": "lat",
+        "type": "number",
+        "source": "image-sphere.ts:29"
+      },
+      {
+        "name": "lon",
+        "type": "number",
+        "source": "image-sphere.ts:30"
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "rows": [
+      {
+        "name": "places",
+        "type": "readonly Place[]",
+        "source": "image-sphere.ts:34"
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "notes": "The angle of the square an image fits in.",
+        "source": "image-sphere.ts:36"
+      },
+      {
+        "name": "maxLat",
+        "type": "number",
+        "source": "image-sphere.ts:37"
+      }
+    ]
+  },
+  {
+    "name": "Tile",
+    "rows": [
+      {
+        "name": "index",
+        "type": "number",
+        "source": "image-sphere.ts:43"
+      },
+      {
+        "name": "image",
+        "type": "HTMLImageElement",
+        "source": "image-sphere.ts:44"
+      },
+      {
+        "name": "middle",
+        "type": "Vector",
+        "notes": "On a sphere of radius 1: the middle, then the way to the right side and to the top side.",
+        "source": "image-sphere.ts:46"
+      },
+      {
+        "name": "right",
+        "type": "Vector",
+        "source": "image-sphere.ts:47"
+      },
+      {
+        "name": "top",
+        "type": "Vector",
+        "source": "image-sphere.ts:48"
+      }
+    ]
+  },
+  {
+    "name": "ImageSphereIndexChangeDetails",
+    "rows": [
+      {
+        "name": "index",
+        "type": "number",
+        "source": "image-sphere.tsx:24"
+      }
+    ]
+  },
+  {
+    "name": "ImageSphereParts",
+    "rows": [
+      {
+        "name": "prev?",
+        "type": "ButtonRootProps",
+        "source": "image-sphere.tsx:28"
+      },
+      {
+        "name": "next?",
+        "type": "ButtonRootProps",
+        "source": "image-sphere.tsx:29"
+      }
+    ]
+  }
+]

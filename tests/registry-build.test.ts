@@ -207,6 +207,17 @@ describe("the registry items", () => {
     expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "button", "site-base"]);
   });
 
+  it("gives an image sphere the button its two buttons are made of", () => {
+    const entry = items.find((candidate) => candidate.name === "image-sphere");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "core:site/image-sphere.ts",
+      "react:site/image-sphere.tsx",
+      "styles:site/image-sphere.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "button", "site-base"]);
+  });
+
   it("refuses the code of a site effect that has no sheet", () => {
     const copy = mkdtempSync(path.join(tmpdir(), "standarui-registry-"));
     try {

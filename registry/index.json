@@ -229,6 +229,10 @@
       "layer": "core",
       "path": "site/circle-reveal.ts"
     },
+    "@standarui/core/site/image-sphere": {
+      "layer": "core",
+      "path": "site/image-sphere.ts"
+    },
     "@standarui/core/site/liquid-reveal": {
       "layer": "core",
       "path": "site/liquid-reveal.ts"
@@ -496,6 +500,10 @@
     "@standarui/react/site/flip-card": {
       "layer": "react",
       "path": "site/flip-card.tsx"
+    },
+    "@standarui/react/site/image-sphere": {
+      "layer": "react",
+      "path": "site/image-sphere.tsx"
     },
     "@standarui/react/site/marquee": {
       "layer": "react",
@@ -878,6 +886,17 @@
         "react-base"
       ],
       "files": 5
+    },
+    {
+      "name": "image-sphere",
+      "type": "registry:site",
+      "registryDependencies": [
+        "core-base",
+        "react-base",
+        "button",
+        "site-base"
+      ],
+      "files": 3
     },
     {
       "name": "input",
