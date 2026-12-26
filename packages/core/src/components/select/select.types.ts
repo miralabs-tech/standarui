@@ -12,8 +12,12 @@ export type SelectPresentation = "popup" | "sheet";
 
 export type SelectPresentationProp = "auto" | SelectPresentation;
 
-export interface SelectValueChangeDetails {
-  readonly value: string | null;
+export type SelectValue<M extends boolean = false> = M extends true
+  ? readonly string[]
+  : string | null;
+
+export interface SelectValueChangeDetails<M extends boolean = false> {
+  readonly value: SelectValue<M>;
 }
 
 export interface SelectOpenChangeDetails {
@@ -28,12 +32,13 @@ export interface SelectDismissDetails {
   readonly reason: DismissReason;
 }
 
-export interface SelectMachineProps {
+export interface SelectMachineProps<M extends boolean = false> {
   // --- value -----------------------------------------------------------------
-  /** Single, `string | null`. Multi-select is `listbox`/`combobox` territory. */
-  readonly value?: string | null | undefined;
-  readonly defaultValue?: string | null | undefined;
-  readonly onValueChange?: ((details: SelectValueChangeDetails) => void) | undefined;
+  /** Several values: the value is an array, and a choice toggles its row. */
+  readonly multiple?: M | undefined;
+  readonly value?: SelectValue<M> | undefined;
+  readonly defaultValue?: SelectValue<M> | undefined;
+  readonly onValueChange?: ((details: SelectValueChangeDetails<M>) => void) | undefined;
 
   // --- openness --------------------------------------------------------------
   /** Controlled. */
@@ -126,8 +131,11 @@ export interface SelectMachineProps {
   readonly intents?: IntentScopeHost | null | undefined;
 }
 
-export interface ResolvedSelectMachineProps extends SelectMachineProps {
-  readonly defaultValue: string | null;
+export interface ResolvedSelectMachineProps
+  extends Omit<SelectMachineProps<boolean>, "onValueChange"> {
+  // Method syntax on purpose: bivariance lets both modes' callbacks reach the one machine.
+  onValueChange?(details: SelectValueChangeDetails<boolean>): void;
+  readonly defaultValue: SelectValue<boolean>;
   readonly defaultOpen: boolean;
   readonly presentation: SelectPresentationProp;
   readonly placement: Placement;
@@ -160,7 +168,7 @@ export interface SelectSchema extends MachineSchema {
     /** The single source of truth; the state is a projection of it. */
     open: boolean;
     /** The app's value. The machine never invents one — no native-style "first item" fallback. */
-    value: string | null;
+    value: SelectValue<boolean>;
     /**
      * The label captured for `value`, and the trigger's text while the surface
      * is closed. Back-filled from the DOM by `syncCollection`; when the item of
@@ -203,9 +211,9 @@ export interface SelectSchema extends MachineSchema {
     /** The last close asked for was `ITEM.COMMIT` — the one a held modal Tab rides on. */
     closedByCommit: boolean;
     /** The photo `FORM.RESET` restores. */
-    initialValue: string | null;
-    /** Which value the current `valueLabel` was captured for — see `syncCollection`. */
-    labelValue: string | null;
+    initialValue: SelectValue<boolean>;
+    /** The labels captured for the chosen values — see `syncCollection`. */
+    labels: Map<string, string>;
   };
   event:
     | { type: "TRIGGER.CLICK" }
@@ -229,7 +237,7 @@ export interface SelectSchema extends MachineSchema {
     | { type: "HIGHLIGHT.SET"; value: string | null }
     | { type: "TYPEAHEAD.KEY"; key: string }
     /** `api.setValue`/`clearValue` — never touches `open`. */
-    | { type: "VALUE.SET"; value: string | null }
+    | { type: "VALUE.SET"; value: SelectValue<boolean> }
     | { type: "FLASH.END" }
     | { type: "CONTENT.DISMISS"; reason: DismissReason }
     | { type: "CANCEL.CLICK" }
@@ -321,9 +329,9 @@ export interface SelectItemIndicatorProps {
   readonly value: string;
 }
 
-export interface SelectApi<T extends PropTypes = PropTypes> {
+export interface SelectApi<T extends PropTypes = PropTypes, M extends boolean = false> {
   readonly open: boolean;
-  readonly value: string | null;
+  readonly value: SelectValue<M>;
   /** Captured label of the value (see the schema's `valueLabel`); `null` until anything resolved. */
   readonly valueLabel: string | null;
   readonly hasValue: boolean;
@@ -335,8 +343,8 @@ export interface SelectApi<T extends PropTypes = PropTypes> {
   readonly contentId: string;
 
   setOpen(open: boolean): void;
-  setValue(value: string | null): void;
-  /** Sugar for `setValue(null)`. */
+  setValue(value: SelectValue<M>): void;
+  /** Sugar for `setValue(null)`, or `setValue([])` with `multiple`. */
   clearValue(): void;
   setHighlightedValue(value: string | null): void;
 

@@ -24,7 +24,7 @@ import type {
 import { createIntentBus } from "../../../src/nav";
 import { type ApplyProps, type DomPropTypes, mountMachine, unmountAll } from "../harness";
 
-type Api = SelectApi<DomPropTypes>;
+type Api = SelectApi<DomPropTypes, boolean>;
 type Harness = ReturnType<typeof mountMachine<SelectSchema, Api>>;
 
 interface ItemSpec {
@@ -53,7 +53,7 @@ function itemMarkup(item: ItemSpec): string {
 }
 
 interface SceneOptions {
-  readonly props?: SelectMachineProps;
+  readonly props?: SelectMachineProps<boolean>;
   readonly items?: readonly ItemSpec[];
   /** Caps the surface so the scroll affordance has something to say. */
   readonly contentHeight?: string;
@@ -132,8 +132,15 @@ function paint(host: HTMLElement, api: Api, apply: ApplyProps, items: readonly I
   // selection, so the form has something to submit and `required` something to
   // refuse. Written before the props so the select's `value` finds its option.
   const mirror = host.querySelector<HTMLSelectElement>(`[data-slot="hidden-select"]`);
-  if (mirror !== null) {
-    const value = api.value ?? "";
+  if (mirror !== null && typeof api.value === "object" && api.value !== null) {
+    const chosen = api.value;
+    mirror.innerHTML = chosen.map((v) => `<option value="${v}" selected>${v}</option>`).join("");
+    const { value: _value, ...rest } = api.getHiddenSelectProps() as Record<string, unknown>;
+    apply(mirror, rest);
+    mirror.multiple = true;
+    for (const option of mirror.options) option.selected = true;
+  } else if (mirror !== null) {
+    const value = typeof api.value === "string" ? api.value : "";
     const label = api.valueLabel ?? value;
     mirror.innerHTML = `<option value="${value}">${label}</option>`;
     apply(mirror, api.getHiddenSelectProps());
@@ -987,5 +994,94 @@ describe("select — the name the library cannot invent", () => {
     expect(slot(harness, "trigger-label").getAttribute("for")).toBe(trigger.id);
     expect(warned).not.toHaveBeenCalled();
     warned.mockRestore();
+  });
+});
+
+describe("select — several values", () => {
+  const several = (props: SelectMachineProps<true> = {}): Harness =>
+    scene({ props: { multiple: true, name: "fruit", ...props } });
+
+  it("toggles on a click and on Enter, and keeps the surface open", async () => {
+    const harness = several();
+    await openWithPointer(harness);
+
+    item(harness, "banana").click();
+    await frames();
+    expect(harness.api().value).toEqual(["banana"]);
+    expect(item(harness, "banana").getAttribute("aria-selected")).toBe("true");
+    press("Enter");
+    await frames();
+    expect(harness.api().value).toEqual(["banana", "apple"]);
+    press("Enter");
+    await frames();
+    expect(harness.api().value).toEqual(["banana"]);
+    expect(harness.api().open).toBe(true);
+  });
+
+  it("closes on Tab and Alt+ArrowUp without touching the highlighted row", async () => {
+    for (const [key, init] of [
+      ["Tab", {}],
+      ["ArrowUp", { altKey: true }],
+    ] as const) {
+      const onValueChange = vi.fn();
+      const harness = several({ defaultValue: ["banana"], onValueChange });
+      await openWithKeyboard(harness);
+      press(key, document.activeElement as HTMLElement, init);
+      await frames();
+
+      expect(harness.api().open).toBe(false);
+      expect(harness.api().value).toEqual(["banana"]);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(harness.service.refs.get("closedByCommit")).toBe(true);
+      unmountAll();
+    }
+  });
+
+  it("opens onto the first chosen row that is enabled, in the order of the list", async () => {
+    const harness = several({ defaultValue: ["elderberry", "cherry", "blueberry"] });
+    await openWithKeyboard(harness);
+    expect(focusedValue()).toBe("blueberry");
+  });
+
+  it("joins the labels in the order of the value, keeping those of rows that left", async () => {
+    const harness = several({ defaultValue: ["elderberry", "apple"] });
+    await frames();
+    expect(harness.api().valueLabel).toBe("Elderberry, Apple");
+
+    item(harness, "elderberry").remove();
+    await frames();
+    expect(harness.api().valueLabel).toBe("Elderberry, Apple");
+
+    harness.api().setValue(["ghost", "banana"]);
+    await frames();
+    expect(harness.api().valueLabel).toBe("Banana");
+
+    harness.api().setValue(["ghost"]);
+    await frames();
+    expect(harness.api().valueLabel).toBeNull();
+  });
+
+  it("submits every value, and fails `required` while empty", async () => {
+    const harness = several({ required: true });
+    await frames();
+    const form = slot<HTMLFormElement>(harness, "form");
+    expect(form.checkValidity()).toBe(false);
+
+    harness.api().setValue(["apple", "banana"]);
+    await frames();
+    expect(new FormData(form).getAll("fruit")).toEqual(["apple", "banana"]);
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it("reads an autofill from the selected options", async () => {
+    const harness = several({ defaultValue: ["apple", "banana"] });
+    await frames();
+    const mirror = slot<HTMLSelectElement>(harness, "hidden-select");
+    const first = mirror.options[0];
+    if (first === undefined) throw new Error("no option");
+    first.selected = false;
+    mirror.dispatchEvent(new Event("change", { bubbles: true }));
+    await frames();
+    expect(harness.api().value).toEqual(["banana"]);
   });
 });
