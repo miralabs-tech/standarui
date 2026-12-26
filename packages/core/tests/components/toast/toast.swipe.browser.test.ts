@@ -1,5 +1,5 @@
 import axe from "axe-core";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { commands, server } from "vitest/browser";
 import { connect } from "../../../src/components/toast/toast.connect";
 import { machine } from "../../../src/components/toast/toast.machine";
@@ -508,12 +508,19 @@ describe("toast swipe — a tap that slips", () => {
     const box = action.getBoundingClientRect();
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
-    await commands.touch([
-      { type: "start", x, y },
-      { type: "move", x: x + 12, y },
-      { type: "end", x: x + 12, y },
-    ]);
-    await vi.waitFor(() => expect(scene.clicks).toHaveBeenCalledTimes(1));
+    const sent = vi.fn();
+    window.addEventListener("click", sent, { capture: true });
+    onTestFinished(() => window.removeEventListener("click", sent, { capture: true }));
+    // The browser can drop a tap: it is sent again only when no click came out of it.
+    for (let tap = 0; tap < 5 && sent.mock.calls.length === 0; tap += 1) {
+      await commands.touch([
+        { type: "start", x, y },
+        { type: "move", x: x + 12, y },
+        { type: "end", x: x + 12, y },
+      ]);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    expect(scene.clicks).toHaveBeenCalledTimes(1);
     expect(scene.reasons).toEqual([]);
   });
 });

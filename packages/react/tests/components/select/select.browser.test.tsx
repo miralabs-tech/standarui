@@ -394,6 +394,8 @@ describe("select in React", () => {
   it.each([
     ["{Tab}", true],
     ["{Tab}", false],
+    ["{Shift>}{Tab}{/Shift}", true],
+    ["{Shift>}{Tab}{/Shift}", false],
     ["{Escape}", true],
     ["{Escape}", false],
   ] as const)(

@@ -1315,13 +1315,16 @@ describe("menu in React, a real mouse press on the trigger", () => {
   );
 
   it.each([
-    ["{Tab}", true],
-    ["{Tab}", false],
-    ["{Escape}", true],
-    ["{Escape}", false],
-  ] as const)("moves the focus on as after a key on %s, modal %s", async (key, modal) => {
+    ["{Tab}", true, "After"],
+    ["{Tab}", false, "After"],
+    ["{Shift>}{Tab}{/Shift}", true, "Actions"],
+    ["{Shift>}{Tab}{/Shift}", false, "Before"],
+    ["{Escape}", true, "Actions"],
+    ["{Escape}", false, "Actions"],
+  ] as const)("moves the focus on as after a key on %s, modal %s", async (key, modal, landing) => {
     mount(
       <div style={{ paddingLeft: 150, paddingTop: 300 }}>
+        <button type="button">Before</button>
         <MenuRoot presentation="popup" modal={modal}>
           <MenuTrigger>Actions</MenuTrigger>
           <MenuPortal>
@@ -1348,6 +1351,6 @@ describe("menu in React, a real mouse press on the trigger", () => {
 
     await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
     await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(document.activeElement?.textContent).toBe(key === "{Tab}" ? "After" : "Actions");
+    expect(document.activeElement?.textContent).toBe(landing);
   });
 });
