@@ -492,7 +492,7 @@ export const machine: Machine<DatePickerSchema> = createMachine<DatePickerSchema
           // trigger for the same reason when it is placed there (R62).
           exclude: () => [
             getRootEl(scope),
-            query(getPositionerEl(scope), '[data-part~="date-picker:cancel-trigger"]'),
+            query<HTMLElement>(getPositionerEl(scope), '[data-part~="date-picker:cancel-trigger"]'),
             getCloseTriggerEl(scope),
             ...(prop("persistentElements")?.() ?? []),
           ],

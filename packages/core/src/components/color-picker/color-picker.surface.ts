@@ -66,7 +66,7 @@ export function trackDismissable({ prop, computed, scope, send }: Params): Effec
     exclude: () => [
       getTriggerEl(scope),
       getFormatSelectEl(scope),
-      query(getPositionerEl(scope), '[data-part~="color-picker:cancel-trigger"]'),
+      query<HTMLElement>(getPositionerEl(scope), '[data-part~="color-picker:cancel-trigger"]'),
       ...(prop("persistentElements")?.() ?? []),
     ],
     onDismiss: (reason) => send({ type: "CONTENT.DISMISS", reason }),
