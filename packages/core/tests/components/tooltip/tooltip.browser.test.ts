@@ -312,6 +312,26 @@ describe("two tooltips on one page", () => {
     expect(second.api().open).toBe(true);
   });
 
+  it("is still warm 800 ms after the last one closed, by default", async () => {
+    const first = render({ warmDuration: undefined }, "t1");
+    const second = render({}, "t2");
+    const trigger = slot(first, "trigger");
+
+    hover(trigger);
+    await wait(OPEN_DELAY + 30);
+    unhover(trigger);
+    await frames(2);
+    expect(first.api().open).toBe(false);
+    await wait(800);
+
+    hover(slot(second, "trigger"));
+    await wait(WARM_DELAY + 15);
+    expect(second.api().open).toBe(true);
+
+    unhover(slot(second, "trigger"));
+    await wait(30);
+  });
+
   it("stays warm through the cooldown after the last one closed", async () => {
     const first = render({ warmDuration: 200 }, "t1");
     const second = render({}, "t2");

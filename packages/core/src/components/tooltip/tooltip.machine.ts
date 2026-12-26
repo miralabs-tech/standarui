@@ -53,7 +53,7 @@ export const machine: Machine<TooltipSchema> = createMachine<TooltipSchema>({
       // How long that concession outlives the surface. The annexe fixes the two
       // delays and not this, so it is a decision: long enough to cross a toolbar,
       // short enough that a tooltip read a minute ago grants nothing.
-      warmDuration: 300,
+      warmDuration: 1000,
       placement: "top",
       // Air, and all of it: with no arrow there is no depth to add on top, which
       // is why a tooltip sits visibly closer to its control than a popover does.

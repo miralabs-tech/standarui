@@ -296,47 +296,47 @@
       {
         "name": "options",
         "type": "readonly SelectEntry<V, Meta>[]",
-        "source": "composed.tsx:129"
+        "source": "composed.tsx:130"
       },
       {
         "name": "placeholder?",
         "type": "string",
         "notes": "Shown by the trigger while nothing is selected.",
-        "source": "composed.tsx:131"
+        "source": "composed.tsx:132"
       },
       {
         "name": "trigger?",
         "type": "ComposedTrigger",
         "notes": "Handed to `SelectTrigger` as `render` — never as its children. The trigger *is* a `<button>`, and a button inside a button is `nested-interactive`. The substitution brings the element **and its behaviour** with it — `ButtonRoot` infers `nativeButton` from what it actually renders — and the look follows the element too: `_select.scss:41` and `:84` are the library's only `select:trigger` rules and both stand behind `:not([data-part*=\" \"])`, so the pop-up form withholds itself the moment a second identity lands on the element. That is the composition point the sheet declares out loud (`_select.scss:29-32`, \"the button's sheet owns the form\"), not an accident of source order. The chevron cell is not gated and stays: `select:indicator` is a child, not the composed element.",
-        "source": "composed.tsx:146"
+        "source": "composed.tsx:147"
       },
       {
         "name": "cancelLabel?",
         "type": "ReactNode",
         "notes": "The sheet's Cancel card. The part withholds itself in `popup` on its own, and `null` withholds it here — an empty `<button>` would have no accessible name, and `getCancelTriggerProps` writes none.",
-        "source": "composed.tsx:152"
+        "source": "composed.tsx:153"
       },
       {
         "name": "container?",
         "type": "PortalProps[\"container\"]",
-        "source": "composed.tsx:153"
+        "source": "composed.tsx:154"
       },
       {
         "name": "keepMounted?",
         "type": "boolean",
         "notes": "`true` by default, as on `SelectRoot` — the collection is in the markup while closed.",
-        "source": "composed.tsx:155"
+        "source": "composed.tsx:156"
       },
       {
         "name": "renderOption?",
         "type": "| ((option: SelectOption<V, Meta>, defaults: ReactNode) => ReactNode)",
         "notes": "Replaces the CHILDREN of an item, never the item. `defaults` is the row the layer would have rendered — indicator, symbol, text — and it is handed over so that **decorating** is the cheapest thing to do, not because replacing is impossible. Rendering something else instead of `defaults` is the consumer's to do and costs them three things: the part that names the option (`SelectItemText`), the selection checkmark, and the leading column those two share. Decorate as a **sibling** of `defaults`, never by wrapping it in an element: an item's children are its grid cells (`_select.scss:382`, `grid-template-columns` on `select:item`), so a wrapper collapses all three into one and a node with no `grid-column` of its own lands in the leading track.",
-        "source": "composed.tsx:171"
+        "source": "composed.tsx:172"
       },
       {
         "name": "parts?",
         "type": "SelectParts",
-        "source": "composed.tsx:174"
+        "source": "composed.tsx:175"
       }
     ]
   },
@@ -406,84 +406,84 @@
       {
         "name": "trigger?",
         "type": "PartProps<\"button\">",
-        "source": "composed.tsx:96"
+        "source": "composed.tsx:97"
       },
       {
         "name": "valueText?",
         "type": "SelectValueTextProps",
-        "source": "composed.tsx:97"
+        "source": "composed.tsx:98"
       },
       {
         "name": "indicator?",
         "type": "PartProps<\"span\">",
-        "source": "composed.tsx:98"
+        "source": "composed.tsx:99"
       },
       {
         "name": "portal?",
         "type": "SelectPortalProps",
-        "source": "composed.tsx:99"
+        "source": "composed.tsx:100"
       },
       {
         "name": "backdrop?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:100"
+        "source": "composed.tsx:101"
       },
       {
         "name": "positioner?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:101"
+        "source": "composed.tsx:102"
       },
       {
         "name": "content?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:102"
+        "source": "composed.tsx:103"
       },
       {
         "name": "itemGroup?",
         "type": "Omit<SelectItemGroupProps, \"id\" | \"label\">",
         "notes": "Applied to EVERY group — `id` and `label` are the entry's, one per group.",
-        "source": "composed.tsx:104"
+        "source": "composed.tsx:105"
       },
       {
         "name": "itemGroupLabel?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:105"
+        "source": "composed.tsx:106"
       },
       {
         "name": "item?",
         "type": "| Omit< PartProps<\"div\">, \"id\" | \"ref\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-controls\" >",
         "notes": "Applied to EVERY item, hence no `id` **and no IDREF**: one `id` repeated down a listbox is a broken IDREF per row, and one `aria-labelledby` repeated gives every option the same name — which `danglingIdRefs` cannot see, because the id it points at does resolve. `ref` goes for the same reason: a single ref held by N rows ends up holding the last one.",
-        "source": "composed.tsx:113"
+        "source": "composed.tsx:114"
       },
       {
         "name": "itemText?",
         "type": "PartProps<\"span\">",
-        "source": "composed.tsx:119"
+        "source": "composed.tsx:120"
       },
       {
         "name": "itemIndicator?",
         "type": "PartProps<\"span\">",
-        "source": "composed.tsx:120"
+        "source": "composed.tsx:121"
       },
       {
         "name": "itemSymbol?",
         "type": "PartProps<\"span\">",
-        "source": "composed.tsx:121"
+        "source": "composed.tsx:122"
       },
       {
         "name": "separator?",
         "type": "PartProps<\"div\">",
-        "source": "composed.tsx:122"
+        "source": "composed.tsx:123"
       },
       {
         "name": "cancelTrigger?",
         "type": "PartProps<\"button\">",
-        "source": "composed.tsx:123"
+        "source": "composed.tsx:124"
       },
       {
         "name": "hiddenSelect?",
         "type": "PartProps<\"select\">",
-        "source": "composed.tsx:124"
+        "source": "composed.tsx:125"
       }
     ]
   },
@@ -511,7 +511,7 @@
       {
         "name": "children?",
         "type": "ReactNode",
-        "source": "select.tsx:200"
+        "source": "select.tsx:213"
       }
     ]
   },

@@ -8,9 +8,18 @@ All notable changes to this project are documented in this file. The format foll
 
 - `drawer`: `<Drawer>` writes a whole sheet in one tag, with its trigger, title, actions and close button, and the grabber once `grabberLabel` names it.
 - `field`: `requiredText` is what a screen reader hears in place of the asterisk when the control cannot say it is required, as with a checkbox group or a color picker. Without it, a development warning says so.
+- `sidebar`: `drawerInitialFocus` is exported, so a drawer composed in parts can open on the current page.
+
+### Changed
+
+- `tooltip`: after a tooltip closes, the next one opens on the short delay for a second instead of 300 ms.
+- `input`: `data-shape` is written only when `shape` is given, so the style sheet chooses the default. A sheet that styled `[data-shape="capsule"]` as the default must now style the field without the attribute.
 
 ### Fixed
 
+- `select`: with `keepMounted={false}`, a select built from `options` shows the label of its value instead of the placeholder.
+- `color-picker`: a trigger named by the `label` prop is now announced with its colour, after the label.
+- `pagination`: the gamepad page buttons keep working after the root element is replaced, inside a dialog too.
 - `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.
 - `dialog`, `popover` and `color-picker`: `restoreFocus={false}` now works on a surface that traps the focus. Closing it no longer gives the focus back to what opened it, even with a `finalFocus`.
 - `dialog` and the other overlays: one Escape closes one layer. Two dialogs mounted open together no longer both close on the same key press.

@@ -39,8 +39,9 @@ describe("input without a DOM", () => {
     expect(build({ type: "password" }).api().getRootProps()["data-variant"]).toBeUndefined();
   });
 
-  it("draws a capsule until asked for another shape", () => {
-    expect(build().api().getRootProps()["data-shape"]).toBe("capsule");
+  it("writes a shape only when one is asked for", () => {
+    expect(build().api().getRootProps()["data-shape"]).toBeUndefined();
+    expect(build({ shape: "capsule" }).api().getRootProps()["data-shape"]).toBe("capsule");
     expect(build({ shape: "soft" }).api().getRootProps()["data-shape"]).toBe("soft");
     expect(build({ shape: "rect" }).api().getRootProps()["data-shape"]).toBe("rect");
     // The two axes are independent, which is the whole point of splitting them:

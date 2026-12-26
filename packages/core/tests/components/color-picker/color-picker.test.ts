@@ -1886,6 +1886,22 @@ describe("the naming hub", () => {
     expect(labelled["aria-label"]).toBeUndefined();
   });
 
+  it("announces the colour after the `label` prop, unless something else names it", () => {
+    const value = { defaultValue: "#0088ff" };
+    const name = (props: ColorPickerMachineProps) =>
+      build({ ...value, ...props })
+        .api()
+        .getTriggerProps()["aria-label"];
+
+    expect(name({})).toBe("#0088ff");
+    expect(name({ label: "Tint" })).toBe("Tint, #0088ff");
+    expect(name({ label: "Tint", labelledBy: "outside-label" })).toBeUndefined();
+
+    const harness = build({ ...value, label: "Tint" });
+    harness.service.context.set("hasLabel", true);
+    expect(harness.api().getTriggerProps()["aria-label"]).toBeUndefined();
+  });
+
   /**
    * `presentation="inline"` renders no trigger at all, so a hub that stopped there
    * left the only thing on screen tied to nothing a `field` had said.

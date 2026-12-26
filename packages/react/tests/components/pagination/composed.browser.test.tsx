@@ -224,6 +224,48 @@ describe("the composed pagination, driven", () => {
     expect(onPageChange).toHaveBeenCalledWith({ page: 4, pageSize: 10 });
   });
 
+  it("still answers the pad inside a dialog once its root node is replaced", async () => {
+    const onPageChange = vi.fn();
+    const scene = (root: React.ReactElement) =>
+      withPad(
+        <DialogRoot defaultOpen>
+          <DialogPortal>
+            <DialogBackdrop />
+            <DialogPositioner>
+              <DialogContent>
+                <DialogTitle>Results</DialogTitle>
+                <Pagination
+                  id="p"
+                  count={95}
+                  defaultPage={3}
+                  onPageChange={onPageChange}
+                  render={root}
+                />
+              </DialogContent>
+            </DialogPositioner>
+          </DialogPortal>
+        </DialogRoot>,
+      );
+    const view = mount(scene(<nav />));
+    await settle();
+
+    const content = document.querySelector('[data-part~="dialog:content"]');
+    await waitFor(() => expect(content?.contains(document.activeElement)).toBe(true));
+    const before = queryPart(document.body, "root");
+    view.render(scene(<section />));
+    await settle();
+    expect(before?.isConnected).toBe(false);
+
+    fire(() => cell(document.body, 3).focus());
+    await settle();
+    fire(() => {
+      input?.emit({ intent: "pageDown", source: "gamepad" });
+    });
+    await settle();
+
+    expect(onPageChange).toHaveBeenCalledWith({ page: 4, pageSize: 10 });
+  });
+
   it("keeps a trigger at its bound focusable and merely aria-disabled", async () => {
     const { container } = mount(<Pagination id="p" count={95} defaultPage={1} />);
     await settle();

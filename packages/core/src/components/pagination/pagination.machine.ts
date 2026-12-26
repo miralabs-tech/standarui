@@ -298,7 +298,7 @@ export const machine: Machine<PaginationSchema> = createMachine<PaginationSchema
             event.preventDefault();
             return true;
           },
-          { within: getRootEl(scope) },
+          { within: () => getRootEl(scope) },
         );
       },
     },

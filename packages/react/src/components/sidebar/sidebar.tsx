@@ -364,6 +364,7 @@ export interface SidebarDrawerProps extends PartProps<"div"> {
   readonly presentation?: sidebar.SidebarPresentation | undefined;
 }
 
+/** Answers the current page's link in the open drawer, meant for the `initialFocus` of the dialog. */
 export function drawerInitialFocus(): HTMLElement | null {
   return document.querySelector<HTMLElement>('[data-part~="sidebar:drawer"] [aria-current="page"]');
 }
