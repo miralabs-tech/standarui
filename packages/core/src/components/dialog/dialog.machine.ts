@@ -345,10 +345,11 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
         if (!prop("trapFocus")) return;
         const content = getContentEl(scope);
         const id = getContentId(scope);
+        const opened = getTriggerEl(scope);
         return trapFocus(content, {
           initialFocus: () => resolveInitialFocus(prop("initialFocus"), prop("role"), scope),
           finalFocus: () =>
-            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope),
+            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope) ?? opened,
           restoreFocus: prop("restoreFocus"),
           loop: true,
           // A layer opened from the surface is portalled out of it and declares
@@ -371,6 +372,7 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
           triggerNode: () => getTriggerEl(scope),
         });
         if (!prop("restoreFocus")) return dispose;
+        const opened = getTriggerEl(scope);
         return () => {
           // Only if the user is still inside: closing a non-modal surface while
           // they are typing somewhere else must not yank the caret away.
@@ -378,7 +380,8 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
           const inside = contains(content, scope.getActiveElement());
           dispose();
           if (!inside) return;
-          const target = prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope);
+          const target =
+            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope) ?? opened;
           restoreFocus(target, content);
         };
       },
