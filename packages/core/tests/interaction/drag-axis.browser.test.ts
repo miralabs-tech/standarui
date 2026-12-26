@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import {
+  controlThreshold,
   type DragAxisEvent,
   type DragAxisOptions,
   trackDragAxis,
@@ -67,6 +68,31 @@ function recorder(): Recorder & Pick<DragAxisOptions, "onDragStart" | "onDrag" |
 
 afterEach(() => {
   for (const dispose of cleanups.splice(0, cleanups.length)) dispose();
+});
+
+describe("controlThreshold", () => {
+  it("leaves room to slip on a control inside the node, to a finger or a pen only", () => {
+    const node = surface('role="button"');
+    node.innerHTML = "<button><b>go</b></button><a href='#x'>link</a><a>name</a><p>text</p>";
+    const threshold = controlThreshold(node);
+    const read = (target: Element, pointerType: string): number => {
+      let seen = 0;
+      const listen = (event: PointerEvent): void => {
+        seen = threshold(event);
+      };
+      node.addEventListener("pointerdown", listen);
+      target.dispatchEvent(pointer("pointerdown", 0, { pointerType }));
+      node.removeEventListener("pointerdown", listen);
+      return seen;
+    };
+    const [label, link, name, text] = ["b", "a[href]", "a:not([href])", "p"].map(
+      (selector) => node.querySelector(selector) as Element,
+    ) as [Element, Element, Element, Element];
+
+    expect([read(label, "touch"), read(label, "pen"), read(link, "touch")]).toEqual([16, 16, 16]);
+    expect([read(label, "mouse"), read(name, "touch"), read(text, "touch")]).toEqual([4, 4, 4]);
+    expect(read(node, "touch")).toBe(4);
+  });
 });
 
 describe("trackDragAxis — the threshold", () => {

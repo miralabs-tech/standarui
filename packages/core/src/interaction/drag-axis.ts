@@ -49,9 +49,9 @@ export interface DragAxisOptions {
   readonly dir?: Direction | (() => Direction | undefined) | undefined;
   /**
    * Travel before the gesture is one, in px. Defaults to 4, as `color-picker`. A
-   * function is asked once per gesture, as `axis` is.
+   * function is asked once per gesture, with the press that starts it.
    */
-  readonly threshold?: number | (() => number) | undefined;
+  readonly threshold?: number | ((event: PointerEvent) => number) | undefined;
   /**
    * Asked once, at `pointerdown`, before anything is armed. This is where a sheet
    * refuses a gesture that belongs to a scroller underneath it — the module has no
@@ -76,6 +76,20 @@ interface Sample {
 const NOOP: VoidFunction = () => {};
 
 const DEFAULT_THRESHOLD_PX = 4;
+
+// A browser still sends the click of a finger that slipped by 15 px.
+const TOUCH_CONTROL_THRESHOLD_PX = 16;
+
+/** A `threshold` that leaves a finger or a pen room to slip on a button or a link inside `node`. */
+export function controlThreshold(node: HTMLElement): (event: PointerEvent) => number {
+  return (event) => {
+    if (event.pointerType !== "touch" && event.pointerType !== "pen") return DEFAULT_THRESHOLD_PX;
+    const control = (event.target as Element).closest("button, a[href], [role='button']");
+    return control !== null && control !== node && node.contains(control)
+      ? TOUCH_CONTROL_THRESHOLD_PX
+      : DEFAULT_THRESHOLD_PX;
+  };
+}
 
 /** Enough to average out one slow frame, short enough to stay recent. */
 const SAMPLE_WINDOW = 5;
@@ -238,7 +252,7 @@ export function trackDragAxis(
       sign = axis === "inline" && resolveDir(dir, node) === "rtl" ? -1 : 1;
       threshold =
         typeof options.threshold === "function"
-          ? options.threshold()
+          ? options.threshold(event)
           : (options.threshold ?? DEFAULT_THRESHOLD_PX);
       samples = [{ position: 0, time: event.timeStamp }];
       const doc = node.ownerDocument;

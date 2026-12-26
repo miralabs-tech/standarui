@@ -1,6 +1,6 @@
 import { resolveEnvironment } from "../../environment/environment";
 import { settleTo } from "../../gesture/settle";
-import { trackDragAxis } from "../../interaction/drag-axis";
+import { controlThreshold, trackDragAxis } from "../../interaction/drag-axis";
 import type { Direction } from "../../types";
 import { resistOffset, sideOf, staysOpen } from "./swipe-actions.math";
 import type { SwipeActionsSide } from "./swipe-actions.types";
@@ -67,6 +67,7 @@ export function trackSwipe(root: HTMLElement, options: SwipeOptions): SwipeContr
     axis: "inline",
     dir: options.dir,
     cancelOnSecondPointer: true,
+    threshold: controlThreshold(root),
     canStart: (event) =>
       (event.pointerType === "touch" || event.pointerType === "pen") && !options.isDisabled(),
     onDragStart({ position }) {
