@@ -4,10 +4,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
+### Added
+
+- Documentation site: a search, opened by Ctrl+K or by its button, in English and in French.
+
 ### Changed
 
 - `button`: a `type="submit"` button no longer sends its form while it is `loading`, while its `action` is pending, or when it is disabled with `focusableWhenDisabled`. Until now only `onPress` was refused, so a second press or Enter in a field sent the form again. The first press still sends it.
-
 - `bar-chart`: the pointer reads the nearest bar from anywhere in the column of a group, over the full height of the plot, instead of only from the bar itself. A finger that slides sideways goes from one group to the next, and a vertical slide still scrolls the page.
 
 ### Fixed
@@ -159,7 +164,8 @@ First release. Only the CLI is published, as `@standarx/ui` (its command is `sta
 - Third-party registries by namespace, with headers that read `${VAR}` from the environment and are sent only to their own registry.
 - [docs/registry.md](./docs/registry.md): the registry format, how to declare or publish a third-party registry, the lockfile and the security notes.
 
-[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/miralabs-tech/standarui/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/miralabs-tech/standarui/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/miralabs-tech/standarui/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/miralabs-tech/standarui/compare/v0.4.0...v0.5.0

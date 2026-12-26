@@ -2,7 +2,7 @@
   "$schema": "../schema.json",
   "name": "shake",
   "type": "registry:effect",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "registryDependencies": [
     "core-base"
   ],
