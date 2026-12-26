@@ -357,7 +357,7 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
       return context.get("density") === "touch" ? "sheet" : "popup";
     },
 
-    isSubmenu: ({ context, prop }) => context.get("hasParent") || prop("parentId") !== undefined,
+    isSubmenu: ({ context }) => context.get("hasParent"),
 
     placement({ prop, context }) {
       const requested = prop("placement");
@@ -1015,7 +1015,7 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
         context.set("surfaceDir", resolveDir(prop("dir"), getDirAnchorEl(scope)));
       },
 
-      trackAnchorPosition({ prop, computed, refs, scope, send }) {
+      trackAnchorPosition({ prop, context, computed, refs, scope, send }) {
         const positioner = getPositionerEl(scope);
         if (positioner === null) return;
 
@@ -1041,7 +1041,10 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
 
         return trackPosition(getAnchorEl(scope), positioner, {
           placement: computed("placement"),
-          ...(computed("isSubmenu") ? { fallbackPlacements: SUBMENU_FALLBACKS } : {}),
+          ...(context.get("hasParent") ||
+          (prop("placement") === undefined && prop("parentId") !== undefined)
+            ? { fallbackPlacements: SUBMENU_FALLBACKS }
+            : {}),
           gap: prop("gap"),
           offset: prop("offset"),
           flip: prop("flip"),

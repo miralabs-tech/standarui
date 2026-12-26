@@ -939,6 +939,125 @@ describe("menu — a modal menu whose open is controlled", () => {
   });
 });
 
+describe("menu — a root menu opened in a dialog is not a submenu", () => {
+  let input: InputSystem | null = null;
+
+  function Capture(): React.ReactNode {
+    const system = useInputSystem();
+    useEffect(() => {
+      input = system;
+    }, [system]);
+    return null;
+  }
+
+  afterEach(() => {
+    input = null;
+  });
+
+  async function openInDialog(): Promise<HTMLElement> {
+    mount(
+      <NavProvider>
+        <Capture />
+        <DialogRoot>
+          <DialogTrigger>Project settings</DialogTrigger>
+          <DialogPortal>
+            <DialogPositioner>
+              <DialogContent>
+                <DialogTitle>Project settings</DialogTitle>
+                <Tree />
+              </DialogContent>
+            </DialogPositioner>
+          </DialogPortal>
+        </DialogRoot>
+      </NavProvider>,
+    );
+    await settle();
+    await openByPointer(part("dialog:trigger"));
+    const surface = part("dialog:content");
+    await waitFor(() => expect(surface.contains(document.activeElement)).toBe(true));
+    await openByPointer(part("menu:trigger"));
+    const content = part("menu:content");
+    await waitFor(() => expect(content.contains(document.activeElement)).toBe(true));
+    return content;
+  }
+
+  it("stays open on a real ArrowLeft", async () => {
+    const content = await openInDialog();
+
+    await realKey("{ArrowLeft}");
+    await settle();
+    await twoFrames();
+
+    expect(content.getAttribute("data-state")).toBe("open");
+    expect(queryPart(document, "menu:content")).not.toBeNull();
+  });
+
+  it("stays open on the pad's left", async () => {
+    const content = await openInDialog();
+
+    fire(() => input?.emit({ intent: "moveLeft", source: "gamepad" }));
+    await settle();
+    await twoFrames();
+
+    expect(content.getAttribute("data-state")).toBe("open");
+    expect(queryPart(document, "menu:content")).not.toBeNull();
+  });
+
+  it("still closes its submenu alone on a real ArrowLeft", async () => {
+    const content = await openInDialog();
+    await realKey("{ArrowDown}");
+    await realKey("{ArrowDown}");
+    expect(document.activeElement?.getAttribute("data-value")).toBe("share");
+    await realKey("{ArrowRight}");
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute("data-value")).toBe("copy-link"),
+    );
+
+    await realKey("{ArrowLeft}");
+
+    await waitFor(() => expect(queryParts(document.body, "content")).toHaveLength(2));
+    expect(content.getAttribute("data-state")).toBe("open");
+    expect(document.activeElement?.getAttribute("data-value")).toBe("share");
+  });
+});
+
+describe("menu — a submenu mounted already open", () => {
+  it("goes below its item when neither side has the room", async () => {
+    mount(
+      <MenuRoot defaultOpen>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuPortal>
+          <MenuPositioner>
+            <MenuContent>
+              <MenuRoot defaultOpen>
+                <MenuTriggerItem value="share">
+                  <MenuItemText>share</MenuItemText>
+                </MenuTriggerItem>
+                <MenuPortal>
+                  <MenuPositioner>
+                    <MenuContent style={{ width: "90vw" }}>
+                      <MenuItem value="copy-link">
+                        <MenuItemText>copy-link</MenuItemText>
+                      </MenuItem>
+                    </MenuContent>
+                  </MenuPositioner>
+                </MenuPortal>
+              </MenuRoot>
+            </MenuContent>
+          </MenuPositioner>
+        </MenuPortal>
+      </MenuRoot>,
+    );
+    await settle();
+    await twoFrames();
+
+    const submenu = queryParts(document.body, "content").find(
+      (node) => node.getAttribute("data-level") === "1",
+    );
+    await waitFor(() => expect(submenu?.getAttribute("data-side")).toBe("bottom"));
+  });
+});
+
 describe("menu — inside a modal popover", () => {
   it("keeps the focus in the menu, and Escape closes the menu alone", async () => {
     mount(

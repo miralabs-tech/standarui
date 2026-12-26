@@ -43,8 +43,8 @@ interface MenuContextValue {
   readonly service: Service<menu.MenuSchema>;
   /**
    * The menu this one drills out of, and the adapter's only truth about being a
-   * submenu. The machine's `isSubmenu` cannot be it: `parentId` also carries the
-   * layer a menu was opened *from*, and a dialog is not a parent menu.
+   * submenu. The machine only learns of its parent through `PARENT.SET`, after
+   * the first render, so the adapter reads the context instead.
    */
   readonly parent: MenuContextValue | null;
   readonly keepMounted: boolean;
