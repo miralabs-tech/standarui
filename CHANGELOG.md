@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-26
+
 ### Added
 
 - `date-field` and `date-picker`: `/`, `.`, `-`, `,`, `:` or the space moves on from a half typed segment, so a date can be typed as it is written.
@@ -221,7 +223,8 @@ First release. Only the CLI is published, as `@standarx/ui` (its command is `sta
 - Third-party registries by namespace, with headers that read `${VAR}` from the environment and are sent only to their own registry.
 - [docs/registry.md](./docs/registry.md): the registry format, how to declare or publish a third-party registry, the lockfile and the security notes.
 
-[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/miralabs-tech/standarui/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/miralabs-tech/standarui/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/miralabs-tech/standarui/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/miralabs-tech/standarui/compare/v0.6.0...v0.7.0
