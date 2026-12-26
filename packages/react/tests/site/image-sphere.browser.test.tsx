@@ -48,15 +48,24 @@ function keepDrawings(): void {
   } as typeof getContext;
 }
 
-beforeEach(keepDrawings);
+// A ResizeObserver that loops only says so on the window.
+const errors = vi.fn((event: ErrorEvent) => event.preventDefault());
+
+beforeEach(() => {
+  keepDrawings();
+  errors.mockClear();
+  window.addEventListener("error", errors);
+});
 
 afterEach(async () => {
+  window.removeEventListener("error", errors);
   unmountAll();
   document.body.replaceChildren();
   HTMLCanvasElement.prototype.getContext = getContext;
   vi.restoreAllMocks();
   await commands.emulateReducedMotion(null);
   await commands.emulatePrint(null);
+  expect(errors.mock.calls.map(([event]) => event.message)).toEqual([]);
 });
 
 // Eighteen images: 0 to 7 on the equator, 8 to 12 above it, 13 to 17 below it.
@@ -450,20 +459,24 @@ describe.skipIf(cannotDraw)("image sphere", () => {
     expect(pixel(at, 150 + box.width / 2 + 3, 150)[3]).toBeLessThan(255);
   });
 
-  it("keeps its width in a container that fits its content, on a dense screen", async () => {
-    vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
-    const handle = mount(
-      <div data-motion="full" style={{ display: "inline-block", maxWidth: 1000 }}>
-        {sphere()}
-      </div>,
-    );
-    const at = parts(handle.container);
-    await waitFor(() => expect(at.canvas.width).toBe(2 * at.canvas.clientWidth));
-    const width = at.canvas.clientWidth;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(at.canvas.clientWidth).toBe(width);
-    expect(width).toBeLessThan(500);
-  });
+  it.each([1, 2])(
+    "keeps its width in a container that fits its content, at %s px a dot",
+    async (ratio) => {
+      vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(ratio);
+      const handle = mount(
+        <div style={{ width: 2000 }}>
+          <div data-motion="full" style={{ display: "inline-block" }}>
+            {sphere()}
+          </div>
+        </div>,
+      );
+      const at = parts(handle.container);
+      await waitFor(() => expect(at.canvas.width).toBe(ratio * at.canvas.clientWidth));
+      await twoFrames();
+      expect(at.canvas.clientWidth).toBe(300);
+      expect(at.canvas.clientHeight).toBe(300);
+    },
+  );
 
   it("draws again when a tuning value changes", async () => {
     const at = await scene();
