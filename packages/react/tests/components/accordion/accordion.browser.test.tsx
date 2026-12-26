@@ -77,6 +77,10 @@ beforeAll(() => {
   document.head.append(style);
 });
 
+const finishAnimations = (node: Element): void => {
+  for (const animation of node.getAnimations()) animation.finish();
+};
+
 const SECTIONS = [
   { value: "general", label: "General" },
   { value: "billing", label: "Billing" },
@@ -355,6 +359,7 @@ describe("accordion in React — a panel that is leaving (R132)", () => {
     expect(document.activeElement).toBe(link);
 
     fire(() => trigger(container, "general").click());
+    finishAnimations(panel);
     await waitFor(() => {
       expect(panel.hasAttribute("hidden")).toBe(true);
     });
@@ -389,6 +394,7 @@ describe("accordion in React — closing around the focus (R132)", () => {
     fire(() => slot(container, "inside").click());
 
     expect(document.activeElement).toBe(trigger(container, "general"));
+    finishAnimations(part(container, "content", "general"));
     await waitFor(() => {
       expect(part(container, "content", "general").hasAttribute("hidden")).toBe(true);
     });
