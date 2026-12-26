@@ -451,6 +451,37 @@ describe("radio-group", () => {
     harness.setProps({ value: "medium" });
     expect(harness.api().value).toBe("medium");
   });
+
+  it("leaves the DOM on the value the app kept, by a click or a real arrow", async () => {
+    const onValueChange = vi.fn();
+    const harness = render({ value: "small", onValueChange });
+    const list = inputs(harness);
+
+    list[1]?.click();
+    expect(onValueChange).toHaveBeenCalledWith({ value: "medium" });
+    expect(list.map((input) => input.checked)).toEqual([true, false, false]);
+
+    if (!document.hasFocus()) window.focus();
+    list[0]?.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement).toBe(list[1]);
+    expect(list.map((input) => input.checked)).toEqual([true, false, false]);
+  });
+
+  it("keeps the radio the app accepted, at once or later", () => {
+    const later = render({ value: "small" });
+    inputs(later)[1]?.click();
+    later.setProps({ value: "medium" });
+    expect(inputs(later).map((input) => input.checked)).toEqual([false, true, false]);
+
+    const harness = render(
+      { value: "small", onValueChange: ({ value }) => harness.setProps({ value }) },
+      undefined,
+      "r3",
+    );
+    inputs(harness)[2]?.click();
+    expect(inputs(harness).map((input) => input.checked)).toEqual([false, false, true]);
+  });
 });
 
 /**
