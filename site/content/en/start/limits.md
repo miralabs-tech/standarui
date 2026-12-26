@@ -13,6 +13,14 @@ sidebar:
 - **No style is provided.** You write the CSS that reads the `data-scope` and `data-part` attributes and the `--sui-*` properties.
 - **`--yes` has no effect.** `init` never prompts; the flag is accepted so that scripts can pass it.
 
+## Arrow keys in app mode
+
+By default, `spatialPlugin()` does not move the focus on a keyboard arrow. With `spatialPlugin({ mode: "app" })`, it does:
+
+- an arrow moves the focus to the neighbour in that direction on screen, and when the focus moves, the browser's own action (scrolling, moving a native control) is cancelled;
+- a component that answers an arrow itself keeps it. A radio group leaves it to the browser between two radios, and at an end lets the focus leave the group;
+- in a text field, the arrows stay with the caret. With `allowVerticalInText` on the provider, up and down leave the field too.
+
 ## Accessibility
 
 Components follow the patterns of the WAI-ARIA Authoring Practices Guide, and the repository's tests run axe on them. The focus ring and the `data-snav-*` attributes belong to `@standarx/nav` and are not copied: see its [focus ring](https://github.com/StandarX-miralabs-tech/standarnav/blob/main/docs/en/focus-ring.md) (six `--snav-focus-ring-*` properties) and its [attributes](https://github.com/StandarX-miralabs-tech/standarnav/blob/main/docs/en/attributes.md).

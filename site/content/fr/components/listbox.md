@@ -10,6 +10,8 @@ Référence du composant `Listbox` : ses props, ses parties et les variables CSS
 ```demo listbox-basic
 ```
 
+Rendue sur le serveur sans sélection, chaque ligne porte `tabindex="-1"` jusqu'à l'hydratation de la page : Tab n'atteint pas la liste avant. Avec une `value` ou une `defaultValue`, la première valeur sélectionnée est l'arrêt de tabulation dès le serveur.
+
 ## Props
 
 ```props listbox

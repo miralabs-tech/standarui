@@ -13,6 +13,14 @@ sidebar:
 - **Aucun style n'est fourni.** Vous écrivez le CSS qui lit les attributs `data-scope` et `data-part` et les propriétés `--sui-*`.
 - **`--yes` est sans effet.** `init` ne pose jamais de question ; le drapeau est accepté pour que les scripts puissent le passer.
 
+## Les flèches en mode app
+
+Par défaut, `spatialPlugin()` ne déplace pas le focus sur une flèche du clavier. Avec `spatialPlugin({ mode: "app" })`, il le fait :
+
+- une flèche porte le focus sur le voisin situé dans cette direction à l'écran, et quand le focus bouge, l'action propre du navigateur (défiler, faire bouger un contrôle natif) est annulée ;
+- un composant qui répond lui-même à une flèche la garde. Un groupe de boutons radio la laisse au navigateur entre deux boutons, et laisse le focus sortir du groupe à une extrémité ;
+- dans un champ de texte, les flèches restent au curseur. Avec `allowVerticalInText` sur le provider, haut et bas quittent aussi le champ.
+
 ## Accessibilité
 
 Les composants suivent les motifs de l'APG (WAI-ARIA Authoring Practices Guide), et les tests du dépôt font tourner axe dessus. L'anneau de focus et les attributs `data-snav-*` appartiennent à `@standarx/nav` et ne sont pas copiés : voir son [anneau de focus](https://github.com/StandarX-miralabs-tech/standarnav/blob/main/docs/en/focus-ring.md) (six propriétés `--snav-focus-ring-*`) et ses [attributs](https://github.com/StandarX-miralabs-tech/standarnav/blob/main/docs/en/attributes.md).
