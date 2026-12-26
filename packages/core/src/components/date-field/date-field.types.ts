@@ -161,6 +161,7 @@ export interface DateFieldSchema extends MachineSchema {
     | { type: "SEGMENT.INCREMENT"; segment: DateSegmentType; large: boolean }
     | { type: "SEGMENT.DECREMENT"; segment: DateSegmentType; large: boolean }
     | { type: "SEGMENT.CLEAR"; segment: DateSegmentType }
+    | { type: "SEGMENT.ADVANCE"; segment: DateSegmentType }
     | { type: "TRIGGER.INCREMENT" }
     | { type: "TRIGGER.DECREMENT" }
     | { type: "VALUE.SET"; value: DateFieldValue | null }
@@ -179,6 +180,7 @@ export interface DateFieldSchema extends MachineSchema {
     | "adjustFocusedSegment"
     | "appendDigit"
     | "clearSegment"
+    | "advanceSegment"
     | "captureFocusSource"
     | "clearFocusSource"
     | "fillFromPlaceholder"

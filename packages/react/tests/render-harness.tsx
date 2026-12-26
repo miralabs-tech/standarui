@@ -86,6 +86,14 @@ export function fire(action: VoidFunction): void {
   act(action);
 }
 
+export function pasteText(node: HTMLElement, text: string): void {
+  const clipboardData = new DataTransfer();
+  clipboardData.setData("text/plain", text);
+  const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "clipboardData", { value: clipboardData });
+  fire(() => node.dispatchEvent(event));
+}
+
 export function unmountAll(): void {
   for (const handle of mounted.splice(0, mounted.length)) handle.unmount();
 }

@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `date-field` and `date-picker`: `/`, `.`, `-`, `,`, `:` or the space moves on from a half typed segment, so a date can be typed as it is written.
+- `date-field` and `date-picker`: a date pasted onto a segment is read, as an ISO date or in the order of the locale.
 - `drawer`: `<Drawer>` writes a whole sheet in one tag, with its trigger, title, actions and close button, and the grabber once `grabberLabel` names it.
 - `field`: `requiredText` is what a screen reader hears in place of the asterisk when the control cannot say it is required, as with a checkbox group or a color picker. Without it, a development warning says so.
 - `sidebar`: `drawerInitialFocus` is exported, so a drawer composed in parts can open on the current page.

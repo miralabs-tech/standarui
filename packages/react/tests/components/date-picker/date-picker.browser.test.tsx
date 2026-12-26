@@ -68,6 +68,7 @@ import {
   expectNoAxeViolations,
   fire,
   mount,
+  pasteText,
   queryPart,
   queryParts,
   realKey,
@@ -1180,4 +1181,18 @@ describe("date-picker in React — clearing from the keyboard", () => {
       expect(document.activeElement).toBe(part(container, "trigger"));
     });
   }
+});
+
+describe("date-picker — a pasted date", () => {
+  it("fills an empty picker by a paste", async () => {
+    const { container } = mount(<Due />);
+    fire(() => segment(container, "month").focus());
+    pasteText(segment(container, "month"), "12/26/2026");
+    await settle();
+
+    await waitFor(() => {
+      expect(fieldPart(container, "hidden-input").getAttribute("value")).toBe("2026-12-26");
+    });
+    expect(segment(container, "year").textContent).toBe("2026");
+  });
 });

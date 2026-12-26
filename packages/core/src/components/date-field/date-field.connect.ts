@@ -13,7 +13,7 @@ import {
   getRootId,
   getSegmentId,
 } from "./date-field.dom";
-import { toISOValue } from "./date-field.segments";
+import { editableSegments, parseDateText, toISOValue, withHeldTime } from "./date-field.segments";
 import type {
   DateFieldApi,
   DateFieldSchema,
@@ -21,6 +21,8 @@ import type {
   DateSegment,
   DateSegmentType,
 } from "./date-field.types";
+
+const SEPARATORS: ReadonlySet<string> = new Set(["/", ".", "-", ",", ":", " "]);
 
 export function connect<T extends PropTypes>(
   service: Service<DateFieldSchema>,
@@ -214,6 +216,13 @@ export function connect<T extends PropTypes>(
             return;
           }
 
+          if (SEPARATORS.has(key)) {
+            if (!editable) return;
+            event.preventDefault();
+            send({ type: "SEGMENT.ADVANCE", segment: type });
+            return;
+          }
+
           if (key === "Backspace" || key === "Delete") {
             event.preventDefault();
             send({ type: "SEGMENT.CLEAR", segment: type });
@@ -244,6 +253,16 @@ export function connect<T extends PropTypes>(
           if (action === null) return;
           event.preventDefault();
           send({ type: "SEGMENT.MOVE", action });
+        },
+        onPaste(event: ClipboardEvent) {
+          if (event.defaultPrevented || !editable) return;
+          const read = parseDateText(
+            event.clipboardData?.getData("text/plain") ?? "",
+            editableSegments(computed("segments")),
+          );
+          if (read === null) return;
+          event.preventDefault();
+          send({ type: "VALUE.SET", value: withHeldTime(read, context.get("parts"), granularity) });
         },
         onFocus(event: FocusEvent) {
           if (!event.defaultPrevented) send({ type: "SEGMENT.FOCUS", segment: type });

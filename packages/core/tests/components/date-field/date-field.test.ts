@@ -12,6 +12,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { connect } from "../../../src/components/date-field/date-field.connect";
 import { machine } from "../../../src/components/date-field/date-field.machine";
+import {
+  editableSegments,
+  parseDateText,
+} from "../../../src/components/date-field/date-field.segments";
 import type {
   DateFieldApi,
   DateFieldMachineProps,
@@ -642,5 +646,156 @@ describe("date-field on a pad", () => {
     expect(harness.service.state.get()).toBe("idle");
     expect(harness.api().focusedSegment).toBeNull();
     expect(harness.api().value).toEqual({ year: 2026, month: 4, day: 10 });
+  });
+});
+
+describe("date-field separators", () => {
+  function press(harness: ReturnType<typeof run>, key: string) {
+    const api = harness.api();
+    const focused = harness.service.context.get("focusedSegment");
+    const segment = api.segments.find((entry) => entry.type === focused);
+    if (segment === undefined) throw new Error("no focused segment");
+    let taken = false;
+    const onKeyDown = api.getSegmentProps(segment).onKeyDown as (event: KeyboardEvent) => void;
+    onKeyDown({
+      key,
+      defaultPrevented: false,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      preventDefault: () => {
+        taken = true;
+      },
+    } as unknown as KeyboardEvent);
+    return taken;
+  }
+  const at = (harness: ReturnType<typeof run>) => harness.service.context.get("focusedSegment");
+
+  it("moves on from a half typed segment with any separator", () => {
+    for (const key of ["/", ".", "-", ",", ":", " "]) {
+      const harness = run();
+      type(harness, "month", [1]);
+      expect(press(harness, key)).toBe(true);
+      expect(at(harness)).toBe("day");
+    }
+  });
+
+  it("does not skip the day after `12` has already moved there", () => {
+    const harness = run();
+    type(harness, "month", [1, 2]);
+    expect(at(harness)).toBe("day");
+    expect(press(harness, "/")).toBe(true);
+    expect(at(harness)).toBe("day");
+  });
+
+  it("stays on the last segment, and leaves the key of a read-only field alone", () => {
+    const last = run();
+    type(last, "year", [2]);
+    press(last, "/");
+    expect(at(last)).toBe("year");
+
+    const readOnly = run({ readOnly: true });
+    readOnly.service.send({ type: "SEGMENT.FOCUS", segment: "month" });
+    expect(press(readOnly, "/")).toBe(false);
+    expect(at(readOnly)).toBe("month");
+  });
+});
+
+describe("date-field reading a pasted text", () => {
+  const order = (locale: string) => editableSegments(build({ locale }).api().segments);
+  const day = { year: 2026, month: 12, day: 26 };
+
+  it("reads the digits in the locale's own order, and ISO in every locale", () => {
+    for (const [locale, written] of [
+      ["en-US", "12/26/2026"],
+      ["de-DE", "26.12.2026"],
+      ["ja-JP", "2026/12/26"],
+    ] as const) {
+      expect(parseDateText(written, order(locale))).toEqual(day);
+      expect(parseDateText("2026-12-26", order(locale))).toEqual(day);
+      expect(parseDateText("2026-12-26T14:05", order(locale))).toEqual({
+        ...day,
+        hour: 14,
+        minute: 5,
+      });
+      expect(parseDateText(" 2026-12-26 14:05:09\n", order(locale))).toEqual({
+        ...day,
+        hour: 14,
+        minute: 5,
+        second: 9,
+      });
+    }
+  });
+
+  it("reads nothing it cannot read whole, nor a date that does not exist", () => {
+    for (const locale of ["en-US", "de-DE", "ja-JP"]) {
+      for (const written of [
+        "2026-02-31",
+        "2026-12-26T25:00",
+        "2026-12-26Z",
+        "due 2026-12-26",
+        "12/26/2026 or later",
+        "12/26",
+        "",
+      ]) {
+        expect(parseDateText(written, order(locale))).toBeNull();
+      }
+    }
+    expect(parseDateText("2/31/2026", order("en-US"))).toBeNull();
+    expect(parseDateText("31.2.2026", order("de-DE"))).toBeNull();
+    expect(parseDateText("2026/2/31", order("ja-JP"))).toBeNull();
+    expect(parseDateText("12/26/26", order("en-US"))).toBeNull();
+    expect(parseDateText("26.12.26", order("de-DE"))).toBeNull();
+    expect(parseDateText("26/12/26", order("ja-JP"))).toBeNull();
+  });
+});
+
+describe("date-field pasting", () => {
+  function paste(harness: ReturnType<typeof run>, written: string) {
+    const api = harness.api();
+    const segment = api.segments.find((entry) => entry.type === "month");
+    if (segment === undefined) throw new Error("no month segment");
+    let taken = false;
+    const onPaste = api.getSegmentProps(segment).onPaste as (event: ClipboardEvent) => void;
+    onPaste({
+      defaultPrevented: false,
+      clipboardData: { getData: () => written },
+      preventDefault: () => {
+        taken = true;
+      },
+    } as unknown as ClipboardEvent);
+    return taken;
+  }
+
+  it("writes what it read, and takes the paste only then", () => {
+    const harness = run();
+    expect(paste(harness, "soon")).toBe(false);
+    expect(harness.api().valueAsString).toBe("");
+    expect(paste(harness, "12/26/2026")).toBe(true);
+    expect(harness.api().valueAsString).toBe("2026-12-26");
+  });
+
+  it("keeps the time already typed under a date pasted without one", () => {
+    const harness = run({ granularity: "minute", hourCycle: "h23" });
+    type(harness, "hour", [1, 4]);
+    type(harness, "minute", [3, 0]);
+    paste(harness, "12/26/2026");
+    expect(harness.api().valueAsString).toBe("2026-12-26T14:30");
+    paste(harness, "2027-01-02 08:15");
+    expect(harness.api().valueAsString).toBe("2027-01-02T08:15");
+  });
+
+  it("accepts a date outside the range and reports it, even over a half typed unit", () => {
+    const harness = run({ max: { year: 2026, month: 1, day: 1 } });
+    type(harness, "month", [1]);
+    paste(harness, "2026-12-26");
+    expect(harness.api().valueAsString).toBe("2026-12-26");
+    expect(harness.api().outOfRange).toBe(true);
+  });
+
+  it("leaves a read-only field as it is", () => {
+    const harness = run({ readOnly: true });
+    expect(paste(harness, "2026-12-26")).toBe(false);
+    expect(harness.api().valueAsString).toBe("");
   });
 });
