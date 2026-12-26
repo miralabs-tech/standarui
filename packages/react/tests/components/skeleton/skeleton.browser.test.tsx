@@ -76,18 +76,31 @@ describe("Skeleton", () => {
     expect(queryPart(handle.container, "status")?.textContent).toBe("");
   });
 
-  it("holds a load that ends just after the delay", async () => {
+  it("holds a load that ends just after the delay", () => {
+    vi.useFakeTimers();
     const handle = mount(<Account loading delay={30} minDuration={300} />);
+    const advance = (ms: number): void => {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    };
 
-    await waitFor(() => expect(state(handle.container)).toBe("visible"));
-    const shownAt = performance.now();
+    advance(29);
+    expect(state(handle.container)).toBe("pending");
+    advance(1);
+    expect(state(handle.container)).toBe("visible");
     handle.render(<Account loading={false} delay={30} minDuration={300} />);
     expect(state(handle.container)).toBe("settling");
     expect(queryPart(handle.container, "status")?.textContent).toBe("Loading the account");
 
-    await waitFor(() => expect(state(handle.container)).toBe("ready"));
-    expect(performance.now() - shownAt).toBeGreaterThan(250);
-    await waitFor(() => expect(queryPart(handle.container, "placeholder")).toBeNull());
+    advance(299);
+    expect(state(handle.container)).toBe("settling");
+    advance(1);
+    expect(state(handle.container)).toBe("ready");
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    expect(queryPart(handle.container, "placeholder")).toBeNull();
     expect(queryPart(handle.container, "status")?.textContent).toBe("");
   });
 

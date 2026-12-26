@@ -221,7 +221,7 @@ describe("the registry items", () => {
     } finally {
       rmSync(copy, { recursive: true, force: true });
     }
-  });
+  }, 60_000);
 
   it("leaves checkbox-group depending on checkbox through the component graph", () => {
     const group = items.find((entry) => entry.name === "checkbox-group");

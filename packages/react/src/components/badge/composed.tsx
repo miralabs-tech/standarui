@@ -11,12 +11,7 @@
  * to deserve one. Removing that costs a function and roughly ten bytes gzipped;
  * keeping it costs a table nobody can state out loud.
  *
- * **A function that spreads, never a re-export**, and that is a gate rather than a
- * preference. `scripts/composed-demo.test.ts` reads a composed module's exports by
- * matching `export function` followed by a capitalised name, so an
- * `export const Badge = BadgeRoot` publishes a name the guard cannot see: it
- * reports "no export found" and the layer becomes invisible to the one check that
- * asks whether a reader is ever shown it. Writing the function also gives
+ * **A function that spreads, never a re-export.** Writing the function gives
  * `BadgeComposedProps` somewhere to live, which is what puts the composed name in
  * `bun run docs:api`.
  *
