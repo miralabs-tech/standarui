@@ -2559,7 +2559,8 @@
 
 [data-demo="image-sphere"] {
   box-sizing: border-box;
-  inline-size: 100%;
+  inline-size: 28rem;
+  max-inline-size: 100%;
   padding: var(--sui-space-4);
 }
 
@@ -2567,9 +2568,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--sui-space-3);
-  inline-size: 26rem;
-  max-inline-size: 100%;
-  margin-inline: auto;
 }
 
 [data-demo="image-sphere"] [data-image-sphere-prev] {

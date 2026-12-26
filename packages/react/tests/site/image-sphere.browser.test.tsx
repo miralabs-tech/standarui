@@ -441,6 +441,21 @@ describe("image sphere", () => {
     expect(pixel(at, 150 + box.width / 2 + 3, 150)[3]).toBeLessThan(255);
   });
 
+  it("keeps its width in a container that fits its content, on a dense screen", async () => {
+    vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+    const handle = mount(
+      <div data-motion="full" style={{ display: "inline-block", maxWidth: 1000 }}>
+        {sphere()}
+      </div>,
+    );
+    const at = parts(handle.container);
+    await waitFor(() => expect(at.canvas.width).toBe(2 * at.canvas.clientWidth));
+    const width = at.canvas.clientWidth;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(at.canvas.clientWidth).toBe(width);
+    expect(width).toBeLessThan(500);
+  });
+
   it("draws again when a tuning value changes", async () => {
     const at = await scene();
     const behind = pixel(at, 74, 150)[3] as number;
