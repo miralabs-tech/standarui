@@ -34,13 +34,15 @@ Une ligne qui a des `children` se déplie par son bouton ou par les flèches dro
   height: var(--sui-virtual-size);
 }
 
-[data-sui-virtual-item] {
+[data-sui-virtual-item][style*="--sui-virtual-start"] {
   position: absolute;
   inset-inline: 0;
   top: 0;
   transform: translateY(var(--sui-virtual-start));
 }
 ```
+
+Un rendu serveur n'a pas encore les positions des lignes : le sélecteur ci-dessus les laisse dans le flux jusqu'à l'hydratation de la page.
 
 Avec un en-tête collant, donnez aux lignes un `scroll-margin-top` égal à la hauteur de l'en-tête, pour que la ligne qui a le focus ne se cache jamais dessous.
 

@@ -34,13 +34,15 @@ A row with `children` expands with its button or with the right and left arrows.
   height: var(--sui-virtual-size);
 }
 
-[data-sui-virtual-item] {
+[data-sui-virtual-item][style*="--sui-virtual-start"] {
   position: absolute;
   inset-inline: 0;
   top: 0;
   transform: translateY(var(--sui-virtual-start));
 }
 ```
+
+A server render has no row positions yet: the selector above keeps the rows in the flow until the page is hydrated.
 
 With a sticky header, set `scroll-margin-top` on the rows to the height of the header, so that the focused row never hides under it.
 

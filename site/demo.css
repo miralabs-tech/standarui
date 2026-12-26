@@ -2284,7 +2284,7 @@
   height: var(--sui-virtual-size);
 }
 
-[data-demo="table-long"] [data-sui-virtual-item] {
+[data-demo="table-long"] [data-sui-virtual-item][style*="--sui-virtual-start"] {
   position: absolute;
   inset-inline: 0;
   top: 0;
