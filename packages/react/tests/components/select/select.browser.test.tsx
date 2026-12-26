@@ -391,6 +391,38 @@ describe("select in React", () => {
     await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
   });
 
+  it.each([
+    ["{Tab}", true],
+    ["{Tab}", false],
+    ["{Escape}", true],
+    ["{Escape}", false],
+  ] as const)(
+    "moves the focus on as after a key on %s after a real click, modal %s",
+    async (key, modal) => {
+      mount(
+        <>
+          <Demo modal={modal} />
+          <button type="button">After</button>
+        </>,
+      );
+      await settle();
+      const trigger = queryPart(document.body, "trigger") as HTMLElement;
+      expect(document.activeElement).toBe(document.body);
+
+      await realClick(trigger);
+      await waitFor(() =>
+        expect(document.activeElement?.closest('[role="listbox"]')).not.toBeNull(),
+      );
+
+      await realKey(key);
+
+      await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      if (key === "{Tab}") expect(document.activeElement?.textContent).toBe("After");
+      else expect(document.activeElement).toBe(trigger);
+    },
+  );
+
   it("inherits the field's wiring: the label names the trigger, the flags reach the machine", async () => {
     mount(
       <FieldRoot invalid required>

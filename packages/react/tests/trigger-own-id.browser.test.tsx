@@ -76,6 +76,8 @@ interface SceneProps {
   readonly defaultOpen?: boolean;
   readonly modal?: boolean;
   readonly onDismiss?: () => void;
+  readonly ids?: { readonly trigger: string };
+  readonly label?: string | undefined;
 }
 
 const own = (id: string | undefined): { id?: string } => (id === undefined ? {} : { id });
@@ -315,3 +317,44 @@ describe("menu — a context trigger that carries its own id", () => {
     await waitFor(() => expect(document.activeElement).toBe(region));
   });
 });
+
+for (const [name, Scene, surface] of [
+  ["menu", Menu, "menu"],
+  ["select", Select, "listbox"],
+] as const) {
+  describe(`${name} — an id given through the root's ids`, () => {
+    const mine = { id: undefined, ids: { trigger: "mine" }, label: undefined };
+
+    it("names the surface after the trigger and places it against it", async () => {
+      const control = await placedAt(<Scene id={undefined} label={undefined} defaultOpen />);
+      expect(await placedAt(<Scene {...mine} defaultOpen />)).toEqual(control);
+
+      mount(
+        <Stage>
+          <Scene {...mine} defaultOpen />
+        </Stage>,
+      );
+      await settle();
+
+      expect(trigger().id).toBe("mine");
+      const named = document.querySelector(`[role="${surface}"]`);
+      expect(named?.getAttribute("aria-labelledby")).toBe("mine");
+    });
+
+    it("gives the focus back to the trigger on Escape", async () => {
+      mount(
+        <Stage>
+          <Scene {...mine} />
+        </Stage>,
+      );
+      await settle();
+
+      fire(() => trigger().click());
+      await waitFor(() => expect(content()?.contains(document.activeElement)).toBe(true));
+
+      await realKey("{Escape}");
+
+      await waitFor(() => expect(document.activeElement).toBe(trigger()));
+    });
+  });
+}

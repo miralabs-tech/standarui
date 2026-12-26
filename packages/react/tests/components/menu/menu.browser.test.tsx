@@ -1313,4 +1313,41 @@ describe("menu in React, a real mouse press on the trigger", () => {
       await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
     },
   );
+
+  it.each([
+    ["{Tab}", true],
+    ["{Tab}", false],
+    ["{Escape}", true],
+    ["{Escape}", false],
+  ] as const)("moves the focus on as after a key on %s, modal %s", async (key, modal) => {
+    mount(
+      <div style={{ paddingLeft: 150, paddingTop: 300 }}>
+        <MenuRoot presentation="popup" modal={modal}>
+          <MenuTrigger>Actions</MenuTrigger>
+          <MenuPortal>
+            <MenuPositioner>
+              <MenuContent>
+                <MenuItem value="open">
+                  <MenuItemText>Open</MenuItemText>
+                </MenuItem>
+              </MenuContent>
+            </MenuPositioner>
+          </MenuPortal>
+        </MenuRoot>
+        <button type="button">After</button>
+      </div>,
+    );
+    await settle();
+    const trigger = queryPart(document.body, "trigger") as HTMLElement;
+    expect(document.activeElement).toBe(document.body);
+
+    await realClick(trigger);
+    await waitFor(() => expect(document.activeElement?.closest('[role="menu"]')).not.toBeNull());
+
+    await realKey(key);
+
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.activeElement?.textContent).toBe(key === "{Tab}" ? "After" : "Actions");
+  });
 });
