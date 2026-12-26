@@ -22,6 +22,8 @@ import type {
   DateSegmentType,
 } from "./date-field.types";
 
+const SEPARATORS: ReadonlySet<string> = new Set(["/", ".", "-", ",", ":", " "]);
+
 export function connect<T extends PropTypes>(
   service: Service<DateFieldSchema>,
   normalize: NormalizeProps<T>,
@@ -211,6 +213,13 @@ export function connect<T extends PropTypes>(
           if (key.length === 1 && key >= "0" && key <= "9") {
             event.preventDefault();
             send({ type: "SEGMENT.INPUT", segment: type, digit: Number(key) });
+            return;
+          }
+
+          if (SEPARATORS.has(key)) {
+            if (!editable) return;
+            event.preventDefault();
+            send({ type: "SEGMENT.ADVANCE", segment: type });
             return;
           }
 

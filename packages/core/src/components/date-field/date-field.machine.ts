@@ -265,6 +265,7 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
     "SEGMENT.FOCUS": { target: "focused", actions: ["setFocusedSegment", "captureFocusSource"] },
     "SEGMENT.BLUR": { target: "idle", actions: ["clearFocusedSegment", "clearFocusSource"] },
     "SEGMENT.MOVE": { actions: ["moveSegment"] },
+    "SEGMENT.ADVANCE": { guard: "isEditable", actions: ["advanceSegment"] },
     "SEGMENT.INPUT": { guard: "isEditable", actions: ["appendDigit"] },
     "SEGMENT.INCREMENT": { guard: "isEditable", actions: ["adjustSegment"] },
     "SEGMENT.DECREMENT": { guard: "isEditable", actions: ["adjustSegment"] },
@@ -369,6 +370,15 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
         // never reach whatever comes after the control.
         const next = types[getNextIndex(index, event.action, { count: types.length, loop: false })];
         if (next !== undefined) focusSegment(params, next);
+      },
+
+      advanceSegment(params) {
+        const { context, event } = params;
+        if (event.type !== "SEGMENT.ADVANCE") return;
+        if (context.get("typeBuffer") === "") return;
+        if (context.get("focusedSegment") !== event.segment) return;
+        const next = neighbour(order(params), event.segment);
+        if (next !== null) focusSegment(params, next);
       },
 
       adjustSegment(params) {

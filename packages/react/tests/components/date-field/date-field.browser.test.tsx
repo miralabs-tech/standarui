@@ -36,6 +36,7 @@ import {
   fire,
   mount,
   queryPart,
+  realKey,
   settle,
   unmountAll,
   waitFor,
@@ -362,5 +363,20 @@ describe("date-field — axe", () => {
     await settle();
 
     await expectNoAxeViolations(handle.container);
+  });
+});
+
+describe("date-field — typed with separators", () => {
+  it("takes 1/2/2026 and 12/26/2026 as written", async () => {
+    for (const [typed, iso] of [
+      ["1/2/2026", "2026-01-02"],
+      ["12/26/2026", "2026-12-26"],
+    ] as const) {
+      const { container } = mount(<Born />);
+      fire(() => segment(container, "month").focus());
+      await realKey(typed);
+      expect(part(container, "hidden-input").getAttribute("value")).toBe(iso);
+      unmountAll();
+    }
   });
 });

@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `date-field` and `date-picker`: `/`, `.`, `-`, `,`, `:` or the space moves on from a half typed segment, so a date can be typed as it is written.
+
 ### Fixed
 
 - `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.

@@ -644,3 +644,55 @@ describe("date-field on a pad", () => {
     expect(harness.api().value).toEqual({ year: 2026, month: 4, day: 10 });
   });
 });
+
+describe("date-field separators", () => {
+  function press(harness: ReturnType<typeof run>, key: string) {
+    const api = harness.api();
+    const focused = harness.service.context.get("focusedSegment");
+    const segment = api.segments.find((entry) => entry.type === focused);
+    if (segment === undefined) throw new Error("no focused segment");
+    let taken = false;
+    const onKeyDown = api.getSegmentProps(segment).onKeyDown as (event: KeyboardEvent) => void;
+    onKeyDown({
+      key,
+      defaultPrevented: false,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      preventDefault: () => {
+        taken = true;
+      },
+    } as unknown as KeyboardEvent);
+    return taken;
+  }
+  const at = (harness: ReturnType<typeof run>) => harness.service.context.get("focusedSegment");
+
+  it("moves on from a half typed segment with any separator", () => {
+    for (const key of ["/", ".", "-", ",", ":", " "]) {
+      const harness = run();
+      type(harness, "month", [1]);
+      expect(press(harness, key)).toBe(true);
+      expect(at(harness)).toBe("day");
+    }
+  });
+
+  it("does not skip the day after `12` has already moved there", () => {
+    const harness = run();
+    type(harness, "month", [1, 2]);
+    expect(at(harness)).toBe("day");
+    expect(press(harness, "/")).toBe(true);
+    expect(at(harness)).toBe("day");
+  });
+
+  it("stays on the last segment, and leaves the key of a read-only field alone", () => {
+    const last = run();
+    type(last, "year", [2]);
+    press(last, "/");
+    expect(at(last)).toBe("year");
+
+    const readOnly = run({ readOnly: true });
+    readOnly.service.send({ type: "SEGMENT.FOCUS", segment: "month" });
+    expect(press(readOnly, "/")).toBe(false);
+    expect(at(readOnly)).toBe("month");
+  });
+});
