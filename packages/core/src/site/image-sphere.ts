@@ -24,29 +24,29 @@ export interface ImageSphereHandle {
   destroy(): void;
 }
 
-interface Place {
+type Place = {
   readonly ring: number;
   readonly lat: number;
   readonly lon: number;
-}
+};
 
-interface Layout {
+type Layout = {
   readonly places: readonly Place[];
   /** The angle of the square an image fits in. */
   readonly step: number;
   readonly maxLat: number;
-}
+};
 
 type Vector = readonly [number, number, number];
 
-interface Tile {
+type Tile = {
   readonly index: number;
   readonly image: HTMLImageElement;
   /** On a sphere of radius 1: the middle, then the way to the right side and to the top side. */
   readonly middle: Vector;
   readonly right: Vector;
   readonly top: Vector;
-}
+};
 
 const EYE = 3.2;
 const FOCAL = Math.sqrt(EYE ** 2 - 1);
