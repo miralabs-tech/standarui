@@ -14,6 +14,7 @@
 
 import { hideOthers } from "../../a11y/aria-hidden";
 import { lockScroll } from "../../a11y/scroll-lock";
+import { query } from "../../dom/query";
 import { resolveDir } from "../../dom/text-dir";
 import { trapFocus } from "../../focus/focus-trap";
 import { proxyTabFocus } from "../../focus/proxy-tab-focus";
@@ -25,7 +26,6 @@ import { focusElement, getFirstTabbable } from "../../nav";
 import { trackPosition } from "../../positioner/track-position";
 import {
   getBackdropId,
-  getCancelTriggerId,
   getContentEl,
   getContentId,
   getFormatSelectEl,
@@ -66,7 +66,7 @@ export function trackDismissable({ prop, computed, scope, send }: Params): Effec
     exclude: () => [
       getTriggerEl(scope),
       getFormatSelectEl(scope),
-      scope.getById<HTMLElement>(getCancelTriggerId(scope)),
+      query(getPositionerEl(scope), '[data-part~="color-picker:cancel-trigger"]'),
       ...(prop("persistentElements")?.() ?? []),
     ],
     onDismiss: (reason) => send({ type: "CONTENT.DISMISS", reason }),

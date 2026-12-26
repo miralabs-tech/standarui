@@ -27,6 +27,7 @@ import { hasAccessibleName } from "../../a11y/accessible-name";
 import { hideOthers } from "../../a11y/aria-hidden";
 import { lockScroll } from "../../a11y/scroll-lock";
 import { addDomEvent } from "../../dom/event";
+import { query } from "../../dom/query";
 import { timeout } from "../../dom/raf";
 import { resolveDir } from "../../dom/text-dir";
 import {
@@ -49,7 +50,6 @@ import { warn } from "../../utils/invariant";
 import { clampDate, type DateValue } from "../../utils/plain-date";
 import {
   getBackdropId,
-  getCancelTriggerId,
   getCloseTriggerEl,
   getContentEl,
   getContentId,
@@ -492,7 +492,7 @@ export const machine: Machine<DatePickerSchema> = createMachine<DatePickerSchema
           // trigger for the same reason when it is placed there (R62).
           exclude: () => [
             getRootEl(scope),
-            scope.getById<HTMLElement>(getCancelTriggerId(scope)),
+            query(getPositionerEl(scope), '[data-part~="date-picker:cancel-trigger"]'),
             getCloseTriggerEl(scope),
             ...(prop("persistentElements")?.() ?? []),
           ],
