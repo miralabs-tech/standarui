@@ -24,11 +24,12 @@ import {
   type SplitterRootProps,
 } from "../../../src/components/splitter/splitter";
 import type { InputSystem } from "../../../src/nav";
-import { NavProvider, useInputSystem } from "../../../src/nav";
+import { NavProvider, spatialPlugin, useInputSystem } from "../../../src/nav";
 import {
   expectNoAxeViolations,
   fire,
   mount,
+  realKey,
   settle,
   unmountAll,
   waitFor,
@@ -607,5 +608,62 @@ describe("splitter — axe", () => {
       "inspector-title",
     );
     await expectNoAxeViolations(handle.container);
+  });
+});
+
+describe("Splitter — real keys in the spatial engine's app mode", () => {
+  const APP = [spatialPlugin({ mode: "app" })];
+  let sheet: HTMLStyleElement | null = null;
+
+  beforeEach(() => {
+    sheet = document.createElement("style");
+    sheet.textContent = `[data-part~="splitter:panel"] { position: relative; inline-size: 200px; block-size: 100px; }
+      [data-part~="splitter:handle"] { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 8px; }`;
+    document.head.append(sheet);
+  });
+
+  afterEach(() => {
+    sheet?.remove();
+    sheet = null;
+  });
+
+  async function focusHandle(): Promise<HTMLElement> {
+    const { container } = mount(
+      <NavProvider plugins={APP}>
+        <div style={{ display: "grid", justifyItems: "center", gap: 40, width: 500 }}>
+          <button type="button">Above</button>
+          <div style={{ display: "flex", gap: 40 }}>
+            <button type="button">Before</button>
+            <Side />
+            <button type="button">After</button>
+          </div>
+          <button type="button">Below</button>
+        </div>
+      </NavProvider>,
+    );
+    await settle();
+    const handle = part(container, "handle");
+    fire(() => handle.focus());
+    await waitFor(() => expect(document.activeElement).toBe(handle));
+    return handle;
+  }
+
+  it("resizes on ArrowRight and keeps the focus on the handle", async () => {
+    const handle = await focusHandle();
+    const before = Number(handle.getAttribute("aria-valuenow"));
+
+    await realKey("{ArrowRight}");
+
+    expect(document.activeElement).toBe(handle);
+    expect(Number(handle.getAttribute("aria-valuenow"))).toBeGreaterThan(before);
+  });
+
+  it("leaves the off-axis arrow to the engine, which carries the focus out", async () => {
+    const handle = await focusHandle();
+
+    await realKey("{ArrowDown}");
+
+    expect(document.activeElement).not.toBe(handle);
+    expect(handle.getAttribute("aria-valuenow")).toBe("196");
   });
 });
