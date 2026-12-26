@@ -12,6 +12,7 @@
 import { getTabbables } from "@standarui/core";
 import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { commands } from "vitest/browser";
 import {
   DialogContent,
   DialogPortal,
@@ -45,6 +46,14 @@ import {
   unmountAll,
   waitFor,
 } from "../../render-harness";
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    mouse: (
+      steps: readonly { type: "move" | "down" | "up"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
 
 function part(container: ParentNode, name: string): HTMLElement {
   const node = container.querySelector<HTMLElement>(`[data-part~="slider:${name}"]`);
@@ -392,6 +401,33 @@ describe("slider on a gamepad", () => {
     expect(onValueChangeEnd).toHaveBeenLastCalledWith({ value: [50] });
   });
 
+  it("reports no end when unmounted during a hold", async () => {
+    const onValueChangeEnd = vi.fn();
+    const view = mount(
+      <NavProvider>
+        <Capture />
+        <Volume defaultValue={50} onValueChangeEnd={onValueChangeEnd} />
+      </NavProvider>,
+    );
+    await settle();
+    const thumb = part(view.container, "thumb");
+    fire(() => thumb.focus());
+    await waitFor(() => expect(document.activeElement).toBe(thumb));
+    pad("select");
+    pad("moveRight");
+    expect(thumb.getAttribute("data-engaged")).toBe("");
+
+    view.render(
+      <NavProvider>
+        <Capture />
+      </NavProvider>,
+    );
+    await settle();
+
+    expect(thumb.isConnected).toBe(false);
+    expect(onValueChangeEnd).not.toHaveBeenCalled();
+  });
+
   it("answers no pad at all when the consumer says so", async () => {
     const { container } = mount(
       <NavProvider>
@@ -481,5 +517,84 @@ describe("SliderRoot — real keys in the spatial engine's app mode", () => {
 
     expect(document.activeElement).toBe(thumb);
     expect(thumb.getAttribute("aria-valuenow")).toBe("51");
+  });
+
+  async function focusThumb(orientation: "horizontal" | "vertical"): Promise<HTMLElement> {
+    const { container } = mount(
+      <NavProvider plugins={APP}>
+        <div style={{ display: "grid", justifyItems: "center", gap: 40, width: 500 }}>
+          <button type="button">Above</button>
+          <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
+            <button type="button">Before</button>
+            <Volume defaultValue={[50]} orientation={orientation} />
+            <button type="button">After</button>
+          </div>
+          <button type="button">Below</button>
+        </div>
+      </NavProvider>,
+    );
+    const control = size(container);
+    if (orientation === "vertical") {
+      control.style.inlineSize = "44px";
+      control.style.blockSize = "200px";
+    }
+    await settle();
+    const thumb = part(container, "thumb");
+    fire(() => thumb.focus());
+    await waitFor(() => expect(document.activeElement).toBe(thumb));
+    return thumb;
+  }
+
+  it.each([
+    ["horizontal", "{ArrowDown}"],
+    ["horizontal", "{ArrowUp}"],
+    ["vertical", "{ArrowRight}"],
+    ["vertical", "{ArrowLeft}"],
+  ] as const)("lets a %s slider go on %s, the value untouched", async (orientation, key) => {
+    const thumb = await focusThumb(orientation);
+
+    await realKey(key);
+
+    expect(document.activeElement).not.toBe(thumb);
+    expect(thumb.getAttribute("aria-valuenow")).toBe("50");
+  });
+
+  it("adjusts a vertical slider on ArrowUp and keeps the focus on the thumb", async () => {
+    const thumb = await focusThumb("vertical");
+
+    await realKey("{ArrowUp}");
+
+    expect(document.activeElement).toBe(thumb);
+    expect(thumb.getAttribute("aria-valuenow")).toBe("51");
+  });
+});
+
+describe("slider — the focus ring after a press", () => {
+  it("shows it once an arrow adjusts, not on the press", async () => {
+    const { container } = mount(<Volume defaultValue={[50]} />);
+    size(container);
+    await settle();
+    const thumb = part(container, "thumb");
+    thumb.style.insetInlineStart = "90px";
+    const box = thumb.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await commands.mouse([
+        { type: "move", x, y },
+        { type: "down", x, y },
+        { type: "up", x, y },
+      ]);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await waitFor(() => expect(document.activeElement).toBe(thumb));
+    expect(thumb.hasAttribute("data-focus-visible")).toBe(false);
+
+    await realKey("{ArrowRight}");
+
+    await waitFor(() => expect(thumb.hasAttribute("data-focus-visible")).toBe(true));
   });
 });

@@ -14,6 +14,24 @@ All notable changes to this project are documented in this file. The format foll
 - `toggle-group`: the pill follows the selected segment when the text of the group's label changes size.
 - `toggle-group` and `tabs`: in a strip that scrolls, a click between two segments or in the padding no longer takes the focus off the segment, so the arrows keep moving between them instead of scrolling the strip.
 - `tabs`: in Firefox, a tab selected while the strip is still scrolling to another one is brought into view, instead of being left out of it.
+### Added
+
+- `date-field` and `date-picker`: `/`, `.`, `-`, `,`, `:` or the space moves on from a half typed segment, so a date can be typed as it is written.
+- `date-field` and `date-picker`: a date pasted onto a segment is read, as an ISO date or in the order of the locale.
+- `drawer`: `<Drawer>` writes a whole sheet in one tag, with its trigger, title, actions and close button, and the grabber once `grabberLabel` names it.
+- `field`: `requiredText` is what a screen reader hears in place of the asterisk when the control cannot say it is required, as with a checkbox group or a color picker. Without it, a development warning says so.
+- `sidebar`: `drawerInitialFocus` is exported, so a drawer composed in parts can open on the current page.
+
+### Changed
+
+- `tooltip`: after a tooltip closes, the next one opens on the short delay for a second instead of 300 ms.
+- `input`: `data-shape` is written only when `shape` is given, so the style sheet chooses the default. A sheet that styled `[data-shape="capsule"]` as the default must now style the field without the attribute.
+
+### Fixed
+
+- `select`: with `keepMounted={false}`, a select built from `options` shows the label of its value instead of the placeholder.
+- `color-picker`: a trigger named by the `label` prop is now announced with its colour, after the label.
+- `pagination`: the gamepad page buttons keep working after the root element is replaced, inside a dialog too.
 - `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.
 - `dialog`, `popover` and `color-picker`: `restoreFocus={false}` now works on a surface that traps the focus. Closing it no longer gives the focus back to what opened it, even with a `finalFocus`.
 - `dialog` and the other overlays: one Escape closes one layer. Two dialogs mounted open together no longer both close on the same key press.
@@ -24,6 +42,9 @@ All notable changes to this project are documented in this file. The format foll
 - `dialog`: a submenu of a menu kept mounted inside a modal dialog is no longer inert: its items can be pressed.
 - `select`, `menu`, `popover`, `date-picker`, `color-picker` and `dialog`: the backdrop of a surface mounted open inside a modal dialog is no longer inert, and a touch on it closes that surface alone, not the one holding it.
 - `date-picker`: clearing a date from the keyboard leaves the focus on the trigger instead of losing it on the page.
+- `slider` and `splitter`: a value held with a gamepad is kept, and the end of the change reported, when the focus leaves it without A or B. The splitter used to go back to its starting size.
+- `slider`, `date-field`, `date-picker` and `color-picker`: in the app mode of the spatial engine, the arrow keys now change a date segment or a color channel, and an arrow with nothing to do moves the focus on, so a slider no longer holds a remote.
+- `slider` and `splitter`: after a click, the focus ring now shows as soon as a key moves the thumb or resizes the panel.
 - `slider` and `splitter`: in the app mode of the spatial engine, the arrow keys move the thumb or resize the panel again instead of moving the focus away.
 - `toggle-group`: inside a `Field`, a group with no label of its own now takes the field's label as its accessible name.
 - `toggle-group`: after its value changes from outside, Tab enters a single-selection group on the checked segment instead of the one checked before.

@@ -52,3 +52,11 @@ describe("the composed input's reveal label", () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 });
+
+describe("the composed input's shape", () => {
+  it("writes none by default, single line or multiline, and the one asked for", () => {
+    expect(renderToString(<Input id="p" />)).not.toContain("data-shape");
+    expect(renderToString(<Input id="p" multiline />)).not.toContain("data-shape");
+    expect(renderToString(<Input id="p" multiline shape="soft" />)).toContain('data-shape="soft"');
+  });
+});

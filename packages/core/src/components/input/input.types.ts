@@ -8,8 +8,9 @@ export interface InputValueChangeDetails {
 
 /**
  * How the field is drawn (CDC §4.2, amendment of 2026-08-31). `capsule` is the
- * default and the shape search has always had; `rect` is the rounded
- * rect; `soft` is the value between the two. The type
+ * shape search has always had; `rect` is the rounded
+ * rect; `soft` is the value between the two. There is no default: with no
+ * shape, the style sheet decides. The type
  * still says what a field *is* — it cannot say how it is drawn.
  */
 export type InputShape = "capsule" | "soft" | "rect";
@@ -41,7 +42,6 @@ export interface InputMachineProps {
 
 export interface ResolvedInputMachineProps extends InputMachineProps {
   readonly type: string;
-  readonly shape: InputShape;
   readonly disabled: boolean;
   readonly invalid: boolean;
   readonly readOnly: boolean;

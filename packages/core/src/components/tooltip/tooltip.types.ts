@@ -29,7 +29,7 @@ export interface TooltipMachineProps {
    * did not ask for; once they have stopped to read one, they have asked.
    */
   readonly warmDelay?: number | undefined;
-  /** How long the family stays warm after the last tooltip closed. */
+  /** How long the family stays warm after the last tooltip closed. 1000 ms by default. */
   readonly warmDuration?: number | undefined;
 
   // --- positioning, handed straight to the positioner -------------------------

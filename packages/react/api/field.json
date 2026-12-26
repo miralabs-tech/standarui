@@ -28,10 +28,16 @@
         "source": "field.types.ts:10"
       },
       {
+        "name": "requiredText?",
+        "type": "string",
+        "notes": "Heard in place of the asterisk when nothing inside can say it is required.",
+        "source": "field.types.ts:12"
+      },
+      {
         "name": "group?",
         "type": "boolean",
         "notes": "Groups (`fieldset`/`legend`) instead of a single labelled control.",
-        "source": "field.types.ts:12"
+        "source": "field.types.ts:14"
       }
     ]
   },

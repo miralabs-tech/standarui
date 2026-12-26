@@ -113,7 +113,7 @@ describe("what it records", () => {
 
   it("reads composed from the adapter folder, true and false", () => {
     expect(component("tabs").composed).toBe(true);
-    expect(component("drawer").composed).toBe(false);
+    expect(component("text-shimmer").composed).toBe(false);
   });
 
   it("reads the components an adapter reaches into", () => {

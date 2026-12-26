@@ -163,6 +163,19 @@ export function SelectValueText(props: SelectValueTextProps): ReactNode {
   });
 }
 
+export function SelectUnmountedValueText(
+  props: SelectValueTextProps & {
+    readonly labelOf: (value: string | null) => string | undefined;
+  },
+): ReactNode {
+  const { labelOf, children, ...part } = props;
+  const { api } = SelectContext.usePart("SelectValueText");
+
+  return (
+    <SelectValueText {...part}>{children ?? api.valueLabel ?? labelOf(api.value)}</SelectValueText>
+  );
+}
+
 /** The double chevron. Decoration — an inline SVG, never a text glyph. */
 export const SelectIndicator: (props: PartProps<"span">) => ReactNode = createPart(SelectContext, {
   name: "SelectIndicator",

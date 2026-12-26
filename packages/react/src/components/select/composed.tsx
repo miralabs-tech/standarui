@@ -56,6 +56,7 @@ import {
   SelectRoot,
   SelectSeparator,
   SelectTrigger,
+  SelectUnmountedValueText,
   SelectValueText,
   type SelectValueTextProps,
   type UseSelectProps,
@@ -202,6 +203,18 @@ function renderItem<V extends string, Meta>(
   );
 }
 
+function optionLabel<V extends string, Meta>(
+  options: readonly SelectEntry<V, Meta>[],
+  value: string | null,
+): string | undefined {
+  return options
+    .flatMap((entry) => {
+      if ("separator" in entry) return [];
+      return "options" in entry ? entry.options : [entry];
+    })
+    .find((option) => option.value === value)?.label;
+}
+
 export function Select<V extends string = string, Meta = never>(
   props: SelectComposedProps<V, Meta>,
 ): ReactNode {
@@ -211,7 +224,15 @@ export function Select<V extends string = string, Meta = never>(
   return (
     <SelectRoot {...root}>
       <SelectTrigger render={trigger} {...parts?.trigger}>
-        <SelectValueText placeholder={placeholder} {...parts?.valueText} />
+        {root.keepMounted === false ? (
+          <SelectUnmountedValueText
+            placeholder={placeholder}
+            labelOf={(value) => optionLabel(options, value)}
+            {...parts?.valueText}
+          />
+        ) : (
+          <SelectValueText placeholder={placeholder} {...parts?.valueText} />
+        )}
         <SelectIndicator {...parts?.indicator} />
       </SelectTrigger>
       <SelectHiddenSelect {...parts?.hiddenSelect} />

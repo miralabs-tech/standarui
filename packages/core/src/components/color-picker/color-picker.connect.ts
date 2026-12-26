@@ -421,7 +421,12 @@ export function connect<T extends PropTypes>(
         "aria-invalid": ariaAttr(invalid),
         // Named by the value when nothing else names it: the swatch inside is
         // decoration, so without this the button would reach axe with no name.
-        "aria-label": hasLabel || labelledBy !== undefined ? undefined : (label ?? valueString),
+        "aria-label":
+          hasLabel || labelledBy !== undefined
+            ? undefined
+            : label === undefined
+              ? valueString
+              : `${label}, ${valueString}`,
         "data-presentation": presentation,
         "data-state": state,
         "data-variant": prop("variant"),
