@@ -88,6 +88,9 @@
       grid-area: 1 / 1;
       inline-size: 100%;
       block-size: 100%;
+      /* The size of the drawing must not widen a container that fits its content. */
+      contain: size;
+      contain-intrinsic-inline-size: 300px;
       /* A change of one of these values ends a transition, which tells the code to draw again. */
       transition: 1ms;
       transition-property: --sui-motion, --sui-image-tunnel-far;

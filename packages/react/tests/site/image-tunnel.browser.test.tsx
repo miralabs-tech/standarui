@@ -47,9 +47,17 @@ function keepDrawings(): void {
   } as typeof getContext;
 }
 
-beforeEach(keepDrawings);
+// A ResizeObserver that loops only says so on the window.
+const errors = vi.fn((event: ErrorEvent) => event.preventDefault());
+
+beforeEach(() => {
+  keepDrawings();
+  errors.mockClear();
+  window.addEventListener("error", errors);
+});
 
 afterEach(async () => {
+  window.removeEventListener("error", errors);
   unmountAll();
   document.body.replaceChildren();
   window.scrollTo(0, 0);
@@ -57,6 +65,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   await commands.emulateReducedMotion(null);
   await commands.emulatePrint(null);
+  expect(errors.mock.calls.map(([event]) => event.message)).toEqual([]);
 });
 
 const COUNT = 12;
