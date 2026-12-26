@@ -184,6 +184,28 @@ describe("trackInlineScrollbar — dragging the thumb", () => {
   );
 });
 
+describe("trackInlineScrollbar — a smooth scroll asked for during the drag", () => {
+  it.each([0, 1, 2, 4, 8])(
+    "leaves the strip where the thumb was released, %i frames after the call",
+    async (frames) => {
+      const { scroller, thumb } = scene();
+      const travel = 94 - 23.5;
+
+      thumb.dispatchEvent(pointer("pointerdown", 50));
+      thumb.dispatchEvent(pointer("pointermove", 50 + travel / 4));
+      thumb.dispatchEvent(pointer("pointermove", 50 + travel / 2));
+      await frame();
+
+      scroller.scrollTo({ left: 300, behavior: "smooth" });
+      for (let index = 0; index < frames; index += 1) await frame();
+      thumb.dispatchEvent(pointer("pointerup", 50 + travel / 2));
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
+      expect(scroller.scrollLeft).toBeCloseTo(150, 0);
+    },
+  );
+});
+
 describe("trackInlineScrollbar — a wheel over the thumb", () => {
   it("moves the scroller the way a wheel over the strip does, and keeps it from the page", () => {
     const { scroller, thumb } = scene();
