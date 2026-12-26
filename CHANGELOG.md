@@ -10,6 +10,8 @@ All notable changes to this project are documented in this file. The format foll
 - `dialog`, `popover` and `color-picker`: `restoreFocus={false}` now works on a surface that traps the focus. Closing it no longer gives the focus back to what opened it, even with a `finalFocus`.
 - `dialog` and the other overlays: one Escape closes one layer. Two dialogs mounted open together no longer both close on the same key press.
 - `date-field` and `date-picker`: a date can be typed while the value is `null`. Until now an empty `date-picker`, or a `date-field` given `value={null}`, dropped every digit. Emptying one unit of a controlled date also keeps the other units.
+- `drawer`: a slider or a color picker inside a draggable sheet keeps its gesture, and the sheet no longer moves with it.
+- `drawer`, `swipe-actions`, `toast` and the other draggable surfaces: a mouse or a pen drag whose release was lost is cancelled, instead of following the hover until the next click.
 - `sidebar` and the other components: the development warnings no longer appear in a production build. A page with no bundler still shows them.
 - `sidebar`: when the density turns to desktop and the drawer leaves, the focus goes to the current link of the column, not to its first link.
 

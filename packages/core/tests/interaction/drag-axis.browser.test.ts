@@ -591,6 +591,49 @@ describe("trackDragAxis — the gates", () => {
     expect(log.starts).toHaveLength(1);
     expect(log.ends[0]?.position).toBe(50);
   });
+  it.each(["mouse", "pen"])(
+    "cancels a started %s drag once when a move shows its release was lost",
+    (pointerType) => {
+      const node = surface();
+      const log = recorder();
+      const onDragCancel = vi.fn();
+      track(node, { axis: "block", onDragCancel, ...log });
+      const move = (at: number, clientY: number, buttons: number): void => {
+        node.dispatchEvent(
+          pointer("pointermove", at, { clientX: 150, clientY, buttons, pointerType }),
+        );
+      };
+
+      node.dispatchEvent(
+        pointer("pointerdown", 0, { clientX: 150, clientY: 150, buttons: 1, pointerType }),
+      );
+      move(16, 200, 1);
+      move(32, 210, 0);
+      move(48, 230, 0);
+      move(64, 250, 0);
+
+      expect(onDragCancel).toHaveBeenCalledTimes(1);
+      expect(log.starts).toHaveLength(1);
+      expect(log.drags).toHaveLength(0);
+      expect(log.ends).toHaveLength(0);
+    },
+  );
+
+  it("keeps a touch drag going when a move reports no button", () => {
+    const node = surface();
+    const log = recorder();
+    const onDragCancel = vi.fn();
+    track(node, { axis: "block", onDragCancel, ...log });
+    const touch = { clientX: 150, pointerType: "touch" };
+
+    node.dispatchEvent(pointer("pointerdown", 0, { clientY: 150, ...touch }));
+    node.dispatchEvent(pointer("pointermove", 16, { clientY: 200, buttons: 1, ...touch }));
+    node.dispatchEvent(pointer("pointermove", 32, { clientY: 210, buttons: 0, ...touch }));
+
+    expect(onDragCancel).not.toHaveBeenCalled();
+    expect(log.drags).toHaveLength(1);
+  });
+
   it("goes quiet once disposed", () => {
     const node = surface();
     const log = recorder();
