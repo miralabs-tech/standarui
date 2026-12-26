@@ -449,6 +449,31 @@ describe("RadioGroupRoot — real keys in the spatial engine's app mode", () => 
   });
 });
 
+describe("RadioGroupRoot — real arrows while read-only, without a provider", () => {
+  it.each([
+    ["{ArrowDown}", undefined, 0, [false, false, false]],
+    ["{ArrowUp}", "large", 2, [false, false, true]],
+  ] as const)("checks nothing on %s", async (key, defaultValue, from, checked) => {
+    const onValueChange = vi.fn();
+    const handle = mount(
+      <Sizes
+        readOnly
+        onValueChange={onValueChange}
+        {...(defaultValue === undefined ? {} : { defaultValue })}
+      />,
+    );
+    await settle();
+    const list = inputs(handle.container);
+    fire(() => list[from]?.focus());
+
+    await realKey(key);
+
+    expect(document.activeElement).toBe(list[1]);
+    expect(list.map((radio) => radio.checked)).toEqual(checked);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
 /**
  * A group with no value is one Tab stop, as with a checked one, and it is the
  * first radio from either side (APG). The browser's own grouping cannot carry

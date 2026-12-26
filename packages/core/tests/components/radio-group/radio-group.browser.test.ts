@@ -519,6 +519,7 @@ describe("radio-group tab stop, on a radio reached without checking it", () => {
     expect(await press("{Tab}")).toBe("small");
     expect(await press("{ArrowDown}")).toBe("medium");
     expect(harness.api().value).toBe(null);
+    expect(inputs(harness).map((input) => input.checked)).toEqual([false, false, false]);
     expect(await press("{Shift>}{Tab}{/Shift}")).toBe("Before");
   });
 
@@ -529,6 +530,7 @@ describe("radio-group tab stop, on a radio reached without checking it", () => {
     expect(await press("{Tab}")).toBe("large");
     expect(await press("{ArrowUp}")).toBe("medium");
     expect(harness.api().value).toBe("large");
+    expect(inputs(harness).map((input) => input.checked)).toEqual([false, false, true]);
     expect(await press("{Tab}")).toBe("After");
   });
 
