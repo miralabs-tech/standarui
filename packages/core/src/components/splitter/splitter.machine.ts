@@ -216,7 +216,7 @@ export const machine: Machine<SplitterSchema> = createMachine<SplitterSchema>({
         "COLLAPSED.SET": { guard: "canToggle", actions: ["setCollapsed"] },
         "HANDLE.BLUR": {
           target: "idle",
-          actions: ["restoreSize", "clearFocusSource", "invokeChangeEnd"],
+          actions: ["clearSnapshot", "clearFocusSource", "invokeChangeEnd"],
         },
       },
     },

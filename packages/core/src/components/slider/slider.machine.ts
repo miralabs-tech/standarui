@@ -247,6 +247,10 @@ export const machine: Machine<SliderSchema> = createMachine<SliderSchema>({
         "THUMB.DECREMENT": ADJUST_HELD,
         "THUMB.SET_MIN": ADJUST_HELD,
         "THUMB.SET_MAX": ADJUST_HELD,
+        "THUMB.BLUR": {
+          target: "idle",
+          actions: ["clearSnapshot", "clearFocusSource", "invokeChangeEnd"],
+        },
       },
     },
   },

@@ -392,6 +392,33 @@ describe("slider on a gamepad", () => {
     expect(onValueChangeEnd).toHaveBeenLastCalledWith({ value: [50] });
   });
 
+  it("reports no end when unmounted during a hold", async () => {
+    const onValueChangeEnd = vi.fn();
+    const view = mount(
+      <NavProvider>
+        <Capture />
+        <Volume defaultValue={50} onValueChangeEnd={onValueChangeEnd} />
+      </NavProvider>,
+    );
+    await settle();
+    const thumb = part(view.container, "thumb");
+    fire(() => thumb.focus());
+    await waitFor(() => expect(document.activeElement).toBe(thumb));
+    pad("select");
+    pad("moveRight");
+    expect(thumb.getAttribute("data-engaged")).toBe("");
+
+    view.render(
+      <NavProvider>
+        <Capture />
+      </NavProvider>,
+    );
+    await settle();
+
+    expect(thumb.isConnected).toBe(false);
+    expect(onValueChangeEnd).not.toHaveBeenCalled();
+  });
+
   it("answers no pad at all when the consumer says so", async () => {
     const { container } = mount(
       <NavProvider>
