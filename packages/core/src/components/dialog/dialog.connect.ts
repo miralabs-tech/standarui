@@ -86,6 +86,7 @@ export function connect<T extends PropTypes>(
       normalize.element({
         ...parts.backdrop.attrs,
         id: getBackdropId(scope),
+        "data-sui-layer-parent": prop("parentId"),
         "aria-hidden": ariaAttr(true),
         "data-state": state,
         "data-presentation": presentation,
@@ -98,6 +99,7 @@ export function connect<T extends PropTypes>(
       normalize.element({
         ...parts.positioner.attrs,
         id: getPositionerId(scope),
+        "data-sui-layer-parent": prop("parentId"),
         "data-state": state,
         "data-presentation": presentation,
       }),
