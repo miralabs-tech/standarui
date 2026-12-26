@@ -11,6 +11,7 @@ import {
   queryPart,
   queryParts,
   settle,
+  twoFrames,
   unmountAll,
   waitFor,
 } from "../../render-harness";
@@ -29,6 +30,10 @@ const CSS = `
     transition: inset-block-start 10s linear, block-size 10s linear;
   }
   ul { margin: 0; padding: 0; list-style: none; }
+  .folding [data-part~="collapsible:content"] { overflow: hidden; }
+  .folding [data-part~="collapsible:content"][data-state="open"]:not([data-immediate]) { animation: unfold 10s linear; }
+  .folding [data-part~="collapsible:content"][data-state="closed"] { animation: unfold 10s linear reverse; }
+  @keyframes unfold { from { height: 0; } to { height: var(--sui-collapsible-height); } }
 `;
 
 let sheet: HTMLStyleElement;
@@ -256,6 +261,43 @@ describe("sidebar indicator", () => {
     await waitFor(() => expectOn(indicator, entry(view.container, "e")));
     expect(indicator.hasAttribute("data-immediate")).toBe(true);
     await expectNoAxeViolations(view.container);
+  });
+
+  it("waits for the entry to be uncovered while its block unfolds", async () => {
+    const draw = (open: boolean): React.ReactElement => <div className="folding">{nav("e", open)}</div>;
+    const view = mount(draw(true));
+    const indicator = box(view.container, "sidebar");
+    await waitFor(() => expectOn(indicator, entry(view.container, "e")));
+
+    view.render(draw(false));
+    await waitFor(() => expect(indicator.hidden).toBe(true));
+    const fold = (): HTMLElement | null =>
+      view.container.querySelectorAll<HTMLElement>('[data-part~="collapsible:content"]')[1] ?? null;
+    for (const animation of fold()?.getAnimations() ?? []) animation.finish();
+    await waitFor(() => expect(fold()).toBeNull());
+
+    view.render(draw(true));
+    await waitFor(() => expect(fold()?.getAnimations()).toHaveLength(1));
+    const unfolding = fold()?.getAnimations()[0] as Animation;
+    unfolding.pause();
+
+    const seen: [number, boolean][] = [];
+    for (const time of [0, 3000, 6000, 7000, 9000]) {
+      unfolding.currentTime = time;
+      await twoFrames();
+      seen.push([time, !indicator.hidden]);
+    }
+    expect(seen).toEqual([
+      [0, false],
+      [3000, false],
+      [6000, false],
+      [7000, true],
+      [9000, true],
+    ]);
+    expect(indicator.hasAttribute("data-immediate")).toBe(true);
+    unfolding.finish();
+    await twoFrames();
+    expectOn(indicator, entry(view.container, "e"));
   });
 
   it("snaps when a block above collapses", async () => {

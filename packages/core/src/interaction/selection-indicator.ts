@@ -14,7 +14,7 @@ const SIZE = "--sui-indicator-size";
 
 const RAPID = 150;
 
-const COLLAPSED = '[data-part~="collapsible:content"][data-state="closed"]';
+const FOLD = '[data-part~="collapsible:content"]';
 
 const ATTRIBUTES = [
   "aria-current",
@@ -46,8 +46,17 @@ export function trackSelectionIndicator(
 
   const rendered = (item: HTMLElement): boolean => {
     if (item.getClientRects().length === 0) return false;
-    const collapsed = item.closest(COLLAPSED);
-    return collapsed === null || !container.contains(collapsed);
+    const box = item.getBoundingClientRect();
+    let fold = item.closest(FOLD);
+    while (fold !== null && container.contains(fold)) {
+      if (fold.getAttribute("data-state") === "closed") return false;
+      if (fold !== container) {
+        const edge = fold.getBoundingClientRect();
+        if (box.top < edge.top - 0.5 || box.bottom > edge.bottom + 0.5) return false;
+      }
+      fold = fold.parentElement?.closest(FOLD) ?? null;
+    }
+    return true;
   };
 
   const find = (): HTMLElement | null => {
@@ -80,6 +89,7 @@ export function trackSelectionIndicator(
     for (const child of container.children) {
       if (child !== indicator) resize.observe(child);
     }
+    for (const fold of container.querySelectorAll(FOLD)) resize.observe(fold);
     if (current !== null) resize.observe(current);
   };
 
