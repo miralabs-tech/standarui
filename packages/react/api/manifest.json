@@ -1787,7 +1787,15 @@
           "label?",
           "requiredIndicator?"
         ],
-        "FieldMachineProps": ["dir?", "disabled?", "group?", "invalid?", "readOnly?", "required?"],
+        "FieldMachineProps": [
+          "dir?",
+          "disabled?",
+          "group?",
+          "invalid?",
+          "readOnly?",
+          "required?",
+          "requiredText?"
+        ],
         "UseFieldProps": []
       },
       "scope": "field"

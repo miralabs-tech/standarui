@@ -28,6 +28,7 @@ const MACHINE_PROPS = [
   "disabled",
   "readOnly",
   "required",
+  "requiredText",
   "group",
 ] as const;
 

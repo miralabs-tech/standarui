@@ -17,6 +17,12 @@ import { type ApplyProps, type DomPropTypes, mountMachine, unmountAll } from "..
 
 type Api = FieldApi<DomPropTypes>;
 
+const REQUIRED = `<div><label><span class="star">*</span></label><input /></div>`;
+
+function indicatorOf(harness: ReturnType<typeof render>): HTMLElement {
+  return harness.part("required-indicator");
+}
+
 const FULL = `<div><label></label><input /><span class="helper">Shown on your profile.</span><span class="error">This name is taken.</span></div>`;
 
 function render(props: FieldMachineProps = {}, html: string = FULL) {
@@ -36,6 +42,8 @@ function render(props: FieldMachineProps = {}, html: string = FULL) {
       if (label !== null) apply(label, api.getLabelProps());
       // `input` or a bare div, because whether the control is labelable is the
       // thing under test in two of the cases below.
+      const star = root.querySelector(".star");
+      if (star !== null) apply(star, api.getRequiredIndicatorProps());
       const control = root.querySelector<HTMLElement>("input, .control");
       if (control !== null) apply(control, { ...api.controlProps });
       const helper = root.querySelector(".helper");
@@ -155,5 +163,40 @@ describe("field", () => {
       const region = document.querySelector('[data-sui-live-region="polite"]');
       expect(region?.textContent).toBe("This name is taken.");
     });
+  });
+});
+
+describe("field required where the control cannot say it", () => {
+  const BARE = `<div><label><span class="star">*</span></label><div role="group"></div></div>`;
+
+  it("says the app's text on the indicator when nothing inside says required", async () => {
+    const harness = render({ required: true, requiredText: "required" }, BARE);
+
+    await vi.waitFor(() => {
+      expect(indicatorOf(harness).getAttribute("role")).toBe("img");
+    });
+    expect(indicatorOf(harness).getAttribute("aria-label")).toBe("required");
+    expect(indicatorOf(harness).hasAttribute("aria-hidden")).toBe(false);
+  });
+
+  it("keeps the indicator hidden without the text", () => {
+    const harness = render({ required: true }, BARE);
+
+    expect(indicatorOf(harness).getAttribute("aria-hidden")).toBe("true");
+    expect(indicatorOf(harness).hasAttribute("role")).toBe(false);
+  });
+
+  it("adds nothing when the control already says it", () => {
+    const harness = render({ required: true, requiredText: "required" }, REQUIRED);
+
+    expect(indicatorOf(harness).getAttribute("aria-hidden")).toBe("true");
+    expect(indicatorOf(harness).hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("adds nothing while the field is not required", () => {
+    const harness = render({ requiredText: "required" }, BARE);
+
+    expect(indicatorOf(harness).getAttribute("aria-hidden")).toBe("true");
+    expect(indicatorOf(harness).hasAttribute("aria-label")).toBe(false);
   });
 });

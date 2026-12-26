@@ -70,6 +70,15 @@ describe("field without a DOM", () => {
     expect(build().api().getLabelProps().for).toBe("field:f1:control");
   });
 
+  it("keeps the server's markup when the app gives a required text", () => {
+    const indicator = build({ required: true, requiredText: "required" })
+      .api()
+      .getRequiredIndicatorProps();
+
+    expect(indicator["aria-hidden"]).toBe("true");
+    expect(indicator.role).toBeUndefined();
+  });
+
   it("hides the required asterisk from the accessibility tree", () => {
     const indicator = build({ required: true }).api().getRequiredIndicatorProps();
 

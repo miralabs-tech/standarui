@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `field`: `requiredText` is what a screen reader hears in place of the asterisk when the control cannot say it is required, as with a checkbox group or a color picker. Without it, a development warning says so.
+
 ### Fixed
 
 - `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.

@@ -15,7 +15,9 @@ import { observeChildren } from "../../dom/observers";
 import { query } from "../../dom/query";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine } from "../../machine/types";
-import { getRootEl, hasLabelableControl, hasPart } from "./field.dom";
+import { isDev } from "../../utils/env";
+import { warn } from "../../utils/invariant";
+import { getRootEl, hasLabelableControl, hasPart, saysRequired } from "./field.dom";
 import type { FieldSchema } from "./field.types";
 
 export const machine: Machine<FieldSchema> = createMachine<FieldSchema>({
@@ -37,7 +39,12 @@ export const machine: Machine<FieldSchema> = createMachine<FieldSchema>({
       hasLabel: bindable<boolean>(() => ({ defaultValue: false })),
       // The one default that is not `false`: see `hasLabelableControl`.
       hasLabelableControl: bindable<boolean>(() => ({ defaultValue: true })),
+      saysRequired: bindable<boolean>(() => ({ defaultValue: true })),
     };
+  },
+
+  refs() {
+    return { warnedRequiredText: false };
   },
 
   initialState() {
@@ -55,6 +62,9 @@ export const machine: Machine<FieldSchema> = createMachine<FieldSchema>({
         hasPart(scope, "error-text"),
         hasPart(scope, "label"),
         hasLabelableControl(scope),
+        saysRequired(scope),
+        prop("required"),
+        prop("requiredText"),
       ],
       () => action(["syncParts"]),
     );
@@ -74,11 +84,25 @@ export const machine: Machine<FieldSchema> = createMachine<FieldSchema>({
 
   implementations: {
     actions: {
-      syncParts({ context, scope }) {
+      syncParts({ context, prop, refs, scope }) {
         context.set("hasHelperText", hasPart(scope, "helper-text"));
         context.set("hasErrorText", hasPart(scope, "error-text"));
         context.set("hasLabel", hasPart(scope, "label"));
         context.set("hasLabelableControl", hasLabelableControl(scope));
+        const said = saysRequired(scope);
+        context.set("saysRequired", said);
+
+        const unheard =
+          prop("required") &&
+          !said &&
+          prop("requiredText") === undefined &&
+          hasPart(scope, "required-indicator");
+        if (!unheard || refs.get("warnedRequiredText")) return;
+        refs.set("warnedRequiredText", true);
+        warn(
+          isDev(),
+          "a required field has no `requiredText` and its control cannot say `required` — a screen reader is never told",
+        );
       },
 
       /**
