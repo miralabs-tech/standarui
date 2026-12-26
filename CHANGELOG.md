@@ -17,6 +17,7 @@ All notable changes to this project are documented in this file. The format foll
 - `select`, `menu`, `popover`, `date-picker`, `color-picker` and `dialog`: the backdrop of a surface mounted open inside a modal dialog is no longer inert, and a touch on it closes that surface alone, not the one holding it.
 - `date-picker`: clearing a date from the keyboard leaves the focus on the trigger instead of losing it on the page.
 - `slider` and `splitter`: a value held with a gamepad is kept, and the end of the change reported, when the focus leaves it without A or B. The splitter used to go back to its starting size.
+- `slider`, `date-field`, `date-picker` and `color-picker`: in the app mode of the spatial engine, the arrow keys now change a date segment or a color channel, and an arrow with nothing to do moves the focus on, so a slider no longer holds a remote.
 - `slider` and `splitter`: in the app mode of the spatial engine, the arrow keys move the thumb or resize the panel again instead of moving the focus away.
 - `toggle-group`: inside a `Field`, a group with no label of its own now takes the field's label as its accessible name.
 - `toggle-group`: after its value changes from outside, Tab enters a single-selection group on the checked segment instead of the one checked before.

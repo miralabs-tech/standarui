@@ -512,7 +512,14 @@ export const machine: Machine<SliderSchema> = createMachine<SliderSchema>({
         if (host === null) return;
         return host.pushScope((event) => {
           if (prop("disabled") || prop("readOnly")) return false;
-          if (event.source === "keyboard") return isSliderIntent(event.intent) ? "native" : false;
+          if (event.source === "keyboard") {
+            if (!isSliderIntent(event.intent)) return false;
+            const offAxis =
+              prop("orientation") === "vertical"
+                ? event.intent === "moveLeft" || event.intent === "moveRight"
+                : event.intent === "moveUp" || event.intent === "moveDown";
+            return offAxis ? false : "native";
+          }
           if (event.intent !== "select") return false;
           const index = context.get("focusedIndex");
           if (index < 0) return false;

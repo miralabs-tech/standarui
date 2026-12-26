@@ -509,4 +509,53 @@ describe("SliderRoot — real keys in the spatial engine's app mode", () => {
     expect(document.activeElement).toBe(thumb);
     expect(thumb.getAttribute("aria-valuenow")).toBe("51");
   });
+
+  async function focusThumb(orientation: "horizontal" | "vertical"): Promise<HTMLElement> {
+    const { container } = mount(
+      <NavProvider plugins={APP}>
+        <div style={{ display: "grid", justifyItems: "center", gap: 40, width: 500 }}>
+          <button type="button">Above</button>
+          <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
+            <button type="button">Before</button>
+            <Volume defaultValue={[50]} orientation={orientation} />
+            <button type="button">After</button>
+          </div>
+          <button type="button">Below</button>
+        </div>
+      </NavProvider>,
+    );
+    const control = size(container);
+    if (orientation === "vertical") {
+      control.style.inlineSize = "44px";
+      control.style.blockSize = "200px";
+    }
+    await settle();
+    const thumb = part(container, "thumb");
+    fire(() => thumb.focus());
+    await waitFor(() => expect(document.activeElement).toBe(thumb));
+    return thumb;
+  }
+
+  it.each([
+    ["horizontal", "{ArrowDown}"],
+    ["horizontal", "{ArrowUp}"],
+    ["vertical", "{ArrowRight}"],
+    ["vertical", "{ArrowLeft}"],
+  ] as const)("lets a %s slider go on %s, the value untouched", async (orientation, key) => {
+    const thumb = await focusThumb(orientation);
+
+    await realKey(key);
+
+    expect(document.activeElement).not.toBe(thumb);
+    expect(thumb.getAttribute("aria-valuenow")).toBe("50");
+  });
+
+  it("adjusts a vertical slider on ArrowUp and keeps the focus on the thumb", async () => {
+    const thumb = await focusThumb("vertical");
+
+    await realKey("{ArrowUp}");
+
+    expect(document.activeElement).toBe(thumb);
+    expect(thumb.getAttribute("aria-valuenow")).toBe("51");
+  });
 });
