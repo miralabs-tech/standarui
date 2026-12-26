@@ -121,6 +121,8 @@ export interface DateFieldSchema extends MachineSchema {
   context: {
     /** The one source of truth. `value` is composed from it, never held beside it. */
     parts: DateSegmentValues;
+    /** The units typed under a controlled `null`. Empty as soon as the parent holds a date. */
+    draft: DateSegmentValues;
     focusedSegment: DateSegmentType | null;
     /** The digits typed into the focused segment, while they are still fresh. */
     typeBuffer: string;
@@ -169,6 +171,7 @@ export interface DateFieldSchema extends MachineSchema {
   action:
     | "setValue"
     | "clearValue"
+    | "dropDraft"
     | "setFocusedSegment"
     | "clearFocusedSegment"
     | "moveSegment"

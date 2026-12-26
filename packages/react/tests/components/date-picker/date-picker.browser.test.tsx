@@ -663,6 +663,23 @@ describe("date-picker in React — the three machines", () => {
     expect(cell(document.body, "2026-05-09").getAttribute("aria-selected")).toBe("true");
   });
 
+  it("takes a whole date typed into an empty picker", async () => {
+    const { container } = mount(<Due />);
+    await settle();
+    fire(() => segment(container, "month").focus());
+
+    await realKey("1");
+    expect(segment(container, "month").textContent).toBe("01");
+
+    await realKey("2");
+    await realKey("26");
+    await realKey("2026");
+
+    expect((fieldPart(container, "hidden-input") as HTMLInputElement).getAttribute("value")).toBe(
+      "2026-12-26",
+    );
+  });
+
   it("clears from the picker and both children forget", async () => {
     const { container } = mount(<Due defaultValue={APRIL_9} clearable clear />);
     await settle();
