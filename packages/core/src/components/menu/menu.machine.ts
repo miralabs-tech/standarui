@@ -398,7 +398,11 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
       () => send({ type: "PRESENTATION.SYNC" }),
     );
     track(
-      () => [hasSelectionGutter(scope), hasSymbolGutter(scope), getTriggerEl(scope) !== null],
+      () => [
+        hasSelectionGutter(scope),
+        hasSymbolGutter(scope),
+        scope.getById(getTriggerId(scope)) !== null,
+      ],
       () => action(["syncParts"]),
     );
   },
@@ -836,7 +840,7 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
       syncParts({ context, scope }) {
         context.set("hasSelectionGutter", hasSelectionGutter(scope));
         context.set("hasSymbolGutter", hasSymbolGutter(scope));
-        context.set("hasTrigger", getTriggerEl(scope) !== null);
+        context.set("hasTrigger", scope.getById(getTriggerId(scope)) !== null);
       },
 
       /**
@@ -1075,10 +1079,12 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
         const content = getContentEl(scope);
         if (content === null) return;
         if (prop("autoFocus")) focusElement(prop("initialFocus")?.() ?? content);
+        const opened = getAnchorEl(scope);
         return () => {
           if (!prop("restoreFocus")) return;
           if (!contains(content, scope.getActiveElement())) return;
-          const target = prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getAnchorEl(scope);
+          const target =
+            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getAnchorEl(scope) ?? opened;
           restoreFocus(target, content);
         };
       },
@@ -1093,8 +1099,9 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
        * `reenter` keep it open, and the focus stays inside.
        */
       proxyTabs({ context, scope }) {
+        const opened = getAnchorEl(scope);
         return proxyTabFocus(getContentEl(scope), {
-          triggerNode: () => getAnchorEl(scope),
+          triggerNode: () => getAnchorEl(scope) ?? opened,
           placeOnDispose: () => !context.get("open"),
         });
       },

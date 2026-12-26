@@ -588,11 +588,12 @@ export const machine: Machine<DatePickerSchema> = createMachine<DatePickerSchema
         if (content === null) return;
         const layer = getPositionerEl(scope) ?? content;
         if (!isPresentationReentry(params.event)) focusElement(content);
+        const opened = getTriggerEl(scope);
         return () => {
           if (isPresentationReentry(params.event) || !prop("restoreFocus")) return;
           if (focusWentElsewhere(scope.getDoc(), layer, scope.getActiveElement())) return;
           restoreFocus(
-            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope),
+            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope) ?? opened,
             layer,
           );
         };

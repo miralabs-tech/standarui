@@ -11,6 +11,7 @@
  */
 
 import { query, queryAll } from "../../dom/query";
+import { findTriggerEl } from "../../dom/trigger";
 import { getPartId } from "../../machine/ids";
 import type { Scope } from "../../machine/scope";
 import type { ColorNumericChannel } from "../../utils/color";
@@ -111,7 +112,7 @@ export function getRootEl(scope: Scope): HTMLElement | null {
 }
 
 export function getTriggerEl(scope: Scope): HTMLElement | null {
-  return scope.getById(getTriggerId(scope));
+  return findTriggerEl(scope, `${COMPONENT}:trigger`, getTriggerId(scope), getContentId(scope));
 }
 
 /** The floating element: what gets the translate, never the content. */

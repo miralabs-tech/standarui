@@ -117,8 +117,9 @@ export function trackFocusTrap({ prop, computed, refs, scope }: Params): EffectC
   if (computed("presentation") === "inline") return;
   const content = getContentEl(scope);
   if (content === null) return;
+  const opened = getTriggerEl(scope);
   const finalFocus = (): HTMLElement | null =>
-    prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope);
+    prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope) ?? opened;
 
   if (computed("isModal")) {
     // Spec §5.5 promises two rules for the format select in a modal surface.
