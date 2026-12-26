@@ -264,7 +264,9 @@ describe("sidebar indicator", () => {
   });
 
   it("waits for the entry to be uncovered while its block unfolds", async () => {
-    const draw = (open: boolean): React.ReactElement => <div className="folding">{nav("e", open)}</div>;
+    const draw = (open: boolean): React.ReactElement => (
+      <div className="folding">{nav("e", open)}</div>
+    );
     const view = mount(draw(true));
     const indicator = box(view.container, "sidebar");
     await waitFor(() => expectOn(indicator, entry(view.container, "e")));
