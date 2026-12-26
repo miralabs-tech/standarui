@@ -1134,3 +1134,26 @@ describe("date-picker in React — axe", () => {
     await expectNoAxeViolations(document.body);
   });
 });
+
+describe("date-picker in React — clearing from the keyboard", () => {
+  for (const [name, key] of [
+    ["Enter", "{Enter}"],
+    ["Space", " "],
+  ] as const) {
+    it(`gives the focus to the trigger on ${name}`, async () => {
+      const { container } = mount(<Due defaultValue={APRIL_9} clearable clear />);
+      await settle();
+      const clear = part(container, "clear-trigger") as HTMLButtonElement;
+      fire(() => segment(container, "day").focus());
+      for (let step = 0; step < 4 && document.activeElement !== clear; step++) {
+        await realKey("{Tab}");
+      }
+      expect(document.activeElement).toBe(clear);
+
+      await realKey(key);
+
+      expect(clear.disabled).toBe(true);
+      expect(document.activeElement).toBe(part(container, "trigger"));
+    });
+  }
+});

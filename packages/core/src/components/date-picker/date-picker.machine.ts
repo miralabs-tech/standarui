@@ -50,6 +50,7 @@ import { clampDate, type DateValue } from "../../utils/plain-date";
 import {
   getBackdropId,
   getCancelTriggerId,
+  getClearTriggerId,
   getCloseTriggerEl,
   getContentEl,
   getContentId,
@@ -283,7 +284,7 @@ export const machine: Machine<DatePickerSchema> = createMachine<DatePickerSchema
     "PRESENTATION.SYNC": { guard: "isOpen", target: "open", reenter: true },
     "PARTS.SYNC": { actions: ["syncParts"] },
     "ENVIRONMENT.SYNC": { actions: ["syncEnvironment"] },
-    "CLEAR.CLICK": { guard: "isClearable", actions: ["clearValue"] },
+    "CLEAR.CLICK": { guard: "isClearable", actions: ["focusTriggerFromClear", "clearValue"] },
   },
 
   states: {
@@ -384,6 +385,12 @@ export const machine: Machine<DatePickerSchema> = createMachine<DatePickerSchema
         if (event.type === "VALUE.SET" || event.type === "FIELD.CHANGE") {
           commit(params, event.value);
         }
+      },
+
+      focusTriggerFromClear({ scope }) {
+        if (!scope.isActiveElement(scope.getById(getClearTriggerId(scope)))) return;
+        const trigger = getTriggerEl(scope);
+        if (trigger !== null) focusElement(trigger);
       },
 
       clearValue({ context }) {

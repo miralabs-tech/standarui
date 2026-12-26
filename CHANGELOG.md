@@ -15,6 +15,7 @@ All notable changes to this project are documented in this file. The format foll
 - `dialog`: a trigger given an `id` of its own is still recognised: pressing it while the dialog is open reports no `focus-outside`, and the surface takes its direction.
 - `dialog`: a submenu of a menu kept mounted inside a modal dialog is no longer inert: its items can be pressed.
 - `select`, `menu`, `popover`, `date-picker`, `color-picker` and `dialog`: the backdrop of a surface mounted open inside a modal dialog is no longer inert, so a touch on it no longer goes through.
+- `date-picker`: clearing a date from the keyboard leaves the focus on the trigger instead of losing it on the page.
 
 ## [0.9.0] - 2026-12-26
 

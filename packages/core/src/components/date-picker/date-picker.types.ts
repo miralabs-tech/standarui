@@ -278,6 +278,7 @@ export interface DatePickerSchema extends MachineSchema {
     | "focusInitialCell"
     | "commitValue"
     | "setValue"
+    | "focusTriggerFromClear"
     | "clearValue"
     | "setPage"
     | "syncPage"
