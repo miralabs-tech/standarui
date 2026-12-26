@@ -388,8 +388,8 @@
     {
       "layer": "core",
       "path": "utils/env.ts",
-      "sha256": "e83e8ef422c611879bc24dab2623843bcc1732c479ba4162c0b0e5ec4e0e327f",
-      "content": "// `process` is declared locally rather than pulled from @types/node: the core has\n// `types: []` and must stay usable in a browser with no bundler, where the global\n// does not exist. Bundlers that define NODE_ENV still fold the comparison away.\n// Dot access, not a computed key: that is the exact form bundlers substitute.\ndeclare const process: { env?: { NODE_ENV?: string } } | undefined;\n\nexport function isDev(): boolean {\n  return typeof process === \"undefined\" || process?.env?.NODE_ENV !== \"production\";\n}\n"
+      "sha256": "effb53ba6e084e284d732731ee1a11f749aee7d3a93e0740d2605c48ef607546",
+      "content": "// `process` is declared locally rather than pulled from @types/node: the core has\n// `types: []` and must stay usable in a browser with no bundler, where the global\n// does not exist. Bundlers that define NODE_ENV still fold the comparison away.\n// Dot access, not a computed key: that is the exact form bundlers substitute.\ndeclare const process: { env: { NODE_ENV?: string } };\n\nexport function isDev(): boolean {\n  try {\n    return process.env.NODE_ENV !== \"production\";\n  } catch {\n    return true;\n  }\n}\n"
     },
     {
       "layer": "core",
