@@ -12,6 +12,7 @@
 import { getTabbables } from "@standarui/core";
 import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { commands } from "vitest/browser";
 import {
   DialogContent,
   DialogPortal,
@@ -45,6 +46,14 @@ import {
   unmountAll,
   waitFor,
 } from "../../render-harness";
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    mouse: (
+      steps: readonly { type: "move" | "down" | "up"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
 
 function part(container: ParentNode, name: string): HTMLElement {
   const node = container.querySelector<HTMLElement>(`[data-part~="slider:${name}"]`);
@@ -557,5 +566,35 @@ describe("SliderRoot — real keys in the spatial engine's app mode", () => {
 
     expect(document.activeElement).toBe(thumb);
     expect(thumb.getAttribute("aria-valuenow")).toBe("51");
+  });
+});
+
+describe("slider — the focus ring after a press", () => {
+  it("shows it once an arrow adjusts, not on the press", async () => {
+    const { container } = mount(<Volume defaultValue={[50]} />);
+    size(container);
+    await settle();
+    const thumb = part(container, "thumb");
+    thumb.style.insetInlineStart = "90px";
+    const box = thumb.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await commands.mouse([
+        { type: "move", x, y },
+        { type: "down", x, y },
+        { type: "up", x, y },
+      ]);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await waitFor(() => expect(document.activeElement).toBe(thumb));
+    expect(thumb.hasAttribute("data-focus-visible")).toBe(false);
+
+    await realKey("{ArrowRight}");
+
+    await waitFor(() => expect(thumb.hasAttribute("data-focus-visible")).toBe(true));
   });
 });

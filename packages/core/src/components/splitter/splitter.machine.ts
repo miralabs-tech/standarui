@@ -82,12 +82,12 @@ function applyDrag(params: Params, position: number): void {
 
 const ADJUST: Transition<SplitterSchema> = {
   guard: "canAdjust",
-  actions: ["adjustFromIntent", "invokeChangeEnd"],
+  actions: ["captureFocusSource", "adjustFromIntent", "invokeChangeEnd"],
 };
 
 const ADJUST_HELD: Transition<SplitterSchema> = {
   guard: "canAdjust",
-  actions: ["adjustFromIntent"],
+  actions: ["captureFocusSource", "adjustFromIntent"],
 };
 
 export const machine: Machine<SplitterSchema> = createMachine<SplitterSchema>({
@@ -181,7 +181,10 @@ export const machine: Machine<SplitterSchema> = createMachine<SplitterSchema>({
     "HANDLE.FOCUS": { target: "focused", actions: ["captureFocusSource"] },
     "HANDLE.BLUR": { target: "idle", actions: ["clearFocusSource"] },
     "HANDLE.ADJUST": ADJUST,
-    "HANDLE.TOGGLE": { guard: "canToggle", actions: ["toggleCollapsed", "invokeChangeEnd"] },
+    "HANDLE.TOGGLE": {
+      guard: "canToggle",
+      actions: ["captureFocusSource", "toggleCollapsed", "invokeChangeEnd"],
+    },
     "HANDLE.RESET": { guard: "canReset", actions: ["resetSize", "invokeChangeEnd"] },
     "HANDLE.DRAG_START": { guard: "canDrag", actions: ["beginDrag"] },
     "HANDLE.DRAG": { guard: "isDragging", actions: ["updateDrag"] },
@@ -212,7 +215,10 @@ export const machine: Machine<SplitterSchema> = createMachine<SplitterSchema>({
           { target: "focused", actions: ["restoreSize", "invokeChangeEnd"] },
         ],
         "HANDLE.ADJUST": ADJUST_HELD,
-        "HANDLE.TOGGLE": { guard: "canToggle", actions: ["toggleCollapsed"] },
+        "HANDLE.TOGGLE": {
+          guard: "canToggle",
+          actions: ["captureFocusSource", "toggleCollapsed"],
+        },
         "COLLAPSED.SET": { guard: "canToggle", actions: ["setCollapsed"] },
         "HANDLE.BLUR": {
           target: "idle",

@@ -85,7 +85,7 @@ function hasAccessibleName(node: HTMLElement | null): boolean {
 /** One transition object, referenced by all four value events. */
 const ADJUST: Transition<SliderSchema> = {
   guard: "isInteractive",
-  actions: ["adjustValue", "invokeChangeEnd"],
+  actions: ["captureFocusSource", "adjustValue", "invokeChangeEnd"],
 };
 
 /**
@@ -96,7 +96,7 @@ const ADJUST: Transition<SliderSchema> = {
  */
 const ADJUST_HELD: Transition<SliderSchema> = {
   guard: "isInteractive",
-  actions: ["adjustValue"],
+  actions: ["captureFocusSource", "adjustValue"],
 };
 
 export const machine: Machine<SliderSchema> = createMachine<SliderSchema>({
@@ -320,7 +320,10 @@ export const machine: Machine<SliderSchema> = createMachine<SliderSchema>({
       // pointer after 300 ms of mouse movement whether or not the focus moved,
       // and a ring that blinks out under the user's hands was the result.
       captureFocusSource({ context, scope }) {
-        context.set("focusSource", getInputModality(scope.getDoc()));
+        context.set(
+          "focusSource",
+          scope.getRootNode() === null ? null : getInputModality(scope.getDoc()),
+        );
       },
 
       clearFocusSource({ context }) {
