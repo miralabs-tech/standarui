@@ -55,3 +55,34 @@ describe("the composed form inside a field", () => {
     expect(danglingIdRefs(html)).toEqual([]);
   });
 });
+
+describe("the composed form with several values", () => {
+  const options = [{ value: "a", label: "A" }];
+
+  it("types the value after `multiple`", () => {
+    const several = (
+      <Select
+        multiple
+        options={options}
+        value={["a"]}
+        onValueChange={({ value }) => value.length}
+      />
+    );
+    // @ts-expect-error — a single select takes a string.
+    const array = <Select options={options} value={["a"]} />;
+    // @ts-expect-error — a multiple select takes an array.
+    const string = <Select multiple options={options} value="a" />;
+
+    expect([several, array, string]).toHaveLength(3);
+  });
+
+  it("renders one selected option per value", () => {
+    const html = renderToString(
+      <Select multiple id="fruit" name="fruit" options={options} defaultValue={["a", "b"]} />,
+    );
+    const mirror = /<select[^>]*>.*?<\/select>/.exec(html)?.[0] ?? "";
+
+    expect(mirror).toContain('multiple=""');
+    expect(mirror.match(/<option [^>]*selected=""/g)).toHaveLength(2);
+  });
+});
