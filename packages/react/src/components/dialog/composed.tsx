@@ -176,9 +176,14 @@ export interface DialogComposedProps extends UseDialogProps {
   readonly parts?: DialogParts | undefined;
 }
 
-export function Dialog(props: DialogComposedProps): ReactNode {
-  const { trigger, title, description, children, actions, closeLabel, container, parts, ...root } =
-    props;
+export function dialogBody(
+  component: "Dialog" | "Drawer",
+  props: Pick<
+    DialogComposedProps,
+    "title" | "description" | "children" | "actions" | "closeLabel" | "parts"
+  >,
+): ReactNode {
+  const { title, description, children, actions, closeLabel, parts } = props;
 
   // Which entry keeps the un-indexed id: an alert opens its focus on whatever
   // `getCancelTriggerEl` resolves, and that is the part's own id. Read here rather
@@ -192,8 +197,58 @@ export function Dialog(props: DialogComposedProps): ReactNode {
   // because the part is always placed.
   warn(
     isDev() && title === "",
-    'Dialog: `title` is the surface\'s accessible name and cannot be "". Pass the words, or write the parts and name the content yourself.',
+    `${component}: \`title\` is the surface's accessible name and cannot be "". Pass the words, or write the parts and name the content yourself.`,
   );
+
+  return (
+    <>
+      {/* First, and that is the whole of the placement: `_dialog.scss` gives
+          this button `justify-self: end` in whichever grid row the DOM order
+          puts it, so a composed surface asks for the corner by asking for it
+          first. The parts layer keeps the other reading — the same part after
+          a row of actions is "Close" at the end of it — and the sheet still
+          does not have to know which of the two it is drawing. */}
+      {closeLabel == null || closeLabel === "" ? null : (
+        <DialogCloseTrigger aria-label={closeLabel} {...parts?.closeTrigger} />
+      )}
+      <DialogTitle {...parts?.title}>{title}</DialogTitle>
+      {description == null ? null : (
+        <DialogDescription {...parts?.description}>{description}</DialogDescription>
+      )}
+      {children}
+      {actions === undefined ? null : (
+        <AlertDialogActions {...parts?.actions}>
+          {actions.map((action, index) =>
+            action.cancel === true ? (
+              <AlertDialogCancel
+                key={action.label}
+                index={index === firstCancel ? undefined : index}
+                onClick={action.onPress}
+                {...parts?.cancelTrigger}
+              >
+                {action.label}
+              </AlertDialogCancel>
+            ) : (
+              <AlertDialogAction
+                key={action.label}
+                index={index}
+                destructive={action.destructive}
+                onClick={action.onPress}
+                {...parts?.actionTrigger}
+              >
+                {action.label}
+              </AlertDialogAction>
+            ),
+          )}
+        </AlertDialogActions>
+      )}
+    </>
+  );
+}
+
+export function Dialog(props: DialogComposedProps): ReactNode {
+  const { trigger, title, description, children, actions, closeLabel, container, parts, ...root } =
+    props;
 
   return (
     <DialogRoot {...root}>
@@ -202,46 +257,7 @@ export function Dialog(props: DialogComposedProps): ReactNode {
         <DialogBackdrop {...parts?.backdrop} />
         <DialogPositioner {...parts?.positioner}>
           <DialogContent {...parts?.content}>
-            {/* First, and that is the whole of the placement: `_dialog.scss` gives
-                this button `justify-self: end` in whichever grid row the DOM order
-                puts it, so a composed surface asks for the corner by asking for it
-                first. The parts layer keeps the other reading — the same part after
-                a row of actions is "Close" at the end of it — and the sheet still
-                does not have to know which of the two it is drawing. */}
-            {closeLabel == null || closeLabel === "" ? null : (
-              <DialogCloseTrigger aria-label={closeLabel} {...parts?.closeTrigger} />
-            )}
-            <DialogTitle {...parts?.title}>{title}</DialogTitle>
-            {description == null ? null : (
-              <DialogDescription {...parts?.description}>{description}</DialogDescription>
-            )}
-            {children}
-            {actions === undefined ? null : (
-              <AlertDialogActions {...parts?.actions}>
-                {actions.map((action, index) =>
-                  action.cancel === true ? (
-                    <AlertDialogCancel
-                      key={action.label}
-                      index={index === firstCancel ? undefined : index}
-                      onClick={action.onPress}
-                      {...parts?.cancelTrigger}
-                    >
-                      {action.label}
-                    </AlertDialogCancel>
-                  ) : (
-                    <AlertDialogAction
-                      key={action.label}
-                      index={index}
-                      destructive={action.destructive}
-                      onClick={action.onPress}
-                      {...parts?.actionTrigger}
-                    >
-                      {action.label}
-                    </AlertDialogAction>
-                  ),
-                )}
-              </AlertDialogActions>
-            )}
+            {dialogBody("Dialog", { title, description, children, actions, closeLabel, parts })}
           </DialogContent>
         </DialogPositioner>
       </DialogPortal>

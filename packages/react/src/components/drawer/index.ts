@@ -6,6 +6,7 @@ export type {
   DrawerEdge,
   DrawerMachineProps,
 } from "@standarui/core/drawer";
+export { Drawer, type DrawerComposedProps, type DrawerParts } from "./composed";
 export {
   type DrawerApi,
   DrawerBackdrop,

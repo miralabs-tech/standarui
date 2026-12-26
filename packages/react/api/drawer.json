@@ -96,6 +96,35 @@
     ]
   },
   {
+    "name": "DrawerComposedProps",
+    "extends": "Omit<DialogComposedProps, \"role\" | \"disabled\" | \"presentation\" | \"parts\">, Omit<DrawerRootProps, \"children\" | \"disabled\">",
+    "rows": [
+      {
+        "name": "presentation?",
+        "type": "DialogComposedProps[\"presentation\"]",
+        "notes": "Defaults to `\"sheet\"`.",
+        "source": "composed.tsx:30"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "notes": "Disables the trigger. To freeze the track, write the parts and use `DrawerRoot disabled`.",
+        "source": "composed.tsx:32"
+      },
+      {
+        "name": "grabberLabel?",
+        "type": "string",
+        "notes": "Names the grabber, and the part is placed only when it is given.",
+        "source": "composed.tsx:34"
+      },
+      {
+        "name": "parts?",
+        "type": "DrawerParts",
+        "source": "composed.tsx:35"
+      }
+    ]
+  },
+  {
     "name": "DrawerEdge",
     "definition": "\"bottom\" | \"top\" | \"start\" | \"end\"",
     "rows": []
@@ -138,6 +167,44 @@
         "type": "number",
         "notes": "Signed px/ms, as the gesture reported it.",
         "source": "drawer.types.ts:38"
+      }
+    ]
+  },
+  {
+    "name": "DrawerRootProps",
+    "extends": "Omit<UseDrawerProps, \"open\" | \"onDismissRequest\">",
+    "rows": [
+      {
+        "name": "children?",
+        "type": "ReactNode",
+        "source": "drawer.tsx:67"
+      }
+    ]
+  },
+  {
+    "name": "DrawerParts",
+    "extends": "DialogParts",
+    "rows": [
+      {
+        "name": "grabber?",
+        "type": "DrawerGrabberProps",
+        "source": "composed.tsx:23"
+      }
+    ]
+  },
+  {
+    "name": "UseDrawerProps",
+    "extends": "drawer.DrawerMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "DrawerGrabberProps",
+    "rows": [
+      {
+        "name": "valueText?",
+        "type": "string",
+        "notes": "Opt-in `aria-valuetext`; without it the percentage speaks for itself.",
+        "source": "drawer.types.ts:200"
       }
     ]
   },
