@@ -241,6 +241,43 @@ describe("trapFocus", () => {
     });
   });
 
+  describe("when a control that stops Tab sits in front of a link", () => {
+    function stopped(prevent: boolean): { button: HTMLElement; link: HTMLElement } {
+      const host = mount(`
+        <div id="layer"><button id="first"></button><a id="link" href="#x">link</a></div>
+      `);
+      const layer = host.querySelector("#layer") as HTMLElement;
+      const button = layer.querySelector("#first") as HTMLElement;
+      button.addEventListener("keydown", (event) => {
+        event.stopPropagation();
+        if (prevent) event.preventDefault();
+      });
+      cleanups.push(trapFocus(layer));
+      return { button, link: layer.querySelector("#link") as HTMLElement };
+    }
+
+    it("reaches the link on a real Tab", async () => {
+      const { button, link } = stopped(false);
+      await frames();
+
+      focusElement(button);
+      await userEvent.keyboard("{Tab}");
+
+      await vi.waitFor(() => expect(document.activeElement).toBe(link));
+    });
+
+    it("leaves the focus where it is when the control also answers the key", async () => {
+      const { button } = stopped(true);
+      await frames();
+
+      focusElement(button);
+      await userEvent.keyboard("{Tab}");
+      await frames();
+
+      expect(document.activeElement).toBe(button);
+    });
+  });
+
   it("wraps Tab at both edges when the last stop is an editing host", async () => {
     const host = mount(`
       <div id="layer"><button id="first"></button><div id="editor" contenteditable>text</div></div>

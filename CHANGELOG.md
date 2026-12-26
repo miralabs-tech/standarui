@@ -20,6 +20,9 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- `virtualizer`: with `getItemKey`, rows that a filter removed come back with their measured sizes, so the total size is what it was before the filter.
+- `dialog` and the other surfaces that trap the focus: in WebKit, Tab from a control that stops the key and sits in front of a link now reaches the link instead of leaving the surface.
+- `virtualizer`: the offset asked for the end of a list with a gap is its total size, without a trailing gap.
 - `toggle-group`: with `spatialPlugin({ mode: "app" })`, the arrow keys of a single-choice group check the segment they move to again, instead of only moving the focus.
 - `toggle-group`: the pill follows the selected segment when the text of the group's label changes size.
 - `toggle-group` and `tabs`: in a strip that scrolls, a click between two segments or in the padding no longer takes the focus off the segment, so the arrows keep moving between them instead of scrolling the strip.

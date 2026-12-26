@@ -65,6 +65,14 @@ describe("createVirtualIndex", () => {
     expect(index.findIndex(1e6)).toBe(4);
   });
 
+  it("ends the list without a trailing gap", () => {
+    const index = createVirtualIndex({ count: 3, estimateSize: () => 10, gap: 4 });
+
+    expect(index.offsetOf(2)).toBe(28);
+    expect(index.offsetOf(3)).toBe(index.totalSize());
+    expect(index.offsetOf(9)).toBe(38);
+  });
+
   it("returns the window with its overscan, clamped to both ends", () => {
     const index = createVirtualIndex({ count: 1000, estimateSize: () => 20 });
 
