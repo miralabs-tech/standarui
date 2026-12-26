@@ -1191,7 +1191,7 @@ const budgets: readonly Budget[] = [
   {
     name: "bar-chart",
     entries: ["components/bar-chart/index.js"],
-    limit: 4 * KB,
+    limit: 4.5 * KB, // measured 4.25, was 3.86 before the plot read the column under the pointer
     external: ["../../*"],
     note: "component only — the engine is external",
   },

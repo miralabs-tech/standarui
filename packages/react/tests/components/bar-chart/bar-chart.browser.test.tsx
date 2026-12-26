@@ -38,7 +38,7 @@ const SERIES = [
 ] as const;
 
 function Chart(props: {
-  readonly dir?: "rtl";
+  readonly dir?: "rtl" | undefined;
   readonly data?: typeof DATA;
   readonly onActiveChange?: (details: unknown) => void;
 }) {
