@@ -181,15 +181,12 @@ export function trackDragAxis(
 
   const onMove = (event: PointerEvent): void => {
     if (event.pointerId !== pointerId) return;
-    if (
-      !started &&
-      (event.pointerType === "mouse" || event.pointerType === "pen") &&
-      event.buttons === 0
-    ) {
+    if ((event.pointerType === "mouse" || event.pointerType === "pen") && event.buttons === 0) {
       // A bare hover: the button came up where this document could not hear it —
       // Firefox delivers no release outside the frame. Only touch is guaranteed an
       // implicit capture; a mouse or a pen can lose its release.
-      disarm();
+      if (started) cancel();
+      else disarm();
       return;
     }
     const position = positionOf(event);

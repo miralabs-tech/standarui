@@ -492,6 +492,23 @@ describe("Sidebar: where the focus goes", () => {
     await waitFor(() => expect(document.activeElement).toBe(current(container, "inline")));
   });
 
+  it("puts it on the current link of the column even when that link is not the first", async () => {
+    const { container } = mount(
+      <Shell initiallyOpen>
+        <SidebarBlock header="Browse">
+          <SidebarEntry link={HOME} label="Home" />
+          <SidebarEntry link={MOVIES} label="Movies" current />
+        </SidebarBlock>
+      </Shell>,
+    );
+    await settle();
+    expect(drawer(container)).not.toBeNull();
+
+    document.documentElement.dataset.suiDensity = "desktop";
+    await waitFor(() => expect(drawer(container)).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(current(container, "inline")));
+  });
+
   it("moves a focus held in the column to the trigger when the density turns touch", async () => {
     document.documentElement.dataset.suiDensity = "desktop";
     const { container } = mount(<Shell />);
