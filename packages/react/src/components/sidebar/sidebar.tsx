@@ -386,9 +386,9 @@ function ownColumn(
 }
 
 function currentLink(column: HTMLElement | null): HTMLElement | null {
-  const link = column?.querySelector<HTMLElement>(
-    '[aria-current="page"], [data-part~="sidebar:link"]',
-  );
+  const link =
+    column?.querySelector<HTMLElement>('[aria-current="page"]') ??
+    column?.querySelector<HTMLElement>('[data-part~="sidebar:link"]');
   return link != null && link.getClientRects().length > 0 ? link : null;
 }
 
