@@ -159,13 +159,13 @@ const CHANNEL_EXTREME: Transition<ColorPickerSchema> = [
 ];
 
 const AREA_ADJUST: Transition<ColorPickerSchema> = [
-  { guard: "isEngaged", actions: ["adjustArea"] },
-  { guard: "isInteractive", actions: ["adjustArea", "invokeChangeEnd"] },
+  { guard: "isEngaged", actions: ["captureFocusSource", "adjustArea"] },
+  { guard: "isInteractive", actions: ["captureFocusSource", "adjustArea", "invokeChangeEnd"] },
 ];
 
 const AREA_EXTREME: Transition<ColorPickerSchema> = [
-  { guard: "isEngaged", actions: ["setAreaExtreme"] },
-  { guard: "isInteractive", actions: ["setAreaExtreme", "invokeChangeEnd"] },
+  { guard: "isEngaged", actions: ["captureFocusSource", "setAreaExtreme"] },
+  { guard: "isInteractive", actions: ["captureFocusSource", "setAreaExtreme", "invokeChangeEnd"] },
 ];
 
 const areaTakesKey = (

@@ -1748,6 +1748,22 @@ describe("ColorPickerRoot — real keys in the spatial engine's app mode", () =>
 
     expect(thumb.getAttribute("data-focus-source")).toBe("keyboard");
   });
+
+  it.each(["{ArrowRight}", "{Home}"])(
+    "shows the keyboard's ring on the area that %s moves after a click",
+    async (key) => {
+      await focusArea("hsb(200 50% 50%)");
+      const area = queryPart(document.body, "area") as HTMLElement;
+      area.style.cssText = "position: relative; inline-size: 160px; block-size: 100px";
+      await realClick(area);
+      await waitFor(() => expect(area.contains(document.activeElement)).toBe(true));
+      expect(area.getAttribute("data-focus-source")).toBe("pointer");
+
+      await realKey(key);
+
+      expect(area.getAttribute("data-focus-source")).toBe("keyboard");
+    },
+  );
 });
 
 describe("ColorPickerRoot — the d-pad entering the surface", () => {
