@@ -67,11 +67,6 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         // Two patterns, one presentation: single selection is a radio group,
         // multiple is a group of pressed buttons (APG).
-        onMouseDown(event) {
-          // A press on a strip that scrolls would otherwise focus the scroller itself.
-          if (event.defaultPrevented || event.target !== event.currentTarget) return;
-          event.preventDefault();
-        },
         role: multiple ? "group" : "radiogroup",
         // Only when the label part is actually rendered: a dangling IDREF names
         // nothing and stops a consumer's own `aria-label` from winning.
@@ -94,6 +89,11 @@ export function connect<T extends PropTypes>(
           // the same one.
           "--sui-indicator-offset": indicatorOffset !== null ? `${indicatorOffset}px` : undefined,
           "--sui-indicator-size": indicatorSize !== null ? `${indicatorSize}px` : undefined,
+        },
+        onMouseDown(event) {
+          // A press on a strip that scrolls would otherwise focus the scroller itself.
+          if (event.defaultPrevented || event.target !== event.currentTarget) return;
+          event.preventDefault();
         },
       }),
 
