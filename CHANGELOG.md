@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `drawer`: `<Drawer>` writes a whole sheet in one tag, with its trigger, title, actions and close button, and the grabber once `grabberLabel` names it.
+
 ### Fixed
 
 - `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.
