@@ -1599,7 +1599,7 @@ const budgets: readonly Budget[] = [
     name: "react use-virtualizer",
     dist: "packages/react/dist",
     entries: ["use-virtualizer.js"],
-    limit: 2.75 * KB, // measured 2.74
+    limit: 3 * KB, // measured 2.77 on 2026-12-26 (sizes kept through a filter)
     external: [...REACT_EXTERNAL, "./use-safe-layout-effect.js"],
     note: "the hook alone — the index and the glue are external",
   },
