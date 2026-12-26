@@ -14,12 +14,12 @@ interface Scene {
   readonly dispose: VoidFunction;
 }
 
-function scene(dir: "ltr" | "rtl" = "ltr"): Scene {
+function scene(dir: "ltr" | "rtl" = "ltr", length = 400): Scene {
   const host = document.createElement("div");
   host.dir = dir;
   host.innerHTML = `
     <div id="scroller" style="inline-size:100px;block-size:20px;overflow:auto hidden;scrollbar-width:none">
-      <div style="inline-size:400px;block-size:10px"></div>
+      <div style="inline-size:${length}px;block-size:10px"></div>
     </div>
     <div id="bar" style="position:relative;inline-size:100px;block-size:12px">
       <div id="thumb" style="position:absolute;inset-block:3px;inset-inline-start:0;inline-size:20px"></div>
@@ -159,16 +159,19 @@ describe("trackInlineScrollbar — dragging the thumb", () => {
   it.each(["ltr", "rtl"] as const)(
     "holds a strip still scrolling where the thumb was grabbed (%s)",
     async (dir) => {
-      const { scroller, thumb } = scene(dir);
+      const { scroller, thumb } = scene(dir, 100_000);
       const range = scroller.scrollWidth - scroller.clientWidth;
-      scroller.scrollTo({ left: dir === "rtl" ? -range : range, behavior: "smooth" });
-      await vi.waitFor(() => expect(Math.abs(scroller.scrollLeft)).toBeGreaterThan(20), {
-        interval: 1,
+      // Pressed from the scroll event itself: a later task can find the scroll already over.
+      const held = await new Promise<number>((resolve) => {
+        const press = (): void => {
+          if (Math.abs(scroller.scrollLeft) <= 20) return;
+          scroller.removeEventListener("scroll", press);
+          thumb.dispatchEvent(pointer("pointerdown", 50));
+          resolve(scroller.scrollLeft);
+        };
+        scroller.addEventListener("scroll", press);
+        scroller.scrollTo({ left: dir === "rtl" ? -range : range, behavior: "smooth" });
       });
-      await frame();
-
-      thumb.dispatchEvent(pointer("pointerdown", 50));
-      const held = scroller.scrollLeft;
       const later: number[] = [];
       for (let index = 0; index < 6; index += 1) {
         await frame();

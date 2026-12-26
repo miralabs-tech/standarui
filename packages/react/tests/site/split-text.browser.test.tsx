@@ -3,13 +3,13 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { commands } from "vitest/browser";
 import "../../../core/src/site/split-text.css";
+import { emulateReducedMotion } from "../../../core/tests/reduced-motion";
 import { SplitText, type SplitTextProps } from "../../src/site/split-text";
 import { expectNoAxeViolations, mount, unmountAll } from "../render-harness";
 
 declare module "vitest/browser" {
   interface BrowserCommands {
     ariaSnapshot: (selector: string) => Promise<string>;
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -18,7 +18,7 @@ afterEach(async () => {
   unmountAll();
   document.body.replaceChildren();
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -190,7 +190,7 @@ describe("split-text", () => {
   });
 
   it("follows the system preference, which data-motion full vetoes", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const { scroller, units, start } = scene();
     await scrollTo(scroller, start);
     expectShown(units);

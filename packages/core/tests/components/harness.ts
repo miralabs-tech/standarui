@@ -28,8 +28,11 @@ export interface MountOptions<S extends MachineSchema, Api> {
   readonly id?: string | undefined;
   readonly ids?: PartIdOverrides | undefined;
   readonly props?: PropsInput<S> | undefined;
-  /** Mounts the markup inside an open shadow root, which becomes the scope's root. */
-  readonly shadow?: boolean | undefined;
+  /**
+   * Mounts the markup inside an open shadow root, which becomes the scope's root.
+   * `"nested"` puts that shadow root inside another one.
+   */
+  readonly shadow?: boolean | "nested" | undefined;
   /** Called on every settle: hand each part its prop getter's output. */
   paint(host: HTMLElement, api: Api, apply: ApplyProps): void;
 }
@@ -52,8 +55,15 @@ export function mountMachine<S extends MachineSchema, Api>(
 
   const outer = document.createElement("div");
   document.body.append(outer);
-  const root: Document | ShadowRoot =
-    options.shadow === true ? outer.attachShadow({ mode: "open" }) : document;
+  let root: Document | ShadowRoot = document;
+  if (options.shadow !== undefined && options.shadow !== false) {
+    root = outer.attachShadow({ mode: "open" });
+    if (options.shadow === "nested") {
+      const between = document.createElement("div");
+      root.append(between);
+      root = between.attachShadow({ mode: "open" });
+    }
+  }
   const host = root === document ? outer : document.createElement("div");
   if (host !== outer) root.appendChild(host);
   host.innerHTML = options.html;

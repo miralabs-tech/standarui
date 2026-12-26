@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { commands } from "vitest/browser";
 import { stackedCards } from "../../src/site/stacked-cards";
 import "../../src/site/stacked-cards.css";
+import { emulateReducedMotion } from "../reduced-motion";
 
 declare module "vitest/browser" {
   interface BrowserCommands {
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -16,7 +16,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) cleanup();
   document.body.replaceChildren();
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -209,7 +209,7 @@ describe("stacked-cards", () => {
   });
 
   it("follows the system preference, which data-motion full vetoes", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const { scroller, cards } = scene();
     await scrollTo(scroller, second - TOP);
     expect(top(at(cards, 0))).toBeCloseTo(TOP, 0);

@@ -478,6 +478,7 @@ describe("CollapsibleContent — closing around the focus (R132)", () => {
 
     expect(contentOf("d")).not.toBeNull();
     expect(document.activeElement).toBe(trigger(container));
+    for (const animation of contentOf("d")?.getAnimations() ?? []) animation.finish();
     await waitFor(() => {
       expect(contentOf("d")).toBeNull();
     });
