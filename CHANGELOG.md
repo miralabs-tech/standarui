@@ -10,6 +10,12 @@ All notable changes to this project are documented in this file. The format foll
 - `dialog`, `popover` and `color-picker`: `restoreFocus={false}` now works on a surface that traps the focus. Closing it no longer gives the focus back to what opened it, even with a `finalFocus`.
 - `dialog` and the other overlays: one Escape closes one layer. Two dialogs mounted open together no longer both close on the same key press.
 - `date-field` and `date-picker`: a date can be typed while the value is `null`. Until now an empty `date-picker`, or a `date-field` given `value={null}`, dropped every digit. Emptying one unit of a controlled date also keeps the other units.
+- `dialog` and `popover`: in WebKit, a surface opened by a click and closed with Escape gives the focus back to its trigger instead of losing it on the page.
+- `dialog` and `popover`: a controlled surface without a trigger no longer calls `onDismiss` with `focus-outside` while it closes.
+- `dialog`: a trigger given an `id` of its own is still recognised: pressing it while the dialog is open reports no `focus-outside`, and the surface takes its direction.
+- `dialog`: a submenu of a menu kept mounted inside a modal dialog is no longer inert: its items can be pressed.
+- `select`, `menu`, `popover`, `date-picker`, `color-picker` and `dialog`: the backdrop of a surface mounted open inside a modal dialog is no longer inert, and a touch on it closes that surface alone, not the one holding it.
+- `date-picker`: clearing a date from the keyboard leaves the focus on the trigger instead of losing it on the page.
 - `slider` and `splitter`: in the app mode of the spatial engine, the arrow keys move the thumb or resize the panel again instead of moving the focus away.
 - `toggle-group`: inside a `Field`, a group with no label of its own now takes the field's label as its accessible name.
 - `toggle-group`: after its value changes from outside, Tab enters a single-selection group on the checked segment instead of the one checked before.

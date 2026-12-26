@@ -2061,7 +2061,7 @@ const families: readonly Budget[] = [
     // measured 8.26, was 8.21 before the two fixes.
     // 2026-09-15: 8.07, same removal as the `drawer` line above (C29).
     // measured 9.05 with the dialog's origin and the rubber band, 8.34 before both.
-    limit: 9.25 * KB,
+    limit: 9.5 * KB, // measured 9.28 with the overlay fixes
     external: ["../../*"],
     note: "one draggable sheet as one payload — dialog, decorator, gesture, settle",
   },

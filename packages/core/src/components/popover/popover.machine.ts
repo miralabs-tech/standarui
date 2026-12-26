@@ -196,7 +196,8 @@ export const machine: Machine<PopoverSchema> = createMachine<PopoverSchema>({
       isOpen: ({ context }) => context.get("open"),
 
       /** Read live from the props, never snapshotted into the layer at install. */
-      canDismiss({ prop, event }) {
+      canDismiss({ prop, context, event }) {
+        if (!context.get("open")) return false;
         if (event.type !== "CONTENT.DISMISS") return false;
         if (isEscapeLikeDismissal(event.reason)) return prop("closeOnEscape");
         if (event.reason === "focus-outside") return prop("closeOnFocusOutside");
@@ -394,7 +395,8 @@ export const machine: Machine<PopoverSchema> = createMachine<PopoverSchema>({
         const id = getContentId(scope);
         return trapFocus(content, {
           initialFocus: () => prop("initialFocus")?.() ?? null,
-          finalFocus: () => prop("finalFocus")?.() ?? refs.get("finalFocusEl"),
+          finalFocus: () =>
+            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope),
           restoreFocus: prop("restoreFocus"),
           loop: true,
           owns: (target) =>
@@ -420,7 +422,7 @@ export const machine: Machine<PopoverSchema> = createMachine<PopoverSchema>({
           const inside = contains(content, scope.getActiveElement());
           dispose();
           if (!inside) return;
-          const target = prop("finalFocus")?.() ?? refs.get("finalFocusEl");
+          const target = prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope);
           restoreFocus(target, content);
         };
       },

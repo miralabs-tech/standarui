@@ -191,7 +191,8 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
        * layer at install time: a consumer that flips `closeOnEscape` while the
        * dialog is open means it from that moment, not from the next open.
        */
-      canDismiss({ prop, event }) {
+      canDismiss({ prop, context, event }) {
+        if (!context.get("open")) return false;
         if (event.type !== "CONTENT.DISMISS") return false;
         if (isEscapeLikeDismissal(event.reason)) return prop("closeOnEscape");
         return prop("closeOnInteractOutside");
@@ -346,7 +347,8 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
         const id = getContentId(scope);
         return trapFocus(content, {
           initialFocus: () => resolveInitialFocus(prop("initialFocus"), prop("role"), scope),
-          finalFocus: () => prop("finalFocus")?.() ?? refs.get("finalFocusEl"),
+          finalFocus: () =>
+            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope),
           restoreFocus: prop("restoreFocus"),
           loop: true,
           // A layer opened from the surface is portalled out of it and declares
@@ -376,7 +378,7 @@ export const machine: Machine<DialogSchema> = createMachine<DialogSchema>({
           const inside = contains(content, scope.getActiveElement());
           dispose();
           if (!inside) return;
-          const target = prop("finalFocus")?.() ?? refs.get("finalFocusEl");
+          const target = prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope);
           restoreFocus(target, content);
         };
       },

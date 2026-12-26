@@ -11,8 +11,9 @@
  */
 
 import { isScrollLocked } from "@standarui/core";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { ButtonRoot } from "../../../src/components/button/button";
 import {
   DialogBackdrop,
@@ -26,6 +27,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../../src/components/dialog/dialog";
+import {
+  MenuContent,
+  MenuItem,
+  MenuItemText,
+  MenuPortal,
+  MenuPositioner,
+  MenuRoot,
+  MenuTrigger,
+  MenuTriggerItem,
+} from "../../../src/components/menu/menu";
 import { NumberField } from "../../../src/components/number-field/composed";
 import { SearchField } from "../../../src/components/search-field/composed";
 import { useParentLayerId } from "../../../src/layer-context";
@@ -680,5 +691,196 @@ describe("dialog — axe", () => {
     expect(part("content").getAttribute("aria-label")).toBe("Rename file");
     expect(part("content").hasAttribute("aria-labelledby")).toBe(false);
     await expectNoAxeViolations(part("positioner"));
+  });
+});
+
+describe("dialog — opened while nothing has the focus", () => {
+  for (const modal of [true, false]) {
+    for (const restore of [true, false]) {
+      it(`${restore ? "gives" : "does not give"} the focus to the trigger on Escape, modal ${modal}`, async () => {
+        mount(<Scene modal={modal} restoreFocus={restore} />);
+        await settle();
+        const trigger = part("trigger");
+        expect(document.activeElement).toBe(document.body);
+        fire(() => trigger.click());
+        await settle();
+        if (!modal) fire(() => part("content").querySelector("input")?.focus());
+        await waitFor(() => expect(part("content").contains(document.activeElement)).toBe(true));
+
+        await realKey("{Escape}");
+
+        await waitFor(() => expect(query("content")).toBeNull());
+        await settle();
+        if (restore) await waitFor(() => expect(document.activeElement).toBe(trigger));
+        else expect(document.activeElement).not.toBe(trigger);
+      });
+    }
+  }
+});
+
+describe("dialog — controlled without a trigger", () => {
+  for (const modal of [true, false]) {
+    it(`reports no dismissal while closing, modal ${modal}`, async () => {
+      const onDismiss = vi.fn();
+      let change: (open: boolean) => void = () => {};
+      function Driven(): ReactNode {
+        const [open, setOpen] = useState(false);
+        change = setOpen;
+        return (
+          <>
+            <button type="button" id="opener" onClick={() => setOpen(true)}>
+              Open
+            </button>
+            <DialogRoot
+              modal={modal}
+              open={open}
+              onOpenChange={(details) => setOpen(details.open)}
+              onDismiss={onDismiss}
+            >
+              <DialogPortal>
+                <DialogBackdrop />
+                <DialogPositioner>
+                  <DialogContent>
+                    <DialogTitle>Rename file</DialogTitle>
+                    <input aria-label="New name" />
+                    <DialogCloseTrigger>Close</DialogCloseTrigger>
+                  </DialogContent>
+                </DialogPositioner>
+              </DialogPortal>
+            </DialogRoot>
+          </>
+        );
+      }
+      mount(<Driven />);
+      await settle();
+      const opener = document.querySelector<HTMLElement>("#opener");
+      const openIt = async (): Promise<void> => {
+        fire(() => {
+          opener?.focus();
+          opener?.click();
+        });
+        await settle();
+        fire(() => part("content").querySelector("input")?.focus());
+      };
+
+      await openIt();
+      fire(() => part("close-trigger").click());
+      await waitFor(() => expect(query("content")).toBeNull());
+
+      await openIt();
+      fire(() => change(false));
+      await waitFor(() => expect(query("content")).toBeNull());
+      await settle();
+
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
+  }
+});
+
+describe("dialog — a trigger with its own id", () => {
+  for (const id of [undefined, "mine"]) {
+    it(`is still found, id ${id ?? "generated"}`, async () => {
+      const onDismiss = vi.fn();
+      mount(
+        <div dir="rtl">
+          <DialogRoot modal={false} onDismiss={onDismiss}>
+            <DialogTrigger id={id}>Rename</DialogTrigger>
+            <DialogPortal>
+              <DialogPositioner>
+                <DialogContent>
+                  <DialogTitle>Rename file</DialogTitle>
+                  <input aria-label="New name" />
+                </DialogContent>
+              </DialogPositioner>
+            </DialogPortal>
+          </DialogRoot>
+        </div>,
+      );
+      await settle();
+      const trigger = part("trigger");
+      fire(() => {
+        trigger.focus();
+        trigger.click();
+      });
+      await settle();
+      expect(part("content").getAttribute("dir")).toBe("rtl");
+
+      globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+      try {
+        await userEvent.click(trigger);
+      } finally {
+        globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+      }
+      await settle();
+      expect(onDismiss).not.toHaveBeenCalled();
+      expect(query("content")).not.toBeNull();
+
+      fire(() => part("content").querySelector("input")?.focus());
+      await realKey("{Escape}");
+
+      await waitFor(() => expect(query("content")).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(trigger));
+    });
+  }
+});
+
+describe("dialog — a kept menu and its submenu inside", () => {
+  it("leaves the submenu live, and its items answer a real click", async () => {
+    const onSelect = vi.fn();
+    mount(
+      <Scene
+        modal
+        body={
+          <MenuRoot keepMounted>
+            <MenuTrigger>Actions</MenuTrigger>
+            <MenuPortal>
+              <MenuPositioner>
+                <MenuContent>
+                  <MenuRoot keepMounted onSelect={onSelect}>
+                    <MenuTriggerItem value="share">
+                      <MenuItemText>Share</MenuItemText>
+                    </MenuTriggerItem>
+                    <MenuPortal>
+                      <MenuPositioner>
+                        <MenuContent>
+                          <MenuItem value="copy-link">
+                            <MenuItemText>Copy link</MenuItemText>
+                          </MenuItem>
+                        </MenuContent>
+                      </MenuPositioner>
+                    </MenuPortal>
+                  </MenuRoot>
+                </MenuContent>
+              </MenuPositioner>
+            </MenuPortal>
+          </MenuRoot>
+        }
+      />,
+    );
+    await settle();
+    fire(() => part("trigger").click());
+    await settle();
+    const find = (selector: string): HTMLElement => {
+      const node = document.querySelector<HTMLElement>(selector);
+      if (node === null) throw new Error(`nothing at ${selector}`);
+      return node;
+    };
+
+    fire(() => find('[data-part~="menu:trigger"]').click());
+    await settle();
+    fire(() => find('[data-part~="menu:trigger-item"]').click());
+    await settle();
+    const item = find('[data-part~="menu:item"][data-value="copy-link"]');
+    await waitFor(() => expect(item.checkVisibility({ visibilityProperty: true })).toBe(true));
+    expect(item.closest("[inert]")).toBeNull();
+
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await userEvent.click(item);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await settle();
+    await waitFor(() => expect(onSelect).toHaveBeenCalled());
   });
 });
