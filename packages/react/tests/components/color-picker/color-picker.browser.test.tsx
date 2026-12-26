@@ -1586,3 +1586,35 @@ describe("ColorPickerRoot — a sheet's cancel puts back the opening colour afte
     }
   }
 });
+
+describe("ColorPickerRoot — the swatches follow the focus", () => {
+  it("highlights a swatch focused directly, and Shift+Tab comes back to it", async () => {
+    mount(<Demo defaultOpen defaultValue="#0088ff" />);
+    await settle();
+    await waitFor(() =>
+      expect(queryPart(document.body, "content")?.contains(document.activeElement)).toBe(true),
+    );
+    const cells = queryParts(document.body, "swatch");
+    const first = cells[0] as HTMLElement;
+    const third = cells[2] as HTMLElement;
+    const expectRoving = (): void => {
+      expect(third.hasAttribute("data-highlighted")).toBe(true);
+      expect(third.hasAttribute("data-focus-source")).toBe(true);
+      expect(third.getAttribute("tabindex")).toBe("0");
+      expect(first.hasAttribute("data-highlighted")).toBe(false);
+      expect(first.hasAttribute("data-focus-source")).toBe(false);
+      expect(first.getAttribute("tabindex")).toBe("-1");
+    };
+
+    fire(() => third.focus());
+    await settle();
+    expect(document.activeElement).toBe(third);
+    expectRoving();
+
+    await realKey("{Tab}");
+    expect(document.activeElement).toBe(queryPart(document.body, "swatch-trigger"));
+    await realKey("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(third);
+    expectRoving();
+  });
+});

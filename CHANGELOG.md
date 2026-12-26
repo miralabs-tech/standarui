@@ -12,6 +12,7 @@ All notable changes to this project are documented in this file. The format foll
 - `date-field` and `date-picker`: a date can be typed while the value is `null`. Until now an empty `date-picker`, or a `date-field` given `value={null}`, dropped every digit. Emptying one unit of a controlled date also keeps the other units.
 - `color-picker`: `onValueChangeEnd` is no longer called while the pointer is still pressed on the area or a track. A value written during the press is reported when it is released.
 - `color-picker` and `date-picker`: a sheet's cancel button given an `id` of your own puts the value back again. Until now a press on it could close the sheet as a press outside it and keep the new value.
+- `color-picker`: a swatch focused by a gamepad d-pad now shows its ring, and Tab comes back to it instead of the first swatch.
 
 ## [0.9.0] - 2026-12-26
 
