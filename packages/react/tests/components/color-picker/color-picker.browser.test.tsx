@@ -15,7 +15,7 @@
 import { getLiveAnnouncer, isScrollLocked } from "@standarui/core";
 import { eyedropper } from "@standarui/core/color-picker/eyedropper";
 import { useEffect, useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import {
   ColorPickerArea,
@@ -64,7 +64,7 @@ import {
   DialogTitle,
 } from "../../../src/components/dialog/dialog";
 import type { InputSystem } from "../../../src/nav";
-import { NavProvider, useInputSystem } from "../../../src/nav";
+import { NavProvider, spatialPlugin, useInputSystem } from "../../../src/nav";
 import {
   expectNoAxeViolations,
   fire,
@@ -1617,4 +1617,68 @@ describe("ColorPickerRoot — the swatches follow the focus", () => {
     expect(document.activeElement).toBe(third);
     expectRoving();
   });
+});
+
+describe("ColorPickerRoot — real keys in the spatial engine's app mode", () => {
+  const APP = [spatialPlugin({ mode: "app" })];
+  let sheet: HTMLStyleElement | null = null;
+
+  beforeEach(() => {
+    sheet = document.createElement("style");
+    sheet.textContent = `[data-part~="color-picker:channel-slider-track"] { inline-size: 200px; block-size: 20px; }
+      [data-part~="color-picker:channel-slider-thumb"] { display: block; inline-size: 20px; block-size: 20px; }`;
+    document.head.append(sheet);
+  });
+
+  afterEach(() => {
+    sheet?.remove();
+    sheet = null;
+  });
+
+  async function focusThumb(): Promise<HTMLElement> {
+    mount(
+      <NavProvider plugins={APP}>
+        <div style={{ display: "grid", justifyItems: "center", gap: 40, width: 500 }}>
+          <button type="button">Above</button>
+          <div style={{ display: "flex", gap: 40 }}>
+            <button type="button">Before</button>
+            <Demo presentation="inline" defaultValue="hsb(200 50% 50%)" />
+            <button type="button">After</button>
+          </div>
+          <button type="button">Below</button>
+        </div>
+      </NavProvider>,
+    );
+    await settle();
+    const thumb = queryPart(document.body, "channel-slider-thumb") as HTMLElement;
+    fire(() => thumb.focus());
+    await waitFor(() => expect(document.activeElement).toBe(thumb));
+    return thumb;
+  }
+
+  it.each(["{ArrowRight}", "{ArrowLeft}", "{Home}", "{End}", "{PageUp}", "{PageDown}"])(
+    "adjusts a channel on %s and keeps the focus on the thumb",
+    async (key) => {
+      const thumb = await focusThumb();
+      const before = thumb.getAttribute("aria-valuenow");
+
+      await realKey(key);
+
+      expect(document.activeElement).toBe(thumb);
+      expect(thumb.getAttribute("aria-valuenow")).not.toBe(before);
+    },
+  );
+
+  it.each(["{ArrowUp}", "{ArrowDown}"])(
+    "lets a channel go on %s, the value untouched",
+    async (key) => {
+      const thumb = await focusThumb();
+      const before = thumb.getAttribute("aria-valuenow");
+
+      await realKey(key);
+
+      expect(document.activeElement).not.toBe(thumb);
+      expect(thumb.getAttribute("aria-valuenow")).toBe(before);
+    },
+  );
 });

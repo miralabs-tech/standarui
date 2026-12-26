@@ -240,6 +240,34 @@ describe("Splitter with a mouse", () => {
     expect(onSizeChangeEnd).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the focus ring once an arrow adjusts after a press, not on the press", async () => {
+    const { container } = mount(
+      <div>
+        <style>{`[data-part~="splitter:panel"] { position: relative; flex: none; inline-size: var(${SIZE}, auto); block-size: 100px } [data-part~="splitter:handle"] { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 12px }`}</style>
+        <div style={{ position: "fixed", insetBlockStart: 100, insetInlineStart: 10 }}>
+          <Side collapsible={false} />
+        </div>
+      </div>,
+    );
+    await settle();
+    const handle = part(container, "handle");
+    const box = handle.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+
+    await commands.mouse([
+      { type: "move", x, y },
+      { type: "down", x, y },
+      { type: "up", x, y },
+    ]);
+    await waitFor(() => expect(document.activeElement).toBe(handle));
+    expect(handle.hasAttribute("data-focus-visible")).toBe(false);
+
+    await realKey("{ArrowRight}");
+
+    await waitFor(() => expect(handle.hasAttribute("data-focus-visible")).toBe(true));
+  });
+
   const STAGE = `
     [data-part~="splitter:panel"] { position: relative; flex: none; background: #ddd }
     [data-part~="splitter:panel"][data-orientation="horizontal"] { inline-size: var(${SIZE}, auto); block-size: 100px }

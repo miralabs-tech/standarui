@@ -93,6 +93,15 @@ import {
   writeColor,
 } from "./color-picker.value";
 
+const CHANNEL_KEY_INTENTS: ReadonlySet<string> = new Set([
+  "moveLeft",
+  "moveRight",
+  "home",
+  "end",
+  "pageUp",
+  "pageDown",
+]);
+
 // A controlled getter still returns the parent's string until it answers, so
 // the report reads the write itself; consumed even with no callback to call.
 // A colour the parent already holds goes back as the parent's own string: the
@@ -1023,10 +1032,13 @@ export const machine: Machine<ColorPickerSchema> = createMachine<ColorPickerSche
         if (host === null) return;
         return host.pushScope(
           (event) => {
-            if (event.intent !== "select" || event.source === "keyboard") return false;
             if (prop("disabled") || prop("readOnly")) return false;
             const target = focusedEngageTarget(params);
             if (target === null) return false;
+            if (event.source === "keyboard") {
+              return target !== "area" && CHANNEL_KEY_INTENTS.has(event.intent) ? "native" : false;
+            }
+            if (event.intent !== "select") return false;
             send({ type: "CHANNEL.ENGAGE", target });
             return true;
           },

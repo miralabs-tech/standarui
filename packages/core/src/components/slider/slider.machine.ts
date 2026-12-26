@@ -85,7 +85,7 @@ function hasAccessibleName(node: HTMLElement | null): boolean {
 /** One transition object, referenced by all four value events. */
 const ADJUST: Transition<SliderSchema> = {
   guard: "isInteractive",
-  actions: ["adjustValue", "invokeChangeEnd"],
+  actions: ["captureFocusSource", "adjustValue", "invokeChangeEnd"],
 };
 
 /**
@@ -96,7 +96,7 @@ const ADJUST: Transition<SliderSchema> = {
  */
 const ADJUST_HELD: Transition<SliderSchema> = {
   guard: "isInteractive",
-  actions: ["adjustValue"],
+  actions: ["captureFocusSource", "adjustValue"],
 };
 
 export const machine: Machine<SliderSchema> = createMachine<SliderSchema>({
@@ -247,6 +247,10 @@ export const machine: Machine<SliderSchema> = createMachine<SliderSchema>({
         "THUMB.DECREMENT": ADJUST_HELD,
         "THUMB.SET_MIN": ADJUST_HELD,
         "THUMB.SET_MAX": ADJUST_HELD,
+        "THUMB.BLUR": {
+          target: "idle",
+          actions: ["clearSnapshot", "clearFocusSource", "invokeChangeEnd"],
+        },
       },
     },
   },
@@ -316,7 +320,10 @@ export const machine: Machine<SliderSchema> = createMachine<SliderSchema>({
       // pointer after 300 ms of mouse movement whether or not the focus moved,
       // and a ring that blinks out under the user's hands was the result.
       captureFocusSource({ context, scope }) {
-        context.set("focusSource", getInputModality(scope.getDoc()));
+        context.set(
+          "focusSource",
+          scope.getRootNode() === null ? null : getInputModality(scope.getDoc()),
+        );
       },
 
       clearFocusSource({ context }) {
@@ -508,7 +515,14 @@ export const machine: Machine<SliderSchema> = createMachine<SliderSchema>({
         if (host === null) return;
         return host.pushScope((event) => {
           if (prop("disabled") || prop("readOnly")) return false;
-          if (event.source === "keyboard") return isSliderIntent(event.intent) ? "native" : false;
+          if (event.source === "keyboard") {
+            if (!isSliderIntent(event.intent)) return false;
+            const offAxis =
+              prop("orientation") === "vertical"
+                ? event.intent === "moveLeft" || event.intent === "moveRight"
+                : event.intent === "moveUp" || event.intent === "moveDown";
+            return offAxis ? false : "native";
+          }
           if (event.intent !== "select") return false;
           const index = context.get("focusedIndex");
           if (index < 0) return false;
