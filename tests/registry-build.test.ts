@@ -218,6 +218,17 @@ describe("the registry items", () => {
     expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "button", "site-base"]);
   });
 
+  it("gives an image tunnel its module, its component and its sheet", () => {
+    const entry = items.find((candidate) => candidate.name === "image-tunnel");
+    expect(entry?.type).toBe("registry:site");
+    expect(entry?.files.map((file) => `${file.layer}:${file.path}`)).toEqual([
+      "core:site/image-tunnel.ts",
+      "react:site/image-tunnel.tsx",
+      "styles:site/image-tunnel.css",
+    ]);
+    expect(entry?.registryDependencies).toEqual(["core-base", "react-base", "site-base"]);
+  });
+
   it("refuses the code of a site effect that has no sheet", () => {
     const copy = mkdtempSync(path.join(tmpdir(), "standarui-registry-"));
     try {

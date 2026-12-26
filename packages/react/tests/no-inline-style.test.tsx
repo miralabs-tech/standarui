@@ -30,6 +30,7 @@ import {
 import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
 import { ImageSphere } from "../src/site/image-sphere";
+import { ImageTunnel } from "../src/site/image-tunnel";
 import { Marquee } from "../src/site/marquee";
 import { Particles } from "../src/site/particles";
 import { SplitText } from "../src/site/split-text";
@@ -149,6 +150,24 @@ describe("server HTML carries no inline style", () => {
     );
 
     expect(html).toContain("data-image-sphere-canvas");
+    expect(html).not.toMatch(INLINE_STYLE);
+  });
+
+  it("leaves an image tunnel unstyled", () => {
+    const html = renderToString(
+      <ImageTunnel label="Projects">
+        <a href="#harbour">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+          Harbour
+        </a>
+        <a href="#orchard">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+          Orchard
+        </a>
+      </ImageTunnel>,
+    );
+
+    expect(html).toContain("data-image-tunnel-canvas");
     expect(html).not.toMatch(INLINE_STYLE);
   });
 

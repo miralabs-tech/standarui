@@ -1,0 +1,127 @@
+@import "./base.css";
+
+/* How tall the tunnel is on the screen. */
+@property --sui-image-tunnel-height {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 100vh;
+}
+
+/* How far the page scrolls from one image to the next. */
+@property --sui-image-tunnel-step {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 40vh;
+}
+
+/* How many images ahead are seen, before they fade out. */
+@property --sui-image-tunnel-far {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 8;
+}
+
+/* How wide an image is while the images are a list. */
+@property --sui-image-tunnel-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 160px;
+}
+
+/* The space between two images while they are a list. */
+@property --sui-image-tunnel-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+@layer sui.site {
+  /* The tunnel: not shown until the code draws it. */
+  [data-image-tunnel-canvas] {
+    display: none;
+  }
+
+  /* The images: a list that wraps, until they hang in the tunnel. */
+  [data-image-tunnel-list] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sui-image-tunnel-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* An image and its title: in the tunnel, only the title of the one that is reached is shown. */
+  [data-image-tunnel-item] {
+    box-sizing: border-box;
+    inline-size: var(--sui-image-tunnel-width);
+    max-inline-size: 100%;
+  }
+
+  [data-image-tunnel-item] img {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  @container style(--sui-motion: 1) {
+    /* On the root: "list" until the code draws, then "tunnel". Its height is the scroll that crosses the tunnel. */
+    [data-image-tunnel="tunnel"] {
+      block-size: calc(
+        var(--sui-image-tunnel-height) +
+        var(--sui-image-tunnel-step) *
+        max(var(--sui-image-tunnel-count, 1) - 1, 0)
+      );
+    }
+
+    /* Stays on the screen while the root scrolls. */
+    [data-image-tunnel="tunnel"] [data-image-tunnel-stage] {
+      position: sticky;
+      inset-block-start: 0;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-columns: 100%;
+      block-size: var(--sui-image-tunnel-height);
+    }
+
+    [data-image-tunnel="tunnel"] [data-image-tunnel-canvas] {
+      display: block;
+      grid-area: 1 / 1;
+      inline-size: 100%;
+      block-size: 100%;
+      /* The size of the drawing must not widen a container that fits its content. */
+      contain: size;
+      contain-intrinsic-inline-size: 300px;
+      /* A change of one of these values ends a transition, which tells the code to draw again. */
+      transition: 1ms;
+      transition-property: --sui-motion, --sui-image-tunnel-far;
+    }
+
+    [data-image-tunnel="tunnel"] [data-image-tunnel-list] {
+      display: grid;
+      grid-area: 2 / 1;
+      justify-items: center;
+    }
+
+    [data-image-tunnel="tunnel"] [data-image-tunnel-item] {
+      grid-area: 1 / 1;
+      inline-size: auto;
+    }
+
+    [data-image-tunnel="tunnel"] [data-image-tunnel-item="other"] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Over its drawing in the tunnel, so that a press on the image is a press on its link. */
+    [data-image-tunnel="tunnel"] [data-image-tunnel-item] img {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      max-inline-size: none;
+      block-size: 100%;
+      clip-path: var(--sui-image-tunnel-shape, polygon(0 0, 0 0, 0 0));
+      opacity: 0;
+      pointer-events: auto;
+    }
+  }
+}

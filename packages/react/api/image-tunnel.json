@@ -1,0 +1,171 @@
+[
+  {
+    "name": "ImageTunnelProps",
+    "extends": "Omit<PartProps<\"div\">, \"children\" | \"asChild\">",
+    "rows": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "notes": "The images: one per child, which holds an `img`, and its title and link if it has any.",
+        "source": "image-tunnel.tsx:34"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "Names the tunnel.",
+        "source": "image-tunnel.tsx:36"
+      }
+    ]
+  },
+  {
+    "name": "ImageTunnelAttributes",
+    "rows": [
+      {
+        "name": "data-image-tunnel-canvas",
+        "type": "\"\"",
+        "notes": "The tunnel: not shown until the code draws it.",
+        "source": "image-tunnel.css:40"
+      },
+      {
+        "name": "data-image-tunnel-list",
+        "type": "\"\"",
+        "notes": "The images: a list that wraps, until they hang in the tunnel.",
+        "source": "image-tunnel.css:45"
+      },
+      {
+        "name": "data-image-tunnel-stage",
+        "type": "\"\"",
+        "notes": "Stays on the screen while the root scrolls.",
+        "source": "image-tunnel.css:77"
+      },
+      {
+        "name": "data-image-tunnel",
+        "type": "\"list\" | \"tunnel\"",
+        "notes": "On the root: \"list\" until the tunnel is drawn, and where it cannot be.",
+        "source": "image-tunnel.tsx:19"
+      },
+      {
+        "name": "data-image-tunnel-item",
+        "type": "\"current\" | \"other\"",
+        "notes": "An image: \"current\" is the one the scroll has reached, \"other\" is elsewhere.",
+        "source": "image-tunnel.tsx:21"
+      }
+    ]
+  },
+  {
+    "name": "ImageTunnelCssVars",
+    "rows": [
+      {
+        "name": "--sui-image-tunnel-height",
+        "type": "<length>",
+        "notes": "How tall the tunnel is on the screen. Defaults to 100vh.",
+        "source": "image-tunnel.css:4",
+        "group": "read"
+      },
+      {
+        "name": "--sui-image-tunnel-step",
+        "type": "<length>",
+        "notes": "How far the page scrolls from one image to the next. Defaults to 40vh.",
+        "source": "image-tunnel.css:11",
+        "group": "read"
+      },
+      {
+        "name": "--sui-image-tunnel-far",
+        "type": "<number>",
+        "notes": "How many images ahead are seen, before they fade out. Defaults to 8.",
+        "source": "image-tunnel.css:18",
+        "group": "read"
+      },
+      {
+        "name": "--sui-image-tunnel-width",
+        "type": "<length>",
+        "notes": "How wide an image is while the images are a list. Defaults to 160px.",
+        "source": "image-tunnel.css:25",
+        "group": "read"
+      },
+      {
+        "name": "--sui-image-tunnel-gap",
+        "type": "<length>",
+        "notes": "The space between two images while they are a list. Defaults to 16px.",
+        "source": "image-tunnel.css:32",
+        "group": "read"
+      },
+      {
+        "name": "--sui-image-tunnel-count",
+        "type": "\"<integer>\"",
+        "notes": "On the root: how many images there are.",
+        "source": "image-tunnel.tsx:27",
+        "group": "written"
+      },
+      {
+        "name": "--sui-image-tunnel-shape",
+        "type": "\"<basic-shape>\"",
+        "notes": "On an image in sight: where it is drawn, as a clip path over the stage.",
+        "source": "image-tunnel.tsx:29",
+        "group": "written"
+      }
+    ]
+  },
+  {
+    "name": "ImageTunnelOptions",
+    "rows": [
+      {
+        "name": "root",
+        "type": "HTMLElement",
+        "notes": "Its height is the scroll that crosses the tunnel.",
+        "source": "image-tunnel.ts:6"
+      },
+      {
+        "name": "stage",
+        "type": "HTMLElement",
+        "notes": "Stays on the screen while the root scrolls.",
+        "source": "image-tunnel.ts:8"
+      },
+      {
+        "name": "canvas",
+        "type": "HTMLCanvasElement",
+        "source": "image-tunnel.ts:9"
+      },
+      {
+        "name": "list",
+        "type": "HTMLElement",
+        "notes": "One child per image. The first `img` of each is drawn.",
+        "source": "image-tunnel.ts:11"
+      },
+      {
+        "name": "onReach",
+        "type": "(index: number) => void",
+        "notes": "The scroll has reached an image.",
+        "source": "image-tunnel.ts:13"
+      },
+      {
+        "name": "onFail",
+        "type": "VoidFunction",
+        "notes": "The tunnel cannot be drawn, so the list has to be shown.",
+        "source": "image-tunnel.ts:15"
+      }
+    ]
+  },
+  {
+    "name": "ImageTunnelHandle",
+    "rows": [
+      {
+        "name": "update",
+        "type": "(): void",
+        "notes": "Reads the images of the list again.",
+        "source": "image-tunnel.ts:20"
+      },
+      {
+        "name": "goTo",
+        "type": "(index: number): void",
+        "notes": "Scrolls the page to an image.",
+        "source": "image-tunnel.ts:22"
+      },
+      {
+        "name": "destroy",
+        "type": "(): void",
+        "source": "image-tunnel.ts:23"
+      }
+    ]
+  }
+]
