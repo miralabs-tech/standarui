@@ -33,6 +33,11 @@ export function hasPart(scope: Scope, part: string): boolean {
   return query(getRootEl(scope), `[data-part~="field:${part}"]`) !== null;
 }
 
+/** Whether anything inside can tell a screen reader the field is required. */
+export function saysRequired(scope: Scope): boolean {
+  return query(getRootEl(scope), '[required], [aria-required="true"]') !== null;
+}
+
 const LABELABLE = ["BUTTON", "INPUT", "METER", "OUTPUT", "PROGRESS", "SELECT", "TEXTAREA"];
 
 /**

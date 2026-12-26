@@ -16,6 +16,7 @@ export function connect<T extends PropTypes>(
   const readOnly = prop("readOnly");
   const required = prop("required");
   const group = prop("group");
+  const requiredText = required && !context.get("saysRequired") ? prop("requiredText") : undefined;
 
   const stateAttrs = {
     "data-invalid": dataAttr(invalid),
@@ -83,8 +84,11 @@ export function connect<T extends PropTypes>(
       normalize.element({
         ...parts.requiredIndicator.attrs,
         // The control already says `required`; the asterisk is decoration, and
-        // announcing "star" after every label is noise.
-        "aria-hidden": ariaAttr(true),
+        // announcing "star" after every label is noise. A control whose role
+        // forbids `aria-required` leaves it to the app's text.
+        ...(requiredText === undefined
+          ? { "aria-hidden": ariaAttr(true) }
+          : { role: "img", "aria-label": requiredText }),
         hidden: !required,
       }),
 
