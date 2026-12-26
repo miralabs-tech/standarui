@@ -23,7 +23,7 @@ const INTENT_MOVES: Partial<Record<NavigationIntent, BarChartMove>> = {
   moveRight: "nextGroup",
 };
 
-function sameBar(a: BarChartBarRef | null, b: BarChartBarRef | null): boolean {
+export function sameBar(a: BarChartBarRef | null, b: BarChartBarRef | null): boolean {
   return a === b || (a !== null && b !== null && a.index === b.index && a.series === b.series);
 }
 
@@ -72,6 +72,10 @@ export const machine: Machine<BarChartSchema> = createMachine<BarChartSchema>({
     };
   },
 
+  refs() {
+    return { pointed: null, touchStart: null };
+  },
+
   initialState() {
     return "closed";
   },
@@ -108,7 +112,7 @@ export const machine: Machine<BarChartSchema> = createMachine<BarChartSchema>({
           { guard: "isHovering", actions: ["clearFocused"] },
           { target: "closed", actions: ["clearFocused", "close"] },
         ],
-        "BAR.LEAVE": { target: "leaving" },
+        "BAR.LEAVE": { guard: "isHovering", target: "leaving" },
         "TOOLTIP.LEAVE": { target: "leaving" },
         "TOOLTIP.DISMISS": { target: "closed", actions: ["close"] },
       },

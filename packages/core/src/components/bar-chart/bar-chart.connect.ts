@@ -15,7 +15,7 @@ import {
 import { parts } from "./bar-chart.anatomy";
 import { firstBar, moveBar, readValue } from "./bar-chart.data";
 import { getBarId, getDescriptionId, getRootEl, getRootId, getTooltipId } from "./bar-chart.dom";
-import { mirrorMove } from "./bar-chart.machine";
+import { mirrorMove, sameBar } from "./bar-chart.machine";
 import type {
   BarChartApi,
   BarChartBarProps,
@@ -25,6 +25,8 @@ import type {
 } from "./bar-chart.types";
 
 const MIN_BAR = 0.5;
+
+const SLIDE_THRESHOLD = 4;
 
 const KEY_MOVES: Readonly<Record<string, BarChartMove>> = {
   ArrowLeft: "prevGroup",
@@ -39,7 +41,7 @@ export function connect<T extends PropTypes>(
   service: Service<BarChartSchema>,
   normalize: NormalizeProps<T>,
 ): BarChartApi<T> {
-  const { context, prop, send, scope } = service;
+  const { context, prop, refs, send, scope } = service;
 
   const locale = prop("locale");
   const data = prop("data");
@@ -104,6 +106,27 @@ export function connect<T extends PropTypes>(
     return { x: rtl ? 100 - x - width : x, y, width, height };
   }
 
+  /** The nearest bar of the group under the pointer, `null` when the group has none. */
+  function barUnder(event: { readonly clientX: number }, plot: Element): BarChartBarRef | null {
+    const box = plot.getBoundingClientRect();
+    if (box.width === 0) return null;
+    const x = clampTo(mirror(((event.clientX - box.left) / box.width) * 100), 0, 100);
+    const index = Math.min(Math.floor(x / step), data.length - 1);
+    let nearest: BarChartBarRef | null = null;
+    let distance = Number.POSITIVE_INFINITY;
+    for (let s = 0; s < series.length; s += 1) {
+      const bar = { index, series: s };
+      const away = Math.abs(x - (index * step + (step * groupGap) / 2 + (s + 0.5) * slot));
+      if (away >= distance || readValue(shape, bar) === null) continue;
+      nearest = bar;
+      distance = away;
+    }
+    return nearest;
+  }
+
+  const readBar = (bar: BarChartBarRef | null): void =>
+    send(bar === null ? { type: "BAR.LEAVE" } : { type: "BAR.ENTER", bar });
+
   const focused = context.get("focused");
   const focusSource = context.get("focusSource");
   const focusVisible = focusSource !== null && isFocusVisibleModality(focusSource);
@@ -151,7 +174,41 @@ export function connect<T extends PropTypes>(
         "data-snav": "container",
       }),
 
-    getPlotProps: (): T["svg"] => normalize.svg({ ...parts.plot.attrs }),
+    getPlotProps: (): T["svg"] =>
+      normalize.svg({
+        ...parts.plot.attrs,
+        // The browser keeps the page's scroll and its zoom; a slide along the groups is read here.
+        style: { touchAction: "pan-y pinch-zoom" },
+        onPointerDown(event) {
+          if (event.pointerType !== "touch") return;
+          refs.set("pointed", null);
+          refs.set("touchStart", { x: event.clientX, y: event.clientY });
+        },
+        // A move and not an entry: the engine reports an entry under a mouse at rest
+        // when the tooltip closes, which would open again what Escape has just closed.
+        onPointerMove(event) {
+          const start = refs.get("touchStart");
+          if (event.pointerType === "touch" && start !== null) {
+            const across = Math.abs(event.clientX - start.x);
+            if (across < SLIDE_THRESHOLD || across <= Math.abs(event.clientY - start.y)) return;
+            refs.set("touchStart", null);
+          }
+          const bar = barUnder(event, event.currentTarget as Element);
+          if (sameBar(bar, refs.get("pointed"))) return;
+          refs.set("pointed", bar);
+          readBar(bar);
+        },
+        onPointerLeave(event) {
+          // A finger leaves as soon as it lifts; a tap would close what it opened.
+          if (event.pointerType === "touch") return;
+          refs.set("pointed", null);
+          send({ type: "BAR.LEAVE" });
+        },
+        onClick(event) {
+          // A click sent by code or by an assistive technology has no place of its own.
+          if (event.detail > 0) readBar(barUnder(event, event.currentTarget as Element));
+        },
+      }),
 
     getDescriptionProps: (): T["element"] =>
       normalize.element({ ...parts.description.attrs, id: getDescriptionId(scope) }),
@@ -200,13 +257,6 @@ export function connect<T extends PropTypes>(
         y: toPercent(box.y),
         width: toPercent(box.width),
         height: toPercent(box.height),
-        onPointerEnter() {
-          send({ type: "BAR.ENTER", bar });
-        },
-        onPointerLeave(event) {
-          // A finger leaves as soon as it lifts; a tap would close what it opened.
-          if (event.pointerType !== "touch") send({ type: "BAR.LEAVE" });
-        },
         onClick() {
           send({ type: "BAR.ENTER", bar });
         },

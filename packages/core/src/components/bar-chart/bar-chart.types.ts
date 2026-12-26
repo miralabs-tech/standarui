@@ -101,6 +101,12 @@ export interface BarChartSchema extends MachineSchema {
     visited: BarChartBarRef | null;
     focusSource: InputModality | null;
   };
+  refs: {
+    /** The bar the pointer last read, so that only a move to another one is news. */
+    pointed: BarChartBarRef | null;
+    /** Where a finger landed, until its slide is known to run along the groups. */
+    touchStart: { readonly x: number; readonly y: number } | null;
+  };
   event:
     | { type: "BAR.ENTER"; bar: BarChartBarRef }
     | { type: "BAR.LEAVE" }
