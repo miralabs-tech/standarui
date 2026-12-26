@@ -57,6 +57,29 @@ const mountedRows = (handle: Mounted): HTMLElement[] => [
 const row = (handle: Mounted, index: number): HTMLElement =>
   handle.container.querySelector(`[data-index="${index}"]`) as HTMLElement;
 
+const totalSize = (handle: Mounted): number =>
+  Number.parseFloat(
+    (handle.container.querySelector("[data-sui-virtual]") as HTMLElement).style.getPropertyValue(
+      "--sui-virtual-size",
+    ),
+  );
+
+function frames(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0))),
+    );
+  });
+}
+
+async function scrollThrough(handle: Mounted): Promise<void> {
+  const node = scroller(handle);
+  while (node.scrollTop + node.clientHeight < node.scrollHeight - 1) {
+    node.scrollTop += 150;
+    await frames();
+  }
+}
+
 beforeAll(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = false;
 });
@@ -89,5 +112,28 @@ describe("useVirtualizer", () => {
     handle.render(<List rows={ROWS.map((r) => (r.id === 1 ? { ...r, height: 95 } : r))} />);
 
     await vi.waitFor(() => expect(offset()).toBe(20 + 95 + 50));
+  });
+
+  it.each([
+    [0, 3],
+    [100, 103],
+  ])("keeps the measured sizes through a filter to rows %i up to %i", async (from, to) => {
+    const handle = mount(<List rows={ROWS} />);
+    await vi.waitFor(() => expect(row(handle, 0)).not.toBeNull());
+    await frames();
+    await scrollThrough(handle);
+    scroller(handle).scrollTop = 0;
+    await frames();
+    const before = totalSize(handle);
+    expect(before).toBe(ROWS.reduce((sum, r) => sum + r.height, 0));
+
+    handle.render(<List rows={ROWS.slice(from, to)} />);
+    await frames();
+    handle.render(<List rows={[]} />);
+    await frames();
+    handle.render(<List rows={ROWS} />);
+    await frames();
+
+    expect(totalSize(handle)).toBe(before);
   });
 });

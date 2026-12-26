@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- `virtualizer`: with `getItemKey`, rows that a filter removed come back with their measured sizes, so the total size is what it was before the filter.
 - `dialog` and the other surfaces that trap the focus: in WebKit, Tab from a control that stops the key and sits in front of a link now reaches the link instead of leaving the surface.
 - `virtualizer`: the offset asked for the end of a list with a gap is its total size, without a trailing gap.
 - `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.

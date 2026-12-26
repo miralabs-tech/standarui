@@ -103,6 +103,7 @@ function createController(
   let configured = "";
   let oriented = "";
   let counted = 0;
+  let largest = 0;
   const measured = new Map<Key, number>();
   const nodes = new Map<Key, HTMLElement>();
   const keys = new WeakMap<Element, Key>();
@@ -166,10 +167,10 @@ function createController(
   }
 
   // A key that left the list keeps its size so that it lands where it was if it
-  // comes back; past twice the count, only the keys present now are kept.
+  // comes back; past twice the largest count seen, only the keys present now are kept.
   function prune(): void {
     const { count, getItemKey } = latest.current;
-    if (getItemKey === undefined || !Number.isFinite(count) || measured.size <= 2 * count) return;
+    if (getItemKey === undefined || !Number.isFinite(count) || measured.size <= 2 * largest) return;
     const live = new Map<Key, number>();
     for (let row = 0; row < count; row++) {
       const key = keyOf(row);
@@ -201,8 +202,11 @@ function createController(
         if (typeof key === "number" && key >= count) measured.delete(key);
       }
     }
+    const recounted = counted !== count;
     counted = count;
+    if (Number.isFinite(count)) largest = Math.max(largest, count);
     index.setCount(count);
+    if (recounted && latest.current.getItemKey !== undefined) replay(index, count);
     return index;
   }
 
