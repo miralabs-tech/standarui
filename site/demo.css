@@ -592,6 +592,7 @@
 
 [data-demo="sparkline"] {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sui-space-4);
 }
 
@@ -2696,8 +2697,8 @@
 
 [data-demo="liquid-reveal"] {
   box-sizing: border-box;
-  inline-size: 32rem;
-  max-inline-size: 100%;
+  inline-size: 100%;
+  max-inline-size: 32rem;
   min-height: 16rem;
   padding: var(--sui-space-4);
   overflow: hidden;
@@ -2719,4 +2720,13 @@
   font-size: 2.5rem;
   font-weight: 700;
   line-height: 1.1;
+}
+
+:where(.mira-demo__stage, .mira-island) {
+  min-inline-size: 0;
+}
+
+:where(.mira-island > *) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
