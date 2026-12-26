@@ -121,6 +121,7 @@ export function createVirtualIndex(options: VirtualIndexOptions): VirtualIndex {
       return sizes[index] ?? 0;
     },
     offsetOf(index) {
+      if (count > 0 && index >= count) return totalSize();
       settle();
       return starts[Math.max(0, Math.min(index, count))] ?? paddingStart;
     },
