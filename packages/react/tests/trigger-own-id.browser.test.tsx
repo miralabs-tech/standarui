@@ -259,10 +259,10 @@ for (const [name, Scene] of [
 }
 
 describe("menu — Tab out of a trigger that carries its own id", () => {
-  it("lands after the trigger", async () => {
+  it("lands after the trigger of a modal menu", async () => {
     mount(
       <Stage>
-        <Menu id="mine" />
+        <Menu id="mine" modal />
         <button type="button">After</button>
       </Stage>,
     );
