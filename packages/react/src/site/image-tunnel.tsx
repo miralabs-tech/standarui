@@ -63,7 +63,7 @@ export function ImageTunnel(props: ImageTunnelProps): ReactNode {
     if (resolveEnvironment(root).reducedMotion) return false;
     const link = getFirstTabbable(list.current?.children[target] as HTMLElement | undefined);
     (link ?? stage.current)?.focus({ preventScroll: true });
-    if (!link) tunnel.current.goTo(target);
+    tunnel.current.goTo(target);
     return true;
   };
 
@@ -113,6 +113,8 @@ export function ImageTunnel(props: ImageTunnelProps): ReactNode {
       "data-image-tunnel": drawn ? "tunnel" : "list",
       onFocus(event: FocusEvent<HTMLElement>) {
         const root = event.currentTarget;
+        // A pressed link takes the focus too: scrolling then would move it from under the pointer.
+        if (event.target.matches(":active")) return;
         const at = Array.from(list.current?.children ?? []).findIndex((item) =>
           item.contains(event.target),
         );

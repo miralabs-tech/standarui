@@ -232,8 +232,10 @@ async function press(at: Scene, x: number, y: number): Promise<void> {
   await commands.mouse([
     { type: "move", ...point },
     { type: "down", ...point },
-    { type: "up", ...point },
   ]);
+  // As long as a hand holds it: the press gives the focus to the link before the release.
+  await new Promise((resolve) => setTimeout(resolve, 120));
+  await commands.mouse([{ type: "up", ...point }]);
   await settle();
 }
 
@@ -330,12 +332,13 @@ describe.skipIf(cannotDraw)("image tunnel", () => {
       followed.push((event.target as Element).closest("a")?.hash ?? "");
       event.preventDefault();
     });
-    const image = boxOf(at, 1);
+    // Far enough for another image to take its place if the page scrolled under the press.
+    const image = boxOf(at, 4);
     await press(at, image.x, image.y);
-    expect(followed).toEqual(["#image-1"]);
+    expect(followed).toEqual(["#image-4"]);
     const { width, height } = at.canvas.getBoundingClientRect();
     await press(at, width / 2, height / 2);
-    expect(followed).toEqual(["#image-1"]);
+    expect(followed).toEqual(["#image-4"]);
   });
 
   it("brings the image whose link takes the focus", async () => {
