@@ -35,6 +35,7 @@ import {
   expectNoAxeViolations,
   fire,
   mount,
+  pasteText,
   queryPart,
   realKey,
   settle,
@@ -363,6 +364,34 @@ describe("date-field — axe", () => {
     await settle();
 
     await expectNoAxeViolations(handle.container);
+  });
+});
+
+describe("date-field — typed with separators", () => {
+  it("takes 1/2/2026 and 12/26/2026 as written", async () => {
+    for (const [typed, iso] of [
+      ["1/2/2026", "2026-01-02"],
+      ["12/26/2026", "2026-12-26"],
+    ] as const) {
+      const { container } = mount(<Born />);
+      fire(() => segment(container, "month").focus());
+      await realKey(typed);
+      expect(part(container, "hidden-input").getAttribute("value")).toBe(iso);
+      unmountAll();
+    }
+  });
+});
+
+describe("date-field — a pasted date", () => {
+  it("is written by a paste", async () => {
+    const { container } = mount(<Born />);
+    fire(() => segment(container, "month").focus());
+    pasteText(segment(container, "month"), "12/26/2026");
+    await settle();
+
+    await waitFor(() => {
+      expect(part(container, "hidden-input").getAttribute("value")).toBe("2026-12-26");
+    });
   });
 });
 
