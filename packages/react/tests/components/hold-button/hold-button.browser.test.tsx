@@ -18,7 +18,11 @@ async function setup(duration = 300) {
   const onConfirm = vi.fn();
   const handle = mount(
     <main style={{ padding: 40 }}>
-      <HoldButton duration={duration} confirmAgainText="Press again to delete" onConfirm={onConfirm}>
+      <HoldButton
+        duration={duration}
+        confirmAgainText="Press again to delete"
+        onConfirm={onConfirm}
+      >
         Delete the file
       </HoldButton>
     </main>,
