@@ -13,6 +13,7 @@
 import { isScrollLocked } from "@standarui/core";
 import { type ReactNode, useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { ButtonRoot } from "../../../src/components/button/button";
 import {
   DialogBackdrop,
@@ -762,6 +763,53 @@ describe("dialog — controlled without a trigger", () => {
       await settle();
 
       expect(onDismiss).not.toHaveBeenCalled();
+    });
+  }
+});
+
+describe("dialog — a trigger with its own id", () => {
+  for (const id of [undefined, "mine"]) {
+    it(`is still found, id ${id ?? "generated"}`, async () => {
+      const onDismiss = vi.fn();
+      mount(
+        <div dir="rtl">
+          <DialogRoot modal={false} onDismiss={onDismiss}>
+            <DialogTrigger id={id}>Rename</DialogTrigger>
+            <DialogPortal>
+              <DialogPositioner>
+                <DialogContent>
+                  <DialogTitle>Rename file</DialogTitle>
+                  <input aria-label="New name" />
+                </DialogContent>
+              </DialogPositioner>
+            </DialogPortal>
+          </DialogRoot>
+        </div>,
+      );
+      await settle();
+      const trigger = part("trigger");
+      fire(() => {
+        trigger.focus();
+        trigger.click();
+      });
+      await settle();
+      expect(part("content").getAttribute("dir")).toBe("rtl");
+
+      globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+      try {
+        await userEvent.click(trigger);
+      } finally {
+        globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+      }
+      await settle();
+      expect(onDismiss).not.toHaveBeenCalled();
+      expect(query("content")).not.toBeNull();
+
+      fire(() => part("content").querySelector("input")?.focus());
+      await realKey("{Escape}");
+
+      await waitFor(() => expect(query("content")).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(trigger));
     });
   }
 });

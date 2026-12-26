@@ -12,6 +12,7 @@ All notable changes to this project are documented in this file. The format foll
 - `date-field` and `date-picker`: a date can be typed while the value is `null`. Until now an empty `date-picker`, or a `date-field` given `value={null}`, dropped every digit. Emptying one unit of a controlled date also keeps the other units.
 - `dialog` and `popover`: in WebKit, a surface opened by a click and closed with Escape gives the focus back to its trigger instead of losing it on the page.
 - `dialog` and `popover`: a controlled surface without a trigger no longer calls `onDismiss` with `focus-outside` while it closes.
+- `dialog`: a trigger given an `id` of its own is still recognised: pressing it while the dialog is open reports no `focus-outside`, and the surface takes its direction.
 
 ## [0.9.0] - 2026-12-26
 
