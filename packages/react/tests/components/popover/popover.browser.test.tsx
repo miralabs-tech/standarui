@@ -61,16 +61,19 @@ interface ShareProps extends PopoverRootProps {
   readonly title?: string | null;
   /** Draws the trigger with the button component, the way every story does. */
   readonly composed?: boolean;
+  readonly triggerId?: string | undefined;
 }
 
 function Share(props: ShareProps): React.ReactNode {
-  const { title = "Share", composed, children, ...root } = props;
+  const { title = "Share", composed, triggerId, children, ...root } = props;
   return (
     <PopoverRoot {...root}>
       {composed === true ? (
         <PopoverTrigger render={<ButtonRoot variant="gray" />}>Share</PopoverTrigger>
       ) : (
-        <PopoverTrigger>Share</PopoverTrigger>
+        <PopoverTrigger {...(triggerId === undefined ? {} : { id: triggerId })}>
+          Share
+        </PopoverTrigger>
       )}
       <PopoverPortal>
         <PopoverBackdrop />
@@ -462,10 +465,15 @@ describe("popover — restoreFocus off", () => {
 });
 
 describe("popover — opened while nothing has the focus", () => {
-  for (const modal of [true, false]) {
+  for (const [modal, triggerId] of [
+    [true, undefined],
+    [false, undefined],
+    [true, "mine"],
+    [false, "mine"],
+  ] as const) {
     for (const restore of [true, false]) {
-      it(`${restore ? "gives" : "does not give"} the focus to the trigger on Escape, modal ${modal}`, async () => {
-        mount(<Share modal={modal} restoreFocus={restore} />);
+      it(`${restore ? "gives" : "does not give"} the focus to the trigger on Escape, modal ${modal}, id ${triggerId ?? "generated"}`, async () => {
+        mount(<Share modal={modal} restoreFocus={restore} triggerId={triggerId} />);
         await settle();
         const trigger = part(document.body, "trigger");
         expect(document.activeElement).toBe(document.body);

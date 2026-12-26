@@ -41,7 +41,13 @@ export function getCloseTriggerId(scope: Scope): string {
 }
 
 export function getTriggerEl(scope: Scope): HTMLElement | null {
-  return scope.getById(getTriggerId(scope));
+  const byId = scope.getById(getTriggerId(scope));
+  if (byId !== null) return byId;
+  const contentId = getContentId(scope).replace(/["\\]/g, "\\$&");
+  return query(
+    scope.getRootNode(),
+    `[data-part~="${COMPONENT}:trigger"][aria-controls="${contentId}"]`,
+  );
 }
 
 /**
