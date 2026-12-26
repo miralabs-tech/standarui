@@ -278,6 +278,9 @@ describe("sidebar indicator", () => {
     for (const animation of fold()?.getAnimations() ?? []) animation.finish();
     await waitFor(() => expect(fold()).toBeNull());
 
+    const errors = vi.fn((event: ErrorEvent) => event.preventDefault());
+    window.addEventListener("error", errors);
+    onTestFinished(() => window.removeEventListener("error", errors));
     view.render(draw(true));
     await waitFor(() => expect(fold()?.getAnimations()).toHaveLength(1));
     const unfolding = fold()?.getAnimations()[0] as Animation;
@@ -300,6 +303,7 @@ describe("sidebar indicator", () => {
     unfolding.finish();
     await twoFrames();
     expectOn(indicator, entry(view.container, "e"));
+    expect(errors.mock.calls.map(([event]) => event.message)).toEqual([]);
   });
 
   it("snaps when a block above collapses", async () => {

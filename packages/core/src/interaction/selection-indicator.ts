@@ -82,15 +82,19 @@ export function trackSelectionIndicator(
   let disposed = false;
 
   let resize: ResizeObserver | null = null;
+  let observed = new Set<Element>();
+  // Only the difference: observing again a node that already was reports it anew, and
+  // from inside a resize the engine cannot deliver that and raises an error instead.
   const observeSizes = (): void => {
     if (resize === null) return;
-    resize.disconnect();
-    resize.observe(container);
+    const next = new Set<Element>([container, ...container.querySelectorAll(FOLD)]);
     for (const child of container.children) {
-      if (child !== indicator) resize.observe(child);
+      if (child !== indicator) next.add(child);
     }
-    for (const fold of container.querySelectorAll(FOLD)) resize.observe(fold);
-    if (current !== null) resize.observe(current);
+    if (current !== null) next.add(current);
+    for (const node of observed) if (!next.has(node)) resize.unobserve(node);
+    for (const node of next) if (!observed.has(node)) resize.observe(node);
+    observed = next;
   };
 
   const sync = (structural = false): void => {
