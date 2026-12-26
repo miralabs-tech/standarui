@@ -35,6 +35,24 @@ export function expandHeaders(
   return expanded;
 }
 
+const RETRY_DELAYS = [300, 1000];
+const RETRIED_STATUS = new Set([502, 503, 504]);
+
+async function fetchRetrying(
+  fetcher: typeof fetch,
+  url: string,
+  headers: Record<string, string>,
+): Promise<Response> {
+  for (const delay of RETRY_DELAYS) {
+    try {
+      const response = await fetcher(url, { headers });
+      if (!RETRIED_STATUS.has(response.status)) return response;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+  return fetcher(url, { headers });
+}
+
 function place(spec: string, cwd: string): Place {
   if (/^https?:\/\//i.test(spec)) return { kind: "http", url: spec };
   if (/^file:/i.test(spec)) return { kind: "file", path: fileURLToPath(spec) };
@@ -179,7 +197,7 @@ export function createRegistryClient(
     const headers = definition.headers ? expandHeaders(definition.headers, context.env) : {};
     let response: Response;
     try {
-      response = await context.fetch(target.url, { headers });
+      response = await fetchRetrying(context.fetch, target.url, headers);
     } catch (error) {
       throw new CliError(`cannot reach ${target.url}: ${(error as Error).message}`);
     }
