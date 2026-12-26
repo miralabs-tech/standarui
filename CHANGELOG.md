@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Changed
 
 - `tooltip`: after a tooltip closes, the next one opens on the short delay for a second instead of 300 ms.
+- `input`: `data-shape` is written only when `shape` is given, so the style sheet chooses the default. A sheet that styled `[data-shape="capsule"]` as the default must now style the field without the attribute.
 
 ### Fixed
 

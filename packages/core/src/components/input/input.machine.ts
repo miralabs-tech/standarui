@@ -19,7 +19,6 @@ export const machine: Machine<InputSchema> = createMachine<InputSchema>({
   props({ props }) {
     return {
       type: "text",
-      shape: "capsule",
       disabled: false,
       invalid: false,
       readOnly: false,
