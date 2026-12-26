@@ -50,6 +50,10 @@ const SHEET = `
     animation: sui-test-leave 900ms linear;
   }
   @keyframes sui-test-leave { from { opacity: 1 } to { opacity: 0 } }
+  [data-fold] [data-part~="collapsible:content"] {
+    overflow: hidden; block-size: var(--sui-collapsible-height); transition: block-size 200ms linear;
+  }
+  [data-fold] [data-part~="collapsible:content"][data-state="closed"] { block-size: 0; }
 `;
 
 beforeAll(() => {
@@ -155,6 +159,25 @@ describe("CollapsibleRoot — what exists, and when", () => {
     });
     expect(trigger(container).hasAttribute("aria-controls")).toBe(false);
     expect(danglingControls(container)).toEqual([]);
+  });
+
+  it("shows an exit the sheet draws as a transition on the height", async () => {
+    const { container } = mount(
+      <div data-fold="">
+        <Details id="d" defaultOpen />
+      </div>,
+    );
+    const content = contentOf("d") as HTMLElement;
+    expect(content.getBoundingClientRect().height).toBe(40);
+
+    fire(() => trigger(container).click());
+    const heights: number[] = [];
+    while (content.isConnected && heights.length < 60) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (content.isConnected) heights.push(content.getBoundingClientRect().height);
+    }
+
+    expect(heights.filter((height) => height > 0 && height < 40).length).toBeGreaterThan(1);
   });
 
   it("re-measures at the closing boundary, on content that grew while it was open", () => {
