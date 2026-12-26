@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.
 - `dialog`, `popover` and `color-picker`: `restoreFocus={false}` now works on a surface that traps the focus. Closing it no longer gives the focus back to what opened it, even with a `finalFocus`.
 - `dialog` and the other overlays: one Escape closes one layer. Two dialogs mounted open together no longer both close on the same key press.
 - `date-field` and `date-picker`: a date can be typed while the value is `null`. Until now an empty `date-picker`, or a `date-field` given `value={null}`, dropped every digit. Emptying one unit of a controlled date also keeps the other units.
