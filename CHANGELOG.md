@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- `button`: a `type="submit"` button no longer sends its form while it is `loading`, while its `action` is pending, or when it is disabled with `focusableWhenDisabled`. Until now only `onPress` was refused, so a second press or Enter in a field sent the form again. The first press still sends it.
+
 ### Fixed
 
 - `sidebar`: when a folded block that holds the current entry opens again, the pill waits until the entry is uncovered instead of showing over the next block.
