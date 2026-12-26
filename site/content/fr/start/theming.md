@@ -21,6 +21,16 @@ Chaque partie porte `data-scope` (le composant) et `data-part`. `data-part` est 
 
 Le tableau d'anatomie de chaque page de composant liste tous les sélecteurs (par exemple `ButtonAnatomy` : `[data-part~="button:root"]`, `[data-part~="button:loading-indicator"]`).
 
+## Vos propres ids
+
+Pour donner votre propre `id` à une partie, passez `ids` à la racine du composant, avec le nom de la partie pour clé, et non `id` à la partie :
+
+```tsx
+<SelectRoot ids={{ trigger: "country" }}>
+```
+
+Le composant retrouve ses parties par leur id, et reprend ces mêmes ids dans `aria-controls` et `aria-labelledby`. Donné à la racine, votre id est connu partout. Donné à la partie, seul l'élément change : la surface peut perdre son nom, et des comportements comme l'appui long d'une infobulle ne trouvent plus le déclencheur.
+
 ## Attributs d'état
 
 Les parties exposent leur état par des attributs, jamais par des noms de classe. Les plus courants :

@@ -21,6 +21,16 @@ Each part carries `data-scope` (the component) and `data-part`. `data-part` is a
 
 The anatomy table of each component page lists every selector (for example `ButtonAnatomy`: `[data-part~="button:root"]`, `[data-part~="button:loading-indicator"]`).
 
+## Your own ids
+
+To give a part your own `id`, pass `ids` to the component's root, keyed by part name, not `id` to the part:
+
+```tsx
+<SelectRoot ids={{ trigger: "country" }}>
+```
+
+The component finds its parts by id, and uses the same ids in `aria-controls` and `aria-labelledby`. Set on the root, your id is the one it knows everywhere. Set on the part, only the element changes: the surface can lose its name, and behaviors such as a tooltip's long press stop finding the trigger.
+
 ## State attributes
 
 Parts expose their state as attributes, never as class names. The common ones:
