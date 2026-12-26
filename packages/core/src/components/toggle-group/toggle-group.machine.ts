@@ -207,7 +207,7 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
           );
           return;
         }
-        if (selected && !prop("deselectable")) return;
+        if (selected && (event.origin === "navigate" || !prop("deselectable"))) return;
         context.set("value", selected ? [] : [event.value]);
       },
 
