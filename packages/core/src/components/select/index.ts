@@ -43,5 +43,6 @@ export type {
   SelectPresentation,
   SelectPresentationProp,
   SelectSchema,
+  SelectValue,
   SelectValueChangeDetails,
 } from "./select.types";

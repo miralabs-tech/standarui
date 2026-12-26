@@ -11,6 +11,7 @@ import {
   queryItems,
 } from "../../collection/dom-collection";
 import { contains } from "../../dom/query";
+import { findTriggerEl } from "../../dom/trigger";
 import { getPartId } from "../../machine/ids";
 import type { Scope } from "../../machine/scope";
 
@@ -35,6 +36,11 @@ export const ITEM_SELECTOR = '[data-part~="select:item"]';
 
 const ITEM_TEXT_SELECTOR = '[data-part~="select:item-text"]';
 const SYMBOL_SELECTOR = '[data-part~="select:item-symbol"]';
+
+export function getSelectedValues(value: string | readonly string[] | null): readonly string[] {
+  if (value === null) return [];
+  return typeof value === "string" ? [value] : value;
+}
 
 export function getTriggerId(scope: Scope): string {
   return getPartId(scope, COMPONENT, "trigger");
@@ -81,7 +87,7 @@ export function getCancelTriggerId(scope: Scope): string {
 }
 
 export function getTriggerEl(scope: Scope): HTMLElement | null {
-  return scope.getById(getTriggerId(scope));
+  return findTriggerEl(scope, `${COMPONENT}:trigger`, getTriggerId(scope), getContentId(scope));
 }
 
 export function getHiddenSelectEl(scope: Scope): HTMLSelectElement | null {

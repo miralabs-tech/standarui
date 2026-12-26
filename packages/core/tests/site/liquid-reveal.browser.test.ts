@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import { liquidReveal } from "../../src/site/liquid-reveal";
 import "../../src/site/liquid-reveal.css";
+import { emulateReducedMotion } from "../reduced-motion";
 
 declare module "vitest/browser" {
   interface BrowserCommands {
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -18,7 +18,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   document.body.replaceChildren();
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -403,7 +403,7 @@ describe("liquid-reveal", () => {
   });
 
   it("follows the system preference, which data-motion full vetoes", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const parts = scene();
     const { host, layer } = parts;
     move(host, 200, 100);

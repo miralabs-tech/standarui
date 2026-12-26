@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { commands } from "vitest/browser";
 import "../../src/site/scroll-morph.css";
+import { emulateReducedMotion } from "../reduced-motion";
 import { inset } from "./inset";
 
 declare module "vitest/browser" {
   interface BrowserCommands {
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -13,7 +13,7 @@ declare module "vitest/browser" {
 afterEach(async () => {
   document.body.replaceChildren();
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -113,7 +113,7 @@ describe("scroll-morph", () => {
   });
 
   it("follows the system preference, which data-motion full vetoes", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const { scroller, node } = scene();
     expect(await state(node)).toEqual(still);
     scroller.setAttribute("data-motion", "full");

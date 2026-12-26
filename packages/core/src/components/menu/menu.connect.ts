@@ -259,6 +259,8 @@ export function connect<T extends PropTypes>(
           // Touch waits for the click: a menu that opened under a finger would
           // swallow the tap that was meant to reach the button.
           if (event.pointerType === "touch") return;
+          // The mouse press's default would take the focus back to the trigger.
+          event.preventDefault();
           send({ type: "TRIGGER.POINTERDOWN" });
         },
         onClick(event) {
@@ -299,6 +301,7 @@ export function connect<T extends PropTypes>(
       normalize.element({
         ...parts.contextTrigger.attrs,
         id: getContextTriggerId(scope),
+        "data-controls": contentId,
         // Programmatically focusable, never in the tab order: this part *is* the
         // anchor, so it has to be able to take the focus back when the surface
         // goes. A right mousedown blurs whatever was focused before the machine

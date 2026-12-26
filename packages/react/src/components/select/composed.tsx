@@ -125,8 +125,11 @@ export interface SelectParts {
   readonly hiddenSelect?: PartProps<"select"> | undefined;
 }
 
-export interface SelectComposedProps<V extends string = string, Meta = never>
-  extends UseSelectProps {
+export interface SelectComposedProps<
+  V extends string = string,
+  Meta = never,
+  M extends boolean = false,
+> extends UseSelectProps<M> {
   readonly options: readonly SelectEntry<V, Meta>[];
   /** Shown by the trigger while nothing is selected. */
   readonly placeholder?: string | undefined;
@@ -205,7 +208,7 @@ function renderItem<V extends string, Meta>(
 
 function optionLabel<V extends string, Meta>(
   options: readonly SelectEntry<V, Meta>[],
-  value: string | null,
+  value: string,
 ): string | undefined {
   return options
     .flatMap((entry) => {
@@ -215,8 +218,8 @@ function optionLabel<V extends string, Meta>(
     .find((option) => option.value === value)?.label;
 }
 
-export function Select<V extends string = string, Meta = never>(
-  props: SelectComposedProps<V, Meta>,
+export function Select<V extends string = string, Meta = never, M extends boolean = false>(
+  props: SelectComposedProps<V, Meta, M>,
 ): ReactNode {
   const { options, placeholder, trigger, cancelLabel, container, renderOption, parts, ...root } =
     props;

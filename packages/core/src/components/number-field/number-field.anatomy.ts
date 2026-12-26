@@ -5,6 +5,7 @@ export type NumberFieldPart =
   | "control"
   | "incrementTrigger"
   | "decrementTrigger"
+  | "glyph"
   | "hiddenInput";
 
 export const anatomy: Anatomy<NumberFieldPart> = createAnatomy("number-field").parts(
@@ -12,6 +13,7 @@ export const anatomy: Anatomy<NumberFieldPart> = createAnatomy("number-field").p
   "control",
   "incrementTrigger",
   "decrementTrigger",
+  "glyph",
   "hiddenInput",
 );
 

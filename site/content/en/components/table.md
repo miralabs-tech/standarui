@@ -9,6 +9,8 @@ A row with `children` expands with its button or with the right and left arrows.
 
 `selectionMode` adds a selection, with Shift ranges and Ctrl toggles in `"multiple"`, and `selectAllLabel` adds checkboxes. A click then selects the row, and a double click or Enter calls `onAction`. With `selectOnClick={false}`, a plain click calls `onAction`, and the selection goes through the checkboxes, Space, or a click with Ctrl or Shift.
 
+Under a finger, two taps are the double click: give the rows `touch-action: manipulation` in your sheet, or a double tap zooms the page instead, while `selectOnClick={false}` opens a row with a single tap.
+
 ```demo table-basic
 ```
 
@@ -28,19 +30,25 @@ A row with `children` expands with its button or with the right and left arrows.
   grid-template-columns: 2fr 1fr 1fr;
 }
 
+[data-part~="table:row"] {
+  touch-action: manipulation;
+}
+
 [data-sui-virtual] {
   display: block;
   position: relative;
   height: var(--sui-virtual-size);
 }
 
-[data-sui-virtual-item] {
+[data-sui-virtual-item][style*="--sui-virtual-start"] {
   position: absolute;
   inset-inline: 0;
   top: 0;
   transform: translateY(var(--sui-virtual-start));
 }
 ```
+
+A server render has no row positions yet: the selector above keeps the rows in the flow until the page is hydrated.
 
 With a sticky header, set `scroll-margin-top` on the rows to the height of the header, so that the focused row never hides under it.
 

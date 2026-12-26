@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { commands, page } from "vitest/browser";
 import "../../src/site/path-draw.css";
+import { emulateReducedMotion } from "../reduced-motion";
 
 declare module "vitest/browser" {
   interface BrowserCommands {
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -12,7 +12,7 @@ declare module "vitest/browser" {
 afterEach(async () => {
   document.body.replaceChildren();
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -148,7 +148,7 @@ describe("path-draw", () => {
   });
 
   it("follows the system preference, which data-motion full vetoes", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const { scroller, shape } = scene();
     expect(await state(shape)).toEqual(still);
     scroller.setAttribute("data-motion", "full");

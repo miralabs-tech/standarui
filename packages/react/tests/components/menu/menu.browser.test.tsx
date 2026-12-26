@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { commands } from "vitest/browser";
 import {
   DialogCloseTrigger,
   DialogContent,
@@ -60,6 +61,14 @@ import {
   unmountAll,
   waitFor,
 } from "../../render-harness";
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    mouse: (
+      steps: readonly { type: "down" | "move" | "up"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
 
 afterEach(() => unmountAll());
 
@@ -1243,5 +1252,102 @@ describe("menu — the accessibility tree", () => {
     } finally {
       delete document.documentElement.dataset.suiDensity;
     }
+  });
+});
+
+describe("menu in React, a real mouse press on the trigger", () => {
+  async function realClick(node: HTMLElement): Promise<void> {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      const box = node.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      await commands.mouse([
+        { type: "move", x, y },
+        { type: "down", x, y },
+        { type: "up", x, y },
+      ]);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await settle();
+  }
+
+  it.each([true, false])(
+    "takes the focus into the menu, then closes on a second click, modal %s",
+    async (modal) => {
+      mount(
+        <div style={{ paddingLeft: 150, paddingTop: 300 }}>
+          <MenuRoot presentation="popup" modal={modal}>
+            <MenuTrigger>Actions</MenuTrigger>
+            <MenuPortal>
+              <MenuPositioner>
+                <MenuContent>
+                  <MenuItem value="open">
+                    <MenuItemText>Open</MenuItemText>
+                  </MenuItem>
+                  <MenuItem value="rename">
+                    <MenuItemText>Rename</MenuItemText>
+                  </MenuItem>
+                </MenuContent>
+              </MenuPositioner>
+            </MenuPortal>
+          </MenuRoot>
+        </div>,
+      );
+      await settle();
+      const trigger = queryPart(document.body, "trigger") as HTMLElement;
+      const highlighted = (): string | null | undefined =>
+        document.querySelector("[data-highlighted]")?.textContent;
+
+      await realClick(trigger);
+      await waitFor(() => expect(document.activeElement?.closest('[role="menu"]')).not.toBeNull());
+
+      await realKey("{ArrowDown}");
+      await waitFor(() => expect(highlighted()).toBe("Open"));
+      await realKey("{ArrowDown}");
+      await waitFor(() => expect(highlighted()).toBe("Rename"));
+
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await realClick(trigger);
+      await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
+    },
+  );
+
+  it.each([
+    ["{Tab}", true],
+    ["{Tab}", false],
+    ["{Escape}", true],
+    ["{Escape}", false],
+  ] as const)("moves the focus on as after a key on %s, modal %s", async (key, modal) => {
+    mount(
+      <div style={{ paddingLeft: 150, paddingTop: 300 }}>
+        <MenuRoot presentation="popup" modal={modal}>
+          <MenuTrigger>Actions</MenuTrigger>
+          <MenuPortal>
+            <MenuPositioner>
+              <MenuContent>
+                <MenuItem value="open">
+                  <MenuItemText>Open</MenuItemText>
+                </MenuItem>
+              </MenuContent>
+            </MenuPositioner>
+          </MenuPortal>
+        </MenuRoot>
+        <button type="button">After</button>
+      </div>,
+    );
+    await settle();
+    const trigger = queryPart(document.body, "trigger") as HTMLElement;
+    expect(document.activeElement).toBe(document.body);
+
+    await realClick(trigger);
+    await waitFor(() => expect(document.activeElement?.closest('[role="menu"]')).not.toBeNull());
+
+    await realKey(key);
+
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.activeElement?.textContent).toBe(key === "{Tab}" ? "After" : "Actions");
   });
 });

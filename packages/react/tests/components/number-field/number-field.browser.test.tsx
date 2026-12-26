@@ -276,3 +276,57 @@ describe("number-field axe", () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe("number-field default drawing", () => {
+  const triggers = ["increment-trigger", "decrement-trigger"] as const;
+
+  it("is a part of its own", () => {
+    const { container } = mount(<NumberField aria-label="Amount" />);
+    for (const name of triggers) {
+      const drawn = part(container, name).children;
+      expect(drawn).toHaveLength(1);
+      expect(drawn[0]?.getAttribute("data-part")).toBe("number-field:glyph");
+    }
+  });
+
+  it("gives way to a child from the app", () => {
+    const { container } = mount(
+      <NumberField
+        aria-label="Amount"
+        parts={{
+          incrementTrigger: { children: <svg data-own="" /> },
+          decrementTrigger: { children: <svg data-own="" /> },
+        }}
+      />,
+    );
+    for (const name of triggers) {
+      const drawn = part(container, name).children;
+      expect(drawn).toHaveLength(1);
+      expect(drawn[0]?.hasAttribute("data-own")).toBe(true);
+    }
+    expect(queryPart(container, "number-field:glyph")).toBeNull();
+  });
+
+  it("can be replaced by a sheet without touching an icon from the app", () => {
+    const own = 'button:has(> [data-part~="number-field:glyph"])';
+    const { container } = mount(
+      <>
+        <style>{`
+          ${own} > [data-part~="number-field:glyph"] { display: none; }
+          ${own}::before { content: "drawn"; }
+        `}</style>
+        <NumberField
+          aria-label="Amount"
+          parts={{ decrementTrigger: { children: <svg data-own="" /> } }}
+        />
+      </>,
+    );
+    const increment = part(container, "increment-trigger");
+    const decrement = part(container, "decrement-trigger");
+
+    expect(getComputedStyle(part(increment, "glyph")).display).toBe("none");
+    expect(getComputedStyle(increment, "::before").content).toBe('"drawn"');
+    expect(getComputedStyle(decrement.firstElementChild as Element).display).not.toBe("none");
+    expect(getComputedStyle(decrement, "::before").content).toBe("none");
+  });
+});

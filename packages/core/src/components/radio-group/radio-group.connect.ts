@@ -4,7 +4,14 @@ import type { NormalizeProps, PropTypes } from "../../machine/prop-types";
 import type { Service } from "../../machine/types";
 import { isFocusVisibleModality } from "../../nav";
 import { parts } from "./radio-group.anatomy";
-import { getItemId, getItemInputId, getLabelId, getRootId } from "./radio-group.dom";
+import {
+  getItemId,
+  getItemInputEl,
+  getItemInputId,
+  getItemValues,
+  getLabelId,
+  getRootId,
+} from "./radio-group.dom";
 import type { RadioGroupApi, RadioGroupSchema, RadioItemProps } from "./radio-group.types";
 
 export function connect<T extends PropTypes>(
@@ -170,6 +177,14 @@ export function connect<T extends PropTypes>(
         "aria-invalid": ariaAttr(invalid),
         onChange(event) {
           if (event.defaultPrevented) return;
+          if (readOnly) {
+            // The browser has already checked it, and only some adapters put it back.
+            for (const item of getItemValues(scope)) {
+              const input = getItemInputEl(scope, item) as HTMLInputElement | null;
+              if (input !== null) input.checked = item === value;
+            }
+            return;
+          }
           send({ type: "ITEM.SELECT", value: itemProps.value });
         },
         onFocus(event) {

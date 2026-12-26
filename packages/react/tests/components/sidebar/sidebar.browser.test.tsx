@@ -473,7 +473,7 @@ describe("Sidebar: where the focus goes", () => {
     const trigger = part(container, "trigger");
 
     await realClick(trigger);
-    await waitFor(() => expect(drawer(container)).not.toBeNull());
+    await waitFor(() => expect(drawer(container)?.contains(document.activeElement)).toBe(true));
     const movies = drawer(container)?.querySelectorAll<HTMLElement>(
       '[data-part~="sidebar:link"]',
     )[1];

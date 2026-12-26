@@ -4,6 +4,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import "../../../core/src/site/image-tunnel.css";
+import { emulateReducedMotion } from "../../../core/tests/reduced-motion";
 import type { InputSystem } from "../../src/nav";
 import { NavProvider, useInputSystem } from "../../src/nav";
 import { ImageTunnel } from "../../src/site/image-tunnel";
@@ -28,7 +29,6 @@ declare module "vitest" {
 declare module "vitest/browser" {
   interface BrowserCommands {
     ariaSnapshot: (selector: string) => Promise<string>;
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
     mouse: (steps: readonly MouseStep[]) => Promise<void>;
   }
@@ -63,7 +63,7 @@ afterEach(async () => {
   window.scrollTo(0, 0);
   HTMLCanvasElement.prototype.getContext = getContext;
   vi.restoreAllMocks();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
   expect(errors.mock.calls.map(([event]) => event.message)).toEqual([]);
 });
@@ -461,9 +461,9 @@ describe.skipIf(cannotDraw)("image tunnel", () => {
     handle.container.querySelector("[data-motion]")?.setAttribute("data-motion", "full");
     await drawn(at);
     handle.container.querySelector("[data-motion]")?.removeAttribute("data-motion");
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     expectList(at);
-    await commands.emulateReducedMotion(null);
+    await emulateReducedMotion(null);
     await commands.emulatePrint("print");
     expectList(at);
   });

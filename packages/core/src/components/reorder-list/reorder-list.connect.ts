@@ -63,5 +63,6 @@ export function connect<T extends PropTypes>(
 
     getMoveUpProps: ({ key }): T["button"] => button(key, "moveUp"),
     getMoveDownProps: ({ key }): T["button"] => button(key, "moveDown"),
+    getGlyphProps: (): T["element"] => normalize.element({ ...parts.glyph.attrs }),
   };
 }

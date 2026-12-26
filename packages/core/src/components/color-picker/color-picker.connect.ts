@@ -575,7 +575,7 @@ export function connect<T extends PropTypes>(
       normalize.element({ ...parts.title.attrs, id: getTitleId(scope) }),
 
     /**
-     * Sheet only, and a sibling of the dialog. `tabindex="-1"`: a pointer and touch
+     * Sheet only, inside the content or beside it. `tabindex="-1"`: a pointer and touch
      * affordance whose keyboard and screen-reader path is Escape or B — the
      * `select:cancelTrigger` precedent, and it is what keeps `End` from landing on
      * a row the native control does not draw.

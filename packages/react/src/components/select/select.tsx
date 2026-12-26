@@ -11,9 +11,9 @@
  * `visibility: hidden`), which also takes it out of the accessibility tree and
  * the tab order without unmounting it.
  *
- * **The form is real.** `SelectHiddenSelect` renders a native `<select>` with a
- * single mirrored `<option>` — the submission only needs the selection, and a
- * full mirror of the collection would be paid on every render.
+ * **The form is real.** `SelectHiddenSelect` renders a native `<select>` with one
+ * mirrored `<option>` per chosen value — the submission only needs the selection,
+ * and a full mirror of the collection would be paid on every render.
  */
 
 import * as select from "@standarui/core/select";
@@ -32,12 +32,14 @@ import { splitProps } from "../../split-props";
 import { type MachineRuntimeProps, useMachine } from "../../use-machine";
 import { useRender } from "../../use-render";
 
-export type SelectApi = select.SelectApi<ReactPropTypes>;
+export type SelectApi<M extends boolean = false> = select.SelectApi<ReactPropTypes, M>;
 
-export interface UseSelectProps extends select.SelectMachineProps, MachineRuntimeProps {}
+export interface UseSelectProps<M extends boolean = false>
+  extends select.SelectMachineProps<M>,
+    MachineRuntimeProps {}
 
 interface SelectContextValue {
-  readonly api: SelectApi;
+  readonly api: SelectApi<boolean>;
   readonly keepMounted: boolean;
   readonly backdrop: PresenceApi;
   readonly content: PresenceApi;
@@ -51,7 +53,7 @@ const SelectGroupContext = createPartContext<string>("Select");
  * The machine on its own, for a consumer who would rather write the markup than
  * compose the parts.
  */
-export function useSelect(props: UseSelectProps): SelectApi {
+export function useSelect<M extends boolean = false>(props: UseSelectProps<M>): SelectApi<M> {
   const host = useIntentScopeHost();
   const parentLayerId = useParentLayerId();
 
@@ -64,14 +66,14 @@ export function useSelect(props: UseSelectProps): SelectApi {
     // id, so a click in the portalled listbox never dismisses its host.
     parentId: props.parentId ?? parentLayerId,
   });
-  return select.connect(service, normalizeProps);
+  return select.connect<ReactPropTypes, M>(service, normalizeProps);
 }
 
-export function useSelectContext(): SelectApi {
-  return SelectContext.usePart("SelectContext").api;
+export function useSelectContext<M extends boolean = false>(): SelectApi<M> {
+  return SelectContext.usePart("SelectContext").api as SelectApi<M>;
 }
 
-export interface SelectRootProps extends UseSelectProps {
+export interface SelectRootProps<M extends boolean = false> extends UseSelectProps<M> {
   /**
    * `true` by default — the inverse of menu and popover, and the price of "the
    * collection is the DOM" on a component with a value (see the module header).
@@ -83,7 +85,7 @@ export interface SelectRootProps extends UseSelectProps {
   readonly children?: ReactNode;
 }
 
-export function SelectRoot(props: SelectRootProps): ReactNode {
+export function SelectRoot<M extends boolean = false>(props: SelectRootProps<M>): ReactNode {
   const { children, keepMounted, ...machineProps } = props;
   const field = useFieldContext();
   const api = useSelect({
@@ -165,15 +167,23 @@ export function SelectValueText(props: SelectValueTextProps): ReactNode {
 
 export function SelectUnmountedValueText(
   props: SelectValueTextProps & {
-    readonly labelOf: (value: string | null) => string | undefined;
+    readonly labelOf: (value: string) => string | undefined;
   },
 ): ReactNode {
   const { labelOf, children, ...part } = props;
   const { api } = SelectContext.usePart("SelectValueText");
 
-  return (
-    <SelectValueText {...part}>{children ?? api.valueLabel ?? labelOf(api.value)}</SelectValueText>
-  );
+  const chosen = [api.value ?? []].flat();
+  const named = chosen.flatMap((value) => labelOf(value) ?? []);
+  const fromOptions = named.length === 0 ? undefined : named.join(", ");
+  // A captured text leaves out a value chosen while the list was away, so a
+  // complete answer from the options comes first when several are chosen.
+  const text =
+    Array.isArray(api.value) && named.length === chosen.length
+      ? (fromOptions ?? api.valueLabel)
+      : (api.valueLabel ?? fromOptions);
+
+  return <SelectValueText {...part}>{children ?? text}</SelectValueText>;
 }
 
 /** The double chevron. Decoration — an inline SVG, never a text glyph. */
@@ -185,8 +195,8 @@ export const SelectIndicator: (props: PartProps<"span">) => ReactNode = createPa
 
 /**
  * The form mirror, a sibling of the trigger (a `<select>` inside a `<button>`
- * is invalid HTML). One `<option>`: the submission only needs the selection.
- * With no value the mirrored option is empty and selected, which is exactly
+ * is invalid HTML). Only the chosen options: the submission needs no more.
+ * With no single value the mirrored option is empty and selected, which is exactly
  * what makes `required` fail `checkValidity()` — the native validation, kept.
  */
 export function SelectHiddenSelect(props: PartProps<"select">): ReactNode {
@@ -200,13 +210,27 @@ export function SelectHiddenSelect(props: PartProps<"select">): ReactNode {
     element: "select",
     props: api.getHiddenSelectProps(),
     elementProps,
-    // One `<option>` in both directions: with no value `api.value` is `null` by
-    // construction (`hasValue` *is* `value !== null`), so the empty selected
-    // option falls out of the same element rather than needing a second one.
-    children: (
-      <option value={api.value ?? ""}>{api.hasValue ? (api.valueLabel ?? api.value) : null}</option>
-    ),
+    // A single value keeps one `<option>` in both directions: with none,
+    // `api.value` is `null` and the empty selected option falls out of the same
+    // element rather than needing a second one.
+    children:
+      api.value === null || typeof api.value === "string" ? (
+        <option value={api.value ?? ""}>
+          {api.hasValue ? (api.valueLabel ?? api.value) : null}
+        </option>
+      ) : (
+        api.value.map((value) => (
+          <option key={value} value={value} ref={selectByDefault}>
+            {value}
+          </option>
+        ))
+      ),
   });
+}
+
+// A native reset restores the default selection, which a multiple select otherwise lacks.
+function selectByDefault(option: HTMLOptionElement | null): void {
+  if (option !== null) option.defaultSelected = true;
 }
 
 export interface SelectPortalProps extends Omit<PortalProps, "children"> {

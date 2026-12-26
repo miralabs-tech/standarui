@@ -1,4 +1,5 @@
 import { query } from "../../dom/query";
+import { findTriggerEl } from "../../dom/trigger";
 import { getPartId } from "../../machine/ids";
 import { getDocumentEl, type Scope } from "../../machine/scope";
 
@@ -41,7 +42,7 @@ export function getCloseTriggerId(scope: Scope): string {
 }
 
 export function getTriggerEl(scope: Scope): HTMLElement | null {
-  return scope.getById(getTriggerId(scope));
+  return findTriggerEl(scope, `${COMPONENT}:trigger`, getTriggerId(scope), getContentId(scope));
 }
 
 /**

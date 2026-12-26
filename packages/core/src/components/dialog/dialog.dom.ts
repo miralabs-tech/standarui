@@ -1,4 +1,5 @@
 import { query } from "../../dom/query";
+import { findTriggerEl } from "../../dom/trigger";
 import { getPartId } from "../../machine/ids";
 import { getDocumentEl, type Scope } from "../../machine/scope";
 
@@ -68,13 +69,7 @@ export function getActionTriggerId(scope: Scope, index?: number | undefined): st
 }
 
 export function getTriggerEl(scope: Scope): HTMLElement | null {
-  const byId = scope.getById(getTriggerId(scope));
-  if (byId !== null) return byId;
-  const contentId = getContentId(scope).replace(/["\\]/g, "\\$&");
-  return query(
-    scope.getRootNode(),
-    `[data-part~="${COMPONENT}:trigger"][aria-controls="${contentId}"]`,
-  );
+  return findTriggerEl(scope, `${COMPONENT}:trigger`, getTriggerId(scope), getContentId(scope));
 }
 
 export function getBackdropEl(scope: Scope): HTMLElement | null {

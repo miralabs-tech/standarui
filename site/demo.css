@@ -187,6 +187,29 @@
   cursor: not-allowed;
 }
 
+[data-part~="menu:backdrop"][data-presentation="sheet"] {
+  position: fixed;
+  inset: 0;
+  background: var(--sui-color-overlay);
+}
+
+[data-part~="menu:positioner"][data-presentation="sheet"] {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: var(--sui-space-2);
+}
+
+[data-part~="menu:content"][data-presentation="sheet"] {
+  max-height: 80dvh;
+  overscroll-behavior: contain;
+}
+
+[data-part~="menu:content"][data-presentation="sheet"] [data-part~="menu:item"] {
+  justify-content: center;
+  min-height: 3rem;
+}
+
 [data-part~="popover:content"] {
   max-width: min(20rem, var(--sui-available-width));
   transform-origin: var(--sui-transform-origin);
@@ -569,6 +592,7 @@
 
 [data-demo="sparkline"] {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sui-space-4);
 }
 
@@ -1060,6 +1084,15 @@
 [data-part~="drawer:content"][data-dragging],
 [data-part~="drawer:content"][data-settling] {
   transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-part~="drawer:content"][data-edge] {
+    --sui-spring-smooth-duration: 0ms;
+    --sui-duration-300: 0ms;
+    --sui-duration-200: 0ms;
+    transition: none;
+  }
 }
 
 [data-part~="drawer:content"][data-edge="bottom"]:has(> [data-part~="drawer:grabber"]) {
@@ -2118,6 +2151,7 @@
   color: var(--sui-color-fg);
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
   scroll-margin-top: 2.25rem;
 }
 
@@ -2284,7 +2318,7 @@
   height: var(--sui-virtual-size);
 }
 
-[data-demo="table-long"] [data-sui-virtual-item] {
+[data-demo="table-long"] [data-sui-virtual-item][style*="--sui-virtual-start"] {
   position: absolute;
   inset-inline: 0;
   top: 0;
@@ -2673,8 +2707,8 @@
 
 [data-demo="liquid-reveal"] {
   box-sizing: border-box;
-  inline-size: 32rem;
-  max-inline-size: 100%;
+  inline-size: 100%;
+  max-inline-size: 32rem;
   min-height: 16rem;
   padding: var(--sui-space-4);
   overflow: hidden;
@@ -2696,4 +2730,13 @@
   font-size: 2.5rem;
   font-weight: 700;
   line-height: 1.1;
+}
+
+:where(.mira-demo__stage, .mira-island) {
+  min-inline-size: 0;
+}
+
+:where(.mira-island > *) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }

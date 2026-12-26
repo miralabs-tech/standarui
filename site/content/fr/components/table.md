@@ -9,6 +9,8 @@ Une ligne qui a des `children` se déplie par son bouton ou par les flèches dro
 
 `selectionMode` ajoute une sélection, avec les plages à Maj et les bascules à Ctrl en `"multiple"`, et `selectAllLabel` ajoute des cases à cocher. Un clic sélectionne alors la ligne, et un double-clic ou Entrée appelle `onAction`. Avec `selectOnClick={false}`, un clic simple appelle `onAction`, et la sélection passe par les cases, la touche Espace ou un clic avec Ctrl ou Maj.
 
+Au doigt, deux touchers font le double-clic : donnez aux lignes `touch-action: manipulation` dans votre feuille de style, sinon un double toucher zoome la page, et `selectOnClick={false}` ouvre une ligne d'un seul toucher.
+
 ```demo table-basic
 ```
 
@@ -28,19 +30,25 @@ Une ligne qui a des `children` se déplie par son bouton ou par les flèches dro
   grid-template-columns: 2fr 1fr 1fr;
 }
 
+[data-part~="table:row"] {
+  touch-action: manipulation;
+}
+
 [data-sui-virtual] {
   display: block;
   position: relative;
   height: var(--sui-virtual-size);
 }
 
-[data-sui-virtual-item] {
+[data-sui-virtual-item][style*="--sui-virtual-start"] {
   position: absolute;
   inset-inline: 0;
   top: 0;
   transform: translateY(var(--sui-virtual-start));
 }
 ```
+
+Un rendu serveur n'a pas encore les positions des lignes : le sélecteur ci-dessus les laisse dans le flux jusqu'à l'hydratation de la page.
 
 Avec un en-tête collant, donnez aux lignes un `scroll-margin-top` égal à la hauteur de l'en-tête, pour que la ligne qui a le focus ne se cache jamais dessous.
 

@@ -126,5 +126,6 @@ export interface NumberFieldApi<T extends PropTypes = PropTypes> {
   getControlProps(): T["input"];
   getIncrementTriggerProps(): T["button"];
   getDecrementTriggerProps(): T["button"];
+  getGlyphProps(): T["element"];
   getHiddenInputProps(): T["input"];
 }

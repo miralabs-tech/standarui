@@ -2,6 +2,7 @@ import { act, type ReactNode, useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import "../../../core/src/site/particles.css";
+import { emulateReducedMotion } from "../../../core/tests/reduced-motion";
 import type { InputSystem } from "../../src/nav";
 import { NavProvider, spatialPlugin, useInputSystem } from "../../src/nav";
 import { Particles, type ParticlesProps } from "../../src/site/particles";
@@ -10,7 +11,6 @@ import { expectNoAxeViolations, fire, mount, settle, unmountAll } from "../rende
 declare module "vitest/browser" {
   interface BrowserCommands {
     ariaSnapshot: (selector: string) => Promise<string>;
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -21,7 +21,7 @@ afterEach(async () => {
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
   vi.restoreAllMocks();
   window.scrollTo(0, 0);
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -233,7 +233,7 @@ describe("particles", { timeout: 60_000 }, () => {
   });
 
   it("follows the system preference, which data-motion full vetoes", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const at = await scene();
     await expectStill(at.canvas);
     expect(display(at.button)).toBe("none");

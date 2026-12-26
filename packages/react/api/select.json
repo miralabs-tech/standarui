@@ -3,350 +3,361 @@
     "name": "SelectMachineProps",
     "rows": [
       {
+        "name": "multiple?",
+        "type": "M",
+        "notes": "Several values: the value is an array, and a choice toggles its row.",
+        "source": "select.types.ts:38",
+        "group": "value"
+      },
+      {
         "name": "value?",
-        "type": "string | null",
-        "notes": "Single, `string | null`. Multi-select is `listbox`/`combobox` territory.",
-        "source": "select.types.ts:34",
+        "type": "SelectValue<M>",
+        "source": "select.types.ts:39",
         "group": "value"
       },
       {
         "name": "defaultValue?",
-        "type": "string | null",
-        "source": "select.types.ts:35",
+        "type": "SelectValue<M>",
+        "source": "select.types.ts:40",
         "group": "value"
       },
       {
         "name": "onValueChange?",
-        "type": "((details: SelectValueChangeDetails) => void)",
-        "source": "select.types.ts:36",
+        "type": "((details: SelectValueChangeDetails<M>) => void)",
+        "source": "select.types.ts:41",
         "group": "value"
       },
       {
         "name": "open?",
         "type": "boolean",
         "notes": "Controlled.",
-        "source": "select.types.ts:40",
+        "source": "select.types.ts:45",
         "group": "openness"
       },
       {
         "name": "defaultOpen?",
         "type": "boolean",
-        "source": "select.types.ts:41",
+        "source": "select.types.ts:46",
         "group": "openness"
       },
       {
         "name": "onOpenChange?",
         "type": "((details: SelectOpenChangeDetails) => void)",
-        "source": "select.types.ts:42",
+        "source": "select.types.ts:47",
         "group": "openness"
       },
       {
         "name": "presentation?",
         "type": "SelectPresentationProp",
         "notes": "Defaults to `auto`, which the density resolves into `popup` or `sheet`.",
-        "source": "select.types.ts:44",
+        "source": "select.types.ts:49",
         "group": "openness"
       },
       {
         "name": "placement?",
         "type": "Placement",
-        "source": "select.types.ts:47",
+        "source": "select.types.ts:52",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "gap?",
         "type": "number",
-        "source": "select.types.ts:48",
+        "source": "select.types.ts:53",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "offset?",
         "type": "number",
-        "source": "select.types.ts:49",
+        "source": "select.types.ts:54",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "flip?",
         "type": "boolean",
-        "source": "select.types.ts:50",
+        "source": "select.types.ts:55",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "shift?",
         "type": "boolean",
-        "source": "select.types.ts:51",
+        "source": "select.types.ts:56",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "padding?",
         "type": "number",
-        "source": "select.types.ts:52",
+        "source": "select.types.ts:57",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "matchWidth?",
         "type": "boolean",
         "notes": "`true` by default — the select's divergence from the menu (ROADMAP): a surface of options is a widened trigger, so its width is the anchor's.",
-        "source": "select.types.ts:57",
+        "source": "select.types.ts:62",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "strategy?",
         "type": "\"absolute\" | \"fixed\"",
-        "source": "select.types.ts:58",
+        "source": "select.types.ts:63",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "boundary?",
         "type": "(() => Rect)",
-        "source": "select.types.ts:59",
+        "source": "select.types.ts:64",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "getAnchorRect?",
         "type": "(() => Rect)",
         "notes": "Anchor to a rect rather than an element — a caret, a canvas, a cell.",
-        "source": "select.types.ts:61",
+        "source": "select.types.ts:66",
         "group": "positioning, handed straight to the positioner"
       },
       {
         "name": "dir?",
         "type": "Direction",
         "notes": "Not defaulted, deliberately: left unset the resolved page direction governs, so a subtree inside an RTL region inherits instead of being reset to `ltr`.",
-        "source": "select.types.ts:65",
+        "source": "select.types.ts:70",
         "group": "collection"
       },
       {
         "name": "loopFocus?",
         "type": "boolean",
-        "source": "select.types.ts:66",
+        "source": "select.types.ts:71",
         "group": "collection"
       },
       {
         "name": "typeahead?",
         "type": "boolean",
-        "source": "select.types.ts:67",
+        "source": "select.types.ts:72",
         "group": "collection"
       },
       {
         "name": "closeOnSelect?",
         "type": "boolean",
         "notes": "No per-item override, a deliberate divergence from the menu: a select that stays open after a choice is a setting of the surface, not of one item.",
-        "source": "select.types.ts:72",
+        "source": "select.types.ts:77",
         "group": "collection"
       },
       {
         "name": "highlightedValue?",
         "type": "string | null",
         "notes": "The keyboard cursor, not the selection: arrows and typeahead move it, and `value` only follows once a choice is committed.",
-        "source": "select.types.ts:74",
+        "source": "select.types.ts:79",
         "group": "collection"
       },
       {
         "name": "defaultHighlightedValue?",
         "type": "string | null",
-        "source": "select.types.ts:75",
+        "source": "select.types.ts:80",
         "group": "collection"
       },
       {
         "name": "onHighlightChange?",
         "type": "((details: SelectHighlightChangeDetails) => void)",
-        "source": "select.types.ts:76",
+        "source": "select.types.ts:81",
         "group": "collection"
       },
       {
         "name": "closeOnEscape?",
         "type": "boolean",
         "notes": "Governs the gamepad `back` intent as well: B and Escape share one lock.",
-        "source": "select.types.ts:80",
+        "source": "select.types.ts:85",
         "group": "dismissal (the menu's defaults)"
       },
       {
         "name": "closeOnInteractOutside?",
         "type": "boolean",
-        "source": "select.types.ts:81",
+        "source": "select.types.ts:86",
         "group": "dismissal (the menu's defaults)"
       },
       {
         "name": "preventOutsideActivation?",
         "type": "boolean",
         "notes": "The click that closes the select must not activate what was under it.",
-        "source": "select.types.ts:83",
+        "source": "select.types.ts:88",
         "group": "dismissal (the menu's defaults)"
       },
       {
         "name": "modal?",
         "type": "boolean",
         "notes": "`false` — the menu's justification, verbatim: inert + scroll lock is the dialog's contract.",
-        "source": "select.types.ts:85",
+        "source": "select.types.ts:90",
         "group": "dismissal (the menu's defaults)"
       },
       {
         "name": "preventScroll?",
         "type": "boolean",
         "notes": "Defaults to the `sheet` presentation and is ignored in `popup`.",
-        "source": "select.types.ts:87",
+        "source": "select.types.ts:92",
         "group": "dismissal (the menu's defaults)"
       },
       {
         "name": "onDismiss?",
         "type": "((details: SelectDismissDetails) => void)",
-        "source": "select.types.ts:88",
+        "source": "select.types.ts:93",
         "group": "dismissal (the menu's defaults)"
       },
       {
         "name": "parentId?",
         "type": "string",
         "notes": "The layer this select opened from — required once either end is portalled, or a click inside the portalled listbox reads as outside the surface that holds the trigger. Adapters default it from their layer context.",
-        "source": "select.types.ts:94",
+        "source": "select.types.ts:99",
         "group": "dismissal (the menu's defaults)"
       },
       {
         "name": "restoreFocus?",
         "type": "boolean",
         "notes": "On by default. Turned off, focus is left wherever the dismissal put it and `finalFocus` is never consulted.",
-        "source": "select.types.ts:98",
+        "source": "select.types.ts:103",
         "group": "focus"
       },
       {
         "name": "finalFocus?",
         "type": "(() => HTMLElement | null)",
         "notes": "Outranks the element that had focus when the select opened; ignored entirely while `restoreFocus` is off.",
-        "source": "select.types.ts:100",
+        "source": "select.types.ts:105",
         "group": "focus"
       },
       {
         "name": "name?",
         "type": "string",
-        "source": "select.types.ts:103",
+        "source": "select.types.ts:108",
         "group": "form"
       },
       {
         "name": "form?",
         "type": "string",
-        "source": "select.types.ts:104",
+        "source": "select.types.ts:109",
         "group": "form"
       },
       {
         "name": "required?",
         "type": "boolean",
-        "source": "select.types.ts:105",
+        "source": "select.types.ts:110",
         "group": "form"
       },
       {
         "name": "invalid?",
         "type": "boolean",
-        "source": "select.types.ts:106",
+        "source": "select.types.ts:111",
         "group": "form"
       },
       {
         "name": "disabled?",
         "type": "boolean",
-        "source": "select.types.ts:107",
+        "source": "select.types.ts:112",
         "group": "form"
       },
       {
         "name": "selectionFlash?",
         "type": "boolean",
         "notes": "The selection blink. Popup only; off in `sheet` and under reduced motion.",
-        "source": "select.types.ts:111",
+        "source": "select.types.ts:116",
         "group": "misc"
       },
       {
         "name": "label?",
         "type": "string",
         "notes": "The accessible name of both halves when nothing else names them: the listbox stops borrowing the trigger's name, and the trigger — a `role=\"combobox\"`, which takes no name from its contents — gets one at all. Inside a `field`, prefer the field's label; `labelledBy` outranks this.",
-        "source": "select.types.ts:118",
+        "source": "select.types.ts:123",
         "group": "misc"
       },
       {
         "name": "describedBy?",
         "type": "string",
         "notes": "`aria-describedby` for the trigger — what a field's helper text wires in.",
-        "source": "select.types.ts:120",
+        "source": "select.types.ts:125",
         "group": "misc"
       },
       {
         "name": "labelledBy?",
         "type": "string",
         "notes": "`aria-labelledby` for the trigger, for a label `label[for]` cannot reach.",
-        "source": "select.types.ts:122",
+        "source": "select.types.ts:127",
         "group": "misc"
       },
       {
         "name": "persistentElements?",
         "type": "(() => readonly HTMLElement[])",
         "notes": "Spared by both the outside-interaction test and the modal inert treatment — what must stay live under an open listbox.",
-        "source": "select.types.ts:124",
+        "source": "select.types.ts:129",
         "group": "misc"
       },
       {
         "name": "intents?",
         "type": "IntentScopeHost | null",
         "notes": "The intent bus engage mode pushes its scope onto. `null` by default, so the pad is off until a host is supplied.",
-        "source": "select.types.ts:126",
+        "source": "select.types.ts:131",
         "group": "misc"
       }
     ]
   },
   {
     "name": "SelectComposedProps",
-    "extends": "UseSelectProps",
+    "extends": "UseSelectProps<M>",
     "rows": [
       {
         "name": "options",
         "type": "readonly SelectEntry<V, Meta>[]",
-        "source": "composed.tsx:130"
+        "source": "composed.tsx:133"
       },
       {
         "name": "placeholder?",
         "type": "string",
         "notes": "Shown by the trigger while nothing is selected.",
-        "source": "composed.tsx:132"
+        "source": "composed.tsx:135"
       },
       {
         "name": "trigger?",
         "type": "ComposedTrigger",
         "notes": "Handed to `SelectTrigger` as `render` — never as its children. The trigger *is* a `<button>`, and a button inside a button is `nested-interactive`. The substitution brings the element **and its behaviour** with it — `ButtonRoot` infers `nativeButton` from what it actually renders — and the look follows the element too: `_select.scss:41` and `:84` are the library's only `select:trigger` rules and both stand behind `:not([data-part*=\" \"])`, so the pop-up form withholds itself the moment a second identity lands on the element. That is the composition point the sheet declares out loud (`_select.scss:29-32`, \"the button's sheet owns the form\"), not an accident of source order. The chevron cell is not gated and stays: `select:indicator` is a child, not the composed element.",
-        "source": "composed.tsx:147"
+        "source": "composed.tsx:150"
       },
       {
         "name": "cancelLabel?",
         "type": "ReactNode",
         "notes": "The sheet's Cancel card. The part withholds itself in `popup` on its own, and `null` withholds it here — an empty `<button>` would have no accessible name, and `getCancelTriggerProps` writes none.",
-        "source": "composed.tsx:153"
+        "source": "composed.tsx:156"
       },
       {
         "name": "container?",
         "type": "PortalProps[\"container\"]",
-        "source": "composed.tsx:154"
+        "source": "composed.tsx:157"
       },
       {
         "name": "keepMounted?",
         "type": "boolean",
         "notes": "`true` by default, as on `SelectRoot` — the collection is in the markup while closed.",
-        "source": "composed.tsx:156"
+        "source": "composed.tsx:159"
       },
       {
         "name": "renderOption?",
         "type": "| ((option: SelectOption<V, Meta>, defaults: ReactNode) => ReactNode)",
         "notes": "Replaces the CHILDREN of an item, never the item. `defaults` is the row the layer would have rendered — indicator, symbol, text — and it is handed over so that **decorating** is the cheapest thing to do, not because replacing is impossible. Rendering something else instead of `defaults` is the consumer's to do and costs them three things: the part that names the option (`SelectItemText`), the selection checkmark, and the leading column those two share. Decorate as a **sibling** of `defaults`, never by wrapping it in an element: an item's children are its grid cells (`_select.scss:382`, `grid-template-columns` on `select:item`), so a wrapper collapses all three into one and a node with no `grid-column` of its own lands in the leading track.",
-        "source": "composed.tsx:172"
+        "source": "composed.tsx:175"
       },
       {
         "name": "parts?",
         "type": "SelectParts",
-        "source": "composed.tsx:175"
+        "source": "composed.tsx:178"
       }
     ]
+  },
+  {
+    "name": "SelectValue",
+    "definition": "M extends true ? readonly string[] : string | null",
+    "rows": []
   },
   {
     "name": "SelectValueChangeDetails",
     "rows": [
       {
         "name": "value",
-        "type": "string | null",
-        "source": "select.types.ts:16"
+        "type": "SelectValue<M>",
+        "source": "select.types.ts:20"
       }
     ]
   },
@@ -356,7 +367,7 @@
       {
         "name": "open",
         "type": "boolean",
-        "source": "select.types.ts:20"
+        "source": "select.types.ts:24"
       }
     ]
   },
@@ -371,7 +382,7 @@
       {
         "name": "value",
         "type": "string | null",
-        "source": "select.types.ts:24"
+        "source": "select.types.ts:28"
       }
     ]
   },
@@ -381,13 +392,13 @@
       {
         "name": "reason",
         "type": "DismissReason",
-        "source": "select.types.ts:28"
+        "source": "select.types.ts:32"
       }
     ]
   },
   {
     "name": "UseSelectProps",
-    "extends": "select.SelectMachineProps, MachineRuntimeProps",
+    "extends": "select.SelectMachineProps<M>, MachineRuntimeProps",
     "rows": []
   },
   {
@@ -500,7 +511,7 @@
         "name": "placeholder?",
         "type": "string",
         "notes": "Shown while nothing is selected. `children` wins, then the captured label.",
-        "source": "select.tsx:148"
+        "source": "select.tsx:150"
       }
     ]
   },
@@ -511,7 +522,7 @@
       {
         "name": "children?",
         "type": "ReactNode",
-        "source": "select.tsx:213"
+        "source": "select.tsx:237"
       }
     ]
   },
@@ -522,13 +533,13 @@
         "name": "id",
         "type": "string",
         "notes": "Ties the group to its label. Any stable string the consumer owns.",
-        "source": "select.types.ts:307"
+        "source": "select.types.ts:315"
       },
       {
         "name": "label?",
         "type": "boolean",
         "notes": "The group renders an `itemGroupLabel` part — wires `aria-labelledby`. Declared, never assumed: written blind, the attribute is a dead IDREF *and* no accessible name at once (same shape as `MenuItemGroupProps.label`).",
-        "source": "select.types.ts:313"
+        "source": "select.types.ts:321"
       }
     ]
   },

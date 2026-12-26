@@ -4,6 +4,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import "../../../core/src/site/cylinder-carousel.css";
+import { emulateReducedMotion } from "../../../core/tests/reduced-motion";
 import type { InputSystem } from "../../src/nav";
 import { NavProvider, spatialPlugin, useInputSystem } from "../../src/nav";
 import { CylinderCarousel, type CylinderCarouselProps } from "../../src/site/cylinder-carousel";
@@ -20,7 +21,6 @@ import {
 declare module "vitest/browser" {
   interface BrowserCommands {
     ariaSnapshot: (selector: string) => Promise<string>;
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -29,7 +29,7 @@ afterEach(async () => {
   unmountAll();
   document.body.replaceChildren();
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -395,7 +395,7 @@ describe("cylinder carousel", () => {
   });
 
   it.each(["data-motion", "system", "print"] as const)("is a plain list by %s", async (by) => {
-    if (by === "system") await commands.emulateReducedMotion("reduce");
+    if (by === "system") await emulateReducedMotion("reduce");
     if (by === "print") await commands.emulatePrint("print");
     unlayered("button { display: inline-flex; }");
     const at = scene(
@@ -411,7 +411,7 @@ describe("cylinder carousel", () => {
   });
 
   it("stands again under a nested data-motion full", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const at = scene(<div data-motion="full">{carousel()}</div>);
     finish(at);
     expect(getComputedStyle(items(at)[1] as HTMLElement).transform).not.toBe("none");

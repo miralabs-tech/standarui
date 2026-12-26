@@ -35,6 +35,24 @@ export function expandHeaders(
   return expanded;
 }
 
+const RETRY_DELAYS = [300, 1000];
+const RETRIED_STATUS = new Set([502, 503, 504]);
+
+async function fetchRetrying(
+  fetcher: typeof fetch,
+  url: string,
+  headers: Record<string, string>,
+): Promise<Response> {
+  for (const delay of RETRY_DELAYS) {
+    try {
+      const response = await fetcher(url, { headers });
+      if (!RETRIED_STATUS.has(response.status)) return response;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+  return fetcher(url, { headers });
+}
+
 function place(spec: string, cwd: string): Place {
   if (/^https?:\/\//i.test(spec)) return { kind: "http", url: spec };
   if (/^file:/i.test(spec)) return { kind: "file", path: fileURLToPath(spec) };
@@ -143,6 +161,7 @@ export interface RegistryApi {
 export interface RegistryClient {
   loadItem(registry: string, name: string): Promise<RegistryItem>;
   loadIndex(registry: string): Promise<RegistryIndex>;
+  findApi(registry: string): Promise<RegistryApi | undefined>;
   loadApi(registry: string): Promise<RegistryApi>;
 }
 
@@ -179,7 +198,7 @@ export function createRegistryClient(
     const headers = definition.headers ? expandHeaders(definition.headers, context.env) : {};
     let response: Response;
     try {
-      response = await context.fetch(target.url, { headers });
+      response = await fetchRetrying(context.fetch, target.url, headers);
     } catch (error) {
       throw new CliError(`cannot reach ${target.url}: ${(error as Error).message}`);
     }
@@ -212,19 +231,27 @@ export function createRegistryClient(
     return checkItem(parse(await read(target, definition), where), where);
   };
 
+  const findApi = async (registry: string): Promise<RegistryApi | undefined> => {
+    const definition = definitionOf(registry);
+    const target = indexPlace(definition, context.cwd);
+    if (target === undefined) return undefined;
+    const index = await loadIndex(registry);
+    if (typeof index.manifest !== "string" || typeof index.renames !== "string") return undefined;
+    return {
+      manifest: await read(sibling(target, index.manifest), definition),
+      renames: await read(sibling(target, index.renames), definition),
+    };
+  };
+
   return {
     loadIndex,
+    findApi,
     async loadApi(registry) {
-      const definition = definitionOf(registry);
-      const index = await loadIndex(registry);
-      const target = indexPlace(definition, context.cwd) as Place;
-      if (typeof index.manifest !== "string" || typeof index.renames !== "string") {
+      const api = await findApi(registry);
+      if (api === undefined) {
         throw new CliError(`registry "${registry}" does not publish its manifest and renames`);
       }
-      return {
-        manifest: await read(sibling(target, index.manifest), definition),
-        renames: await read(sibling(target, index.renames), definition),
-      };
+      return api;
     },
     loadItem(registry, name) {
       const key = `${registry}/${name}`;

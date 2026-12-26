@@ -14,9 +14,11 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Lockfile } from "../src/lockfile";
 import { main } from "../src/main";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 const repo = path.resolve(import.meta.dirname, "../../..");
 const registry = path.join(repo, "registry");
@@ -106,6 +108,7 @@ function buildRegistryV2(target: string): void {
   const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as {
     version: string;
     components: Record<string, { props: Record<string, string[]> }>;
+    effects: Record<string, { attributes?: string[] }>;
   };
   manifest.version = NEXT;
   const tables = manifest.components.select?.props;
@@ -116,6 +119,9 @@ function buildRegistryV2(target: string): void {
   tables.SelectComposedProps = props.map((name) =>
     name === "cancelLabel?" ? "dismissLabel?" : name,
   );
+  const shake = manifest.effects.shake;
+  if (shake === undefined) throw new Error("shake is not in the manifest");
+  shake.attributes = [];
   writeFileSync(manifestFile, json(manifest));
   writeFileSync(
     path.join(target, "renames.json"),
@@ -213,6 +219,49 @@ describe("diff", () => {
     expect(result.out).toContain(`+ * ${UPSTREAM}`);
     expect(result.out).toContain("--- .standarui/base/core/components/select/select.anatomy.ts");
     expect(result.out).toContain("+++ src/standarui/core/components/select/select.anatomy.ts");
+    expect(result.out).toContain("API changes for the installed components:\n**Rupture**");
+    expect(result.out).toContain("`cancelLabel` → `dismissLabel`");
+    expect(result.out.indexOf("API changes")).toBeGreaterThan(
+      result.out.indexOf("upstream changes"),
+    );
+  });
+
+  it("reports the API changes of the named items, effects included, and writes nothing", async () => {
+    const app = await createApp("effects");
+    const add = await run(app, ["add", "shake", "--no-install", "--registry", registry]);
+    expect(add.code).toBe(0);
+    const before = snapshot(app);
+
+    const named = await run(app, ["diff", "shake", "--registry", registryV2]);
+    expect(named.err).toBe("");
+    expect(named.code).toBe(0);
+    expect(named.out).toContain("## shake\n\n- attribut retiré : `data-shake`");
+    expect(named.out).not.toContain("select");
+    expect(named.out).not.toContain("No differences.");
+
+    const all = await run(app, ["diff", "--registry", registryV2]);
+    expect(all.out).toContain("## select");
+    expect(all.out).toContain("## shake");
+
+    const same = await run(app, ["diff", "--registry", registry]);
+    expect(same.out).toBe("No differences.");
+    expect(snapshot(app)).toEqual(before);
+
+    const silent = path.join(workdir, "registry-without-manifest");
+    cpSync(registryV2, silent, { recursive: true });
+    const index = JSON.parse(readFileSync(path.join(silent, "index.json"), "utf8")) as {
+      manifest?: string;
+    };
+    delete index.manifest;
+    writeFileSync(path.join(silent, "index.json"), json(index));
+    const unpublished = await run(app, ["diff", "shake", "--registry", silent]);
+    expect(unpublished.err).toBe("");
+    expect(unpublished.out).toBe("No differences.");
+
+    rmSync(path.join(app, ".standarui/base/manifest.json"));
+    const unsaved = await run(app, ["diff", "shake", "--registry", registryV2]);
+    expect(unsaved.err).toBe("");
+    expect(unsaved.out).toBe("No differences.");
   });
 });
 

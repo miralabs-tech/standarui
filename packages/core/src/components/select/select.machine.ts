@@ -43,6 +43,7 @@ import { focusElement, getInputModality, trackInputModality } from "../../nav";
 import { trackPosition } from "../../positioner/track-position";
 import type { Density, Direction, InputModality } from "../../types";
 import { isDev } from "../../utils/env";
+import { arrayEquals } from "../../utils/equality";
 import { warn } from "../../utils/invariant";
 import {
   getBackdropEl,
@@ -55,11 +56,12 @@ import {
   getItemEls,
   getItemLabel,
   getPositionerEl,
+  getSelectedValues,
   getTriggerEl,
   hasSymbolGutter,
   ownsFocus,
 } from "./select.dom";
-import type { SelectSchema } from "./select.types";
+import type { SelectSchema, SelectValue } from "./select.types";
 
 type Params = MachineParams<SelectSchema>;
 
@@ -235,8 +237,24 @@ function isEventItemEnabled(params: Params): boolean {
  * label, so a controlled consumer who declines the change cannot end up with a
  * caption for a value they refused.
  */
-function commitValue({ context, event }: Params): void {
-  if (event.type === "ITEM.CLICK") context.set("value", event.value);
+function commitValue({ context, event, prop }: Params): void {
+  if (event.type !== "ITEM.CLICK") return;
+  if (!prop("multiple")) {
+    context.set("value", event.value);
+    return;
+  }
+  const chosen = getSelectedValues(context.get("value"));
+  context.set(
+    "value",
+    chosen.includes(event.value)
+      ? chosen.filter((entry) => entry !== event.value)
+      : [...chosen, event.value],
+  );
+}
+
+function isSameValue(a: SelectValue<boolean>, b: SelectValue<boolean>): boolean {
+  if (a === null || b === null || typeof a === "string" || typeof b === "string") return a === b;
+  return arrayEquals(a, b);
 }
 
 /**
@@ -251,8 +269,9 @@ const SELECT_TRANSITIONS: Transition<SelectSchema> = [
 
 export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
   props({ props }) {
+    const multiple = props.multiple === true;
     return {
-      defaultValue: null,
+      defaultValue: multiple ? [] : null,
       defaultOpen: false,
       presentation: "auto",
       // A simple default, not a computed: a select has no submenu to re-aim for.
@@ -270,7 +289,7 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
       strategy: "fixed",
       loopFocus: true,
       typeahead: true,
-      closeOnSelect: true,
+      closeOnSelect: !multiple,
       closeOnEscape: true,
       closeOnInteractOutside: true,
       preventOutsideActivation: true,
@@ -293,9 +312,10 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
         onChange: (open) => prop("onOpenChange")?.({ open }),
         debugLabel: "select open",
       })),
-      value: bindable<string | null>(() => ({
+      value: bindable<SelectValue<boolean>>(() => ({
         defaultValue: prop("defaultValue"),
         value: prop("value"),
+        isEqual: isSameValue,
         onChange: (value) => prop("onValueChange")?.({ value }),
         debugLabel: "select value",
       })),
@@ -321,7 +341,7 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
       if (requested !== "auto") return requested;
       return context.get("density") === "touch" ? "sheet" : "popup";
     },
-    hasValue: ({ context }) => context.get("value") !== null,
+    hasValue: ({ context }) => getSelectedValues(context.get("value")).length > 0,
   },
 
   refs({ prop }) {
@@ -336,7 +356,7 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
       closedByCommit: false,
       // `??` would fold an explicitly controlled `null` onto the default.
       initialValue: controlled === undefined ? prop("defaultValue") : controlled,
-      labelValue: null,
+      labels: new Map(),
     };
   },
 
@@ -360,14 +380,11 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
     // glyph column that appears are all re-read on the adapter's next commit.
     track(
       () => {
-        const value = context.get("value");
-        const item = value === null ? null : getItemEl(scope, value);
-        return [
-          value,
-          item === null ? null : getItemLabel(item),
-          hasSymbolGutter(scope),
-          getContentEl(scope) !== null,
-        ];
+        const rows = getSelectedValues(context.get("value")).map((value) => {
+          const item = getItemEl(scope, value);
+          return [value, item === null ? null : getItemLabel(item)];
+        });
+        return [JSON.stringify(rows), hasSymbolGutter(scope), getContentEl(scope) !== null];
       },
       () => action(["syncCollection"]),
     );
@@ -574,10 +591,12 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
           focusHighlightedItem(params);
           return;
         }
-        const value = context.get("value");
-        const selected = value === null ? null : getItemEl(scope, value);
-        if (selected !== null && !isItemDisabled(selected)) {
-          commitHighlight(params, value);
+        const chosen = getSelectedValues(context.get("value"));
+        const selected = getItemEls(scope).find(
+          (item) => chosen.includes(getItemValue(item)) && !isItemDisabled(item),
+        );
+        if (selected !== undefined) {
+          commitHighlight(params, getItemValue(selected));
         } else {
           applyRoving(params, pending ?? "next");
         }
@@ -623,7 +642,8 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
        * the disabled check has no click to have already made it.
        */
       commitHighlighted({ context, prop, scope }) {
-        if (prop("disabled")) return;
+        // With `multiple`, committing on the way out would uncheck a chosen row.
+        if (prop("disabled") || prop("multiple")) return;
         const value = context.get("highlightedValue");
         if (value === null) return;
         const item = getItemEl(scope, value);
@@ -704,28 +724,25 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
       },
 
       /**
-       * The one writer of `valueLabel`, so its three rules cannot contradict
-       * each other: a `null` value clears it; a value whose item is rendered
-       * captures the live label; a value whose item is *gone* keeps the last
-       * capture — but only when it is a capture *of that value*. A value the
-       * DOM has never answered for gets `null`, not a caption borrowed from
-       * whatever was selected before.
+       * The one writer of `valueLabel`, so its rules cannot contradict each
+       * other: only chosen values hold a label; a rendered item captures the
+       * live one; an item that is *gone* keeps the last capture. A value the
+       * DOM has never answered for is left out of the text, and `null` is what
+       * remains when none is known.
        */
       syncCollection({ context, refs, scope }) {
         context.set("hasSymbolGutter", hasSymbolGutter(scope));
-        const value = context.get("value");
-        if (value === null) {
-          refs.set("labelValue", null);
-          context.set("valueLabel", null);
-          return;
+        const chosen = getSelectedValues(context.get("value"));
+        const labels = refs.get("labels");
+        for (const value of labels.keys()) {
+          if (!chosen.includes(value)) labels.delete(value);
         }
-        const item = getItemEl(scope, value);
-        if (item !== null) {
-          refs.set("labelValue", value);
-          context.set("valueLabel", getItemLabel(item));
-          return;
+        for (const value of chosen) {
+          const item = getItemEl(scope, value);
+          if (item !== null) labels.set(value, getItemLabel(item));
         }
-        if (refs.get("labelValue") !== value) context.set("valueLabel", null);
+        const known = chosen.flatMap((value) => labels.get(value) ?? []);
+        context.set("valueLabel", known.length === 0 ? null : known.join(", "));
       },
     },
 

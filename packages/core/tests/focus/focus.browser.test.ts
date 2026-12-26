@@ -241,6 +241,61 @@ describe("trapFocus", () => {
     });
   });
 
+  describe("when something changes between the capture and the bubble of a Tab onto a link", () => {
+    function scene(): {
+      layer: HTMLElement;
+      first: HTMLElement;
+      link: HTMLElement;
+      last: HTMLElement;
+    } {
+      const host = mount(`
+        <div id="layer"><button id="first"></button><a id="link" href="#x">link</a><button id="last"></button></div>
+      `);
+      return {
+        layer: host.querySelector("#layer") as HTMLElement,
+        first: host.querySelector("#first") as HTMLElement,
+        link: host.querySelector("#link") as HTMLElement,
+        last: host.querySelector("#last") as HTMLElement,
+      };
+    }
+
+    it("leaves the focus where a listener moved it", async () => {
+      const { layer, first, last } = scene();
+      cleanups.push(trapFocus(layer));
+      await frames();
+
+      focusElement(first);
+      first.addEventListener("keydown", () => focusElement(last));
+      expect(tab().defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(last);
+    });
+
+    it("leaves the step alone once the link is no longer the next stop", async () => {
+      const { layer, first, link } = scene();
+      cleanups.push(trapFocus(layer));
+      await frames();
+
+      focusElement(first);
+      first.addEventListener("keydown", () => link.before(document.createElement("button")));
+      expect(tab().defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(first);
+    });
+
+    it("leaves the step alone once the trap is disabled", async () => {
+      const { layer, first } = scene();
+      let disabled = false;
+      cleanups.push(trapFocus(layer, { isDisabled: () => disabled }));
+      await frames();
+
+      focusElement(first);
+      first.addEventListener("keydown", () => {
+        disabled = true;
+      });
+      expect(tab().defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(first);
+    });
+  });
+
   describe("when a control that stops Tab sits in front of a link", () => {
     function stopped(prevent: boolean): { button: HTMLElement; link: HTMLElement } {
       const host = mount(`

@@ -204,6 +204,12 @@
         "type": "[data-part~=\"reorder-list:move-down\"]",
         "notes": "ReorderListMoveDown",
         "source": "reorder-list.anatomy.ts:10"
+      },
+      {
+        "name": "glyph",
+        "type": "[data-part~=\"reorder-list:glyph\"]",
+        "notes": "",
+        "source": "reorder-list.anatomy.ts:11"
       }
     ]
   },
@@ -214,14 +220,14 @@
         "name": "--sui-reorder-list-offset",
         "type": "\"<length>\"",
         "notes": "Distance of the dragged item from its place.",
-        "source": "reorder-list.anatomy.ts:18",
+        "source": "reorder-list.anatomy.ts:19",
         "group": "written"
       },
       {
         "name": "--sui-reorder-list-shift",
         "type": "\"<length>\"",
         "notes": "Distance another item moves to make room.",
-        "source": "reorder-list.anatomy.ts:20",
+        "source": "reorder-list.anatomy.ts:21",
         "group": "written"
       }
     ]

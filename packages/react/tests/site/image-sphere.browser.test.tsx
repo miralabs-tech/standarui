@@ -4,6 +4,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import "../../../core/src/site/image-sphere.css";
+import { emulateReducedMotion } from "../../../core/tests/reduced-motion";
 import type { InputSystem } from "../../src/nav";
 import { NavProvider, spatialPlugin, useInputSystem } from "../../src/nav";
 import { ImageSphere, type ImageSphereProps } from "../../src/site/image-sphere";
@@ -29,7 +30,6 @@ declare module "vitest" {
 declare module "vitest/browser" {
   interface BrowserCommands {
     ariaSnapshot: (selector: string) => Promise<string>;
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
     mouse: (steps: readonly MouseStep[]) => Promise<void>;
   }
@@ -63,7 +63,7 @@ afterEach(async () => {
   document.body.replaceChildren();
   HTMLCanvasElement.prototype.getContext = getContext;
   vi.restoreAllMocks();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
   expect(errors.mock.calls.map(([event]) => event.message)).toEqual([]);
 });
@@ -519,9 +519,9 @@ describe.skipIf(cannotDraw)("image sphere", () => {
     handle.container.querySelector("[data-motion]")?.setAttribute("data-motion", "full");
     await expectFront(at, 0);
     handle.container.querySelector("[data-motion]")?.removeAttribute("data-motion");
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     expectList(at);
-    await commands.emulateReducedMotion(null);
+    await emulateReducedMotion(null);
     await commands.emulatePrint("print");
     expectList(at);
   });

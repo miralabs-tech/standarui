@@ -63,6 +63,10 @@ const SHEET = `
   [data-slow] [data-part~="accordion:content"][data-state="closed"]:not([hidden]) {
     animation-duration: 900ms;
   }
+  [data-fold] [data-part~="accordion:content"]:not([hidden]) {
+    animation: none; block-size: var(--sui-collapse-height, auto); transition: block-size 200ms linear;
+  }
+  [data-fold] [data-part~="accordion:content"][data-state="closed"]:not([hidden]) { block-size: 0; }
   @keyframes sui-test-open {
     from { height: 0 } to { height: var(--sui-collapse-height, 0px) }
   }
@@ -76,6 +80,10 @@ beforeAll(() => {
   style.textContent = SHEET;
   document.head.append(style);
 });
+
+const finishAnimations = (node: Element): void => {
+  for (const animation of node.getAnimations()) animation.finish();
+};
 
 const SECTIONS = [
   { value: "general", label: "General" },
@@ -205,6 +213,26 @@ describe("accordion in React — the exit", () => {
     await waitFor(() => {
       expect(panel.hasAttribute("hidden")).toBe(true);
     });
+  });
+
+  it("shows an exit the sheet draws as a transition on the height", async () => {
+    const { container } = mount(
+      <div data-fold="">
+        <Settings defaultValue={["general"]} />
+      </div>,
+    );
+    await settle();
+    const panel = part(container, "content", "general");
+    const open = panel.getBoundingClientRect().height;
+
+    fire(() => trigger(container, "general").click());
+    const heights: number[] = [];
+    while (!panel.hasAttribute("hidden") && heights.length < 60) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (!panel.hasAttribute("hidden")) heights.push(panel.getBoundingClientRect().height);
+    }
+
+    expect(heights.filter((height) => height > 0 && height < open).length).toBeGreaterThan(1);
   });
 
   it("cancels the exit when the same panel is re-opened mid-flight", async () => {
@@ -355,6 +383,7 @@ describe("accordion in React — a panel that is leaving (R132)", () => {
     expect(document.activeElement).toBe(link);
 
     fire(() => trigger(container, "general").click());
+    finishAnimations(panel);
     await waitFor(() => {
       expect(panel.hasAttribute("hidden")).toBe(true);
     });
@@ -389,6 +418,7 @@ describe("accordion in React — closing around the focus (R132)", () => {
     fire(() => slot(container, "inside").click());
 
     expect(document.activeElement).toBe(trigger(container, "general"));
+    finishAnimations(part(container, "content", "general"));
     await waitFor(() => {
       expect(part(container, "content", "general").hasAttribute("hidden")).toBe(true);
     });

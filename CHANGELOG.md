@@ -11,17 +11,27 @@ All notable changes to this project are documented in this file. The format foll
 - `date-field` and `date-picker`: `/`, `.`, `-`, `,`, `:` or the space moves on from a half typed segment, so a date can be typed as it is written.
 - `date-field` and `date-picker`: a date pasted onto a segment is read, as an ISO date or in the order of the locale.
 - `drawer`: `<Drawer>` writes a whole sheet in one tag, with its trigger, title, actions and close button, and the grabber once `grabberLabel` names it.
+- `select`: `multiple` takes several values. The value is an array, each chosen row carries a check, choosing it again removes it, and the list stays open.
+- `number-field`, `combobox` and `reorder-list`: the icon a button draws when it is given none is now a `glyph` part, so a style sheet can replace it without touching an icon of the app.
 - `field`: `requiredText` is what a screen reader hears in place of the asterisk when the control cannot say it is required, as with a checkbox group or a color picker. Without it, a development warning says so.
 - `sidebar`: `drawerInitialFocus` is exported, so a drawer composed in parts can open on the current page.
 
 ### Changed
 
+- `add`, `diff` and `update`: a registry read that fails on the network, or is answered 502, 503 or 504, is tried twice more before the command gives up.
 - `toggle-group`: in a single-choice group, the d-pad of a gamepad now checks the segment it moves to, as the arrow keys and `radio-group` do.
 - `tooltip`: after a tooltip closes, the next one opens on the short delay for a second instead of 300 ms.
 - `input`: `data-shape` is written only when `shape` is given, so the style sheet chooses the default. A sheet that styled `[data-shape="capsule"]` as the default must now style the field without the attribute.
 
 ### Fixed
 
+- `select` and `menu`: after a mouse click on the trigger, the focus goes to the list, so the arrow keys work.
+- `combobox`, `select`, `menu`, `popover`, `tooltip`, `date-picker` and `color-picker`: on a phone, the surface is placed and sized above the on-screen keyboard instead of behind it.
+- `collapsible`: an exit written as a CSS transition on the height is played, instead of the panel leaving at once.
+- `toggle-group`, `sidebar` and `listbox`: the pill no longer sits up to a pixel off a segment pressed under a sheet that scales it.
+- `drawer`, `swipe-actions`, `toast` and the other draggable surfaces: a press on a `draggable="true"` child is left to its own drag and drop.
+- `color-picker`: after a click on a channel or on the area, the focus ring shows as soon as a key moves the thumb.
+- `diff`: the API changes of the installed items are reported, as the documentation says. `diff` and `update` now include the effects and the site effects.
 - `virtualizer`: with `getItemKey`, rows that a filter removed come back with their measured sizes, so the total size is what it was before the filter.
 - `dialog` and the other surfaces that trap the focus: in WebKit, Tab from a control that stops the key and sits in front of a link now reaches the link instead of leaving the surface.
 - `virtualizer`: the offset asked for the end of a list with a gap is its total size, without a trailing gap.
@@ -39,12 +49,12 @@ All notable changes to this project are documented in this file. The format foll
 - `date-field` and `date-picker`: a date can be typed while the value is `null`. Until now an empty `date-picker`, or a `date-field` given `value={null}`, dropped every digit. Emptying one unit of a controlled date also keeps the other units.
 - `dialog` and `popover`: in WebKit, a surface opened by a click and closed with Escape gives the focus back to its trigger instead of losing it on the page.
 - `dialog` and `popover`: a controlled surface without a trigger no longer calls `onDismiss` with `focus-outside` while it closes.
-- `dialog`: a trigger given an `id` of its own is still recognised: pressing it while the dialog is open reports no `focus-outside`, and the surface takes its direction.
+- `dialog`, `popover`, `menu`, `select`, `date-picker`, `color-picker` and `tooltip`: a trigger given an `id` of its own is still recognised. The surface is placed against it, pressing it while the surface is open is not a press outside, and it takes the focus back. Such a tooltip opens on hover again, and such a context menu opens again.
 - `dialog`: a submenu of a menu kept mounted inside a modal dialog is no longer inert: its items can be pressed.
 - `select`, `menu`, `popover`, `date-picker`, `color-picker` and `dialog`: the backdrop of a surface mounted open inside a modal dialog is no longer inert, and a touch on it closes that surface alone, not the one holding it.
 - `date-picker`: clearing a date from the keyboard leaves the focus on the trigger instead of losing it on the page.
 - `slider` and `splitter`: a value held with a gamepad is kept, and the end of the change reported, when the focus leaves it without A or B. The splitter used to go back to its starting size.
-- `slider`, `date-field`, `date-picker` and `color-picker`: in the app mode of the spatial engine, the arrow keys now change a date segment or a color channel, and an arrow with nothing to do moves the focus on, so a slider no longer holds a remote.
+- `slider`, `date-field`, `date-picker` and `color-picker`: in the app mode of the spatial engine, the arrow keys now change a date segment, a color channel or the color area, and an arrow with nothing to do moves the focus on, so a slider no longer holds a remote.
 - `slider` and `splitter`: after a click, the focus ring now shows as soon as a key moves the thumb or resizes the panel.
 - `slider` and `splitter`: in the app mode of the spatial engine, the arrow keys move the thumb or resize the panel again instead of moving the focus away.
 - `toggle-group`: inside a `Field`, a group with no label of its own now takes the field's label as its accessible name.

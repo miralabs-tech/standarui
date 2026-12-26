@@ -146,24 +146,46 @@ const reportEnd = ({ context, refs, prop }: MachineParams<ColorPickerSchema>): v
  * a guard where it has a state.
  */
 const CHANNEL_ADJUST: Transition<ColorPickerSchema> = [
-  { guard: "isEngaged", actions: ["adjustChannel"] },
-  { guard: "isInteractive", actions: ["adjustChannel", "invokeChangeEnd"] },
+  { guard: "isEngaged", actions: ["captureFocusSource", "adjustChannel"] },
+  { guard: "isInteractive", actions: ["captureFocusSource", "adjustChannel", "invokeChangeEnd"] },
 ];
 
 const CHANNEL_EXTREME: Transition<ColorPickerSchema> = [
-  { guard: "isEngaged", actions: ["setChannelExtreme"] },
-  { guard: "isInteractive", actions: ["setChannelExtreme", "invokeChangeEnd"] },
+  { guard: "isEngaged", actions: ["captureFocusSource", "setChannelExtreme"] },
+  {
+    guard: "isInteractive",
+    actions: ["captureFocusSource", "setChannelExtreme", "invokeChangeEnd"],
+  },
 ];
 
 const AREA_ADJUST: Transition<ColorPickerSchema> = [
-  { guard: "isEngaged", actions: ["adjustArea"] },
-  { guard: "isInteractive", actions: ["adjustArea", "invokeChangeEnd"] },
+  { guard: "isEngaged", actions: ["captureFocusSource", "adjustArea"] },
+  { guard: "isInteractive", actions: ["captureFocusSource", "adjustArea", "invokeChangeEnd"] },
 ];
 
 const AREA_EXTREME: Transition<ColorPickerSchema> = [
-  { guard: "isEngaged", actions: ["setAreaExtreme"] },
-  { guard: "isInteractive", actions: ["setAreaExtreme", "invokeChangeEnd"] },
+  { guard: "isEngaged", actions: ["captureFocusSource", "setAreaExtreme"] },
+  { guard: "isInteractive", actions: ["captureFocusSource", "setAreaExtreme", "invokeChangeEnd"] },
 ];
+
+const areaTakesKey = (
+  { context, prop, scope }: MachineParams<ColorPickerSchema>,
+  intent: string,
+): boolean => {
+  if (
+    intent !== "moveLeft" &&
+    intent !== "moveRight" &&
+    intent !== "moveUp" &&
+    intent !== "moveDown"
+  ) {
+    return CHANNEL_KEY_INTENTS.has(intent);
+  }
+  const { kind } = resolveDirection(intent, resolveDir(prop("dir"), getSurfaceEl(scope)));
+  const channel = getAreaAxis(intent) === "x" ? "saturation" : "brightness";
+  const range = getChannelRange(channel);
+  const current = getChannelValue(context.get("color"), channel);
+  return kind === "increment" ? current < range.max : current > range.min;
+};
 
 export const machine: Machine<ColorPickerSchema> = createMachine<ColorPickerSchema>({
   props({ props }) {
@@ -1036,7 +1058,11 @@ export const machine: Machine<ColorPickerSchema> = createMachine<ColorPickerSche
             const target = focusedEngageTarget(params);
             if (target === null) return false;
             if (event.source === "keyboard") {
-              return target !== "area" && CHANNEL_KEY_INTENTS.has(event.intent) ? "native" : false;
+              const takes =
+                target === "area"
+                  ? areaTakesKey(params, event.intent)
+                  : CHANNEL_KEY_INTENTS.has(event.intent);
+              return takes ? "native" : false;
             }
             if (event.intent !== "select") return false;
             send({ type: "CHANNEL.ENGAGE", target });

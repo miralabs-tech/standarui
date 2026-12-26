@@ -50,6 +50,7 @@ declare module "vitest/browser" {
 const SHEET = `
   [data-part~="tabs:content"] { opacity: 1; transition: opacity 80ms linear; }
   [data-part~="tabs:content"][data-state="inactive"] { opacity: 0; }
+  [data-slow] [data-part~="tabs:content"] { transition-duration: 10s; }
 `;
 
 beforeAll(() => {
@@ -160,7 +161,13 @@ describe("TabsRoot — which panels exist", () => {
   });
 
   it("holds the leaving panel in the tree until its exit has run", async () => {
-    const { container } = mount(<Project defaultValue="overview" />);
+    const { container } = mount(
+      <div data-slow="">
+        <Project defaultValue="overview" />
+      </div>,
+    );
+    // No transition starts on a style the engine has not computed yet.
+    expect(getComputedStyle(queryPart(container, "content") as Element).opacity).toBe("1");
 
     fire(() => tab(container, "Activity").click());
     await settle();
@@ -171,6 +178,9 @@ describe("TabsRoot — which panels exist", () => {
     expect(panels(container)).toEqual(["Overview panel", "Activity panel"]);
     expect(queryParts(container, "content")[0]?.dataset.state).toBe("inactive");
 
+    const exit = queryParts(container, "content")[0]?.getAnimations() ?? [];
+    expect(exit.length).toBeGreaterThan(0);
+    for (const animation of exit) animation.finish();
     await waitFor(() => {
       expect(panels(container)).toEqual(["Activity panel"]);
     });

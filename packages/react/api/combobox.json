@@ -363,79 +363,85 @@
         "name": "root",
         "type": "[data-part~=\"combobox:root\"]",
         "notes": "ComboboxRoot",
-        "source": "combobox.anatomy.ts:19"
+        "source": "combobox.anatomy.ts:20"
       },
       {
         "name": "control",
         "type": "[data-part~=\"combobox:control\"]",
         "notes": "ComboboxControl",
-        "source": "combobox.anatomy.ts:20"
+        "source": "combobox.anatomy.ts:21"
       },
       {
         "name": "trigger",
         "type": "[data-part~=\"combobox:trigger\"]",
         "notes": "ComboboxTrigger",
-        "source": "combobox.anatomy.ts:21"
+        "source": "combobox.anatomy.ts:22"
+      },
+      {
+        "name": "glyph",
+        "type": "[data-part~=\"combobox:glyph\"]",
+        "notes": "",
+        "source": "combobox.anatomy.ts:23"
       },
       {
         "name": "hiddenInput",
         "type": "[data-part~=\"combobox:hidden-input\"]",
         "notes": "ComboboxHiddenInput",
-        "source": "combobox.anatomy.ts:22"
+        "source": "combobox.anatomy.ts:24"
       },
       {
         "name": "positioner",
         "type": "[data-part~=\"combobox:positioner\"]",
         "notes": "ComboboxPositioner",
-        "source": "combobox.anatomy.ts:23"
+        "source": "combobox.anatomy.ts:25"
       },
       {
         "name": "content",
         "type": "[data-part~=\"combobox:content\"]",
         "notes": "ComboboxContent",
-        "source": "combobox.anatomy.ts:24"
+        "source": "combobox.anatomy.ts:26"
       },
       {
         "name": "list",
         "type": "[data-part~=\"combobox:list\"]",
         "notes": "ComboboxList",
-        "source": "combobox.anatomy.ts:25"
+        "source": "combobox.anatomy.ts:27"
       },
       {
         "name": "itemGroup",
         "type": "[data-part~=\"combobox:item-group\"]",
         "notes": "ComboboxItemGroup",
-        "source": "combobox.anatomy.ts:26"
+        "source": "combobox.anatomy.ts:28"
       },
       {
         "name": "itemGroupLabel",
         "type": "[data-part~=\"combobox:item-group-label\"]",
         "notes": "ComboboxItemGroupLabel",
-        "source": "combobox.anatomy.ts:27"
+        "source": "combobox.anatomy.ts:29"
       },
       {
         "name": "item",
         "type": "[data-part~=\"combobox:item\"]",
         "notes": "ComboboxItem",
-        "source": "combobox.anatomy.ts:28"
+        "source": "combobox.anatomy.ts:30"
       },
       {
         "name": "itemIndicator",
         "type": "[data-part~=\"combobox:item-indicator\"]",
         "notes": "ComboboxItemIndicator",
-        "source": "combobox.anatomy.ts:29"
+        "source": "combobox.anatomy.ts:31"
       },
       {
         "name": "itemText",
         "type": "[data-part~=\"combobox:item-text\"]",
         "notes": "ComboboxItemText",
-        "source": "combobox.anatomy.ts:30"
+        "source": "combobox.anatomy.ts:32"
       },
       {
         "name": "empty",
         "type": "[data-part~=\"combobox:empty\"]",
         "notes": "ComboboxEmpty",
-        "source": "combobox.anatomy.ts:31"
+        "source": "combobox.anatomy.ts:33"
       }
     ]
   },
@@ -446,35 +452,35 @@
         "name": "--sui-transform-origin",
         "type": "\"<position>\"",
         "notes": "Where the surface grows from, so a scale-in starts at the field.",
-        "source": "combobox.anatomy.ts:39",
+        "source": "combobox.anatomy.ts:41",
         "group": "written"
       },
       {
         "name": "--sui-anchor-width",
         "type": "\"<length>\"",
         "notes": "Width of the field the surface is placed against.",
-        "source": "combobox.anatomy.ts:41",
+        "source": "combobox.anatomy.ts:43",
         "group": "written"
       },
       {
         "name": "--sui-anchor-height",
         "type": "\"<length>\"",
         "notes": "Height of the field the surface is placed against.",
-        "source": "combobox.anatomy.ts:43",
+        "source": "combobox.anatomy.ts:45",
         "group": "written"
       },
       {
         "name": "--sui-available-width",
         "type": "\"<length>\"",
         "notes": "Room left for the surface's width inside the boundary.",
-        "source": "combobox.anatomy.ts:45",
+        "source": "combobox.anatomy.ts:47",
         "group": "written"
       },
       {
         "name": "--sui-available-height",
         "type": "\"<length>\"",
         "notes": "Room left for the surface's height inside the boundary.",
-        "source": "combobox.anatomy.ts:47",
+        "source": "combobox.anatomy.ts:49",
         "group": "written"
       }
     ]

@@ -32,6 +32,17 @@ function frames(count = 3): Promise<void> {
   });
 }
 
+function stubVisualViewport(height: number) {
+  const stub = Object.assign(new EventTarget(), { offsetTop: 0, height, scale: 1 });
+  const original = Object.getOwnPropertyDescriptor(window, "visualViewport");
+  Object.defineProperty(window, "visualViewport", { configurable: true, get: () => stub });
+  cleanups.push(() => {
+    if (original === undefined) Reflect.deleteProperty(window, "visualViewport");
+    else Object.defineProperty(window, "visualViewport", original);
+  });
+  return stub;
+}
+
 afterEach(() => {
   for (const dispose of cleanups.splice(0, cleanups.length)) dispose();
 });
@@ -264,5 +275,60 @@ describe("trackPosition", () => {
     trackPosition(null, floating)();
 
     expect(floating.style.transform).toBe("");
+  });
+});
+
+describe("trackPosition and the visual viewport", () => {
+  const read = (node: HTMLElement) => ({
+    side: node.dataset["side"],
+    height: node.style.getPropertyValue("--sui-available-height"),
+  });
+
+  it("flips and sizes against it, and follows its events until disposed", async () => {
+    const { anchor, floating } = scene();
+    anchor.style.top = "300px";
+    const viewport = stubVisualViewport(360);
+    const stop = trackPosition(anchor, floating, { placement: "bottom", gap: 8, padding: 8 });
+    cleanups.push(stop);
+    expect(read(floating)).toEqual({ side: "top", height: "284px" });
+
+    viewport.height = 600;
+    viewport.dispatchEvent(new Event("resize"));
+    await frames();
+    expect(read(floating)).toEqual({ side: "bottom", height: "244px" });
+
+    viewport.offsetTop = 250;
+    viewport.height = 100;
+    viewport.dispatchEvent(new Event("scroll"));
+    await frames();
+    expect(read(floating)).toEqual({ side: "top", height: "34px" });
+
+    stop();
+    viewport.offsetTop = 0;
+    viewport.height = 600;
+    viewport.dispatchEvent(new Event("resize"));
+    viewport.dispatchEvent(new Event("scroll"));
+    await frames();
+    expect(read(floating)).toEqual({ side: "top", height: "34px" });
+  });
+
+  it("ignores it on a pinch-zoomed page, and under a boundary of the caller", () => {
+    const { anchor, floating } = scene();
+    anchor.style.top = "300px";
+    const viewport = stubVisualViewport(360);
+    viewport.scale = 2;
+    cleanups.push(trackPosition(anchor, floating, { placement: "bottom", gap: 8, padding: 8 }));
+    expect(read(floating)).toEqual({ side: "bottom", height: `${window.innerHeight - 356}px` });
+
+    viewport.scale = 1;
+    cleanups.push(
+      trackPosition(anchor, floating, {
+        placement: "bottom",
+        gap: 8,
+        padding: 8,
+        boundary: () => ({ x: 0, y: 0, width: window.innerWidth, height: 700 }),
+      }),
+    );
+    expect(read(floating)).toEqual({ side: "bottom", height: "344px" });
   });
 });

@@ -53,7 +53,7 @@ interface SceneOptions {
   readonly focusable?: boolean;
   readonly field?: boolean;
   readonly id?: string;
-  readonly shadow?: boolean;
+  readonly shadow?: boolean | "nested";
   readonly onPaint?: () => void;
 }
 
@@ -745,6 +745,15 @@ describe("scroll-area — the tab stop is kept while the viewport holds the focu
     viewport.remove();
     await frames();
     root.prepend(viewport);
+    await vi.waitFor(() => expect(harness.service.context.get("viewportFocused")).toBe(false));
+    await vi.waitFor(() => expect(viewport.hasAttribute("tabindex")).toBe(false));
+  });
+
+  it("drops the stop when the inner of two nested shadow roots is taken out", async () => {
+    const { harness, viewport } = await focusedWithButton({ shadow: "nested" });
+    const inner = (viewport.getRootNode() as ShadowRoot).host;
+    expect(inner.getRootNode()).toBeInstanceOf(ShadowRoot);
+    inner.remove();
     await vi.waitFor(() => expect(harness.service.context.get("viewportFocused")).toBe(false));
     await vi.waitFor(() => expect(viewport.hasAttribute("tabindex")).toBe(false));
   });

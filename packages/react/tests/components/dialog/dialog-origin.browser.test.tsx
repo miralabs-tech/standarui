@@ -24,7 +24,7 @@ const CSS = `
   [data-part~="dialog:positioner"] { position: fixed; inset: 0; display: grid; place-items: center; }
   [data-part~="dialog:content"] { width: 200px; height: 120px; transform-origin: var(--sui-transform-origin, center); }
   [data-part~="dialog:content"][data-state="open"] { animation: origin-in 10s linear; }
-  [data-part~="dialog:content"][data-state="closed"] { animation: origin-out 200ms linear; }
+  [data-part~="dialog:content"][data-state="closed"] { animation: origin-out 10s linear; }
   @keyframes origin-in { from { transform: scale(0.3); } }
   @keyframes origin-out { to { opacity: 0; } }
 `;

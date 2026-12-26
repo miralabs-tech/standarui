@@ -1681,4 +1681,115 @@ describe("ColorPickerRoot — real keys in the spatial engine's app mode", () =>
       expect(thumb.getAttribute("aria-valuenow")).toBe(before);
     },
   );
+
+  async function focusArea(value: string, dir: "ltr" | "rtl" = "ltr"): Promise<HTMLInputElement> {
+    mount(
+      <NavProvider plugins={APP}>
+        <div dir={dir} style={{ display: "grid", justifyItems: "center", gap: 40, width: 500 }}>
+          <button type="button">Above</button>
+          <div style={{ display: "flex", gap: 40 }}>
+            <button type="button">Before</button>
+            <Demo presentation="inline" defaultValue={value} dir={dir} />
+            <button type="button">After</button>
+          </div>
+          <button type="button">Below</button>
+        </div>
+      </NavProvider>,
+    );
+    await settle();
+    const axis = queryPart(document.body, "area-x-input") as HTMLInputElement;
+    fire(() => axis.focus());
+    await waitFor(() => expect(document.activeElement).toBe(axis));
+    return axis;
+  }
+
+  const colorOf = (): string =>
+    (queryPart(document.body, "hidden-input") as HTMLInputElement).value;
+
+  it.each(["{ArrowRight}", "{ArrowLeft}", "{ArrowUp}", "{ArrowDown}", "{Home}", "{End}"])(
+    "adjusts the area on %s and keeps the focus on it",
+    async (key) => {
+      const axis = await focusArea("hsb(200 50% 50%)");
+      const before = colorOf();
+
+      await realKey(key);
+
+      expect(document.activeElement).toBe(axis);
+      expect(colorOf()).not.toBe(before);
+    },
+  );
+
+  it.each([
+    ["{ArrowLeft}", "hsb(200 0% 50%)", "ltr"],
+    ["{ArrowRight}", "hsb(200 100% 50%)", "ltr"],
+    ["{ArrowUp}", "hsb(200 50% 100%)", "ltr"],
+    ["{ArrowDown}", "hsb(200 50% 0%)", "ltr"],
+    ["{ArrowRight}", "hsb(200 0% 50%)", "rtl"],
+    ["{ArrowLeft}", "hsb(200 100% 50%)", "rtl"],
+  ] as const)(
+    "lets the area go on %s at %s (%s), the colour untouched",
+    async (key, value, dir) => {
+      await focusArea(value, dir);
+      const before = colorOf();
+
+      await realKey(key);
+
+      expect(queryPart(document.body, "area")?.contains(document.activeElement)).toBe(false);
+      expect(colorOf()).toBe(before);
+    },
+  );
+
+  it("shows the keyboard's ring on a channel an arrow moves after a click", async () => {
+    const thumb = await focusThumb();
+    await realClick(thumb);
+    expect(thumb.getAttribute("data-focus-source")).toBe("pointer");
+
+    await realKey("{ArrowRight}");
+
+    expect(thumb.getAttribute("data-focus-source")).toBe("keyboard");
+  });
+
+  it.each(["{ArrowRight}", "{Home}"])(
+    "shows the keyboard's ring on the area that %s moves after a click",
+    async (key) => {
+      await focusArea("hsb(200 50% 50%)");
+      const area = queryPart(document.body, "area") as HTMLElement;
+      area.style.cssText = "position: relative; inline-size: 160px; block-size: 100px";
+      await realClick(area);
+      await waitFor(() => expect(area.contains(document.activeElement)).toBe(true));
+      expect(area.getAttribute("data-focus-source")).toBe("pointer");
+
+      await realKey(key);
+
+      expect(area.getAttribute("data-focus-source")).toBe("keyboard");
+    },
+  );
+});
+
+describe("ColorPickerRoot — the d-pad entering the surface", () => {
+  it("lands on a control inside the popup, not on the surface", async () => {
+    mount(
+      <NavProvider plugins={[spatialPlugin({ mode: "app" })]}>
+        <Capture />
+        <Demo defaultOpen defaultValue="#0088ff" closeOnInteractOutside={false} />
+        <button type="button" style={{ position: "fixed", left: 0, bottom: 0 }}>
+          Outside
+        </button>
+      </NavProvider>,
+    );
+    await settle();
+    const content = queryPart(document.body, "content") as HTMLElement;
+    await waitFor(() => expect(content.contains(document.activeElement)).toBe(true));
+    const outside = [...document.querySelectorAll("button")].find(
+      (node) => node.textContent === "Outside",
+    ) as HTMLElement;
+    fire(() => outside.focus());
+    expect(document.activeElement).toBe(outside);
+
+    fire(() => input?.emit({ intent: "moveUp", source: "gamepad" }));
+    await settle();
+
+    expect(content.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(content);
+  });
 });

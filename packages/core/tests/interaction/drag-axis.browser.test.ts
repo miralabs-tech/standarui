@@ -751,6 +751,26 @@ describe("trackDragAxis — the browser's own drag-and-drop", () => {
     },
   );
 });
+describe("trackDragAxis — a press on a draggable child", () => {
+  it("is left to the drag-and-drop, so no gesture starts and none is cancelled", async () => {
+    const node = surface();
+    node.innerHTML = `<div draggable="true" style="block-size: 100px">Row</div>`;
+    const log = recorder();
+    const onDragCancel = vi.fn();
+    track(node, { axis: "block", ...log, onDragCancel });
+
+    await commands.mouse([
+      { type: "down", x: 150, y: 120 },
+      { type: "move", x: 150, y: 140 },
+      { type: "move", x: 150, y: 160 },
+      { type: "move", x: 150, y: 180 },
+      { type: "up", x: 150, y: 180 },
+    ]);
+
+    expect([log.starts.length, onDragCancel.mock.calls.length]).toEqual([0, 0]);
+  });
+});
+
 describe("trackDragAxis — a release the document never hears", () => {
   it("disarms on a bare hover after a release outside the frame, so the next press starts from its own origin", async () => {
     const node = surface();

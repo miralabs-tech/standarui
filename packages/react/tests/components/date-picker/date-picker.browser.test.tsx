@@ -177,6 +177,7 @@ interface DueProps extends Omit<DatePickerRootProps, "title"> {
   readonly heading?: boolean;
   readonly cancel?: boolean;
   readonly cancelId?: string;
+  readonly cancelInside?: boolean;
   readonly clear?: boolean;
   readonly isDateUnavailable?: DatePickerRootProps["isDateUnavailable"];
   /** Only the axe scenes pass one — see `landmarkedPortalHost`. */
@@ -185,7 +186,8 @@ interface DueProps extends Omit<DatePickerRootProps, "title"> {
 
 /** The whole shape: a label, a segmented field, a disclosure and a month. */
 function Due(props: DueProps): React.ReactNode {
-  const { heading, cancel, cancelId, clear, portalContainer, children, ...root } = props;
+  const { heading, cancel, cancelId, cancelInside, clear, portalContainer, children, ...root } =
+    props;
   return (
     <DatePickerRoot label="Due date" locale="en-US" {...root}>
       <DatePickerLabel>Due date</DatePickerLabel>
@@ -205,6 +207,9 @@ function Due(props: DueProps): React.ReactNode {
             <DatePickerCalendar firstDayOfWeek={1}>
               <Month />
             </DatePickerCalendar>
+            {cancelInside === true ? (
+              <DatePickerCancelTrigger>Cancel</DatePickerCancelTrigger>
+            ) : null}
           </DatePickerContent>
           {cancel === true ? (
             <DatePickerCancelTrigger {...(cancelId === undefined ? {} : { id: cancelId })}>
@@ -347,6 +352,32 @@ describe("date-picker in React — the surface", () => {
       await settle();
 
       await realClick(part(document.body, "cancel-trigger"));
+
+      await expectSurfaceGone();
+      expect(reasons).toEqual(["back"]);
+      await waitFor(() => expect(document.activeElement).toBe(part(document.body, "trigger")));
+    });
+  }
+
+  for (const closeOnInteractOutside of [true, false]) {
+    it(`a real press on a cancel inside the content closes with "back" and refocuses the trigger (closeOnInteractOutside=${closeOnInteractOutside})`, async () => {
+      const reasons: string[] = [];
+      mount(
+        <Due
+          defaultOpen
+          cancelInside
+          presentation="sheet"
+          closeOnInteractOutside={closeOnInteractOutside}
+          onDismiss={(details) => reasons.push(details.reason)}
+        />,
+      );
+      await settle();
+      const cancel = part(document.body, "cancel-trigger");
+      expect(part(document.body, "content").contains(cancel)).toBe(true);
+      fire(() => cancel.focus());
+      expect(document.activeElement).toBe(cancel);
+
+      await realClick(cancel);
 
       await expectSurfaceGone();
       expect(reasons).toEqual(["back"]);
