@@ -1086,6 +1086,15 @@
   transition: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  [data-part~="drawer:content"][data-edge] {
+    --sui-spring-smooth-duration: 0ms;
+    --sui-duration-300: 0ms;
+    --sui-duration-200: 0ms;
+    transition: none;
+  }
+}
+
 [data-part~="drawer:content"][data-edge="bottom"]:has(> [data-part~="drawer:grabber"]) {
   padding-top: calc(var(--sui-space-4) + 0.375rem + var(--sui-space-3));
 }
