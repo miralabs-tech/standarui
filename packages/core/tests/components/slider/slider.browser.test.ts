@@ -796,6 +796,20 @@ describe("slider — the gamepad", () => {
     expect(bus.depth()).toBe(1);
   });
 
+  it("keeps and reports the held value when the focus leaves the thumb", () => {
+    const onValueChangeEnd = vi.fn();
+    const { harness, bus } = withPad({ onValueChangeEnd });
+    pad(bus, "select");
+    pad(bus, "moveRight");
+    pad(bus, "moveRight");
+
+    harness.part("thumb").blur();
+
+    expect(harness.api().value).toEqual([52]);
+    expect(onValueChangeEnd).toHaveBeenCalledTimes(1);
+    expect(onValueChangeEnd).toHaveBeenCalledWith({ value: [52] });
+  });
+
   it("lets A through on a read-only slider rather than swallowing it", () => {
     const { harness, bus, seen } = withPad({ readOnly: true });
 
@@ -818,16 +832,16 @@ describe("slider — the gamepad", () => {
     expect(seen).toEqual(["select"]);
   });
 
-  it("detaches silently when the slider unmounts mid-hold", () => {
+  it("pops its scope when unmounted mid-hold, and reports only if the engine blurs", () => {
     const onValueChangeEnd = vi.fn();
     const { harness, bus } = withPad({ onValueChangeEnd });
     pad(bus, "select");
+    let blurs = 0;
+    harness.part("thumb").addEventListener("blur", () => blurs++);
 
     harness.destroy();
 
-    // Unmounting is not the user letting go: an `onValueChangeEnd` here would
-    // report a gesture nobody made.
-    expect(onValueChangeEnd).not.toHaveBeenCalled();
+    expect(onValueChangeEnd).toHaveBeenCalledTimes(blurs);
     expect(bus.depth()).toBe(1);
   });
 });

@@ -127,6 +127,7 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   // rule is the quarter-kB immediately above the measurement, so this is 0.75 and not
   // a shave: the alternative was making a correctness fix pay for a rounding rule.
   dialog: 0.75 * KB, // measured 0.503 (515 B)
+  drawer: 0.75 * KB, // measured 0.58
   // The largest of the wave, and structurally so: a collection that is also a
   // **tree** — the narrowing over four entry shapes, three text→flag translations,
   // and the recursive submenu branch that re-enters the whole layer.
@@ -2026,7 +2027,7 @@ const families: readonly Budget[] = [
       "utils/plain-date.js",
       "utils/date-format.js",
     ],
-    limit: 15.75 * KB, // measured 15.73 with separators and a pasted date
+    limit: 16 * KB, // measured 15.87 with separators, a pasted date and the app mode
     external: ["../../*"],
     note: "CDC §5.1 « Date picker (plafond absolu) » — the whole family as one payload",
   },

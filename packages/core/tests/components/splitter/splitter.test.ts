@@ -1035,7 +1035,7 @@ describe("splitter — the pad's grip", () => {
     expect(onSizeChangeEnd).not.toHaveBeenCalled();
   });
 
-  it("rolls back when the handle loses focus during a hold, and reports nothing", () => {
+  it("keeps and reports the held size when the focus leaves the handle", () => {
     const onSizeChange = vi.fn();
     const onSizeChangeEnd = vi.fn();
     const { bus, harness } = focused({ onSizeChange, onSizeChangeEnd });
@@ -1047,9 +1047,10 @@ describe("splitter — the pad's grip", () => {
     harness.service.send({ type: "HANDLE.BLUR" });
     expect(harness.service.state.get()).toBe("idle");
     expect(bus.depth()).toBe(0);
-    expect(harness.api().size).toBe(50);
-    expect(onSizeChange).toHaveBeenLastCalledWith({ size: 50 });
-    expect(onSizeChangeEnd).not.toHaveBeenCalled();
+    expect(harness.api().size).toBe(60);
+    expect(onSizeChange).toHaveBeenLastCalledWith({ size: 60 });
+    expect(onSizeChangeEnd).toHaveBeenCalledTimes(1);
+    expect(onSizeChangeEnd).toHaveBeenCalledWith({ size: 60 });
   });
 
   it("reports nothing for a hold released without a move", () => {

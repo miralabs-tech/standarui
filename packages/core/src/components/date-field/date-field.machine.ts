@@ -34,7 +34,13 @@ import { resolveDir } from "../../dom/text-dir";
 import { getNextIndex, type RovingAction } from "../../focus/roving-focus";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine, MachineParams } from "../../machine/types";
-import { focusElement, getInputModality, pushEngageScope, trackInputModality } from "../../nav";
+import {
+  focusElement,
+  getInputModality,
+  type NavigationIntent,
+  pushEngageScope,
+  trackInputModality,
+} from "../../nav";
 import type { InputModality } from "../../types";
 import { getToday } from "../../utils/date-format";
 import { getControlEl, getHiddenInputEl, getSegmentEl } from "./date-field.dom";
@@ -161,6 +167,26 @@ function toRovingAction(
   if (intent === "end") return "last";
   const rtl = resolveDir(params.prop("dir"), getControlEl(params.scope)) === "rtl";
   return (intent === "moveRight") === rtl ? "prev" : "next";
+}
+
+function answersKey(intent: NavigationIntent, params: Params): boolean {
+  const current = params.context.get("focusedSegment");
+  if (current === null) return false;
+  if (
+    intent === "moveUp" ||
+    intent === "moveDown" ||
+    intent === "pageUp" ||
+    intent === "pageDown"
+  ) {
+    return params.computed("isEditable");
+  }
+  if (intent !== "moveLeft" && intent !== "moveRight" && intent !== "home" && intent !== "end") {
+    return false;
+  }
+  const types = order(params);
+  const index = types.indexOf(current);
+  const action = toRovingAction(intent, params);
+  return getNextIndex(index, action, { count: types.length, loop: false }) !== index;
 }
 
 export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>({
@@ -538,11 +564,15 @@ export const machine: Machine<DateFieldSchema> = createMachine<DateFieldSchema>(
        * around it, and a keyboard engage would hand Escape the power to rewind a
        * date the user had settled on.
        */
-      captureSelectIntent({ prop, context, send }) {
+      captureSelectIntent(params) {
+        const { prop, context, send } = params;
         const host = prop("intents");
         if (host === null) return;
         return host.pushScope((event) => {
-          if (event.intent !== "select" || event.source === "keyboard") return false;
+          if (event.source === "keyboard") {
+            return answersKey(event.intent, params) ? "native" : false;
+          }
+          if (event.intent !== "select") return false;
           if (prop("disabled") || prop("readOnly")) return false;
           if (context.get("focusedSegment") === null) return false;
           send({ type: "ENGAGE.START" });

@@ -1650,7 +1650,7 @@
         "--sui-drawer-detent-max",
         "--sui-drawer-progress"
       ],
-      "composed": false,
+      "composed": true,
       "flows": {
         "DrawerDetent": "both",
         "DrawerDetentChangeDetails": "out",
@@ -1676,10 +1676,12 @@
         }
       ],
       "props": {
+        "DrawerComposedProps": ["disabled?", "grabberLabel?", "parts?", "presentation?"],
         "DrawerDetent": [],
         "DrawerDetentChangeDetails": ["detent", "index"],
         "DrawerDragEndDetails": ["detent", "dismissed", "velocity"],
         "DrawerEdge": [],
+        "DrawerGrabberProps": ["valueText?"],
         "DrawerMachineProps": [
           "defaultDetent?",
           "detent?",
@@ -1698,7 +1700,10 @@
           "open?",
           "stack?",
           "stackElement?"
-        ]
+        ],
+        "DrawerParts": ["grabber?"],
+        "DrawerRootProps": ["children?"],
+        "UseDrawerProps": []
       },
       "reads": [
         "--sui-duration-200",
@@ -1787,7 +1792,15 @@
           "label?",
           "requiredIndicator?"
         ],
-        "FieldMachineProps": ["dir?", "disabled?", "group?", "invalid?", "readOnly?", "required?"],
+        "FieldMachineProps": [
+          "dir?",
+          "disabled?",
+          "group?",
+          "invalid?",
+          "readOnly?",
+          "required?",
+          "requiredText?"
+        ],
         "UseFieldProps": []
       },
       "scope": "field"
