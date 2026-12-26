@@ -160,6 +160,18 @@ describe("trapFocus", () => {
     expect(document.activeElement).toBe(outside);
   });
 
+  it("restores nothing when restoreFocus is off, even with a finalFocus", async () => {
+    const { layer, outside } = scene();
+    focusElement(outside);
+
+    const release = trapFocus(layer, { restoreFocus: false, finalFocus: () => outside });
+    await frames();
+    expect(document.activeElement?.id).toBe("first");
+
+    release();
+    expect(document.activeElement?.id).toBe("first");
+  });
+
   it("wraps Tab at both edges", async () => {
     const { layer } = scene();
     const first = layer.querySelector("#first") as HTMLElement;
