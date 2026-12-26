@@ -66,13 +66,13 @@
       {
         "name": "intents?",
         "type": "IntentScopeHost | null",
-        "notes": "Where the d-pad comes from. In a single-choice group a move along its axis checks the segment it lands on; `null` leaves the pad to the page.",
-        "source": "toggle-group.types.ts:57"
+        "notes": "Where the d-pad comes from; `null` leaves the pad to the page.",
+        "source": "toggle-group.types.ts:54"
       },
       {
         "name": "onValueChange?",
         "type": "((details: ToggleGroupValueChangeDetails) => void)",
-        "source": "toggle-group.types.ts:58"
+        "source": "toggle-group.types.ts:55"
       }
     ]
   },

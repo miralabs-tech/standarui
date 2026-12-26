@@ -464,12 +464,7 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
         };
       },
 
-      /**
-       * The d-pad of a single-choice group, on the terms `radio-group` sets: a
-       * move toward an enabled segment focuses and checks it, a keyboard arrow is
-       * answered `"native"` so the item's own handler serves it, and everything
-       * else is declined so the spatial engine can carry the focus out.
-       */
+      // A keyboard arrow is answered "native" so the item's own handler serves it.
       captureIntents({ prop, context, scope, send }) {
         const host = prop("intents");
         if (host === null || host === undefined) return;

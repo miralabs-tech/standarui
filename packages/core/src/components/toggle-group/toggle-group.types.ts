@@ -50,10 +50,7 @@ export interface ToggleGroupMachineProps {
   readonly describedBy?: string | undefined;
   /** Id of the text naming this control when it has no label part — a `field` supplies it. */
   readonly labelledBy?: string | undefined;
-  /**
-   * Where the d-pad comes from. In a single-choice group a move along its axis
-   * checks the segment it lands on; `null` leaves the pad to the page.
-   */
+  /** Where the d-pad comes from; `null` leaves the pad to the page. */
   readonly intents?: IntentScopeHost | null | undefined;
   readonly onValueChange?: ((details: ToggleGroupValueChangeDetails) => void) | undefined;
 }
