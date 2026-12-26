@@ -117,6 +117,11 @@ export interface ComponentChanges extends SheetChanges {
   readonly shadowed: readonly string[];
 }
 
+export interface EffectChanges extends SheetChanges {
+  readonly attributes: NameChanges;
+  readonly options: NameChanges;
+}
+
 export interface ManifestDiff {
   readonly breaking: boolean;
   readonly components: NameChanges;
@@ -125,6 +130,8 @@ export interface ManifestDiff {
   readonly sheets: NameChanges;
   readonly sheetChanged: Readonly<Record<string, SheetChanges>>;
   readonly changed: Readonly<Record<string, ComponentChanges>>;
+  readonly effects: NameChanges;
+  readonly effectChanged: Readonly<Record<string, EffectChanges>>;
 }
 
 type Key = "tokens" | "reads" | "hooks" | "channels";
@@ -479,6 +486,43 @@ function tableBreaks(changes: TableChanges): boolean {
   return direction === "out" && changes.table === "removed" && definition.removed.length > 0;
 }
 
+function effectBreaks(changes: EffectChanges): boolean {
+  return breaks(changes.attributes) || breaks(changes.options) || sheetBreaks(changes);
+}
+
+type AnyEffect = Names & {
+  readonly attributes?: readonly string[];
+  readonly options?: readonly string[];
+};
+
+function compareEffects(
+  before: ComponentManifest,
+  after: ComponentManifest,
+): Pick<ManifestDiff, "effects" | "effectChanged"> {
+  const was: Record<string, AnyEffect> = {};
+  const is: Record<string, AnyEffect> = {};
+  for (const section of ["effects", "site"] as const) {
+    if (before[section] === undefined || after[section] === undefined) continue;
+    Object.assign(was, before[section]);
+    Object.assign(is, after[section]);
+  }
+  const effectChanged: Record<string, EffectChanges> = {};
+  for (const name of sorted(Object.keys(is))) {
+    const previous = was[name];
+    const next = is[name] as AnyEffect;
+    if (previous === undefined) continue;
+    const changes: EffectChanges = {
+      ...compareNames(previous, next, { tokens: [], reads: [], hooks: [], channels: [] }),
+      attributes: compare(listOf(previous.attributes), listOf(next.attributes), []),
+      options: compare(listOf(previous.options), listOf(next.options), []),
+    };
+    if (hasNameChanges(changes) || !isEmpty(changes.attributes) || !isEmpty(changes.options)) {
+      effectChanged[name] = changes;
+    }
+  }
+  return { effects: compare(Object.keys(was), Object.keys(is), []), effectChanged };
+}
+
 export function sheetsOf(
   manifest: ComponentManifest,
 ): Readonly<Record<string, SheetNames>> | undefined {
@@ -584,7 +628,10 @@ export function diffManifests(
       if (hasNameChanges(changes)) sheetChanged[name] = changes;
     }
   }
+  const { effects, effectChanged } = compareEffects(before, after);
   const breaking =
+    breaks(effects) ||
+    Object.values(effectChanged).some((entry) => effectBreaks(entry)) ||
     breaks(components) ||
     breaks(tokens) ||
     reclassified.some((entry) => entry.to !== "hook") ||
@@ -605,6 +652,8 @@ export function diffManifests(
     sheets,
     sheetChanged,
     changed,
+    effects,
+    effectChanged,
   };
 }
 
@@ -623,8 +672,12 @@ export function restrictDiff(diff: ManifestDiff, installed: ReadonlySet<string>)
   const sheets = names(diff.sheets);
   const sheetChanged = pick(diff.sheetChanged, keep);
   const changed = pick(diff.changed, keep);
+  const effects = names(diff.effects);
+  const effectChanged = pick(diff.effectChanged, keep);
   const none: NameChanges = { added: [], removed: [], renamed: [] };
   const breaking =
+    breaks(effects) ||
+    Object.values(effectChanged).some((entry) => effectBreaks(entry)) ||
     breaks(components) ||
     breaks(sheets) ||
     Object.values(sheetChanged).some((entry) => sheetBreaks(entry)) ||
@@ -643,6 +696,8 @@ export function restrictDiff(diff: ManifestDiff, installed: ReadonlySet<string>)
     sheets,
     sheetChanged,
     changed,
+    effects,
+    effectChanged,
   };
 }
 
@@ -702,7 +757,14 @@ function tableBullets(lines: string[], table: string, changes: TableChanges): vo
 
 export function renderDiff(diff: ManifestDiff): string {
   const names = sorted(
-    new Set([...diff.components.added, ...diff.components.removed, ...Object.keys(diff.changed)]),
+    new Set([
+      ...diff.components.added,
+      ...diff.components.removed,
+      ...Object.keys(diff.changed),
+      ...diff.effects.added,
+      ...diff.effects.removed,
+      ...Object.keys(diff.effectChanged),
+    ]),
   );
   const sheetNames = sorted(
     new Set([...diff.sheets.added, ...diff.sheets.removed, ...Object.keys(diff.sheetChanged)]),
@@ -729,6 +791,14 @@ export function renderDiff(diff: ManifestDiff): string {
     lines.push(`## ${name}`, "");
     if (diff.components.added.includes(name)) lines.push("- composant ajouté");
     if (diff.components.removed.includes(name)) lines.push("- composant retiré");
+    if (diff.effects.added.includes(name)) lines.push("- effet ajouté");
+    if (diff.effects.removed.includes(name)) lines.push("- effet retiré");
+    const effect = diff.effectChanged[name];
+    if (effect !== undefined) {
+      bullets(lines, "option", true, effect.options);
+      bullets(lines, "attribut", false, effect.attributes);
+      nameBullets(lines, effect);
+    }
     const changes = diff.changed[name];
     if (changes !== undefined) {
       if (changes.renamedFrom !== null) {
