@@ -88,11 +88,15 @@ describe("page-transition", () => {
       received += 1;
     };
     window.addEventListener("wheel", count, { capture: true, passive: true });
-    // The browser can drop a wheel turn: it is sent again only when no event came.
-    const wheel = async (): Promise<number> => {
+    // The browser can drop a wheel turn, or the scroll it starts: it is sent again until it has acted.
+    const wheel = async (page: "free" | "locked"): Promise<number> => {
       window.scrollTo(0, 0);
       received = 0;
-      for (let turn = 0; turn < 5 && received === 0; turn += 1) {
+      for (
+        let turn = 0;
+        turn < 5 && (page === "free" ? window.scrollY : received) === 0;
+        turn += 1
+      ) {
         await commands.wheel(50, 50, 0, 200);
         await new Promise((resolve) => setTimeout(resolve, 300));
       }
@@ -101,11 +105,11 @@ describe("page-transition", () => {
     };
     let release = (): void => {};
     try {
-      expect(await wheel()).toBeGreaterThan(0);
+      expect(await wheel("free")).toBeGreaterThan(0);
       release = lockScroll(document);
-      expect(await wheel()).toBe(0);
+      expect(await wheel("locked")).toBe(0);
       release();
-      expect(await wheel()).toBeGreaterThan(0);
+      expect(await wheel("free")).toBeGreaterThan(0);
     } finally {
       release();
       window.removeEventListener("wheel", count, { capture: true });
