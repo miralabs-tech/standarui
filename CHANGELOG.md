@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- `select`: with `keepMounted={false}`, a select built from `options` shows the label of its value instead of the placeholder.
 - `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.
 - `dialog`, `popover` and `color-picker`: `restoreFocus={false}` now works on a surface that traps the focus. Closing it no longer gives the focus back to what opened it, even with a `finalFocus`.
 - `dialog` and the other overlays: one Escape closes one layer. Two dialogs mounted open together no longer both close on the same key press.
