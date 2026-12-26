@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { commands, server } from "vitest/browser";
 import { connect } from "../../../src/components/table/table.connect";
 import { machine } from "../../../src/components/table/table.machine";
 import type {
@@ -11,6 +12,14 @@ import { type ApplyProps, type DomPropTypes, mountMachine, unmountAll } from "..
 
 type Api = TableApi<DomPropTypes>;
 type Harness = ReturnType<typeof mountMachine<TableSchema, Api>>;
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    touch: (
+      steps: readonly { type: "start" | "move" | "end"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
 
 const FLAT: readonly TableItem[] = [
   { value: "alpha", label: "Alpha" },
@@ -436,6 +445,39 @@ describe("table clicks", () => {
     doubleClick(part(harness, "delta"));
     expect(onAction).toHaveBeenCalledTimes(1);
   });
+
+  it.skipIf(server.browser !== "chromium")(
+    "selects on a tap and acts once on two quick taps of a finger",
+    async () => {
+      const onAction = vi.fn();
+      const harness = scene({ props: { selectionMode: "single", onAction } });
+      await settle();
+      const row = part(harness, "delta");
+      row.style.touchAction = "manipulation";
+      const box = (row.lastElementChild as HTMLElement).getBoundingClientRect();
+      const at = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      const tap = [
+        { type: "start", ...at },
+        { type: "end", ...at },
+      ] as const;
+      let doubles = 0;
+      row.addEventListener("dblclick", () => {
+        doubles += 1;
+      });
+
+      await commands.touch(tap);
+      await vi.waitFor(() => expect(harness.api().value).toEqual(["delta"]));
+      expect(onAction).not.toHaveBeenCalled();
+      await wait(1000);
+
+      await commands.touch([...tap, ...tap]);
+      await wait(300);
+      expect({ doubles, actions: onAction.mock.calls }).toEqual({
+        doubles: 1,
+        actions: [[{ value: "delta" }]],
+      });
+    },
+  );
 
   it("toggles on a Ctrl click and ranges on a Shift click", async () => {
     const onAction = vi.fn();

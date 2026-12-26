@@ -2142,6 +2142,7 @@
   color: var(--sui-color-fg);
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
   scroll-margin-top: 2.25rem;
 }
 
