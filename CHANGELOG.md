@@ -8,8 +8,11 @@ All notable changes to this project are documented in this file. The format foll
 
 - `button`: a `type="submit"` button no longer sends its form while it is `loading`, while its `action` is pending, or when it is disabled with `focusableWhenDisabled`. Until now only `onPress` was refused, so a second press or Enter in a field sent the form again. The first press still sends it.
 
+- `bar-chart`: the pointer reads the nearest bar from anywhere in the column of a group, over the full height of the plot, instead of only from the bar itself. A finger that slides sideways goes from one group to the next, and a vertical slide still scrolls the page.
+
 ### Fixed
 
+- `bar-chart`: the tooltip closed by Escape no longer opens again under a mouse at rest.
 - `sidebar`: when a folded block that holds the current entry opens again, the pill waits until the entry is uncovered instead of showing over the next block.
 - `swipe-actions` and `drawer`: a tap with a finger or a pen on a button or a link that slips by a few pixels presses it again, as in `toast`. A longer slide still swipes the row or drags the sheet.
 
