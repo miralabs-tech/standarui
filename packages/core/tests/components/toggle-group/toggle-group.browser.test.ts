@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import { connect } from "../../../src/components/toggle-group/toggle-group.connect";
 import { machine } from "../../../src/components/toggle-group/toggle-group.machine";
 import type {
@@ -9,6 +9,14 @@ import type {
 } from "../../../src/components/toggle-group/toggle-group.types";
 import { createIntentBus, type IntentBus, setInputModality } from "../../../src/nav";
 import { type ApplyProps, type DomPropTypes, mountMachine, unmountAll } from "../harness";
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    mouse: (
+      steps: readonly { type: "move" | "down" | "up"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
 
 type Api = ToggleGroupApi<DomPropTypes>;
 
@@ -760,6 +768,40 @@ describe("toggle-group — sizing", () => {
     expect(document.activeElement).toBe(list[1]);
     expect(onValueChange).toHaveBeenCalledWith({ value: ["week"] });
     expectPillOn(harness, "week");
+  });
+});
+
+describe("toggle-group — a segment measured while a sheet scales it", () => {
+  it.each(VALUES)("keeps the pill within half a pixel of %s in RTL", async (value) => {
+    const style = document.createElement("style");
+    style.textContent = `
+      [data-slot="seg"] > button:nth-of-type(1) { inline-size: 40.2px; }
+      [data-slot="seg"] > button:nth-of-type(2) { inline-size: 57.2px; }
+      [data-slot="seg"] > button:nth-of-type(3) { inline-size: 33.2px; }
+      [data-slot="seg"] > button:active { scale: 0.96; }
+    `;
+    document.head.append(style);
+    onTestFinished(() => style.remove());
+    const harness = renderContent({ sizing: "content", dir: "rtl" });
+    const item = items(harness)[VALUES.indexOf(value)] as HTMLButtonElement;
+    const box = item.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+
+    await commands.mouse([{ type: "down", x, y }]);
+    expect(getComputedStyle(item).scale).toBe("0.96");
+    harness.api().setValue([value]);
+    await frame();
+    await commands.mouse([
+      { type: "move", x, y: y + 200 },
+      { type: "up", x, y: y + 200 },
+    ]);
+    await frame();
+
+    const pill = harness.part("indicator").getBoundingClientRect();
+    const rest = item.getBoundingClientRect();
+    expect(Math.abs(pill.left - rest.left), "left").toBeLessThanOrEqual(0.5);
+    expect(Math.abs(pill.right - rest.right), "right").toBeLessThanOrEqual(0.5);
   });
 });
 

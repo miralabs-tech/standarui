@@ -8,8 +8,8 @@
  * `radio-group` and `toggle-group`, and with the `tab-bar` presentation.
  * `getIndicatorMetrics` is pure and takes boxes in the track's own pixels;
  * `measureIndicator` reads them from the elements, dividing out the scale of an
- * ancestor, and gives way to the caller's layout boxes when a segment is itself
- * scaled, as it is while pressed.
+ * ancestor and the `scale` of a segment, as it has while pressed, and gives way to
+ * the caller's layout boxes when a segment is transformed any other way.
  *
  * Pure, and expressed **logically**: the horizontal branch measures from the
  * start edge of the writing direction, which is what lets the stylesheet consume
@@ -95,9 +95,9 @@ function borderBoxSize(style: CSSStyleDeclaration, vertical: boolean): number {
  * pixels and to a fraction of one. The bounding rects carry every transform on
  * the way up, so the track's rect over its layout size is divided out — which is
  * what lets a group inside a dialog that is still scaling in measure in CSS
- * pixels. `null` when the rects cannot be trusted: the item is itself transformed
- * (a segment is, while it is pressed), or the track has no usable size. The
- * caller reads the layout boxes then.
+ * pixels. A `scale` on the item, about its own origin, is taken out of its rect.
+ * `null` when the rects cannot be trusted: the item is moved or turned, or the
+ * track or a scaled item has no usable size. The caller reads the layout boxes then.
  */
 export function measureIndicator(
   track: HTMLElement,
@@ -110,12 +110,9 @@ export function measureIndicator(
   const itemStyle = getStyle(item);
   const outer = track.getBoundingClientRect();
   const ratio = (vertical ? outer.height : outer.width) / borderBoxSize(trackStyle, vertical);
-  const transformed = [
-    itemStyle.transform,
-    itemStyle.scale,
-    itemStyle.rotate,
-    itemStyle.translate,
-  ].some((entry) => entry !== "none");
+  const transformed = [itemStyle.transform, itemStyle.rotate, itemStyle.translate].some(
+    (entry) => entry !== "none",
+  );
   if (transformed || !Number.isFinite(ratio) || ratio === 0) return null;
 
   const inTrack = (box: DOMRect): IndicatorBox => ({
@@ -125,9 +122,22 @@ export function measureIndicator(
     width: box.width / ratio,
     height: box.height / ratio,
   });
+  const unscaled = (box: DOMRect): DOMRect => {
+    if (itemStyle.scale === "none") return box;
+    const [x = 1, y = x] = itemStyle.scale.split(" ").map(Number);
+    const [originX = 0, originY = 0] = itemStyle.transformOrigin.split(" ").map(Number.parseFloat);
+    return new DOMRect(
+      box.left - originX * (1 - x) * ratio,
+      box.top - originY * (1 - y) * ratio,
+      borderBoxSize(itemStyle, false) * ratio,
+      borderBoxSize(itemStyle, true) * ratio,
+    );
+  };
+  const still = unscaled(item.getBoundingClientRect());
+  if (!Number.isFinite(still.width + still.height)) return null;
   return getIndicatorMetrics(
     inTrack(outer),
-    inTrack(item.getBoundingClientRect()),
+    inTrack(still),
     {
       scrollLeft: track.scrollLeft,
       scrollTop: track.scrollTop,

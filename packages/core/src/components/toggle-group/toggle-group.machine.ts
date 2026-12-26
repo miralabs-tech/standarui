@@ -57,10 +57,9 @@ import type { ToggleGroupSchema } from "./toggle-group.types";
  * several things are selected, or none, or the item is not in the DOM.
  *
  * **Measured to a fraction of a pixel where the rects can be trusted**
- * (`measureIndicator`), and from the layout boxes, whole pixels, where they
- * cannot: a segment springs to `--sui-press-scale` while it is pressed, which is
- * exactly when the choice is measured, and a bounding rect would carry that scale
- * into the number. The sheet positions the root, so a segment's `offsetParent` is
+ * (`measureIndicator`), which takes out the `scale` a segment springs to while it
+ * is pressed, exactly when the choice is measured, and from the layout boxes, whole
+ * pixels, where they cannot. The sheet positions the root, so a segment's `offsetParent` is
  * the root; one that is not (hidden, or wrapped in a positioned element) has no
  * box to point at and measures `null`.
  */
