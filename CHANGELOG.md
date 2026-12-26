@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- `sidebar`: when a folded block that holds the current entry opens again, the pill waits until the entry is uncovered instead of showing over the next block.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added
