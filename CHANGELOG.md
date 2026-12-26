@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- `dialog` and the other surfaces that trap the focus: in WebKit, Tab from a control that stops the key and sits in front of a link now reaches the link instead of leaving the surface.
 - `virtualizer`: the offset asked for the end of a list with a gap is its total size, without a trailing gap.
 - `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.
 - `dialog`, `popover` and `color-picker`: `restoreFocus={false}` now works on a surface that traps the focus. Closing it no longer gives the focus back to what opened it, even with a `finalFocus`.
