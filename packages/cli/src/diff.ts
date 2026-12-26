@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { StandaruiConfig } from "./config";
+import { compareApi, readBaseManifest, renderApiChanges } from "./api-changes";
+import { DEFAULT_REGISTRY, type StandaruiConfig } from "./config";
 import type { CliContext } from "./context";
 import { BASE_DIR, type PlannedFile } from "./files";
 import { unifiedDiff, withTempDir } from "./git";
@@ -88,5 +89,15 @@ export async function runDiff(
     }
   }
 
-  if (differences === 0) context.out("No differences.");
+  const base = readBaseManifest(cwd);
+  const api =
+    base !== undefined && targets.some(({ ref }) => ref.registry === DEFAULT_REGISTRY)
+      ? await client.findApi(DEFAULT_REGISTRY)
+      : undefined;
+  const apiChanges =
+    base === undefined || api === undefined
+      ? undefined
+      : renderApiChanges(compareApi(base, api, new Set(targets.map(({ key }) => key))));
+  if (apiChanges !== undefined) context.out(apiChanges);
+  else if (differences === 0) context.out("No differences.");
 }

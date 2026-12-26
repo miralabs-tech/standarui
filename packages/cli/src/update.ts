@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
+import { compareApi, readBaseManifest, renderApiChanges } from "./api-changes";
 import { DEFAULT_REGISTRY, type StandaruiConfig } from "./config";
 import type { CliContext } from "./context";
 import { planDependencies } from "./dependencies";
@@ -14,16 +15,8 @@ import {
 } from "./files";
 import { mergeInPlace, mergesCleanly } from "./git";
 import { LOCK_FILE, readLockfile, serializeLockfile } from "./lockfile";
-import {
-  type ComponentManifest,
-  diffManifests,
-  type ManifestDiff,
-  type Rename,
-  renderDiff,
-  restrictDiff,
-} from "./manifest-diff";
 import { backupDirName, classifyFile, type FileStatus } from "./plan";
-import { createRegistryClient, type RegistryApi } from "./registry";
+import { createRegistryClient } from "./registry";
 import type { RegistryLayer } from "./registry-types";
 import { isOlder, type ResolvedItem, resolveItems } from "./resolve";
 import { loadTargets, lockedKeys, type TargetItem } from "./targets";
@@ -61,17 +54,6 @@ function readIfExists(file: string): string | undefined {
 
 function relative(cwd: string, file: string): string {
   return path.relative(cwd, file).split(path.sep).join("/");
-}
-
-function breakingChanges(
-  base: RegistryApi,
-  target: RegistryApi,
-  installed: ReadonlySet<string>,
-): ManifestDiff {
-  const before = JSON.parse(base.manifest) as ComponentManifest;
-  const after = JSON.parse(target.manifest) as ComponentManifest;
-  const renames = (JSON.parse(target.renames) as { renames?: Rename[] }).renames ?? [];
-  return restrictDiff(diffManifests(before, after, renames), installed);
 }
 
 function typecheck(context: CliContext): boolean {
@@ -166,12 +148,12 @@ export async function runUpdate(
   const targetApi = plans.some(({ target }) => target.ref.registry === DEFAULT_REGISTRY)
     ? await client.loadApi(DEFAULT_REGISTRY)
     : undefined;
-  const baseManifest = readIfExists(baseManifestFile);
+  const baseManifest = readBaseManifest(cwd);
   const breaking =
     targetApi === undefined || baseManifest === undefined
       ? undefined
-      : breakingChanges(
-          { manifest: baseManifest, renames: readIfExists(baseRenamesFile) ?? "{}" },
+      : compareApi(
+          baseManifest,
           targetApi,
           new Set([...Object.keys(lock.items), ...added.map(({ key }) => key)]),
         );
@@ -197,13 +179,7 @@ export async function runUpdate(
   if (breaking === undefined) {
     context.out("API changes: not compared (no base manifest).");
   } else {
-    const text = renderDiff(breaking).trimEnd();
-    const none = text === "Aucun changement.";
-    context.out(
-      none
-        ? "API changes for the installed components: none."
-        : `API changes for the installed components:\n${text}`,
-    );
+    context.out(renderApiChanges(breaking) ?? "API changes for the installed components: none.");
   }
   if (dependencies.changed.length > 0) {
     const shown = dependencies.changed.map((name) => `${name}@${wanted[name]}`).join(", ");
