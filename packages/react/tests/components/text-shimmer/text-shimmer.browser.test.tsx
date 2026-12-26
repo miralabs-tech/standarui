@@ -1,19 +1,13 @@
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { commands } from "vitest/browser";
+import { emulateReducedMotion } from "../../../../core/tests/reduced-motion";
 import { TextShimmer } from "../../../src/components/text-shimmer/text-shimmer";
 import { expectNoAxeViolations, mount, unmountAll, waitFor } from "../../render-harness";
-
-declare module "vitest/browser" {
-  interface BrowserCommands {
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
-  }
-}
 
 afterEach(async () => {
   unmountAll();
   vi.useRealTimers();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
 });
 
 const root = (container: HTMLElement): HTMLElement => container.firstElementChild as HTMLElement;
@@ -68,13 +62,13 @@ describe("TextShimmer", () => {
   });
 
   it("stays still under the reduced motion media query, which data-motion=full vetoes", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const handle = mount(<TextShimmer active>Thinking</TextShimmer>);
     const node = root(handle.container);
     expect(node.getAttribute("data-state")).toBe("still");
-    await commands.emulateReducedMotion(null);
+    await emulateReducedMotion(null);
     await waitFor(() => expect(node.getAttribute("data-state")).toBe("active"));
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     await waitFor(() => expect(node.getAttribute("data-state")).toBe("still"));
     node.setAttribute("data-motion", "full");
     await waitFor(() => expect(node.getAttribute("data-state")).toBe("active"));

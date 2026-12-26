@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { commands } from "vitest/browser";
 import { clipReveal } from "../../src/effects/clip-reveal";
 import { createMagnetic, magnetic } from "../../src/effects/magnetic";
 import { morphView } from "../../src/effects/morph-view";
@@ -9,12 +8,7 @@ import { createStagger, stagger } from "../../src/effects/stagger";
 import { tilt } from "../../src/effects/tilt";
 import { trackDragAxis } from "../../src/interaction/drag-axis";
 import type { Effect } from "../../src/types";
-
-declare module "vitest/browser" {
-  interface BrowserCommands {
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
-  }
-}
+import { emulateReducedMotion } from "../reduced-motion";
 
 const cleanups: VoidFunction[] = [];
 
@@ -23,7 +17,7 @@ afterEach(async () => {
   document.body.replaceChildren();
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
   vi.restoreAllMocks();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
 });
 
 function element(markup = "<div></div>"): HTMLElement {
@@ -73,7 +67,7 @@ const written = (node: HTMLElement): string[] => [
 
 const reduced: [string, (node: HTMLElement) => Promise<void>][] = [
   ["attribute", async (node) => node.setAttribute("data-motion", "reduced")],
-  ["media query", async () => commands.emulateReducedMotion("reduce")],
+  ["media query", async () => emulateReducedMotion("reduce")],
 ];
 
 describe("magnetic", () => {

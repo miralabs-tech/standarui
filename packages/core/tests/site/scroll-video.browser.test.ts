@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import { scrollVideo } from "../../src/site/scroll-video";
 import "../../src/site/scroll-video.css";
+import { emulateReducedMotion } from "../reduced-motion";
 
 declare module "vitest/browser" {
   interface BrowserCommands {
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -16,7 +16,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) cleanup();
   document.body.replaceChildren();
   window.scrollTo(0, 0);
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -132,7 +132,7 @@ describe("scroll-video", () => {
   });
 
   it("takes one height under the system preference", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const { section } = await scene({ install: false });
     section.style.setProperty("--sui-scroll-video-height", "200px");
     await expect.poll(() => height(section)).toBeCloseTo(200, 0);
@@ -330,7 +330,7 @@ describe("scroll-video", () => {
   });
 
   it("never asks for the file under reduced motion", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const { video, media } = await scene();
     window.scrollTo(0, window.innerHeight);
     await frames();

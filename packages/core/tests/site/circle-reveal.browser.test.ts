@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { commands } from "vitest/browser";
 import { circleReveal } from "../../src/site/circle-reveal";
 import "../../src/site/circle-reveal.css";
+import { emulateReducedMotion } from "../reduced-motion";
 
 declare module "vitest/browser" {
   interface BrowserCommands {
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -16,7 +16,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) cleanup();
   document.body.replaceChildren();
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -203,7 +203,7 @@ describe("circle-reveal", () => {
   });
 
   it("follows the system preference, which data-motion full vetoes", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const { host, layer } = scene();
     move(host, 200, 100);
     expect(clip(layer)).toBe("none");

@@ -2,6 +2,7 @@ import { act, type ReactNode, useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import "../../../core/src/site/flip-card.css";
+import { emulateReducedMotion } from "../../../core/tests/reduced-motion";
 import type { InputSystem } from "../../src/nav";
 import { NavProvider, spatialPlugin, useInputSystem } from "../../src/nav";
 import { FlipCard, type FlipCardProps } from "../../src/site/flip-card";
@@ -10,7 +11,6 @@ import { expectNoAxeViolations, fire, mount, realKey, settle, unmountAll } from 
 declare module "vitest/browser" {
   interface BrowserCommands {
     ariaSnapshot: (selector: string) => Promise<string>;
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
     emulatePrint: (media: "print" | null) => Promise<void>;
   }
 }
@@ -19,7 +19,7 @@ afterEach(async () => {
   unmountAll();
   document.body.replaceChildren();
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
   await commands.emulatePrint(null);
 });
 
@@ -238,7 +238,7 @@ describe("flip card", () => {
   });
 
   it.each(["data-motion", "system"] as const)("cross-fades without turning by %s", async (by) => {
-    if (by === "system") await commands.emulateReducedMotion("reduce");
+    if (by === "system") await emulateReducedMotion("reduce");
     const at = scene(by === "data-motion" ? <div data-motion="reduced">{card()}</div> : card());
     const rotations = (): string[] =>
       [at.front, at.back].map((face) => getComputedStyle(face).rotate);
@@ -254,7 +254,7 @@ describe("flip card", () => {
   });
 
   it("turns again under a nested data-motion full", async () => {
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     const at = scene(<div data-motion="full">{card()}</div>);
     expect(opacities(at)).toEqual([1, 0]);
     fire(() => at.button.click());
