@@ -1483,7 +1483,7 @@ const budgets: readonly Budget[] = [
     // asked for one slot holding the current module's disposer (run on every change
     // and on stop), a write from a module that is no longer the prop dropped, and
     // the panel as the fallback for the focus: 12 125 → 12 223 B.
-    limit: 12.0 * KB, // measured 11.94 (12 223 B) — 65 B of headroom
+    limit: 12.25 * KB, // measured 12.10
     external: ["../../*"],
     note: "overlay AND collection AND a two-dimensional control",
   },

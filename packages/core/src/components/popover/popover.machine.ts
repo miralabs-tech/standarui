@@ -393,10 +393,11 @@ export const machine: Machine<PopoverSchema> = createMachine<PopoverSchema>({
         if (!prop("trapFocus")) return;
         const content = getContentEl(scope);
         const id = getContentId(scope);
+        const opened = getTriggerEl(scope);
         return trapFocus(content, {
           initialFocus: () => prop("initialFocus")?.() ?? null,
           finalFocus: () =>
-            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope),
+            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope) ?? opened,
           restoreFocus: prop("restoreFocus"),
           loop: true,
           owns: (target) =>
@@ -417,12 +418,14 @@ export const machine: Machine<PopoverSchema> = createMachine<PopoverSchema>({
           triggerNode: () => getTriggerEl(scope) ?? getAnchorEl(scope),
         });
         if (!prop("restoreFocus")) return dispose;
+        const opened = getTriggerEl(scope);
         return () => {
           const content = getContentEl(scope);
           const inside = contains(content, scope.getActiveElement());
           dispose();
           if (!inside) return;
-          const target = prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope);
+          const target =
+            prop("finalFocus")?.() ?? refs.get("finalFocusEl") ?? getTriggerEl(scope) ?? opened;
           restoreFocus(target, content);
         };
       },

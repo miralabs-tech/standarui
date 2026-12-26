@@ -83,13 +83,23 @@ type SceneProps = Omit<DialogRootProps, "children"> & {
   /** Renders the surface where it was written instead of on the body. */
   readonly inPlace?: boolean;
   readonly triggerLabel?: string;
+  readonly triggerId?: string | undefined;
 };
 
 function Scene(props: SceneProps): ReactNode {
-  const { title = "Rename file", body, inPlace, triggerLabel = "Rename", ...root } = props;
+  const {
+    title = "Rename file",
+    body,
+    inPlace,
+    triggerLabel = "Rename",
+    triggerId,
+    ...root
+  } = props;
   return (
     <DialogRoot {...root}>
-      <DialogTrigger>{triggerLabel}</DialogTrigger>
+      <DialogTrigger {...(triggerId === undefined ? {} : { id: triggerId })}>
+        {triggerLabel}
+      </DialogTrigger>
       <DialogPortal disabled={inPlace}>
         <DialogBackdrop />
         <DialogPositioner>
@@ -695,10 +705,15 @@ describe("dialog — axe", () => {
 });
 
 describe("dialog — opened while nothing has the focus", () => {
-  for (const modal of [true, false]) {
+  for (const [modal, triggerId] of [
+    [true, undefined],
+    [false, undefined],
+    [true, "mine"],
+    [false, "mine"],
+  ] as const) {
     for (const restore of [true, false]) {
-      it(`${restore ? "gives" : "does not give"} the focus to the trigger on Escape, modal ${modal}`, async () => {
-        mount(<Scene modal={modal} restoreFocus={restore} />);
+      it(`${restore ? "gives" : "does not give"} the focus to the trigger on Escape, modal ${modal}, id ${triggerId ?? "generated"}`, async () => {
+        mount(<Scene modal={modal} restoreFocus={restore} triggerId={triggerId} />);
         await settle();
         const trigger = part("trigger");
         expect(document.activeElement).toBe(document.body);
