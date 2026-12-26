@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { commands, page } from "vitest/browser";
 import { FieldLabel, FieldRoot } from "../../../src/components/field/field";
 import {
   ToggleGroupFrame,
@@ -18,6 +18,14 @@ import {
   unmountAll,
   waitFor,
 } from "../../render-harness";
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    mouse: (
+      steps: readonly { type: "move" | "down" | "up"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
 
 function Segments(props: {
   readonly multiple?: boolean;
@@ -436,5 +444,47 @@ describe("ToggleGroupRoot — the tab stop after a value changed from outside", 
     await realKey("{Tab}");
 
     expect(document.activeElement).toBe(items(handle.container)[1]);
+  });
+});
+
+describe("ToggleGroupRoot — a press on the strip itself", () => {
+  it("leaves the focus on the segment that has it", async () => {
+    const style = document.createElement("style");
+    style.setAttribute("data-strip", "");
+    style.textContent = `
+      .strip { display: flex; gap: 20px; inline-size: 120px; overflow-x: auto; padding: 10px; }
+      .strip > button { flex: none; inline-size: 70px; margin: 0; border: 0; padding: 0; }
+    `;
+    document.head.append(style);
+    onTestFinished(() => style.remove());
+    const { container } = mount(
+      <ToggleGroupRoot aria-label="Range" className="strip" defaultValue={["day"]}>
+        <ToggleGroupItem value="day">Day</ToggleGroupItem>
+        <ToggleGroupItem value="week">Week</ToggleGroupItem>
+        <ToggleGroupItem value="month">Month</ToggleGroupItem>
+      </ToggleGroupRoot>,
+    );
+    const strip = container.querySelector<HTMLElement>(".strip") as HTMLElement;
+    const [first, second] = [
+      ...strip.querySelectorAll<HTMLButtonElement>('[data-part~="toggle-group:item"]'),
+    ];
+    await waitFor(() => expect(strip.getAttribute("tabindex")).toBe("-1"));
+    fire(() => first?.focus());
+
+    const box = (first as HTMLButtonElement).getBoundingClientRect();
+    const next = (second as HTMLButtonElement).getBoundingClientRect();
+    const at = { x: (box.right + next.left) / 2, y: box.top + box.height / 2 };
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await commands.mouse([
+        { type: "down", ...at },
+        { type: "up", ...at },
+      ]);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await settle();
+
+    expect(document.activeElement).toBe(first);
   });
 });

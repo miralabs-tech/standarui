@@ -97,6 +97,11 @@ export function connect<T extends PropTypes>(
         ...parts.list.attrs,
         id: getListId(scope),
         role: "tablist",
+        onMouseDown(event) {
+          // A press on a strip that scrolls would otherwise focus the scroller itself.
+          if (event.defaultPrevented || event.target !== event.currentTarget) return;
+          event.preventDefault();
+        },
         // Always emitted: `aria-orientation` is valid on `tablist` in both axes,
         // and a horizontal tab list that says so is one an AT can describe.
         "aria-orientation": orientation,
