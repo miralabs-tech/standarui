@@ -915,6 +915,23 @@ describe("toggle-group on a d-pad", () => {
     expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the checked segment it moves to, in a group that can be emptied", () => {
+    const { harness, pad, onValueChange } = withPad({ defaultValue: ["week"], deselectable: true });
+    items(harness)[0]?.focus();
+
+    expect(pad("moveRight")).toBe(true);
+    expect(harness.api().value).toEqual(["week"]);
+
+    items(harness)[0]?.focus();
+    items(harness)[0]?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+    );
+
+    expect(document.activeElement).toBe(items(harness)[1]);
+    expect(harness.api().value).toEqual(["week"]);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("leaves at both ends and off its axis, though the arrows wrap", () => {
     const { harness, pad, reached } = withPad({ defaultValue: ["day"] });
     items(harness)[0]?.focus();
