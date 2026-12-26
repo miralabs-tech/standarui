@@ -14,9 +14,11 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Lockfile } from "../src/lockfile";
 import { main } from "../src/main";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 const repo = path.resolve(import.meta.dirname, "../../..");
 const registry = path.join(repo, "registry");

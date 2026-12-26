@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultConfig } from "../src/config";
 import type { CliContext } from "../src/context";
 import { createRegistryClient, defaultRegistry, expandHeaders, parseRef } from "../src/registry";
@@ -189,5 +189,76 @@ describe("defaultRegistry", () => {
     const base = "https://raw.githubusercontent.com/miralabs-tech/standarui/v0.1.0/registry";
     expect(registry.url).toBe(`${base}/items/{name}.json`);
     expect(registry.index).toBe(`${base}/index.json`);
+  });
+});
+
+describe("retrying a registry read", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const card = JSON.stringify({ name: "card", files: [] });
+
+  async function load(answers: readonly (Error | number | string)[]) {
+    const times: number[] = [];
+    const start = Date.now();
+    const context: CliContext = {
+      cwd: process.cwd(),
+      env: {},
+      fetch: (async () => {
+        const answer = answers[Math.min(times.length, answers.length - 1)] as
+          | Error
+          | number
+          | string;
+        times.push(Date.now() - start);
+        if (answer instanceof Error) throw answer;
+        return typeof answer === "number"
+          ? new Response("", { status: answer })
+          : new Response(answer);
+      }) as typeof fetch,
+      out: () => {},
+      err: () => {},
+    };
+    const config = {
+      ...defaultConfig(),
+      registries: { "@acme": { url: "https://example.com/r/{name}.json" } },
+    };
+    const client = createRegistryClient(context, config, "0.0.0", undefined);
+    const result = client.loadItem("@acme", "card").then(
+      (item) => item.name,
+      (error: Error) => error.message,
+    );
+    await vi.runAllTimersAsync();
+    return { result: await result, times };
+  }
+
+  const cut = new TypeError("fetch failed");
+
+  it.each([cut, 502, 503, 504])("retries twice with a growing delay after %s", async (failure) => {
+    expect(await load([failure, failure, card])).toEqual({
+      result: "card",
+      times: [0, 300, 1300],
+    });
+  });
+
+  it("gives up after the third try with the usual message", async () => {
+    expect(await load([cut])).toEqual({
+      result: "cannot reach https://example.com/r/card.json: fetch failed",
+      times: [0, 300, 1300],
+    });
+    expect((await load([503])).result).toBe(
+      "registry answered 503 for https://example.com/r/card.json",
+    );
+  });
+
+  it.each([404, 429, 500])("does not retry a %s", async (status) => {
+    expect((await load([status])).times).toEqual([0]);
+  });
+
+  it("does not retry a parse error", async () => {
+    expect(await load(["{"])).toEqual({ result: "@acme/card: not valid JSON", times: [0] });
   });
 });
