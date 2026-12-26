@@ -12,6 +12,9 @@ const client: RegistryClient = {
   loadIndex: async () => {
     throw new Error("unexpected");
   },
+  findApi: async () => {
+    throw new Error("unexpected");
+  },
   loadApi: async () => {
     throw new Error("unexpected");
   },

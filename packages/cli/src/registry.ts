@@ -161,6 +161,7 @@ export interface RegistryApi {
 export interface RegistryClient {
   loadItem(registry: string, name: string): Promise<RegistryItem>;
   loadIndex(registry: string): Promise<RegistryIndex>;
+  findApi(registry: string): Promise<RegistryApi | undefined>;
   loadApi(registry: string): Promise<RegistryApi>;
 }
 
@@ -230,19 +231,27 @@ export function createRegistryClient(
     return checkItem(parse(await read(target, definition), where), where);
   };
 
+  const findApi = async (registry: string): Promise<RegistryApi | undefined> => {
+    const definition = definitionOf(registry);
+    const target = indexPlace(definition, context.cwd);
+    if (target === undefined) return undefined;
+    const index = await loadIndex(registry);
+    if (typeof index.manifest !== "string" || typeof index.renames !== "string") return undefined;
+    return {
+      manifest: await read(sibling(target, index.manifest), definition),
+      renames: await read(sibling(target, index.renames), definition),
+    };
+  };
+
   return {
     loadIndex,
+    findApi,
     async loadApi(registry) {
-      const definition = definitionOf(registry);
-      const index = await loadIndex(registry);
-      const target = indexPlace(definition, context.cwd) as Place;
-      if (typeof index.manifest !== "string" || typeof index.renames !== "string") {
+      const api = await findApi(registry);
+      if (api === undefined) {
         throw new CliError(`registry "${registry}" does not publish its manifest and renames`);
       }
-      return {
-        manifest: await read(sibling(target, index.manifest), definition),
-        renames: await read(sibling(target, index.renames), definition),
-      };
+      return api;
     },
     loadItem(registry, name) {
       const key = `${registry}/${name}`;
