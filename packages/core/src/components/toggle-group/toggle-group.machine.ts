@@ -40,6 +40,7 @@ import {
   getItemEl,
   getItemEls,
   getItemValues,
+  getLabelEl,
   getRootEl,
   getScrollbarEl,
   getThumbEl,
@@ -409,7 +410,7 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
       },
 
       /**
-       * The root and every item are observed, never "the active one" — a segment
+       * The root, the label and every item are observed, never "the active one" — a segment
        * is as wide as its label, and a label that changes inside a root of fixed
        * width moves the pill without the root's own box changing. A text node
        * edited in place is a `characterData` mutation, which `trackItems` does not
@@ -424,7 +425,9 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
         const root = getRootEl(scope);
         const stopRoot = observeResize(root, measure);
         const observeItems = (): VoidFunction => {
-          const stops = getItemEls(scope).map((item) => observeResize(item, measure));
+          const stops = [getLabelEl(scope), ...getItemEls(scope)].map((part) =>
+            observeResize(part, measure),
+          );
           return (): void => {
             for (const stop of stops) stop();
           };

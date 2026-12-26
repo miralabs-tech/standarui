@@ -5,6 +5,7 @@ import {
   ToggleGroupFrame,
   ToggleGroupIndicator,
   ToggleGroupItem,
+  ToggleGroupLabel,
   ToggleGroupRoot,
   ToggleGroupScrollbar,
   ToggleGroupThumb,
@@ -486,5 +487,39 @@ describe("ToggleGroupRoot — a press on the strip itself", () => {
     await settle();
 
     expect(document.activeElement).toBe(first);
+  });
+});
+
+describe("ToggleGroupRoot — a label that changes size", () => {
+  it("keeps the pill over the selected segment", async () => {
+    const style = document.createElement("style");
+    style.setAttribute("data-labelled", "");
+    style.textContent = `
+      .labelled { position: relative; display: flex; justify-content: flex-start; gap: 4px; inline-size: 400px; }
+      .labelled > button { flex: none; inline-size: 60px; margin: 0; border: 0; padding: 0; }
+      .labelled > [data-part~="toggle-group:indicator"] { position: absolute; inset-block: 0;
+        inset-inline-start: var(--sui-indicator-offset, 0); inline-size: var(--sui-indicator-size, 0); }
+    `;
+    document.head.append(style);
+    onTestFinished(() => style.remove());
+    const scene = (label: string): React.ReactElement => (
+      <ToggleGroupRoot className="labelled" defaultValue={["week"]}>
+        <ToggleGroupLabel>{label}</ToggleGroupLabel>
+        <ToggleGroupIndicator />
+        <ToggleGroupItem value="day">Day</ToggleGroupItem>
+        <ToggleGroupItem value="week">Week</ToggleGroupItem>
+      </ToggleGroupRoot>
+    );
+    const handle = mount(scene("By"));
+    const pill = (): number => indicator(handle.container).getBoundingClientRect().left;
+    const segment = (): number =>
+      (items(handle.container)[1] as HTMLButtonElement).getBoundingClientRect().left;
+    await settle();
+    await waitFor(() => expect(Math.abs(pill() - segment())).toBeLessThan(1));
+
+    handle.render(scene("Grouped by the period of"));
+    await settle();
+
+    await waitFor(() => expect(Math.abs(pill() - segment())).toBeLessThan(1));
   });
 });

@@ -68,6 +68,10 @@ export function getItemEl(scope: Scope, value: string): HTMLElement | null {
  * `aria-labelledby` may only point at an id that exists, so whether the label
  * part was rendered is a fact to read rather than assume.
  */
+export function getLabelEl(scope: Scope): HTMLElement | null {
+  return query<HTMLElement>(getRootEl(scope), '[data-part~="toggle-group:label"]');
+}
+
 export function hasLabel(scope: Scope): boolean {
-  return query(getRootEl(scope), '[data-part~="toggle-group:label"]') !== null;
+  return getLabelEl(scope) !== null;
 }

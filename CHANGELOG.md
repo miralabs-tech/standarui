@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- `toggle-group`: the pill follows the selected segment when the text of the group's label changes size.
 - `toggle-group` and `tabs`: in a strip that scrolls, a click between two segments or in the padding no longer takes the focus off the segment, so the arrows keep moving between them instead of scrolling the strip.
 - `tabs`: in Firefox, a tab selected while the strip is still scrolling to another one is brought into view, instead of being left out of it.
 - `menu`: a menu opened inside a dialog is no longer taken for a submenu. The left arrow, or left on a gamepad, no longer closes it.

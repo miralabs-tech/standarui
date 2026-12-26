@@ -654,12 +654,12 @@ describe("toggle-group — sizing", () => {
     try {
       const harness = renderContent({ defaultValue: ["day"] });
       await frame();
-      // The scroll edge tracker's, on the root, then the indicator's: the root and
-      // each of the three segments.
-      expect(created).toBe(5);
+      // The scroll edge tracker's, on the root, then the indicator's: the root, the
+      // label and each of the three segments.
+      expect(created).toBe(6);
 
       harness.setProps({ sizing: "content" });
-      expect(created).toBe(5);
+      expect(created).toBe(6);
     } finally {
       window.ResizeObserver = Original;
     }
