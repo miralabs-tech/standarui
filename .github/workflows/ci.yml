@@ -38,3 +38,9 @@ jobs:
       - run: bun run test:browser
         env:
           SUI_BROWSER: ${{ matrix.browser }}
+      # Headless Firefox has no WebGL here: the tests that draw are skipped above, and run in a window.
+      - run: xvfb-run -a bun run test:browser packages/react/tests/site/image-
+        if: matrix.browser == 'firefox'
+        env:
+          SUI_BROWSER: firefox
+          SUI_HEADED: "1"

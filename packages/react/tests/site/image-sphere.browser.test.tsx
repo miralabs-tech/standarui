@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import "../../../core/src/site/image-sphere.css";
 import type { InputSystem } from "../../src/nav";
@@ -20,6 +20,12 @@ import {
 
 type MouseStep = { type: "move" | "down" | "up"; x: number; y: number };
 
+declare module "vitest" {
+  interface ProvidedContext {
+    headed: boolean;
+  }
+}
+
 declare module "vitest/browser" {
   interface BrowserCommands {
     ariaSnapshot: (selector: string) => Promise<string>;
@@ -30,6 +36,9 @@ declare module "vitest/browser" {
 }
 
 const getContext = HTMLCanvasElement.prototype.getContext;
+
+const cannotDraw =
+  !inject("headed") && document.createElement("canvas").getContext("webgl2") === null;
 
 // A drawing is gone after the frame that made it, unless the context keeps it.
 function keepDrawings(): void {
@@ -206,7 +215,7 @@ function expectList(at: Scene): void {
   }
 }
 
-describe("image sphere", () => {
+describe.skipIf(cannotDraw)("image sphere", () => {
   it.each(["full", "reduced"])("is axe clean with motion %s", async (motion) => {
     const handle = mount(frame(sphere(), "ltr", motion));
     await twoFrames();
@@ -504,17 +513,6 @@ describe("image sphere", () => {
     expectList(at);
   });
 
-  it("stays a list without WebGL", async () => {
-    HTMLCanvasElement.prototype.getContext = (() => null) as typeof getContext;
-    const at = parts(
-      mount(<div data-motion="full">{sphere({ children: <p>Alone</p> })}</div>).container,
-    );
-    await twoFrames();
-    expect(at.root.getAttribute("data-image-sphere")).toBe("list");
-    expect(getComputedStyle(at.canvas).display).toBe("none");
-    expect(items(at)[0]?.hasAttribute("aria-current")).toBe(false);
-  });
-
   it("goes back to the list, and says why, when an image cannot be read", async () => {
     const said = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(WebGL2RenderingContext.prototype, "texImage2D").mockImplementation(() => {
@@ -541,5 +539,18 @@ describe("image sphere", () => {
     loss.restoreContext();
     await waitFor(() => expect(gl.isContextLost()).toBe(false));
     await expectFront(at, 0);
+  });
+});
+
+describe("image sphere, without WebGL", () => {
+  it("stays a list", async () => {
+    HTMLCanvasElement.prototype.getContext = (() => null) as typeof getContext;
+    const at = parts(
+      mount(<div data-motion="full">{sphere({ children: <p>Alone</p> })}</div>).container,
+    );
+    await twoFrames();
+    expect(at.root.getAttribute("data-image-sphere")).toBe("list");
+    expect(getComputedStyle(at.canvas).display).toBe("none");
+    expect(items(at)[0]?.hasAttribute("aria-current")).toBe(false);
   });
 });
