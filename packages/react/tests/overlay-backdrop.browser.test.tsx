@@ -35,6 +35,7 @@ import {
   MenuPositioner,
   MenuRoot,
   MenuTrigger,
+  MenuTriggerItem,
 } from "../src/components/menu/menu";
 import {
   PopoverBackdrop,
@@ -62,9 +63,15 @@ afterEach(() => unmountAll());
 
 const sized = { position: "fixed", top: 0, left: 0, width: 40, height: 40, zIndex: 10 } as const;
 
-function fruit(onDismiss?: SelectRootProps["onDismiss"]): ReactNode {
+interface FruitProps {
+  readonly modal?: boolean;
+  readonly defaultOpen?: boolean;
+  readonly onDismiss?: SelectRootProps["onDismiss"];
+}
+
+function fruit(props: FruitProps = { defaultOpen: true }): ReactNode {
   return (
-    <SelectRoot label="Fruit" presentation="sheet" defaultOpen onDismiss={onDismiss}>
+    <SelectRoot label="Fruit" presentation="sheet" {...props}>
       <SelectTrigger>Fruit</SelectTrigger>
       <SelectPortal>
         <SelectBackdrop style={sized} />
@@ -157,6 +164,16 @@ function find(selector: string): HTMLElement {
   return node;
 }
 
+async function realPress(node: HTMLElement): Promise<void> {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+  try {
+    await userEvent.click(node);
+  } finally {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  }
+  await settle();
+}
+
 async function openHost(children: ReactNode): Promise<void> {
   mount(<Host>{children}</Host>);
   await settle();
@@ -173,21 +190,25 @@ describe("the backdrop of a surface opened inside a modal dialog", () => {
     });
   }
 
-  it("takes a real press on the select backdrop, which closes the select", async () => {
-    const onDismiss = vi.fn();
-    await openHost(fruit(onDismiss));
-    const backdrop = find('[data-part~="select:backdrop"]');
+  for (const modal of [false, true]) {
+    for (const together of [true, false]) {
+      const when = together ? "mounted open with it" : "opened afterwards";
+      it(`takes a real press on the select backdrop, modal ${modal}, ${when}`, async () => {
+        const onDismiss = vi.fn();
+        await openHost(fruit({ modal, defaultOpen: together, onDismiss }));
+        if (!together) {
+          fire(() => find('[data-part~="select:trigger"]').click());
+          await settle();
+        }
 
-    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
-    try {
-      await userEvent.click(backdrop);
-    } finally {
-      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+        await realPress(find('[data-part~="select:backdrop"]'));
+
+        expect(onDismiss).toHaveBeenCalledWith({ reason: "outside-pointer" });
+        expect(find('[data-part~="select:trigger"]').getAttribute("aria-expanded")).toBe("false");
+        expect(find('[data-part~="dialog:content"]').dataset["state"]).toBe("open");
+      });
     }
-    await settle();
-
-    expect(onDismiss).toHaveBeenCalledWith({ reason: "outside-pointer" });
-  });
+  }
 
   it("leaves a nested dialog mounted open in the same commit live", async () => {
     mount(
@@ -203,5 +224,72 @@ describe("the backdrop of a surface opened inside a modal dialog", () => {
     expect(inner("content").closest('[aria-hidden="true"]')).toBeNull();
     expect(inner("positioner").closest("[inert]")).toBeNull();
     expect(inner("backdrop").closest("[inert]")).toBeNull();
+  });
+});
+
+describe("the backdrop of a surface opened inside another layer", () => {
+  it("leaves a popover open when the sheet select it holds is closed by its backdrop", async () => {
+    const onDismiss = vi.fn();
+    mount(
+      <PopoverRoot>
+        <PopoverTrigger>Share</PopoverTrigger>
+        <PopoverPortal>
+          <PopoverPositioner>
+            <PopoverContent>
+              <PopoverTitle>Share</PopoverTitle>
+              {fruit({ onDismiss })}
+            </PopoverContent>
+          </PopoverPositioner>
+        </PopoverPortal>
+      </PopoverRoot>,
+    );
+    await settle();
+    fire(() => find('[data-part~="popover:trigger"]').click());
+    await settle();
+    fire(() => find('[data-part~="select:trigger"]').click());
+    await settle();
+
+    await realPress(find('[data-part~="select:backdrop"]'));
+
+    expect(onDismiss).toHaveBeenCalledWith({ reason: "outside-pointer" });
+    expect(find('[data-part~="popover:trigger"]').getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("still closes the whole menu tree from the backdrop of a portalled submenu", async () => {
+    mount(
+      <MenuRoot presentation="sheet">
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuPortal>
+          <MenuPositioner>
+            <MenuContent>
+              <MenuRoot presentation="sheet">
+                <MenuTriggerItem value="share">
+                  <MenuItemText>Share</MenuItemText>
+                </MenuTriggerItem>
+                <MenuPortal disabled={false}>
+                  <MenuBackdrop style={sized} />
+                  <MenuPositioner>
+                    <MenuContent>
+                      <MenuItem value="copy-link">
+                        <MenuItemText>Copy link</MenuItemText>
+                      </MenuItem>
+                    </MenuContent>
+                  </MenuPositioner>
+                </MenuPortal>
+              </MenuRoot>
+            </MenuContent>
+          </MenuPositioner>
+        </MenuPortal>
+      </MenuRoot>,
+    );
+    await settle();
+    fire(() => find('[data-part~="menu:trigger"]').click());
+    await settle();
+    fire(() => find('[data-part~="menu:trigger-item"]').click());
+    await settle();
+
+    await realPress(find('[data-part~="menu:backdrop"]'));
+
+    expect(find('[data-part~="menu:trigger"]').getAttribute("aria-expanded")).toBe("false");
   });
 });

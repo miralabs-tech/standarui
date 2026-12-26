@@ -10,6 +10,7 @@
  * prevents the default first.
  */
 
+import { belongsToLayer } from "../a11y/aria-hidden";
 import { addDomEvent, isComposingEvent } from "../dom/event";
 import { contains } from "../dom/query";
 import { trackInteractOutside } from "./interact-outside";
@@ -61,7 +62,11 @@ export function trackDismissableLayer(
 
   const disposeOutside = trackInteractOutside(node, {
     isDisabled: options.isDisabled,
-    isOutside: (target) => !stack.containsTarget(options.id, target) && !isExcluded(target),
+    isOutside: (target) =>
+      !stack.containsTarget(options.id, target) &&
+      !isExcluded(target) &&
+      // A press outside a menu tree closes all of it, a submenu's backdrop included.
+      (options.type === "menu" || !belongsToLayer(target, options.id)),
     onPointerDownOutside: options.onPointerDownOutside,
     onFocusOutside: (event) => {
       options.onFocusOutside?.(event);
