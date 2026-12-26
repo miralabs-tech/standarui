@@ -175,6 +175,7 @@ interface DueProps extends Omit<DatePickerRootProps, "title"> {
   /** The surface's heading — a flag, since a `div` has a `title` of its own. */
   readonly heading?: boolean;
   readonly cancel?: boolean;
+  readonly cancelId?: string;
   readonly clear?: boolean;
   readonly isDateUnavailable?: DatePickerRootProps["isDateUnavailable"];
   /** Only the axe scenes pass one — see `landmarkedPortalHost`. */
@@ -183,7 +184,7 @@ interface DueProps extends Omit<DatePickerRootProps, "title"> {
 
 /** The whole shape: a label, a segmented field, a disclosure and a month. */
 function Due(props: DueProps): React.ReactNode {
-  const { heading, cancel, clear, portalContainer, children, ...root } = props;
+  const { heading, cancel, cancelId, clear, portalContainer, children, ...root } = props;
   return (
     <DatePickerRoot label="Due date" locale="en-US" {...root}>
       <DatePickerLabel>Due date</DatePickerLabel>
@@ -204,7 +205,11 @@ function Due(props: DueProps): React.ReactNode {
               <Month />
             </DatePickerCalendar>
           </DatePickerContent>
-          {cancel === true ? <DatePickerCancelTrigger>Cancel</DatePickerCancelTrigger> : null}
+          {cancel === true ? (
+            <DatePickerCancelTrigger {...(cancelId === undefined ? {} : { id: cancelId })}>
+              Cancel
+            </DatePickerCancelTrigger>
+          ) : null}
         </DatePickerPositioner>
       </DatePickerPortal>
     </DatePickerRoot>
@@ -347,6 +352,25 @@ describe("date-picker in React — the surface", () => {
       await waitFor(() => expect(document.activeElement).toBe(part(document.body, "trigger")));
     });
   }
+
+  it('a real press on a cancel with its own id closes with "back"', async () => {
+    const reasons: string[] = [];
+    mount(
+      <Due
+        defaultOpen
+        cancel
+        cancelId="my-cancel"
+        presentation="sheet"
+        onDismiss={(details) => reasons.push(details.reason)}
+      />,
+    );
+    await settle();
+
+    await realClick(part(document.body, "cancel-trigger"));
+
+    await expectSurfaceGone();
+    expect(reasons).toEqual(["back"]);
+  });
 
   /**
    * R59 without the shipped stylesheet (decision 01): a consumer's own sheet whose
