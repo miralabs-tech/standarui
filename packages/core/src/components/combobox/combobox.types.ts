@@ -198,6 +198,7 @@ export interface ComboboxApi<T extends PropTypes = PropTypes> {
   getRootProps(): T["element"];
   getControlProps(): T["input"];
   getTriggerProps(): T["button"];
+  getGlyphProps(): T["element"];
   getHiddenInputProps(): T["input"];
   getPositionerProps(): T["element"];
   getContentProps(): T["element"];

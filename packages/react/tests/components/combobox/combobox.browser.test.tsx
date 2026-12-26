@@ -331,3 +331,26 @@ describe("combobox axe", () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe("combobox default drawing", () => {
+  it("is a part of its own", () => {
+    mount(<Combobox aria-label="Country" options={OPTIONS} />);
+    const drawn = part("trigger").children;
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0]?.getAttribute("data-part")).toBe("combobox:glyph");
+  });
+
+  it("gives way to a child from the app", () => {
+    mount(
+      <Combobox
+        aria-label="Country"
+        options={OPTIONS}
+        parts={{ trigger: { children: <svg data-own="" /> } }}
+      />,
+    );
+    const drawn = part("trigger").children;
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0]?.hasAttribute("data-own")).toBe(true);
+    expect(queryPart(document.body, "combobox:glyph")).toBeNull();
+  });
+});

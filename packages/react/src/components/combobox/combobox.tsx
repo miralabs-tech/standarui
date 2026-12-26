@@ -125,9 +125,9 @@ export const ComboboxControl: (props: PartProps<"input">) => ReactNode = createP
   },
 );
 
-function drawing(path: string): ReactNode {
+function drawing(glyph: object, path: string): ReactNode {
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+    <svg {...glyph} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
       <path d={path} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
@@ -143,7 +143,7 @@ export function ComboboxTrigger(props: PartProps<"button">): ReactNode {
     element: "button",
     props: api.getTriggerProps(),
     elementProps,
-    children: children ?? drawing("M4 6l4 4 4-4"),
+    children: children ?? drawing(api.getGlyphProps(), "M4 6l4 4 4-4"),
   });
 }
 
