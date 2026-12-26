@@ -118,6 +118,8 @@ const endModule = ({ refs }: MachineParams<ColorPickerSchema>): void => {
 };
 
 const reportEnd = ({ context, refs, prop }: MachineParams<ColorPickerSchema>): void => {
+  const pressed = context.get("activeChannel") !== null && context.get("engagedTarget") === null;
+  if (context.get("areaDragging") || pressed) return;
   const color = refs.get("changed") ?? context.get("color");
   refs.set("changed", null);
   const held = prop("value") ?? "";
@@ -406,6 +408,7 @@ export const machine: Machine<ColorPickerSchema> = createMachine<ColorPickerSche
        * cancel still puts back the colour the surface opened with (R36).
        */
       entry: ["snapshotOpenColor"],
+      exit: ["endAreaDrag"],
       effects: [
         "trackSurfaceDir",
         "trackDismissable",
@@ -443,7 +446,13 @@ export const machine: Machine<ColorPickerSchema> = createMachine<ColorPickerSche
               event.type === "CONTENT.DISMISS" &&
               (event.reason === "escape" || event.reason === "back") &&
               prop("closeOnEscape"),
-            actions: ["restoreOpenColor", "invokeChangeEnd", "invokeOnDismiss", "closeSurface"],
+            actions: [
+              "restoreOpenColor",
+              "endAreaDrag",
+              "invokeChangeEnd",
+              "invokeOnDismiss",
+              "closeSurface",
+            ],
           },
           { guard: "canDismiss", actions: ["invokeOnDismiss", "closeSurface"] },
         ],
@@ -453,6 +462,7 @@ export const machine: Machine<ColorPickerSchema> = createMachine<ColorPickerSche
         "CANCEL.CLICK": {
           actions: [
             "releaseTarget",
+            "endAreaDrag",
             "restoreOpenColor",
             "invokeChangeEnd",
             "invokeOnDismiss",
