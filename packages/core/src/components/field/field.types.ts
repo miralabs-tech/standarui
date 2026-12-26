@@ -8,6 +8,8 @@ export interface FieldMachineProps {
   readonly disabled?: boolean | undefined;
   readonly readOnly?: boolean | undefined;
   readonly required?: boolean | undefined;
+  /** Heard in place of the asterisk when nothing inside can say it is required. */
+  readonly requiredText?: string | undefined;
   /** Groups (`fieldset`/`legend`) instead of a single labelled control. */
   readonly group?: boolean | undefined;
 }
@@ -32,7 +34,9 @@ export interface FieldSchema extends MachineSchema {
     hasErrorText: boolean;
     hasLabel: boolean;
     hasLabelableControl: boolean;
+    saysRequired: boolean;
   };
+  refs: { warnedRequiredText: boolean };
   event: { type: "PARTS.SYNC" };
   action: "syncParts" | "announceError";
   effect: "trackParts";

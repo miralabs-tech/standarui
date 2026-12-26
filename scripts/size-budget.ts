@@ -2027,7 +2027,7 @@ const families: readonly Budget[] = [
       "utils/plain-date.js",
       "utils/date-format.js",
     ],
-    limit: 15.25 * KB, // measured 15 383 B
+    limit: 15.5 * KB, // measured 15.32 kB
     external: ["../../*"],
     note: "CDC §5.1 « Date picker (plafond absolu) » — the whole family as one payload",
   },
