@@ -3,12 +3,7 @@ import { commands } from "vitest/browser";
 import { lockScroll } from "../../src/a11y/scroll-lock";
 import { morphView } from "../../src/effects/morph-view";
 import "../../src/site/page-transition.css";
-
-declare module "vitest/browser" {
-  interface BrowserCommands {
-    emulateReducedMotion: (reducedMotion: "reduce" | null) => Promise<void>;
-  }
-}
+import { emulateReducedMotion } from "../reduced-motion";
 
 const root = document.documentElement;
 
@@ -17,7 +12,7 @@ afterEach(async () => {
   root.removeAttribute("data-motion");
   root.style.removeProperty("--sui-page-transition-duration");
   for (const node of document.head.querySelectorAll("style[data-test]")) node.remove();
-  await commands.emulateReducedMotion(null);
+  await emulateReducedMotion(null);
 });
 
 async function read(transition: ViewTransition): Promise<number[]> {
@@ -72,7 +67,7 @@ describe("page-transition", () => {
 
   it("follows the system preference, which data-motion full vetoes", async () => {
     root.style.setProperty("--sui-page-transition-duration", "120ms");
-    await commands.emulateReducedMotion("reduce");
+    await emulateReducedMotion("reduce");
     expect(await page()).toEqual([0]);
     root.setAttribute("data-motion", "full");
     expect(await page()).toEqual([120]);
@@ -88,10 +83,20 @@ describe("page-transition", () => {
     const tall = document.createElement("div");
     tall.style.height = "300vh";
     document.body.append(tall);
+    let received = 0;
+    const count = (): void => {
+      received += 1;
+    };
+    window.addEventListener("wheel", count, { capture: true, passive: true });
+    // The browser can drop a wheel turn: it is sent again only when no event came.
     const wheel = async (): Promise<number> => {
       window.scrollTo(0, 0);
-      await commands.wheel(50, 50, 0, 200);
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      received = 0;
+      for (let turn = 0; turn < 5 && received === 0; turn += 1) {
+        await commands.wheel(50, 50, 0, 200);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+      expect(received).toBeGreaterThan(0);
       return window.scrollY;
     };
     let release = (): void => {};
@@ -103,6 +108,7 @@ describe("page-transition", () => {
       expect(await wheel()).toBeGreaterThan(0);
     } finally {
       release();
+      window.removeEventListener("wheel", count, { capture: true });
       tall.remove();
       window.scrollTo(0, 0);
     }
