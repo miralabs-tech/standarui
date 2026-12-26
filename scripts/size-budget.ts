@@ -1857,7 +1857,7 @@ const SITE_CODE_LIMITS: Readonly<Record<string, number>> = {
   "circle-reveal": 0.25 * KB, // measured 0.09
   "scroll-video": 0.75 * KB, // measured 0.55
   "liquid-reveal": 1.5 * KB, // measured 1.29
-  "image-sphere": 3.75 * KB, // measured 3.68
+  "image-sphere": 2.75 * KB, // measured 2.53
 };
 
 const SITE_REACT_LIMITS: Readonly<Record<string, number>> = {

@@ -1,6 +1,6 @@
 import { addDomEvent } from "../dom/event";
+import { createImageCanvas, type ImageFrame, shapeOf } from "../gl/image-canvas";
 import { controlThreshold, type DragAxisEvent, trackDragAxis } from "../interaction/drag-axis";
-import { warn } from "../utils/invariant";
 
 export type ImageSphereMove = "left" | "right" | "up" | "down";
 
@@ -109,86 +109,35 @@ function layoutOf(count: number): Layout {
 
 export function createImageSphere(options: ImageSphereOptions): ImageSphereHandle | undefined {
   const { stage, canvas, list, onPick, onFail } = options;
-  const view = canvas.ownerDocument.defaultView;
-  const gl = canvas.getContext("webgl2", { depth: false });
-  if (!view || !gl) return undefined;
-  const style = view.getComputedStyle(canvas);
-  const read = (name: string): number => Number.parseFloat(style.getPropertyValue(name)) || 0;
-  const textures = new Map<HTMLImageElement, WebGLTexture>();
+  const drawing = createImageCanvas({
+    canvas,
+    list,
+    vertex: VERTEX,
+    fragment: FRAGMENT,
+    draw: (frame) => draw(frame),
+    onTune: () => turnTo(current),
+    onFail,
+  });
+  if (!drawing) return undefined;
+  const { read, paint } = drawing;
   const dragged = new Set<"yaw" | "pitch">();
   const looks = { yaw: 0, pitch: 0 };
   const flick = { yaw: 0, pitch: 0 };
-  let images: (HTMLImageElement | null)[] = [];
   let layout = layoutOf(0);
   let tiles: Tile[] = [];
   let current = -1;
   let turn: { yaw: number; pitch: number; start: number } | undefined;
-  let uniform: Record<"tile" | "focal" | "back", WebGLUniformLocation | null>;
   let direction = 1;
-  let detail = 0;
-  let width = 0;
-  let height = 0;
-  let visible = false;
-  let frame = 0;
-
-  const setup = (): void => {
-    const program = gl.createProgram();
-    for (const [type, source] of [
-      [gl.VERTEX_SHADER, VERTEX],
-      [gl.FRAGMENT_SHADER, FRAGMENT],
-    ] as const) {
-      const shader = gl.createShader(type) as WebGLShader;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    gl.useProgram(program);
-    uniform = {
-      tile: gl.getUniformLocation(program, "tile"),
-      focal: gl.getUniformLocation(program, "focal"),
-      back: gl.getUniformLocation(program, "back"),
-    };
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  };
-
-  const forget = (): void => {
-    for (const texture of textures.values()) gl.deleteTexture(texture);
-    textures.clear();
-  };
-
-  const textureOf = (image: HTMLImageElement): WebGLTexture => {
-    const known = textures.get(image);
-    if (known) return known;
-    const { naturalWidth, naturalHeight } = image;
-    const scale = Math.min(1, detail / Math.max(naturalWidth, naturalHeight));
-    const copy = canvas.ownerDocument.createElement("canvas");
-    copy.width = Math.max(1, Math.round(naturalWidth * scale));
-    copy.height = Math.max(1, Math.round(naturalHeight * scale));
-    copy.getContext("2d")?.drawImage(image, 0, 0, copy.width, copy.height);
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, copy);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    textures.set(image, texture);
-    return texture;
-  };
+  let short = 0;
 
   // In CSS pixels: how far a point at the front moves when the sphere turns by one radian.
-  const reach = (): number => (FOCAL / (EYE - 1)) * (Math.min(width, height) / 2) || 1;
+  const reach = (): number => (FOCAL / (EYE - 1)) * (short / 2) || 1;
   const lonOf = (place: Place): number => place.lon * direction;
 
   const tileOf = (place: Place, index: number, half: number): Tile[] => {
-    const image = images[index];
-    if (!image?.complete || image.naturalWidth === 0) return [];
-    const longest = Math.max(image.naturalWidth, image.naturalHeight);
-    const across = (half * image.naturalWidth) / longest;
-    const up = (half * image.naturalHeight) / longest;
+    const image = drawing.images[index];
+    const shape = shapeOf(image);
+    if (!image || !shape) return [];
     const lon = lonOf(place) - looks.yaw;
     const [sinLon, cosLon] = [Math.sin(lon), Math.cos(lon)];
     const [sinLat, cosLat] = [Math.sin(place.lat), Math.cos(place.lat)];
@@ -203,69 +152,42 @@ export function createImageSphere(options: ImageSphereOptions): ImageSphereHandl
         index,
         image,
         middle: seen(sinLon * cosLat, sinLat, cosLon * cosLat, 1),
-        right: seen(cosLon, 0, -sinLon, across),
-        top: seen(-sinLon * sinLat, cosLat, -cosLon * sinLat, up),
+        right: seen(cosLon, 0, -sinLon, half * shape[0]),
+        top: seen(-sinLon * sinLat, cosLat, -cosLon * sinLat, half * shape[1]),
       },
     ];
   };
 
-  const draw = (): void => {
-    if (width === 0 || height === 0 || gl.isContextLost()) return;
-    const ratio = view.devicePixelRatio;
-    const pixelWidth = Math.round(width * ratio);
-    const pixelHeight = Math.round(height * ratio);
-    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
-    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+  const settleOn = (now: number): void => {
+    if (!turn) return;
+    turn.start ||= now;
+    const duration = read("--sui-image-sphere-duration") * 1000;
+    const left = duration > 0 ? Math.min(Math.max(1 - (now - turn.start) / duration, 0), 1) : 0;
+    const place = layout.places[current] as Place;
+    looks.yaw = lonOf(place) - turn.yaw * left ** 3;
+    looks.pitch = place.lat - turn.pitch * left ** 3;
+    if (left === 0) turn = undefined;
+  };
+
+  const draw = ({ gl, now, width, height, uniform, use }: ImageFrame): boolean => {
+    short = Math.min(width, height);
+    settleOn(now);
     const gap = Math.min(read("--sui-image-sphere-gap") / reach(), layout.step / 2);
     const angle = (layout.step - gap) / 2;
-    const short = Math.min(width, height);
     const side = (short * FOCAL * Math.sin(angle)) / (EYE - Math.cos(angle));
     stage.style.setProperty("--sui-image-sphere-side", `${side.toFixed(1)}px`);
     stage.style.setProperty("--sui-image-sphere-middle", `${(height / 2).toFixed(1)}px`);
-    if (side * ratio > detail) {
-      detail = 2 ** Math.ceil(Math.log2(side * ratio));
-      forget();
-    }
     tiles = layout.places
       .flatMap((place, index) => tileOf(place, index, Math.tan(angle)))
       .sort((a, b) => a.middle[2] - b.middle[2]);
-    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(uniform.focal, (FOCAL * short) / width, (FOCAL * short) / height);
-    gl.uniform1f(uniform.back, read("--sui-image-sphere-back"));
+    gl.uniform2f(uniform("focal"), (FOCAL * short) / width, (FOCAL * short) / height);
+    gl.uniform1f(uniform("back"), read("--sui-image-sphere-back"));
     for (const { image, right, top, middle } of tiles) {
-      try {
-        gl.bindTexture(gl.TEXTURE_2D, textureOf(image));
-      } catch {
-        warn(
-          true,
-          `the image sphere cannot read ${image.currentSrc}: an image of another origin needs crossorigin="anonymous" and a server that allows it`,
-        );
-        onFail();
-        return;
-      }
-      gl.uniformMatrix3fv(uniform.tile, false, [...right, ...top, ...middle]);
+      use(image, side);
+      gl.uniformMatrix3fv(uniform("tile"), false, [...right, ...top, ...middle]);
       gl.drawArrays(gl.TRIANGLES, 0, 6 * CELLS ** 2);
     }
-  };
-
-  const tick = (now: number): void => {
-    frame = 0;
-    if (turn) {
-      turn.start ||= now;
-      const duration = read("--sui-image-sphere-duration") * 1000;
-      const left = duration > 0 ? Math.max(1 - (now - turn.start) / duration, 0) : 0;
-      const place = layout.places[current] as Place;
-      looks.yaw = lonOf(place) - turn.yaw * left ** 3;
-      looks.pitch = place.lat - turn.pitch * left ** 3;
-      if (left === 0) turn = undefined;
-    }
-    if (turn) paint();
-    draw();
-  };
-  const paint = (): void => {
-    if (frame === 0 && visible) frame = view.requestAnimationFrame(tick);
+    return turn !== undefined;
   };
 
   const turnTo = (index: number): void => {
@@ -338,9 +260,9 @@ export function createImageSphere(options: ImageSphereOptions): ImageSphereHandl
 
   const pick = (event: MouseEvent): void => {
     const box = canvas.getBoundingClientRect();
-    const short = Math.min(box.width, box.height) / 2;
-    const x = (event.clientX - box.left - box.width / 2) / short / FOCAL;
-    const y = (box.top + box.height / 2 - event.clientY) / short / FOCAL;
+    const scale = (FOCAL * Math.min(box.width, box.height)) / 2;
+    const x = (event.clientX - box.left - box.width / 2) / scale;
+    const y = (box.top + box.height / 2 - event.clientY) / scale;
     // Where the line from the eye, (0, 0, EYE) + t (x, y, -1), goes through the sphere.
     const slope = 1 + x ** 2 + y ** 2;
     const inside = EYE ** 2 - slope * (EYE ** 2 - 1);
@@ -362,57 +284,14 @@ export function createImageSphere(options: ImageSphereOptions): ImageSphereHandl
   };
 
   const update = (index: number): void => {
-    images = Array.from(list.children, (item) => item.querySelector("img"));
-    const moved = images.length !== layout.places.length;
-    if (moved) layout = layoutOf(images.length);
-    for (const [image, texture] of textures) {
-      if (images.includes(image)) continue;
-      gl.deleteTexture(texture);
-      textures.delete(image);
-    }
+    drawing.update();
+    const { length } = drawing.images;
+    const moved = length !== layout.places.length;
+    if (moved) layout = layoutOf(length);
     if (moved || index !== current) turnTo(index);
-    paint();
   };
 
-  const resize = new view.ResizeObserver((entries) => {
-    for (const entry of entries) ({ width, height } = entry.contentRect);
-    // Setting the size of a canvas clears it: drawn in the same frame, it does not blink.
-    draw();
-  });
-  const intersection = new view.IntersectionObserver((entries) => {
-    visible = entries.at(-1)?.isIntersecting ?? false;
-    paint();
-  });
-
-  const lost = (event: Event): void => event.preventDefault();
-  const restored = (): void => {
-    textures.clear();
-    setup();
-    paint();
-  };
-
-  setup();
-  canvas.addEventListener("webglcontextlost", lost);
-  canvas.addEventListener("webglcontextrestored", restored);
-  resize.observe(canvas);
-  intersection.observe(canvas);
-  const disposers = [
-    drag("yaw"),
-    drag("pitch"),
-    addDomEvent(canvas, "click", pick),
-    addDomEvent(canvas, "transitionend", () => turnTo(current)),
-    addDomEvent(
-      list,
-      "load",
-      ({ target }) => {
-        const texture = textures.get(target as HTMLImageElement);
-        if (texture) gl.deleteTexture(texture);
-        textures.delete(target as HTMLImageElement);
-        paint();
-      },
-      { capture: true },
-    ),
-  ];
+  const disposers = [drag("yaw"), drag("pitch"), addDomEvent(canvas, "click", pick)];
 
   return {
     update,
@@ -431,13 +310,8 @@ export function createImageSphere(options: ImageSphereOptions): ImageSphereHandl
       return others.at((at + step) % others.length)?.[0];
     },
     destroy() {
-      view.cancelAnimationFrame(frame);
-      resize.disconnect();
-      intersection.disconnect();
       for (const dispose of disposers) dispose();
-      canvas.removeEventListener("webglcontextlost", lost);
-      canvas.removeEventListener("webglcontextrestored", restored);
-      forget();
+      drawing.destroy();
       stage.style.removeProperty("--sui-image-sphere-side");
       stage.style.removeProperty("--sui-image-sphere-middle");
     },
