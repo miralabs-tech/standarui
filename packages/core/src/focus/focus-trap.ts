@@ -92,6 +92,7 @@ export function trapFocus(
     readonly event: KeyboardEvent;
     readonly from: Element;
     readonly link: HTMLElement;
+    readonly cancel: VoidFunction;
   } | null = null;
 
   const linkAfter = (
@@ -127,11 +128,13 @@ export function trapFocus(
     // surface. When the next stop here is a link, the step is taken instead, but
     // in the bubble phase and only if nothing answered the key and the focus did
     // not move, so a control that handles its own Tab keeps it. A handler that
-    // stops the propagation leaves the browser's step as it is, and in WebKit that
-    // step can leave the surface.
+    // stops the propagation hides the key from that phase, and a task finishes the
+    // step once the browser has taken its own.
     const link = linkAfter(tabbables, current, event.shiftKey);
     if (link !== undefined) {
-      linkStep = { event, from: current as Element, link };
+      linkStep?.cancel();
+      const timer = win.setTimeout(() => finishLinkStep(event), 0);
+      linkStep = { event, from: current as Element, link, cancel: () => win.clearTimeout(timer) };
       return;
     }
 
@@ -235,10 +238,19 @@ export function trapFocus(
     pending = { event, held: true, cancel: () => win.clearTimeout(timer) };
   };
 
+  const finishLinkStep = (event: KeyboardEvent): void => {
+    if (linkStep?.event !== event) return;
+    const { link } = linkStep;
+    linkStep = null;
+    if (event.defaultPrevented || !enabled() || doc.activeElement === link) return;
+    focusElement(link);
+  };
+
   const onKeyDownSettled = (event: KeyboardEvent): void => {
     settle(event, true);
     if (linkStep?.event !== event) return;
-    const { from, link } = linkStep;
+    const { from, link, cancel } = linkStep;
+    cancel();
     linkStep = null;
     if (event.defaultPrevented || !enabled() || doc.activeElement !== from) return;
     if (linkAfter(getTabbables(node), from, event.shiftKey) !== link) return;
@@ -265,6 +277,8 @@ export function trapFocus(
     cancelInitial();
     pending?.cancel();
     pending = null;
+    linkStep?.cancel();
+    linkStep = null;
     for (let index = disposers.length - 1; index >= 0; index--) disposers[index]?.();
     const position = traps.lastIndexOf(node);
     if (position !== -1) traps.splice(position, 1);
