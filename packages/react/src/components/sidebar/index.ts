@@ -20,6 +20,7 @@ export {
   type SidebarParts,
 } from "./composed";
 export {
+  drawerInitialFocus,
   type SidebarApi,
   SidebarContent,
   SidebarDrawer,

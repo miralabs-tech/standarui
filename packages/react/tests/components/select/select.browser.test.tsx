@@ -189,6 +189,42 @@ describe("select in React", () => {
     expect(queryPart(document.body, "trigger")?.textContent).toBe("Banana");
   });
 
+  it("names a value from the composed options while the list is not mounted", async () => {
+    const options = [
+      { value: "banana", label: "Banana" },
+      { id: "citrus", label: "Citrus", options: [{ value: "lemon", label: "Lemon" }] },
+    ];
+    const text = () => queryPart(document.body, "trigger")?.textContent;
+    const show = async (defaultValue: string) => {
+      unmountAll();
+      mount(
+        <Select
+          label="Fruit"
+          placeholder="Pick a fruit"
+          options={options}
+          keepMounted={false}
+          defaultValue={defaultValue}
+        />,
+      );
+      await settle();
+    };
+
+    await show("lemon");
+    expect(text()).toBe("Lemon");
+    await show("mango");
+    expect(text()).toBe("Pick a fruit");
+    await show("banana");
+    expect(text()).toBe("Banana");
+
+    fire(() => queryPart(document.body, "trigger")?.click());
+    await settle();
+    fire(() => queryParts(document.body, "item")[1]?.click());
+    await waitFor(() => {
+      expect(queryPart(document.body, "content")).toBeNull();
+    });
+    expect(text()).toBe("Lemon");
+  });
+
   it("shows the placeholder until a value exists, then the captured label", async () => {
     mount(<Demo />);
     await settle();
