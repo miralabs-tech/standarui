@@ -1958,3 +1958,61 @@ describe("the form state the picker carries", () => {
     expect(inline.getRootProps()["data-required"]).toBe("");
   });
 });
+
+describe("color-picker — a report waits for the press to end", () => {
+  const listen = (props: ColorPickerMachineProps = {}) => {
+    const onValueChangeEnd = vi.fn((_details: { value: string }) => {});
+    const harness = open({ defaultValue: "#0088ff", onValueChangeEnd, ...props });
+    return { harness, onValueChangeEnd };
+  };
+
+  it("reports nothing for a write during an area press, and the release once", () => {
+    const { harness, onValueChangeEnd } = listen();
+    harness.service.send({ type: "AREA.PRESS", x: 0.25, y: 0.25 });
+    harness.service.send({ type: "VALUE.SET", value: "#ff0000" });
+    expect(onValueChangeEnd).not.toHaveBeenCalled();
+    harness.service.send({ type: "AREA.DRAG_END", moved: false });
+    expect(onValueChangeEnd).toHaveBeenCalledOnce();
+    expect(onValueChangeEnd.mock.lastCall?.[0].value).toBe("#ff0000");
+  });
+
+  it("reports nothing for a write during a track press, and the release once", () => {
+    const { harness, onValueChangeEnd } = listen();
+    harness.service.send({ type: "CHANNEL.PRESS", channel: "hue", percent: 0.5 });
+    harness.service.send({ type: "VALUE.SET", value: "#ff0000" });
+    harness.service.send({ type: "CHANNEL.SET", channel: "alpha", value: 0.5 });
+    expect(onValueChangeEnd).not.toHaveBeenCalled();
+    harness.service.send({ type: "CHANNEL.DRAG_END", moved: false });
+    expect(onValueChangeEnd).toHaveBeenCalledOnce();
+    expect(onValueChangeEnd.mock.lastCall?.[0].value).toBe(harness.api().value);
+  });
+
+  for (const [where, props] of [
+    ["a sheet", { presentation: "sheet" }],
+    ["a sheet the parent keeps open", { presentation: "sheet", open: true }],
+    ["the inline panel", { presentation: "inline" }],
+  ] as const) {
+    it(`${where}: Cancel during a press reports the restored colour once, and a later key reports`, () => {
+      const { harness, onValueChangeEnd } = listen(props);
+      harness.service.send({ type: "AREA.PRESS", x: 0.25, y: 0.25 });
+      harness.service.send({ type: "CANCEL.CLICK" });
+      expect(onValueChangeEnd).toHaveBeenCalledOnce();
+      if (where !== "the inline panel") {
+        expect(onValueChangeEnd.mock.lastCall?.[0].value).toBe("#0088ff");
+      }
+      if (where === "a sheet") harness.service.send({ type: "TRIGGER.CLICK" });
+      harness.service.send({ type: "CHANNEL.SET_MAX", channel: "hue" });
+      expect(onValueChangeEnd).toHaveBeenCalledTimes(2);
+    });
+  }
+
+  it("reports a key after a popup closed by Escape during a press is reopened", () => {
+    const { harness, onValueChangeEnd } = listen({ presentation: "popup" });
+    harness.service.send({ type: "AREA.PRESS", x: 0.25, y: 0.25 });
+    harness.service.send({ type: "CONTENT.DISMISS", reason: "escape" });
+    expect(harness.api().open).toBe(false);
+    harness.service.send({ type: "TRIGGER.CLICK" });
+    harness.service.send({ type: "CHANNEL.SET_MAX", channel: "hue" });
+    expect(onValueChangeEnd).toHaveBeenCalledOnce();
+  });
+});

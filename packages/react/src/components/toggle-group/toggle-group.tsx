@@ -35,6 +35,7 @@ export const MACHINE_PROPS = [
   "loopFocus",
   "sizing",
   "describedBy",
+  "labelledBy",
   "onValueChange",
 ] as const;
 

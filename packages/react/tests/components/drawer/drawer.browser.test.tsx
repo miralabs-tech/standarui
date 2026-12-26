@@ -11,6 +11,7 @@
 
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { commands } from "vitest/browser";
 import {
   DialogBackdrop,
   DialogContent,
@@ -29,6 +30,13 @@ import {
   DrawerRoot,
   type DrawerRootProps,
 } from "../../../src/components/drawer/drawer";
+import {
+  SliderControl,
+  SliderRange,
+  SliderRoot,
+  SliderThumb,
+  SliderTrack,
+} from "../../../src/components/slider/slider";
 import {
   expectNoAxeViolations,
   fire,
@@ -219,6 +227,76 @@ describe("drawer over dialog — the dismissal the two machines share", () => {
     // `closeOnInteractOutside` is true by default, so a regression routing `"drag"`
     // to that clause instead would leave the positive test above green.
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+async function realDrag(from: Element, distance: number): Promise<void> {
+  const box = from.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+  try {
+    await commands.mouse([
+      { type: "move", x, y },
+      { type: "down", x, y },
+      { type: "move", x, y: y + distance / 2 },
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await commands.mouse([
+      { type: "move", x, y: y + distance },
+      { type: "up", x, y: y + distance },
+    ]);
+  } finally {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  }
+  await settle();
+}
+
+function watchDrag(content: HTMLElement): () => boolean {
+  let dragged = false;
+  new MutationObserver(() => {
+    if (content.hasAttribute("data-dragging")) dragged = true;
+  }).observe(content, { attributes: true, attributeFilter: ["data-dragging"] });
+  return () => dragged;
+}
+
+describe("drawer over dialog — a gesture inside the sheet", () => {
+  it("leaves a drag to the slider that took it", async () => {
+    const onValueChange = vi.fn();
+    const { container } = mount(
+      <Sheet
+        body={
+          <SliderRoot orientation="vertical" defaultValue={[50]} onValueChange={onValueChange}>
+            <SliderControl
+              style={{ position: "relative", display: "block", inlineSize: 44, blockSize: 160 }}
+            >
+              <SliderTrack>
+                <SliderRange />
+              </SliderTrack>
+              <SliderThumb aria-label="Volume" />
+            </SliderControl>
+          </SliderRoot>
+        }
+      />,
+    );
+    await settle();
+    const dragged = watchDrag(queryPart(container, "content") as HTMLElement);
+    const control = container.querySelector('[data-part~="slider:control"]') as HTMLElement;
+
+    await realDrag(control, 60);
+
+    expect(onValueChange.mock.lastCall?.[0].value[0]).toBeLessThan(20);
+    expect(dragged()).toBe(false);
+  });
+
+  it("still moves the sheet for a drag that starts on plain content", async () => {
+    const { container } = mount(<Sheet />);
+    await settle();
+    const dragged = watchDrag(queryPart(container, "content") as HTMLElement);
+
+    await realDrag(container.querySelector("h2") as HTMLElement, 60);
+
+    expect(dragged()).toBe(true);
   });
 });
 

@@ -874,3 +874,12 @@ describe("toggle-group — a segment the edge cuts, reached by the focus", () =>
     },
   );
 });
+
+describe("toggle-group — the name handed down to it, beside its own", () => {
+  it("keeps its own label when it renders one", () => {
+    const harness = render({ labelledBy: "outer" });
+    const label = harness.host.querySelector('[data-part~="toggle-group:label"]');
+
+    expect(harness.part("root").getAttribute("aria-labelledby")).toBe(label?.id);
+  });
+});

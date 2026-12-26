@@ -58,9 +58,15 @@
         "source": "toggle-group.types.ts:49"
       },
       {
+        "name": "labelledBy?",
+        "type": "string",
+        "notes": "Id of the text naming this control when it has no label part — a `field` supplies it.",
+        "source": "toggle-group.types.ts:51"
+      },
+      {
         "name": "onValueChange?",
         "type": "((details: ToggleGroupValueChangeDetails) => void)",
-        "source": "toggle-group.types.ts:50"
+        "source": "toggle-group.types.ts:52"
       }
     ]
   },

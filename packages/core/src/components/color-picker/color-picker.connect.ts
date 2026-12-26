@@ -945,6 +945,7 @@ export function connect<T extends PropTypes>(
         },
         onFocusIn() {
           send({ type: "FOCUS.IN" });
+          send({ type: "SWATCH.HIGHLIGHT", index });
         },
         onFocusOut() {
           send({ type: "FOCUS.OUT" });

@@ -163,12 +163,13 @@ function Channels(): React.ReactNode {
 interface DemoProps extends ColorPickerRootProps {
   readonly minimal?: boolean;
   readonly withTitle?: boolean;
+  readonly cancelId?: string | undefined;
   /** Only the axe scenes pass one — see `landmarkedHost`. */
   readonly portalContainer?: Element | null;
 }
 
 function Demo(props: DemoProps): React.ReactNode {
-  const { minimal, withTitle, portalContainer, children, ...root } = props;
+  const { minimal, withTitle, cancelId, portalContainer, children, ...root } = props;
 
   if (minimal === true) {
     return (
@@ -207,7 +208,9 @@ function Demo(props: DemoProps): React.ReactNode {
             <ColorPickerFormatSelect />
             <Swatches />
           </ColorPickerContent>
-          <ColorPickerCancelTrigger>Cancel</ColorPickerCancelTrigger>
+          <ColorPickerCancelTrigger {...(cancelId === undefined ? {} : { id: cancelId })}>
+            Cancel
+          </ColorPickerCancelTrigger>
         </ColorPickerPositioner>
       </ColorPickerPortal>
     </ColorPickerRoot>
@@ -1277,12 +1280,14 @@ describe("ColorPickerRoot — Escape and B cancel in a sheet, keep in a popup (R
   async function openAndMove(
     presentation: "popup" | "sheet",
     pad: boolean,
+    cancelId?: string,
   ): Promise<{ reasons: string[]; ends: string[] }> {
     const reasons: string[] = [];
     const ends: string[] = [];
     const picker = (
       <Demo
         presentation={presentation}
+        cancelId={cancelId}
         defaultOpen
         defaultValue={ENTRY}
         onDismiss={(details) => reasons.push(details.reason)}
@@ -1348,6 +1353,14 @@ describe("ColorPickerRoot — Escape and B cancel in a sheet, keep in a popup (R
       expect(hidden().value).toBe(moved);
     });
   }
+
+  it('sheet: a real press on a cancel with its own id puts the entry colour back and closes with "back"', async () => {
+    const { reasons } = await openAndMove("sheet", false, "my-cancel");
+    await realClick(queryPart(document.body, "cancel-trigger") as HTMLElement);
+    await waitFor(() => expect(queryPart(document.body, "content")).toBeNull());
+    expect(reasons).toEqual(["back"]);
+    expect(hidden().value).toBe(ENTRY);
+  });
 
   const hueField = (): HTMLInputElement =>
     queryParts(document.body, "channel-input").find(
@@ -1572,4 +1585,36 @@ describe("ColorPickerRoot — a sheet's cancel puts back the opening colour afte
       });
     }
   }
+});
+
+describe("ColorPickerRoot — the swatches follow the focus", () => {
+  it("highlights a swatch focused directly, and Shift+Tab comes back to it", async () => {
+    mount(<Demo defaultOpen defaultValue="#0088ff" />);
+    await settle();
+    await waitFor(() =>
+      expect(queryPart(document.body, "content")?.contains(document.activeElement)).toBe(true),
+    );
+    const cells = queryParts(document.body, "swatch");
+    const first = cells[0] as HTMLElement;
+    const third = cells[2] as HTMLElement;
+    const expectRoving = (): void => {
+      expect(third.hasAttribute("data-highlighted")).toBe(true);
+      expect(third.hasAttribute("data-focus-source")).toBe(true);
+      expect(third.getAttribute("tabindex")).toBe("0");
+      expect(first.hasAttribute("data-highlighted")).toBe(false);
+      expect(first.hasAttribute("data-focus-source")).toBe(false);
+      expect(first.getAttribute("tabindex")).toBe("-1");
+    };
+
+    fire(() => third.focus());
+    await settle();
+    expect(document.activeElement).toBe(third);
+    expectRoving();
+
+    await realKey("{Tab}");
+    expect(document.activeElement).toBe(queryPart(document.body, "swatch-trigger"));
+    await realKey("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(third);
+    expectRoving();
+  });
 });

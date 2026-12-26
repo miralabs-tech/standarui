@@ -16,6 +16,16 @@ All notable changes to this project are documented in this file. The format foll
 - `dialog`: a submenu of a menu kept mounted inside a modal dialog is no longer inert: its items can be pressed.
 - `select`, `menu`, `popover`, `date-picker`, `color-picker` and `dialog`: the backdrop of a surface mounted open inside a modal dialog is no longer inert, and a touch on it closes that surface alone, not the one holding it.
 - `date-picker`: clearing a date from the keyboard leaves the focus on the trigger instead of losing it on the page.
+- `slider` and `splitter`: in the app mode of the spatial engine, the arrow keys move the thumb or resize the panel again instead of moving the focus away.
+- `toggle-group`: inside a `Field`, a group with no label of its own now takes the field's label as its accessible name.
+- `toggle-group`: after its value changes from outside, Tab enters a single-selection group on the checked segment instead of the one checked before.
+- `color-picker`: `onValueChangeEnd` is no longer called while the pointer is still pressed on the area or a track. A value written during the press is reported when it is released.
+- `color-picker` and `date-picker`: a sheet's cancel button given an `id` of your own puts the value back again. Until now a press on it could close the sheet as a press outside it and keep the new value.
+- `color-picker`: a swatch focused by a gamepad d-pad now shows its ring, and Tab comes back to it instead of the first swatch.
+- `drawer`: a slider or a color picker inside a draggable sheet keeps its gesture, and the sheet no longer moves with it.
+- `drawer`, `swipe-actions`, `toast` and the other draggable surfaces: a mouse or a pen drag whose release was lost is cancelled, instead of following the hover until the next click.
+- `sidebar` and the other components: the development warnings no longer appear in a production build. A page with no bundler still shows them.
+- `sidebar`: when the density turns to desktop and the drawer leaves, the focus goes to the current link of the column, not to its first link.
 
 ## [0.9.0] - 2026-12-26
 

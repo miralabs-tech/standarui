@@ -4276,6 +4276,7 @@
           "deselectable?",
           "dir?",
           "disabled?",
+          "labelledBy?",
           "loopFocus?",
           "multiple?",
           "onValueChange?",
