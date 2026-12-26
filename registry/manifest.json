@@ -4586,6 +4586,25 @@
       ],
       "styles": "site/image-sphere.css"
     },
+    "image-tunnel": {
+      "api": "image-tunnel.json",
+      "attributes": [
+        "data-image-tunnel",
+        "data-image-tunnel-canvas",
+        "data-image-tunnel-item",
+        "data-image-tunnel-list",
+        "data-image-tunnel-stage"
+      ],
+      "channels": ["--sui-image-tunnel-count", "--sui-image-tunnel-shape"],
+      "reads": [
+        "--sui-image-tunnel-far",
+        "--sui-image-tunnel-gap",
+        "--sui-image-tunnel-height",
+        "--sui-image-tunnel-step",
+        "--sui-image-tunnel-width"
+      ],
+      "styles": "site/image-tunnel.css"
+    },
     "liquid-reveal": {
       "api": "liquid-reveal.json",
       "attributes": ["data-liquid-reveal"],

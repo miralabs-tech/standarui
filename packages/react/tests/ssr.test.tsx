@@ -394,6 +394,7 @@ import { TreeView } from "../src/components/tree-view";
 import { CylinderCarousel } from "../src/site/cylinder-carousel";
 import { FlipCard } from "../src/site/flip-card";
 import { ImageSphere } from "../src/site/image-sphere";
+import { ImageTunnel } from "../src/site/image-tunnel";
 import { Marquee } from "../src/site/marquee";
 import { Particles } from "../src/site/particles";
 import { SplitText } from "../src/site/split-text";
@@ -1720,6 +1721,28 @@ describe("server rendering", () => {
     expect(html.indexOf("data-image-sphere-next")).toBeLessThan(
       html.indexOf("data-image-sphere-list"),
     );
+    expect(html).toContain('href="#harbour"');
+    expect(html).toContain('href="#orchard"');
+    expect(html).not.toContain("aria-current");
+    expect(html).not.toMatch(/\sstyle=/);
+  });
+
+  it("renders an image tunnel as a list", () => {
+    const html = renderToString(
+      <ImageTunnel label="Projects">
+        <a href="#harbour">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+          Harbour
+        </a>
+        <a href="#orchard">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" />
+          Orchard
+        </a>
+      </ImageTunnel>,
+    );
+
+    expect(html).toMatch(/^<div[^>]* data-image-tunnel="list"/);
+    expect(html).toMatch(/<canvas[^>]* aria-hidden="true"/);
     expect(html).toContain('href="#harbour"');
     expect(html).toContain('href="#orchard"');
     expect(html).not.toContain("aria-current");

@@ -233,6 +233,10 @@
       "layer": "core",
       "path": "site/image-sphere.ts"
     },
+    "@standarui/core/site/image-tunnel": {
+      "layer": "core",
+      "path": "site/image-tunnel.ts"
+    },
     "@standarui/core/site/liquid-reveal": {
       "layer": "core",
       "path": "site/liquid-reveal.ts"
@@ -504,6 +508,10 @@
     "@standarui/react/site/image-sphere": {
       "layer": "react",
       "path": "site/image-sphere.tsx"
+    },
+    "@standarui/react/site/image-tunnel": {
+      "layer": "react",
+      "path": "site/image-tunnel.tsx"
     },
     "@standarui/react/site/marquee": {
       "layer": "react",
@@ -894,6 +902,16 @@
         "core-base",
         "react-base",
         "button",
+        "site-base"
+      ],
+      "files": 3
+    },
+    {
+      "name": "image-tunnel",
+      "type": "registry:site",
+      "registryDependencies": [
+        "core-base",
+        "react-base",
         "site-base"
       ],
       "files": 3
