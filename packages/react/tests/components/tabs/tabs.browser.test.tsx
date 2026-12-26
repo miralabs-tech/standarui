@@ -12,7 +12,8 @@
  */
 
 import { getTabbables } from "@standarui/core";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, onTestFinished } from "vitest";
+import { commands } from "vitest/browser";
 import {
   TabsCloseTrigger,
   TabsContent,
@@ -32,6 +33,14 @@ import {
   unmountAll,
   waitFor,
 } from "../../render-harness";
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    mouse: (
+      steps: readonly { type: "move" | "down" | "up"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
 
 /**
  * A real exit for the presence to wait on. Nothing else in this harness loads
@@ -275,5 +284,49 @@ describe("TabsRoot — axe", () => {
     await settle();
 
     await expectNoAxeViolations(container);
+  });
+});
+
+describe("TabsList — a press on the strip itself", () => {
+  it("leaves the focus on the segment that has it", async () => {
+    const style = document.createElement("style");
+    style.setAttribute("data-strip", "");
+    style.textContent = `
+      .strip { display: flex; gap: 20px; inline-size: 120px; overflow-x: auto; padding: 10px; }
+      .strip > button { flex: none; inline-size: 70px; margin: 0; border: 0; padding: 0; }
+    `;
+    document.head.append(style);
+    onTestFinished(() => style.remove());
+    const { container } = mount(
+      <TabsRoot defaultValue="one">
+        <TabsList aria-label="Project" className="strip">
+          <TabsTrigger value="one">One</TabsTrigger>
+          <TabsTrigger value="two">Two</TabsTrigger>
+          <TabsTrigger value="three">Three</TabsTrigger>
+        </TabsList>
+      </TabsRoot>,
+    );
+    const strip = container.querySelector<HTMLElement>(".strip") as HTMLElement;
+    const [first, second] = [
+      ...strip.querySelectorAll<HTMLButtonElement>('[data-part~="tabs:trigger"]'),
+    ];
+    await waitFor(() => expect(strip.getAttribute("tabindex")).toBe("-1"));
+    fire(() => first?.focus());
+
+    const box = (first as HTMLButtonElement).getBoundingClientRect();
+    const next = (second as HTMLButtonElement).getBoundingClientRect();
+    const at = { x: (box.right + next.left) / 2, y: box.top + box.height / 2 };
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await commands.mouse([
+        { type: "down", ...at },
+        { type: "up", ...at },
+      ]);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await settle();
+
+    expect(document.activeElement).toBe(first);
   });
 });

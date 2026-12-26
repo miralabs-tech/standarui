@@ -1,14 +1,17 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { useEffect } from "react";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { commands, page } from "vitest/browser";
 import { FieldLabel, FieldRoot } from "../../../src/components/field/field";
 import {
   ToggleGroupFrame,
   ToggleGroupIndicator,
   ToggleGroupItem,
+  ToggleGroupLabel,
   ToggleGroupRoot,
   ToggleGroupScrollbar,
   ToggleGroupThumb,
 } from "../../../src/components/toggle-group/toggle-group";
+import { type InputSystem, NavProvider, useInputSystem } from "../../../src/nav";
 import {
   expectNoAxeViolations,
   fire,
@@ -18,6 +21,14 @@ import {
   unmountAll,
   waitFor,
 } from "../../render-harness";
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    mouse: (
+      steps: readonly { type: "move" | "down" | "up"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
 
 function Segments(props: {
   readonly multiple?: boolean;
@@ -436,5 +447,123 @@ describe("ToggleGroupRoot — the tab stop after a value changed from outside", 
     await realKey("{Tab}");
 
     expect(document.activeElement).toBe(items(handle.container)[1]);
+  });
+});
+
+describe("ToggleGroupRoot — a press on the strip itself", () => {
+  it("leaves the focus on the segment that has it", async () => {
+    const style = document.createElement("style");
+    style.setAttribute("data-strip", "");
+    style.textContent = `
+      .strip { display: flex; gap: 20px; inline-size: 120px; overflow-x: auto; padding: 10px; }
+      .strip > button { flex: none; inline-size: 70px; margin: 0; border: 0; padding: 0; }
+    `;
+    document.head.append(style);
+    onTestFinished(() => style.remove());
+    const { container } = mount(
+      <ToggleGroupRoot aria-label="Range" className="strip" defaultValue={["day"]}>
+        <ToggleGroupItem value="day">Day</ToggleGroupItem>
+        <ToggleGroupItem value="week">Week</ToggleGroupItem>
+        <ToggleGroupItem value="month">Month</ToggleGroupItem>
+      </ToggleGroupRoot>,
+    );
+    const strip = container.querySelector<HTMLElement>(".strip") as HTMLElement;
+    const [first, second] = [
+      ...strip.querySelectorAll<HTMLButtonElement>('[data-part~="toggle-group:item"]'),
+    ];
+    await waitFor(() => expect(strip.getAttribute("tabindex")).toBe("-1"));
+    fire(() => first?.focus());
+
+    const box = (first as HTMLButtonElement).getBoundingClientRect();
+    const next = (second as HTMLButtonElement).getBoundingClientRect();
+    const at = { x: (box.right + next.left) / 2, y: box.top + box.height / 2 };
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await commands.mouse([
+        { type: "down", ...at },
+        { type: "up", ...at },
+      ]);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await settle();
+
+    expect(document.activeElement).toBe(first);
+  });
+});
+
+describe("ToggleGroupRoot — the pad", () => {
+  let input: InputSystem | null = null;
+
+  function Capture(): React.ReactNode {
+    const system = useInputSystem();
+    useEffect(() => {
+      input = system;
+    }, [system]);
+    return null;
+  }
+
+  afterEach(() => {
+    input = null;
+  });
+
+  async function moveRight(intents?: null): Promise<ReturnType<typeof vi.fn>> {
+    const onValueChange = vi.fn();
+    const { container } = mount(
+      <NavProvider>
+        <Capture />
+        <ToggleGroupRoot aria-label="Range" intents={intents} onValueChange={onValueChange}>
+          <ToggleGroupItem value="day">Day</ToggleGroupItem>
+          <ToggleGroupItem value="week">Week</ToggleGroupItem>
+        </ToggleGroupRoot>
+      </NavProvider>,
+    );
+    await settle();
+    fire(() => items(container)[0]?.focus());
+    fire(() => input?.emit({ intent: "moveRight", source: "gamepad" }));
+    await settle();
+    return onValueChange;
+  }
+
+  it("takes the d-pad from a provider, with no prop to pass", async () => {
+    expect(await moveRight()).toHaveBeenCalledWith({ value: ["week"] });
+  });
+
+  it("answers no pad at all when the consumer opts out", async () => {
+    expect(await moveRight(null)).not.toHaveBeenCalled();
+  });
+});
+
+describe("ToggleGroupRoot — a label that changes size", () => {
+  it("keeps the pill over the selected segment", async () => {
+    const style = document.createElement("style");
+    style.setAttribute("data-labelled", "");
+    style.textContent = `
+      .labelled { position: relative; display: flex; justify-content: flex-start; gap: 4px; inline-size: 400px; }
+      .labelled > button { flex: none; inline-size: 60px; margin: 0; border: 0; padding: 0; }
+      .labelled > [data-part~="toggle-group:indicator"] { position: absolute; inset-block: 0;
+        inset-inline-start: var(--sui-indicator-offset, 0); inline-size: var(--sui-indicator-size, 0); }
+    `;
+    document.head.append(style);
+    onTestFinished(() => style.remove());
+    const scene = (label: string): React.ReactElement => (
+      <ToggleGroupRoot className="labelled" defaultValue={["week"]}>
+        <ToggleGroupLabel>{label}</ToggleGroupLabel>
+        <ToggleGroupIndicator />
+        <ToggleGroupItem value="day">Day</ToggleGroupItem>
+        <ToggleGroupItem value="week">Week</ToggleGroupItem>
+      </ToggleGroupRoot>
+    );
+    const handle = mount(scene("By"));
+    const pill = (): number => indicator(handle.container).getBoundingClientRect().left;
+    const segment = (): number =>
+      (items(handle.container)[1] as HTMLButtonElement).getBoundingClientRect().left;
+    await settle();
+    await waitFor(() => expect(Math.abs(pill() - segment())).toBeLessThan(1));
+
+    handle.render(scene("Grouped by the period of"));
+    await settle();
+
+    await waitFor(() => expect(Math.abs(pill() - segment())).toBeLessThan(1));
   });
 });

@@ -640,7 +640,7 @@ const budgets: readonly Budget[] = [
     // and the `trackScrollbar` effect) measured 3.26 kB (3 340 B); raised to 3.5 — R138.
     name: "toggle-group",
     entries: ["components/toggle-group/index.js"],
-    limit: 3.5 * KB,
+    limit: 3.75 * KB, // measured 3.67 on 2026-12-26 (the d-pad checks as it moves)
     external: ["../../*"],
     note: "component only — the engine is external",
   },

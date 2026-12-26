@@ -115,6 +115,11 @@ export function connect<T extends PropTypes>(
           "--sui-indicator-offset": offset === null ? undefined : `${offset}px`,
           "--sui-indicator-size": size === null ? undefined : `${size}px`,
         },
+        onMouseDown(event) {
+          // A press on a strip that scrolls would otherwise focus the scroller itself.
+          if (event.defaultPrevented || event.target !== event.currentTarget) return;
+          event.preventDefault();
+        },
       }),
 
     getIndicatorProps: (): T["element"] =>
