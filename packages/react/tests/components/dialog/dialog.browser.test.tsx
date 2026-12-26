@@ -352,6 +352,29 @@ describe("dialog — the parenthood only React can infer", () => {
     await waitFor(() => expect(contents()).toHaveLength(1));
     expect(titled("Outer")).not.toBeNull();
   });
+
+  it("closes one layer per real Escape when both mount open in the same commit", async () => {
+    mount(
+      <Scene
+        defaultOpen
+        title="Outer"
+        triggerLabel="Open outer"
+        body={<Scene defaultOpen title="Inner" triggerLabel="Open inner" />}
+      />,
+    );
+    await settle();
+    expect(contents()).toHaveLength(2);
+
+    await realKey("{Escape}");
+    await settle();
+
+    await waitFor(() => expect(contents()).toHaveLength(1));
+    expect(titled("Outer")).not.toBeNull();
+
+    await realKey("{Escape}");
+
+    await waitFor(() => expect(contents()).toHaveLength(0));
+  });
 });
 
 describe("dialog — the gamepad, through the provider", () => {
