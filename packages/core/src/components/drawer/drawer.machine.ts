@@ -37,7 +37,7 @@ import {
 } from "../../environment/environment";
 import { rubberBand } from "../../gesture/rubber-band";
 import { settleTo } from "../../gesture/settle";
-import { trackDragAxis } from "../../interaction/drag-axis";
+import { controlThreshold, trackDragAxis } from "../../interaction/drag-axis";
 import { hasScrollRoom } from "../../interaction/scroll-edges";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine, MachineParams } from "../../machine/types";
@@ -678,6 +678,7 @@ export const machine: Machine<DrawerSchema> = createMachine<DrawerSchema>({
         return trackDragAxis(from, {
           axis: computed("axis"),
           dir: prop("dir"),
+          threshold: controlThreshold(from),
           isDisabled: () => !prop("draggable") || prop("disabled"),
           canStart: (event) => gestureBelongsToSurface(params, event.target),
           onDragStart: () => send({ type: "CONTENT.DRAG_START" }),

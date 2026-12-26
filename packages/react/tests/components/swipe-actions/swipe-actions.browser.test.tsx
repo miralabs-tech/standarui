@@ -1,5 +1,6 @@
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { commands, server } from "vitest/browser";
 import { SwipeActions } from "../../../src/components/swipe-actions/composed";
 import {
   expectNoAxeViolations,
@@ -10,13 +11,21 @@ import {
   waitFor,
 } from "../../render-harness";
 
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    touch: (
+      steps: readonly { type: "start" | "move" | "end"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
+
 const SHEET = `
   [data-part~="swipe-actions:root"] { position: relative; overflow: hidden; width: 300px; }
   [data-part~="swipe-actions:group"] { position: absolute; top: 0; bottom: 0; display: flex; }
   [data-part~="swipe-actions:group"][data-side="start"] { left: 0; }
   [data-part~="swipe-actions:group"][data-side="end"] { right: 0; }
   [data-part~="swipe-actions:action"] { width: 80px; }
-  [data-part~="swipe-actions:content"] { position: relative; height: 40px; background: white; }
+  [data-part~="swipe-actions:content"] { position: relative; height: 40px; background: white; translate: var(--sui-swipe-actions-offset, 0px); }
 `;
 
 function Rows({
@@ -226,6 +235,72 @@ describe("SwipeActions", () => {
     await expectNoAxeViolations(document.querySelector('[role="menu"]') as HTMLElement);
     act(() => item.click());
     await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(2));
+  });
+
+  const openRow = async (container: HTMLElement) => {
+    const [row] = rowsOf(container) as [HTMLElement];
+    await swipe(row, -60);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const button = queryParts(row, "action").find((node) => node.textContent === "Delete");
+    return { row, button: button as HTMLElement };
+  };
+
+  it.each([
+    ["touch", 12],
+    ["touch", -15],
+    ["pen", 15],
+  ])("runs an action pressed with a %s that slips by %i px", async (pointerType, slip) => {
+    const onDelete = vi.fn();
+    const handle = mount(<Rows onDelete={onDelete} />);
+    const { row, button } = await openRow(handle.container);
+
+    pointer += 1;
+    act(() => send(button, "pointerdown", 250, pointerType));
+    act(() => send(document, "pointermove", 250 + slip, pointerType));
+    expect(row.hasAttribute("data-swiping")).toBe(false);
+    act(() => send(document, "pointerup", 250 + slip, pointerType));
+    act(() => {
+      button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+    });
+
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the row by a swipe that starts on an action, without running it", async () => {
+    const onDelete = vi.fn();
+    const handle = mount(<Rows onDelete={onDelete} />);
+    const { row, button } = await openRow(handle.container);
+
+    pointer += 1;
+    act(() => send(button, "pointerdown", 230, "touch"));
+    act(() => send(document, "pointermove", 250, "touch"));
+    expect(row.hasAttribute("data-swiping")).toBe(true);
+    act(() => send(document, "pointermove", 300, "touch"));
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    act(() => send(document, "pointerup", 300, "touch"));
+    act(() => {
+      button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+    });
+
+    expect(stateOf(row)).toBe("closed");
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it.skipIf(server.browser !== "chromium")("runs an action under a real finger", async () => {
+    const onDelete = vi.fn();
+    const handle = mount(<Rows onDelete={onDelete} />);
+    const { button } = await openRow(handle.container);
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    await commands.touch([
+      { type: "start", x, y },
+      { type: "move", x: x + 12, y },
+      { type: "end", x: x + 12, y },
+    ]);
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
   });
 
   it("unmounts in the middle of a swipe", () => {

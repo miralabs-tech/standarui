@@ -1,7 +1,7 @@
 import { resolveEnvironment } from "../../environment/environment";
 import { rubberBand } from "../../gesture/rubber-band";
 import { settleTo } from "../../gesture/settle";
-import { trackDragAxis } from "../../interaction/drag-axis";
+import { controlThreshold, trackDragAxis } from "../../interaction/drag-axis";
 import type { Direction } from "../../types";
 import type { ToastPlacement, ToastRecord } from "./toast.types";
 
@@ -9,9 +9,6 @@ const OFFSET = "--sui-toast-swipe-offset";
 const HOLD = "swipe";
 const DISMISS_VELOCITY = 0.11;
 const DISMISS_RATIO = 0.45;
-const SWIPE_THRESHOLD = 4;
-// A browser still sends the click of a finger that slipped by 15 px.
-const CONTROL_SWIPE_THRESHOLD = 16;
 
 export interface ToastSwipeOptions {
   readonly placement: ToastPlacement;
@@ -35,7 +32,6 @@ export function trackToastSwipe(group: HTMLElement, options: ToastSwipeOptions):
   const settling = new WeakMap<HTMLElement, Animation>();
   let pressed: Swipe | null = null;
   let swipe: Swipe | null = null;
-  let onControl = false;
 
   const allows = (record: ToastRecord, direction: number): boolean => {
     if (!record.closable) return false;
@@ -88,13 +84,11 @@ export function trackToastSwipe(group: HTMLElement, options: ToastSwipeOptions):
     axis: "inline",
     dir: options.dir,
     cancelOnSecondPointer: true,
-    threshold: () => (onControl ? CONTROL_SWIPE_THRESHOLD : SWIPE_THRESHOLD),
+    threshold: controlThreshold(group),
     canStart(event) {
       if (event.pointerType !== "touch" && event.pointerType !== "pen") return false;
       const picked = options.pick(event);
       pressed = picked === null ? null : { ...picked, width: 0, reduced: false };
-      const control = (event.target as Element).closest("button, a[href], [role='button']");
-      onControl = control !== null && picked?.node.contains(control) === true;
       return pressed !== null;
     },
     onDragStart({ position }) {

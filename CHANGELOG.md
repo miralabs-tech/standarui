@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - `sidebar`: when a folded block that holds the current entry opens again, the pill waits until the entry is uncovered instead of showing over the next block.
+- `swipe-actions` and `drawer`: a tap with a finger or a pen on a button or a link that slips by a few pixels presses it again, as in `toast`. A longer slide still swipes the row or drags the sheet.
 
 ## [0.7.0] - 2026-12-25
 

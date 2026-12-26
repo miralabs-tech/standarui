@@ -15,7 +15,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { commands } from "vitest/browser";
+import { commands, server } from "vitest/browser";
 import { connect } from "../../../src/components/drawer/drawer.connect";
 import { machine } from "../../../src/components/drawer/drawer.machine";
 import type {
@@ -30,6 +30,9 @@ declare module "vitest/browser" {
   interface BrowserCommands {
     mouse: (
       steps: readonly { type: "move" | "down" | "up"; x: number; y: number }[],
+    ) => Promise<void>;
+    touch: (
+      steps: readonly { type: "start" | "move" | "end"; x: number; y: number }[],
     ) => Promise<void>;
   }
 }
@@ -768,6 +771,77 @@ describe("drawer — a link inside the content, under a real mouse", () => {
     expect(dragged).toBe(true);
     expect(offset).not.toBe("");
     expect(clicks).toEqual([]);
+  });
+});
+
+describe("drawer — a button inside the content, under a finger that slips", () => {
+  const press = (node: HTMLElement, slip: number, kind: string): void => {
+    const at = (type: string, y: number): void => {
+      node.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 7,
+          pointerType: kind,
+          isPrimary: true,
+          button: 0,
+          buttons: type === "pointerup" ? 0 : 1,
+          clientY: y,
+        }),
+      );
+    };
+    at("pointerdown", 100);
+    at("pointermove", 100 + slip);
+    at("pointerup", 100 + slip);
+    node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+  };
+
+  it.each([
+    ["touch", 12],
+    ["touch", -15],
+    ["pen", 15],
+  ])("presses it with a %s that slips by %i px", (kind, slip) => {
+    const harness = render({ detents: [0.5, 1], defaultDetent: 1 });
+    const button = slot(harness, "body");
+    const clicks = vi.fn();
+    button.addEventListener("click", clicks);
+
+    press(button, slip, kind);
+
+    expect(clicks).toHaveBeenCalledTimes(1);
+    expect(harness.api().detent).toBe(1);
+  });
+
+  it("drags the sheet from the button when the finger travels far, without pressing it", () => {
+    const harness = render({ detents: [0.5, 1], defaultDetent: 1 });
+    const button = slot(harness, "body");
+    const clicks = vi.fn();
+    button.addEventListener("click", clicks);
+
+    press(button, 80, "touch");
+
+    expect(clicks).not.toHaveBeenCalled();
+    expect(harness.api().detent).not.toBe(1);
+  });
+
+  it.skipIf(server.browser !== "chromium")("presses it under a real finger", async () => {
+    const harness = render({ detents: [0.5, 1], defaultDetent: 1 });
+    harness.part("content").style.touchAction = "none";
+    const button = slot(harness, "body");
+    const clicks = vi.fn();
+    button.addEventListener("click", clicks);
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+
+    await commands.touch([
+      { type: "start", x, y },
+      { type: "move", x, y: y + 12 },
+      { type: "end", x, y: y + 12 },
+    ]);
+
+    await vi.waitFor(() => expect(clicks).toHaveBeenCalledTimes(1));
+    expect(harness.api().detent).toBe(1);
   });
 });
 
