@@ -87,6 +87,9 @@ export interface ToggleGroupSchema extends MachineSchema {
     indicatorOffset: number | null;
     indicatorSize: number | null;
   };
+  refs: {
+    strip: string | null;
+  };
   event:
     | { type: "ITEM.CLICK"; value: string; origin?: "navigate" }
     | { type: "ITEM.FOCUS"; value: string }
@@ -106,7 +109,9 @@ export interface ToggleGroupSchema extends MachineSchema {
     | "syncItems"
     | "syncIndicator"
     | "settleIndicator"
-    | "remeasureIndicator";
+    | "remeasureIndicator"
+    | "revealResized"
+    | "revealValue";
   guard: "isInteractive";
   effect:
     | "trackModality"

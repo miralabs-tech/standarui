@@ -245,8 +245,8 @@ export function haltInlineScroll(scroller: HTMLElement): void {
  * else worth naming: the nearest edge, so nothing moves when it is already
  * visible, and `scroll-padding-inline` is respected, so the item stops past the
  * fade and not under it. A scroller with nothing to scroll is left alone, which
- * is what keeps a group that fits from moving the page. The motion resolves like
- * `tabs`' `scrollActiveIntoView`: attributes first, media query second. **A smooth
+ * is what keeps a group that fits from moving the page. The motion resolves as
+ * the sheet does: attributes first, media query second. **A smooth
  * scroll asked for earlier is halted first** (`haltInlineScroll`): Firefox may not
  * have started it, so the scroller still reads its old position, and a
  * `scrollIntoView` with nothing to do there left the earlier one to run on — a burst
@@ -257,4 +257,59 @@ export function scrollIntoInlineView(scroller: HTMLElement | null, target: HTMLE
   const behavior = resolveEnvironment(scroller).reducedMotion ? "auto" : "smooth";
   haltInlineScroll(scroller);
   target.scrollIntoView({ block: "nearest", inline: "nearest", behavior });
+}
+
+/**
+ * Brings `target` inside the visible window of `scroller`, and moves `scroller` alone:
+ * `scrollIntoView` moves every ancestor too, so a strip below the fold took the page with
+ * it. The nearest edge, past the scroll padding, which gives way when it would leave less
+ * room than the target needs.
+ */
+export function revealInScroller(
+  scroller: HTMLElement | null,
+  target: HTMLElement,
+  axis: "inline" | "block",
+  animated: boolean,
+): void {
+  if (scroller === null) return;
+  const inline = axis === "inline";
+  const visible = inline ? scroller.clientWidth : scroller.clientHeight;
+  if ((inline ? scroller.scrollWidth : scroller.scrollHeight) <= visible) return;
+  if (inline) haltInlineScroll(scroller);
+
+  const [from, to] = inline ? (["left", "right"] as const) : (["top", "bottom"] as const);
+  const port = scroller.getBoundingClientRect();
+  const box = target.getBoundingClientRect();
+  const scale =
+    (inline ? port.width / scroller.offsetWidth : port.height / scroller.offsetHeight) || 1;
+  const start =
+    (box[from] - port[from]) / scale - (inline ? scroller.clientLeft : scroller.clientTop);
+  const size = (box[to] - box[from]) / scale;
+
+  const style = scroller.ownerDocument.defaultView?.getComputedStyle(scroller);
+  const read = (value = ""): number => {
+    const number = Number.parseFloat(value) || 0;
+    return value.endsWith("%") ? (number / 100) * visible : number;
+  };
+  let head = read(inline ? style?.scrollPaddingLeft : style?.scrollPaddingTop);
+  let tail = read(inline ? style?.scrollPaddingRight : style?.scrollPaddingBottom);
+  const spare = Math.max(0, visible - size);
+  if (head + tail > spare) {
+    const share = spare / (head + tail);
+    head *= share;
+    tail *= share;
+  }
+
+  const before = start - head;
+  const after = start + size - (visible - tail);
+  const room = visible - head - tail;
+  if ((before >= 0 && after <= 0) || (before < 0 && after > 0)) return;
+  const delta = before < 0 === size <= room ? before : after;
+
+  const behavior = animated && !resolveEnvironment(scroller).reducedMotion ? "smooth" : "instant";
+  scroller.scrollTo(
+    inline
+      ? { left: scroller.scrollLeft + delta, behavior }
+      : { top: scroller.scrollTop + delta, behavior },
+  );
 }

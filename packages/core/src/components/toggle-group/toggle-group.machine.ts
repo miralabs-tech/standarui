@@ -26,7 +26,11 @@ import { observeChildren, observeResize } from "../../dom/observers";
 import { resolveDir } from "../../dom/text-dir";
 import { getInitialIndex, getNextIndex, getRovingIntentAction } from "../../focus/roving-focus";
 import { trackInlineScrollbar } from "../../interaction/inline-scrollbar";
-import { scrollIntoInlineView, trackInlineScrollEdges } from "../../interaction/scroll-edges";
+import {
+  revealInScroller,
+  scrollIntoInlineView,
+  trackInlineScrollEdges,
+} from "../../interaction/scroll-edges";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine, MachineParams } from "../../machine/types";
 import {
@@ -93,6 +97,18 @@ function readIndicatorMetrics({
   };
 }
 
+function revealChosen(
+  { context, prop, scope }: Pick<MachineParams<ToggleGroupSchema>, "context" | "prop" | "scope">,
+  animated: boolean,
+): void {
+  if (prop("multiple") || prop("orientation") === "vertical") return;
+  const root = getRootEl(scope);
+  const value = context.get("value")[0];
+  const item = value === undefined ? null : getItemEl(scope, value);
+  if (root === null || item === null) return;
+  revealInScroller(root, item, "inline", animated);
+}
+
 export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSchema>({
   props({ props }) {
     return {
@@ -136,6 +152,10 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
     };
   },
 
+  refs() {
+    return { strip: null };
+  },
+
   initialState() {
     return "idle";
   },
@@ -165,6 +185,11 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
       () => action(["syncItems", "syncIndicator"]),
     );
 
+    track(
+      () => [context.get("value")],
+      () => action(["revealValue"]),
+    );
+
     // A change of sizing, axis or direction is a layout the measured pill has to
     // be re-read for. It is a layout and never a choice: it lands where it
     // belongs rather than travelling.
@@ -181,7 +206,7 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
     "ITEM.BLUR": { actions: ["clearFocus", "syncItems"] },
     "ITEM.NAVIGATE": { guard: "isInteractive", actions: ["navigate"] },
     "ITEMS.SYNC": { actions: ["syncItems", "remeasureIndicator"] },
-    "INDICATOR.MEASURE": { actions: ["remeasureIndicator"] },
+    "INDICATOR.MEASURE": { actions: ["remeasureIndicator", "revealResized"] },
   },
 
   states: {
@@ -356,6 +381,22 @@ export const machine: Machine<ToggleGroupSchema> = createMachine<ToggleGroupSche
         }
         context.set("indicatorOffset", offset);
         context.set("indicatorSize", size);
+      },
+
+      revealResized(params) {
+        const { refs, scope } = params;
+        const root = getRootEl(scope);
+        if (root === null) return;
+        // Neither changes while a person scrolls the strip, so it is never pulled back from them.
+        const key = `${root.clientWidth}:${root.hasAttribute("data-scroll-inline")}`;
+        if (key === refs.get("strip")) return;
+        refs.set("strip", key);
+        revealChosen(params, false);
+      },
+
+      revealValue(params) {
+        if (params.refs.get("strip") === null) return;
+        revealChosen(params, true);
       },
 
       settleIndicator({ context }) {
