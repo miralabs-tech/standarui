@@ -561,6 +561,54 @@ describe.skipIf(cannotDraw)("image sphere", () => {
     expectList(at);
   });
 
+  it.each(["before", "after"])(
+    "goes back to the list when a crossorigin image is refused %s the canvas",
+    async (when) => {
+      const said = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const node = frame(
+        <ImageSphere label="Projects" prevLabel="Previous" nextLabel="Next">
+          <img src={picture("red")} alt="" />
+          <img
+            src={when === "before" ? "data:image/png;base64,AAAA" : picture("blue")}
+            crossOrigin="anonymous"
+            alt=""
+          />
+        </ImageSphere>,
+      );
+      const container = document.createElement("div");
+      document.body.append(container);
+      container.innerHTML = renderToString(node);
+      const at = parts(container);
+      const image = at.list.querySelectorAll("img")[1] as HTMLImageElement;
+      await waitFor(() => expect(image.complete).toBe(true));
+      let root: ReturnType<typeof hydrateRoot> | undefined;
+      fire(() => {
+        root = hydrateRoot(container, node);
+      });
+      if (when === "after") {
+        expect(at.root.getAttribute("data-image-sphere")).toBe("sphere");
+        image.src = "data:image/png;base64,AAAA";
+      }
+      await waitFor(() => expect(at.root.getAttribute("data-image-sphere")).toBe("list"));
+      expect(said).toHaveBeenCalledOnce();
+      expect(said.mock.calls[0]?.[0]).toContain("data:image/png;base64,AAAA");
+      expect(said.mock.calls[0]?.[0]).toContain('crossorigin="anonymous"');
+      fire(() => root?.unmount());
+    },
+  );
+
+  it("keeps drawing when a broken image has no crossorigin", async () => {
+    const at = await scene();
+    const image = at.list.querySelectorAll("img")[1] as HTMLImageElement;
+    const failed = new Promise((resolve) =>
+      image.addEventListener("error", resolve, { once: true }),
+    );
+    image.src = "data:image/png;base64,AAAA";
+    await failed;
+    await settle();
+    expect(at.root.getAttribute("data-image-sphere")).toBe("sphere");
+  });
+
   it("draws again after a lost context", async () => {
     const at = await scene();
     const gl = at.canvas.getContext("webgl2") as WebGL2RenderingContext;
