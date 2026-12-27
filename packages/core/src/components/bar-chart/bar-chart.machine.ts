@@ -10,7 +10,7 @@ import {
   trackInputModality,
 } from "../../nav";
 import type { Direction, InputModality } from "../../types";
-import { moveBar } from "./bar-chart.data";
+import { moveBar, readValue } from "./bar-chart.data";
 import { getBarEl, getRootEl, getTooltipEl, getTooltipId } from "./bar-chart.dom";
 import type { BarChartBarRef, BarChartMove, BarChartSchema } from "./bar-chart.types";
 
@@ -82,10 +82,20 @@ export const machine: Machine<BarChartSchema> = createMachine<BarChartSchema>({
 
   effects: ["trackDir", "trackModality", "captureIntents"],
 
-  watch({ scope, track, action }) {
+  watch({ context, prop, scope, track, action, send }) {
     track(
       () => [getComputedDir(getRootEl(scope))],
       () => action(["syncDir"]),
+    );
+    const isLost = (bar: BarChartBarRef | null): boolean =>
+      bar !== null && readValue({ data: prop("data"), series: prop("series") }, bar) === null;
+    track(
+      () => [isLost(context.get("active"))],
+      () => {
+        if (!isLost(context.get("active"))) return;
+        if (isLost(context.get("focused"))) action(["clearFocused"]);
+        send({ type: "TOOLTIP.DISMISS" });
+      },
     );
   },
 

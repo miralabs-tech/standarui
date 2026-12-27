@@ -126,6 +126,39 @@ describe("BarChart", () => {
     expect(focused()).toBe("Tue, Planned, 6");
   });
 
+  it.each([
+    ["a focused bar loses its value", "focus", [{ day: "Mon", done: null, planned: 6 }]],
+    ["a hovered bar loses its row", "click", []],
+  ] as const)("closes the tooltip once when %s", async (_, gesture, data) => {
+    const onActiveChange = vi.fn();
+    const handle = mount(<Chart onActiveChange={onActiveChange} />);
+    await settle();
+    const first = bar(handle.container, "Mon, Done, 4");
+    fire(() => {
+      if (gesture === "focus") first.focus();
+      else first.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await settle();
+    handle.render(<Chart data={[...DATA]} onActiveChange={onActiveChange} />);
+    await settle();
+    expect(tooltip(handle.container).getAttribute("data-state")).toBe("open");
+
+    handle.render(<Chart data={[...data]} onActiveChange={onActiveChange} />);
+    await settle();
+    expect(onActiveChange.mock.calls).toEqual([[{ index: 0, seriesKey: "done" }], [null]]);
+    const pressed = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    fire(() => document.body.dispatchEvent(pressed));
+    expect(pressed.defaultPrevented).toBe(false);
+
+    handle.render(<Chart onActiveChange={onActiveChange} />);
+    await settle();
+    expect(tooltip(handle.container).getAttribute("data-state")).toBe("closed");
+  });
+
   it("shows the tooltip on focus and closes it on Escape without moving the focus", async () => {
     const onActiveChange = vi.fn();
     const { container } = mount(<Chart onActiveChange={onActiveChange} />);
