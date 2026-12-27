@@ -10,6 +10,7 @@ const sheets = readdirSync(path.join(import.meta.dirname, "../packages/core/src/
 export default defineConfig({
   siteName: "standarui",
   base: "/standarui/",
+  icon: "./icon.svg",
   contentDir: "content",
   locales: ["en", "fr"],
   demosDir: "demos",
