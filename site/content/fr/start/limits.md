@@ -18,11 +18,13 @@ sidebar:
 Par défaut, `spatialPlugin()` ne déplace pas le focus sur une flèche du clavier. Avec `spatialPlugin({ mode: "app" })`, il le fait :
 
 - une flèche porte le focus sur le voisin situé dans cette direction à l'écran, et quand le focus bouge, l'action propre du navigateur (défiler, faire bouger un contrôle natif) est annulée ;
-- un composant qui répond lui-même à une flèche la garde. Un groupe de boutons radio la laisse au navigateur entre deux boutons, et laisse le focus sortir du groupe à une extrémité. S'il n'y a rien au-delà, la valeur ne change pas (`@standarx/nav` 0.5.0 ou plus récent) ;
+- un composant qui répond lui-même à une flèche la garde. Un groupe de boutons radio la laisse au navigateur entre deux boutons, et laisse le focus sortir du groupe à une extrémité. S'il n'y a rien au-delà, la valeur ne change pas ;
 - un slider et la poignée d'un splitter gardent les deux flèches de leur axe, même à une borne, et les deux autres portent le focus plus loin ;
 - un segment de date garde haut et bas, qui changent sa valeur, et dans un champ en lecture seule elles portent le focus plus loin. Gauche et droite passent d'un segment à l'autre, et sortent du champ depuis le premier ou le dernier ;
 - la zone de saturation et de luminosité du sélecteur de couleur garde une flèche tant qu'elle peut changer la couleur ; à la borne que vise cette flèche, elle porte le focus plus loin ;
 - dans un champ de texte, les flèches restent au curseur. Avec `allowVerticalInText` sur le provider, haut et bas quittent aussi le champ.
+
+Avec une croix directionnelle, on entre toujours dans `radio-group` et `toggle-group` sur l'élément le plus proche, et non sur celui qui est choisi, alors qu'on entre dans les autres composites là où Tab entre.
 
 ## Accessibilité
 
