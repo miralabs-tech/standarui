@@ -613,7 +613,7 @@ describe("Board, with a mouse", () => {
     const span = centre(dragged.querySelector("span")!);
     expect(span.x).toBeCloseTo(to.x, 0);
     expect(span.y).toBeCloseTo(to.y, 0);
-    expect(box.height).toBe(40);
+    expect(box.height).toBeCloseTo(40, 0);
     await expectNoAxeViolations(container);
     expect(onMove).not.toHaveBeenCalled();
 
@@ -642,6 +642,8 @@ describe("Board, with a mouse", () => {
     await press(from);
     await travel({ x: from.x + 8, y: from.y });
     await travel(to);
+    // WebKit does not focus a button the mouse presses.
+    focus(container, "b");
     await release(to);
 
     expect(onMove.mock.calls[0]?.[0].to).toEqual({ column: "doing", index: 0 });

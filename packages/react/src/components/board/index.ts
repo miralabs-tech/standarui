@@ -1,5 +1,7 @@
 export type {
   BoardAnnounceDetails,
+  BoardCard as BoardCardEntry,
+  BoardColumn as BoardColumnEntry,
   BoardMachineProps,
   BoardMoveDetails,
   BoardPhase,
