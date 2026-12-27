@@ -23,6 +23,7 @@ import { createRegistryClient } from "./registry";
 import type { RegistryLayer } from "./registry-types";
 import { isOlder, type ResolvedItem, resolveItems } from "./resolve";
 import { loadTargets, lockedKeys, type TargetItem } from "./targets";
+import { solutionReferences } from "./tsconfig-paths";
 
 export interface UpdateOptions {
   readonly items: readonly string[];
@@ -59,23 +60,35 @@ function relative(cwd: string, file: string): string {
   return path.relative(cwd, file).split(path.sep).join("/");
 }
 
+function findTsc(dir: string): string | undefined {
+  const tsc = path.join(dir, "node_modules", "typescript", "bin", "tsc");
+  if (existsSync(tsc)) return tsc;
+  const parent = path.dirname(dir);
+  return parent === dir ? undefined : findTsc(parent);
+}
+
 function typecheck(context: CliContext): boolean {
-  const tsc = path.join(context.cwd, "node_modules", "typescript", "bin", "tsc");
-  if (!existsSync(tsc)) {
+  const tsc = findTsc(context.cwd);
+  if (tsc === undefined) {
     context.out("Typecheck skipped: typescript is not installed in the app.");
     return true;
   }
   // Under `bunx --bun` this process is bunx itself, which would take tsc for a package to install.
   const runtime = process.execPath.replace(/bunx(\.exe)?$/i, "bun$1");
-  const result = spawnSync(runtime, [tsc, "--noEmit"], {
-    cwd: context.cwd,
-    encoding: "utf8",
+  const references = solutionReferences(context.cwd);
+  const projects = references.length === 0 ? [[]] : references.map((project) => ["-p", project]);
+  const failures = projects.flatMap((project) => {
+    const result = spawnSync(runtime, [tsc, "--noEmit", ...project], {
+      cwd: context.cwd,
+      encoding: "utf8",
+    });
+    return result.status === 0 ? [] : [`${result.stdout}${result.stderr}`.trimEnd()];
   });
-  if (result.status === 0) {
+  if (failures.length === 0) {
     context.out("Typecheck passed.");
     return true;
   }
-  context.out(`Typecheck failed:\n${`${result.stdout}${result.stderr}`.trimEnd()}`);
+  context.out(`Typecheck failed:\n${failures.join("\n")}`);
   return false;
 }
 

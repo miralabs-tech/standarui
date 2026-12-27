@@ -8,6 +8,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -696,5 +697,46 @@ describe("updating some items only", () => {
     expect(readFileSync(path.join(app, ".standarui/base/manifest.json"), "utf8")).toBe(
       readFileSync(path.join(source, "manifest.json"), "utf8"),
     );
+  });
+});
+
+describe("the typecheck after writing", () => {
+  const write = (app: string) =>
+    run(app, ["update", "select", "--write", "--no-install", "--registry", registryV2]);
+
+  const splitTsconfig = (app: string): void => {
+    renameSync(path.join(app, "tsconfig.json"), path.join(app, "tsconfig.app.json"));
+    writeFileSync(
+      path.join(app, "tsconfig.json"),
+      `{
+  // Solution style, as Vite creates it.
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, /* more to come */],
+}
+`,
+    );
+  };
+
+  it("checks the referenced projects of a solution tsconfig", async () => {
+    const app = await createApp("solution");
+    splitTsconfig(app);
+    const clean = await write(app);
+    expect(clean.out).toContain("Typecheck passed.");
+    expect(clean.code).toBe(0);
+
+    writeFileSync(path.join(app, "src", "broken.ts"), 'export const broken: number = "no";\n');
+    const broken = await write(app);
+    expect(broken.out).toContain("Typecheck failed");
+    expect(broken.out).toContain("broken.ts");
+    expect(broken.code).toBe(1);
+  });
+
+  it("finds a typescript hoisted to a parent folder", async () => {
+    const app = await createApp("hoisted/apps/web");
+    renameSync(path.join(app, "node_modules"), path.join(workdir, "hoisted", "node_modules"));
+    const result = await write(app);
+    expect(result.err).toBe("");
+    expect(result.out).toContain("Typecheck passed.");
+    expect(result.code).toBe(0);
   });
 });

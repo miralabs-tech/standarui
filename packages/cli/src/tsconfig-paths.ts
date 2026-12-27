@@ -32,17 +32,33 @@ function stripJsonc(text: string): string {
   return out.replace(/,(\s*[}\]])/g, "$1");
 }
 
-function readCompilerOptions(cwd: string): Record<string, unknown> | undefined {
+interface Tsconfig {
+  readonly compilerOptions?: Record<string, unknown>;
+  readonly files?: unknown;
+  readonly references?: unknown;
+}
+
+function readTsconfig(cwd: string): Tsconfig | undefined {
   const file = path.join(cwd, "tsconfig.json");
   if (!existsSync(file)) return undefined;
   try {
-    const parsed = JSON.parse(stripJsonc(readFileSync(file, "utf8"))) as {
-      compilerOptions?: Record<string, unknown>;
-    };
-    return parsed.compilerOptions ?? {};
+    return JSON.parse(stripJsonc(readFileSync(file, "utf8"))) as Tsconfig;
   } catch {
     return undefined;
   }
+}
+
+function readCompilerOptions(cwd: string): Record<string, unknown> | undefined {
+  const config = readTsconfig(cwd);
+  return config === undefined ? undefined : (config.compilerOptions ?? {});
+}
+
+export function solutionReferences(cwd: string): string[] {
+  const { files, references } = readTsconfig(cwd) ?? {};
+  if (!Array.isArray(files) || files.length > 0 || !Array.isArray(references)) return [];
+  return (references as { path?: unknown }[]).flatMap((reference) =>
+    typeof reference.path === "string" ? [reference.path] : [],
+  );
 }
 
 export function readPaths(cwd: string): Record<string, unknown> {
