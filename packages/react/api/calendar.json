@@ -67,7 +67,7 @@
       {
         "name": "fixedWeeks?",
         "type": "boolean",
-        "notes": "Six rows whatever the month, so the surface stops changing height.",
+        "notes": "Six rows whatever the month, so the surface keeps its height; `false` draws only the weeks of the month.",
         "source": "calendar.types.ts:84"
       },
       {
