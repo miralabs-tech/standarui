@@ -41,6 +41,14 @@ describe("meter without a DOM", () => {
     expect(root.style).toEqual({ "--sui-meter-percent": "40%" });
   });
 
+  it("counts NaN as the minimum", () => {
+    const root = build({ value: Number.NaN, min: 2, max: 8 }).api().getRootProps();
+
+    expect(root["aria-valuenow"]).toBe(2);
+    expect(root["aria-valuetext"]).toBe("0%");
+    expect(root.style).toEqual({ "--sui-meter-percent": "0%" });
+  });
+
   it("starts at `min` when no default is given, even on a shifted range", () => {
     const api = build({ min: 2, max: 8 }).api();
 

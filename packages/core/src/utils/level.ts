@@ -1,5 +1,5 @@
 export function clampLevel(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
+  return Number.isNaN(value) ? min : Math.min(Math.max(value, min), max);
 }
 
 export function levelPercent(value: number, min: number, max: number): number {
