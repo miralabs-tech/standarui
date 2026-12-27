@@ -561,6 +561,18 @@ describe.skipIf(cannotDraw)("image sphere", () => {
     expectList(at);
   });
 
+  it("waits for the page to be shown before it gives a lost context up", async () => {
+    const at = await scene();
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const gl = at.canvas.getContext("webgl2") as WebGL2RenderingContext;
+    (gl.getExtension("WEBGL_lose_context") as WEBGL_lose_context).loseContext();
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    expect(at.root.getAttribute("data-image-sphere")).toBe("sphere");
+    hidden.mockReturnValue(false);
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    expect(at.root.getAttribute("data-image-sphere")).toBe("list");
+  });
+
   it.each(["before", "after"])(
     "goes back to the list when a crossorigin image is refused %s the canvas",
     async (when) => {

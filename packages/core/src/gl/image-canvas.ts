@@ -177,10 +177,18 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
     });
   };
 
+  // A hidden page can lose its context until it is shown again.
+  const awaitRestore = (): void => {
+    cancelRestore = timeout(
+      view,
+      () => (canvas.ownerDocument.hidden ? awaitRestore() : onFail()),
+      RESTORE_MS,
+    );
+  };
   const lost = (event: Event): void => {
     event.preventDefault();
     cancelRestore?.();
-    cancelRestore = timeout(view, onFail, RESTORE_MS);
+    awaitRestore();
   };
   const restored = (): void => {
     cancelRestore?.();
