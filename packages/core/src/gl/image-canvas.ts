@@ -1,5 +1,8 @@
 import { addDomEvent } from "../dom/event";
+import { timeout } from "../dom/raf";
 import { warn } from "../utils/invariant";
+
+const RESTORE_MS = 2000;
 
 export interface ImageFrame {
   readonly gl: WebGL2RenderingContext;
@@ -63,6 +66,7 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
   let height = 0;
   let visible = false;
   let frame = 0;
+  let cancelRestore: VoidFunction | undefined;
 
   const setup = (): void => {
     textures.clear();
@@ -164,8 +168,13 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
     });
   };
 
-  const lost = (event: Event): void => event.preventDefault();
+  const lost = (event: Event): void => {
+    event.preventDefault();
+    cancelRestore?.();
+    cancelRestore = timeout(view, onFail, RESTORE_MS);
+  };
   const restored = (): void => {
+    cancelRestore?.();
     setup();
     paint();
   };
@@ -210,6 +219,7 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
     paint,
     destroy() {
       visible = false;
+      cancelRestore?.();
       view.cancelAnimationFrame(frame);
       resize.disconnect();
       intersection.disconnect();

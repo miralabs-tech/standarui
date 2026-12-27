@@ -539,6 +539,28 @@ describe.skipIf(cannotDraw)("image sphere", () => {
     expect(said.mock.calls[0]?.[0]).toContain('crossorigin="anonymous"');
   });
 
+  it("shows the list when a lost context is not restored in time", async () => {
+    const at = await scene();
+    const gl = at.canvas.getContext("webgl2") as WebGL2RenderingContext;
+    const loss = gl.getExtension("WEBGL_lose_context") as WEBGL_lose_context;
+    const lose = async (): Promise<void> => {
+      const lost = new Promise((resolve) =>
+        at.canvas.addEventListener("webglcontextlost", resolve, { once: true }),
+      );
+      loss.loseContext();
+      await lost;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    };
+    await lose();
+    loss.restoreContext();
+    await waitFor(() => expect(gl.isContextLost()).toBe(false));
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    expect(at.root.getAttribute("data-image-sphere")).toBe("sphere");
+    await lose();
+    await waitFor(() => expect(at.root.getAttribute("data-image-sphere")).toBe("list"));
+    expectList(at);
+  });
+
   it("draws again after a lost context", async () => {
     const at = await scene();
     const gl = at.canvas.getContext("webgl2") as WebGL2RenderingContext;
