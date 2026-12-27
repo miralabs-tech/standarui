@@ -671,7 +671,11 @@ export function restrictDiff(diff: ManifestDiff, installed: ReadonlySet<string>)
   const components = names(diff.components);
   const sheets = names(diff.sheets);
   const sheetChanged = pick(diff.sheetChanged, keep);
-  const changed = pick(diff.changed, keep);
+  const changed = Object.fromEntries(
+    Object.entries(diff.changed).filter(
+      ([name, entry]) => keep(name) || (entry.renamedFrom !== null && keep(entry.renamedFrom)),
+    ),
+  );
   const effects = names(diff.effects);
   const effectChanged = pick(diff.effectChanged, keep);
   const none: NameChanges = { added: [], removed: [], renamed: [] };

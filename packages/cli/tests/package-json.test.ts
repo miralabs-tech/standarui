@@ -1,5 +1,37 @@
-import { describe, expect, it } from "vitest";
-import { mergeDependencies } from "../src/package-json";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { detectInstaller, mergeDependencies } from "../src/package-json";
+
+describe("detectInstaller", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "standarui-installer-"));
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+  const file = (name: string): void => {
+    mkdirSync(path.join(root, path.dirname(name)), { recursive: true });
+    writeFileSync(path.join(root, name), "");
+  };
+  file("yarn.lock");
+  file("mono/bun.lock");
+  file("mono/.git");
+  file("mono/apps/x/package.json");
+  file("mono/apps/own/package-lock.json");
+  file("bare/.git");
+  file("bare/apps/x/package.json");
+
+  it("finds the lock file at the root of a monorepo", () => {
+    expect(detectInstaller(path.join(root, "mono/apps/x"))).toBe("bun");
+  });
+
+  it("lets the nearest lock file win", () => {
+    expect(detectInstaller(path.join(root, "mono/apps/own"))).toBe("npm");
+  });
+
+  it("does not look above the folder that holds .git", () => {
+    expect(detectInstaller(path.join(root, "bare/apps/x"))).toBe("npm");
+  });
+});
 
 describe("mergeDependencies", () => {
   it("adds missing dependencies in sorted order", () => {

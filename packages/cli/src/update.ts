@@ -1,25 +1,29 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
-import { compareApi, readBaseManifest, renderApiChanges } from "./api-changes";
+import { advanceManifest, compareApi, readBaseManifest, renderApiChanges } from "./api-changes";
 import { DEFAULT_REGISTRY, type StandaruiConfig } from "./config";
 import type { CliContext } from "./context";
 import { planDependencies } from "./dependencies";
 import {
   BASE_DIR,
+  backUp,
   createFilePlanner,
   MANIFEST_BASE,
   type PlannedFile,
   RENAMES_BASE,
+  toLf,
   write,
+  writeCopy,
 } from "./files";
 import { mergeInPlace, mergesCleanly } from "./git";
-import { LOCK_FILE, readLockfile, serializeLockfile } from "./lockfile";
-import { backupDirName, classifyFile, type FileStatus } from "./plan";
+import { LOCK_FILE, lockedFiles, readLockfile, serializeLockfile } from "./lockfile";
+import { classifyFile, type FileStatus } from "./plan";
 import { createRegistryClient } from "./registry";
 import type { RegistryLayer } from "./registry-types";
 import { isOlder, type ResolvedItem, resolveItems } from "./resolve";
-import { loadTargets, lockedKeys, type TargetItem } from "./targets";
+import { heldKeys, loadTargets, lockedKeys, type TargetItem } from "./targets";
+import { solutionReferences } from "./tsconfig-paths";
 
 export interface UpdateOptions {
   readonly items: readonly string[];
@@ -49,30 +53,42 @@ interface ItemPlan {
 }
 
 function readIfExists(file: string): string | undefined {
-  return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+  return existsSync(file) ? toLf(readFileSync(file, "utf8")) : undefined;
 }
 
 function relative(cwd: string, file: string): string {
   return path.relative(cwd, file).split(path.sep).join("/");
 }
 
+function findTsc(dir: string): string | undefined {
+  const tsc = path.join(dir, "node_modules", "typescript", "bin", "tsc");
+  if (existsSync(tsc)) return tsc;
+  const parent = path.dirname(dir);
+  return parent === dir ? undefined : findTsc(parent);
+}
+
 function typecheck(context: CliContext): boolean {
-  const tsc = path.join(context.cwd, "node_modules", "typescript", "bin", "tsc");
-  if (!existsSync(tsc)) {
+  const tsc = findTsc(context.cwd);
+  if (tsc === undefined) {
     context.out("Typecheck skipped: typescript is not installed in the app.");
     return true;
   }
   // Under `bunx --bun` this process is bunx itself, which would take tsc for a package to install.
   const runtime = process.execPath.replace(/bunx(\.exe)?$/i, "bun$1");
-  const result = spawnSync(runtime, [tsc, "--noEmit"], {
-    cwd: context.cwd,
-    encoding: "utf8",
+  const references = solutionReferences(context.cwd);
+  const projects = references.length === 0 ? [[]] : references.map((project) => ["-p", project]);
+  const failures = projects.flatMap((project) => {
+    const result = spawnSync(runtime, [tsc, "--noEmit", ...project], {
+      cwd: context.cwd,
+      encoding: "utf8",
+    });
+    return result.status === 0 ? [] : [`${result.stdout}${result.stderr}`.trimEnd()];
   });
-  if (result.status === 0) {
+  if (failures.length === 0) {
     context.out("Typecheck passed.");
     return true;
   }
-  context.out(`Typecheck failed:\n${`${result.stdout}${result.stderr}`.trimEnd()}`);
+  context.out(`Typecheck failed:\n${failures.join("\n")}`);
   return false;
 }
 
@@ -112,19 +128,23 @@ export async function runUpdate(
   for (const entry of created) added.push(await plan(entry));
 
   const plans: ItemPlan[] = [];
-  for (const target of [...targets, ...dependencyTargets, ...added]) {
+  const owned = lockedFiles(lock);
+  const planned = [...targets, ...dependencyTargets, ...added];
+  const held = heldKeys(lock, planned);
+  for (const target of planned) {
     const locked = lock.items[target.key]?.files ?? {};
     const byKey = new Map<string, PlannedFile>(target.files.map((file) => [file.lockKey, file]));
     const changes: PlannedChange[] = [];
     for (const lockKey of [...new Set([...Object.keys(locked), ...byKey.keys()])].sort()) {
       const file = byKey.get(lockKey);
+      if (file === undefined && held.has(lockKey)) continue;
       const [layer, ...rest] = lockKey.split("/");
       const copy = file?.target ?? path.join(cwd, config.dirs[layer as RegistryLayer], ...rest);
       const baseFile = file?.base ?? path.join(cwd, BASE_DIR, ...lockKey.split("/"));
       const state = {
-        base: Object.hasOwn(locked, lockKey) ? readIfExists(baseFile) : undefined,
+        base: owned.has(lockKey) ? readIfExists(baseFile) : undefined,
         local: readIfExists(copy),
-        target: file?.content,
+        target: file === undefined ? undefined : toLf(file.content),
       };
       changes.push({
         lockKey,
@@ -192,23 +212,19 @@ export async function runUpdate(
   }
 
   const changes = plans.flatMap((plan) => plan.changes);
-  const backupRoot = path.join(cwd, ".standarui", "backup", backupDirName(new Date()));
-  write(path.join(backupRoot, ".gitignore"), "*\n");
-  for (const change of changes) {
-    const { status, local, base } = change;
-    const modified =
+  const modified = changes.filter(
+    ({ status, local, base }) =>
       local !== undefined &&
       (status === "update" ||
         status === "added" ||
         status === "merge" ||
         (status === "conflict" && base !== undefined) ||
-        (status === "removed" && local === base));
-    if (modified) write(path.join(backupRoot, ...change.lockKey.split("/")), local);
-  }
-  const lockFile = path.join(cwd, LOCK_FILE);
-  if (existsSync(lockFile)) {
-    write(path.join(backupRoot, LOCK_FILE), readFileSync(lockFile, "utf8"));
-  }
+        (status === "removed" && local === base)),
+  );
+  const backupRoot = backUp(
+    cwd,
+    modified.map(({ lockKey, copy }) => ({ lockKey, file: copy })),
+  );
 
   let conflicts = 0;
   const kept: string[] = [];
@@ -216,7 +232,7 @@ export async function runUpdate(
     const shown = relative(cwd, change.copy);
     const { status, base, local, target } = change;
     if (target !== undefined && (status === "update" || status === "added")) {
-      write(change.copy, target);
+      writeCopy(change.copy, target);
     } else if (target !== undefined && (status === "merge" || status === "conflict")) {
       if (base === undefined || local === undefined) {
         conflicts += 1;
@@ -248,10 +264,16 @@ export async function runUpdate(
     };
   }
   if (targetApi !== undefined) {
-    write(baseManifestFile, targetApi.manifest);
+    const updated = new Set(plans.map(({ target }) => target.key));
+    write(
+      baseManifestFile,
+      baseManifest === undefined
+        ? targetApi.manifest
+        : advanceManifest(baseManifest, targetApi, Object.keys(lock.items), updated),
+    );
     write(baseRenamesFile, targetApi.renames);
   }
-  write(lockFile, serializeLockfile(lock));
+  write(path.join(cwd, LOCK_FILE), serializeLockfile(lock));
   dependencies.apply(options.install);
 
   context.out(`Backup: ${relative(cwd, backupRoot)}`);

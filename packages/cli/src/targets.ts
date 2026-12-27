@@ -26,6 +26,15 @@ export function lockedKeys(lock: Lockfile, requested: readonly string[]): string
   });
 }
 
+export function heldKeys(lock: Lockfile, targets: readonly TargetItem[]): Set<string> {
+  const held = new Set(targets.flatMap(({ files }) => files.map(({ lockKey }) => lockKey)));
+  for (const [key, { files }] of Object.entries(lock.items)) {
+    if (targets.some((target) => target.key === key)) continue;
+    for (const lockKey of Object.keys(files)) held.add(lockKey);
+  }
+  return held;
+}
+
 export async function loadTargets(
   cwd: string,
   config: StandaruiConfig,
