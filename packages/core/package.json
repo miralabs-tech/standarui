@@ -87,7 +87,7 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@standarx/nav": "^0.4.1"
+    "@standarx/nav": "^0.5.0"
   },
   "scripts": {
     "build": "tsdown",
