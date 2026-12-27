@@ -4,7 +4,7 @@ import { createMachine } from "../../machine/create-machine";
 import type { Machine, MachineParams } from "../../machine/types";
 import { pushEngageScope } from "../../nav";
 import { getCardEl, getHandleEl, getRootEl, getSlotEl } from "./board.dom";
-import { glide, measureCards, SLOT_HEIGHT, trackBoardDrag } from "./board.drag";
+import { glide, glideBack, measureCards, SLOT_HEIGHT, trackBoardDrag } from "./board.drag";
 import { beforeKey, findCard, othersIn, stepTarget } from "./board.math";
 import type { BoardMove, BoardPhase, BoardPosition, BoardSchema, BoardStep } from "./board.types";
 
@@ -177,7 +177,7 @@ export const machine: Machine<BoardSchema> = createMachine<BoardSchema>({
         const points = event.points ?? measureCards(root);
         const { key, from, to, before } = move;
         if (samePlace(from, to)) {
-          glide(root, points, key);
+          glideBack(root, points, key);
           announce(params, "dropped", move, to);
           return;
         }

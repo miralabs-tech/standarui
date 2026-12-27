@@ -1155,7 +1155,7 @@ const budgets: readonly Budget[] = [
   {
     name: "board",
     entries: ["components/board/index.js"],
-    limit: 5.5 * KB, // measured 5.44
+    limit: 5.75 * KB, // measured 5.65
     external: ["../../*"],
     note: "component only — the engine is external",
   },
@@ -1705,7 +1705,7 @@ const budgets: readonly Budget[] = [
     { name: "command-palette", limit: 1.25 * KB }, // measured 1.00
     { name: "number-ticker", limit: 0.75 * KB }, // measured 0.61
     { name: "reorder-list", limit: 1 * KB }, // measured 0.83
-    { name: "board", limit: 1.25 * KB }, // measured 1.03
+    { name: "board", limit: 1.25 * KB }, // measured 1.04
     { name: "swipe-actions", limit: 1 * KB }, // measured 0.96
     { name: "steps", limit: 0.75 * KB }, // measured 0.69
     { name: "sparkline", limit: 0.75 * KB },

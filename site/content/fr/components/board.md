@@ -11,6 +11,8 @@ Au clavier, depuis la poignée : Espace ou Entrée soulève et dépose, les flè
 
 La carte soulevée porte `data-lifted`, la colonne visée `data-over`, et l'élément `board:slot` montre où la carte se poserait. Une carte glissée avec un pointeur le suit grâce à `--sui-board-x` et `--sui-board-y` ; `--sui-board-slot-height` est la hauteur de la carte.
 
+Si vos colonnes portent un `transform` ou un `backdrop-filter`, une colonne suivante peut recouvrir la carte glissée, ce que vous évitez avec `[data-part~="board:column"]:has([data-lifted="pointer"]) { position: relative; z-index: 1 }`, tant que c'est `board:list` qui défile et non cette colonne.
+
 Une poignée sans enfant dessine sa propre icône, qui porte `data-part="board:glyph"` ; une icône que vous passez ne le porte jamais. Pour remplacer le dessin par défaut dans une feuille de style, masquez cette partie et dessinez le vôtre sur un élément qui répond à `:has(> [data-part~="board:glyph"])`.
 
 ```demo board-basic

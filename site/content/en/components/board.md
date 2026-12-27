@@ -11,6 +11,8 @@ A mouse drags the whole card, except from a control inside it. A finger or a pen
 
 The lifted card carries `data-lifted`, the target column `data-over`, and the `board:slot` element shows where the card would land. A card dragged by a pointer follows it through `--sui-board-x` and `--sui-board-y`; `--sui-board-slot-height` is the height of the card.
 
+If your columns carry a `transform` or a `backdrop-filter`, a later column can paint over the dragged card, which `[data-part~="board:column"]:has([data-lifted="pointer"]) { position: relative; z-index: 1 }` prevents, as long as `board:list` is what scrolls and not that column.
+
 A handle with no child draws its own icon, which carries `data-part="board:glyph"`; an icon you pass never does. To replace the default in a style sheet, hide that part and draw yours on an element matching `:has(> [data-part~="board:glyph"])`.
 
 ```demo board-basic

@@ -1,7 +1,8 @@
+import { setStyle } from "../../dom/attrs";
 import { addDomEvent, isPrimaryPointer } from "../../dom/event";
 import { resolveEnvironment } from "../../environment/environment";
 import { settleTo } from "../../gesture/settle";
-import { getCardEl, getCardEls, getColumnEls } from "./board.dom";
+import { getCardEl, getCardEls, getColumnEls, getSlotEl } from "./board.dom";
 import { columnAt, indexAt } from "./board.math";
 import type { BoardPoint, BoardPosition } from "./board.types";
 
@@ -55,6 +56,41 @@ export function glide(
   }
 }
 
+/** Glides a card that goes back, once the slot no longer adds to its column. */
+export function glideBack(
+  root: HTMLElement,
+  points: ReadonlyMap<string, BoardPoint>,
+  key: string,
+): void {
+  const win = root.ownerDocument.defaultView;
+  if (getSlotEl(root) === null || win === null) {
+    glide(root, points, key);
+    return;
+  }
+  const observer = new win.MutationObserver(() => {
+    if (getSlotEl(root) !== null) return;
+    observer.disconnect();
+    glide(root, points, key);
+  });
+  observer.observe(root, { subtree: true, childList: true });
+}
+
+/** Out of the flow, so that no scrolling column clips the card. */
+function float(node: HTMLElement, { left, top, width, height }: DOMRect): VoidFunction {
+  return setStyle(node, {
+    position: "fixed",
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+    "margin-top": "0px",
+    "margin-right": "0px",
+    "margin-bottom": "0px",
+    "margin-left": "0px",
+    "box-sizing": "border-box",
+  });
+}
+
 function scrollerOf(node: HTMLElement, axis: "x" | "y"): Element | null {
   const win = node.ownerDocument.defaultView;
   let parent: HTMLElement | null = node;
@@ -88,6 +124,8 @@ interface Scroller {
 interface Drag {
   readonly key: string;
   readonly node: HTMLElement;
+  readonly box: DOMRect;
+  land: VoidFunction | null;
   readonly grabX: number;
   readonly grabY: number;
   readonly sideways: Scroller | null;
@@ -126,6 +164,8 @@ export function trackBoardDrag(root: HTMLElement, options: BoardDragOptions): Bo
     if (drag === null) return;
     const node = getCardEl(root, drag.key);
     if (node === undefined) return;
+    // Not before the slot holds its place, or the column shrinks and loses its scroll.
+    if (drag.land === null && getSlotEl(root) !== null) drag.land = float(drag.node, drag.box);
     const box = node.getBoundingClientRect();
     // The slot moves the card's own place, so the offset is taken from where it sits now.
     drag.shiftX = drag.x - drag.grabX - (box.left - drag.shiftX);
@@ -215,6 +255,7 @@ export function trackBoardDrag(root: HTMLElement, options: BoardDragOptions): Bo
     if (current === null) return null;
     drag = null;
     stopWatching();
+    current.land?.();
     root.style.removeProperty(SLOT_HEIGHT);
     for (const node of [current.node, getCardEl(root, current.key)]) {
       node?.style.removeProperty(X);
@@ -230,7 +271,7 @@ export function trackBoardDrag(root: HTMLElement, options: BoardDragOptions): Bo
     }
     const points = measureCards(root);
     const current = finish();
-    if (current !== null) glide(root, points, current.key);
+    if (current !== null) glideBack(root, points, current.key);
     return true;
   };
 
@@ -281,6 +322,8 @@ export function trackBoardDrag(root: HTMLElement, options: BoardDragOptions): Bo
     drag = {
       key: from.key,
       node,
+      box,
+      land: null,
       grabX: from.x - box.left,
       grabY: from.y - box.top,
       sideways,

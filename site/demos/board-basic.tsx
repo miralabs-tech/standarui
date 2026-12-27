@@ -2,7 +2,19 @@ import { Board } from "@standarui/react/board";
 import { type ReactNode, useState } from "react";
 
 const COLUMNS = [
-  { key: "todo", label: "To do", items: ["Write the brief", "Review the draft", "Plan the week"] },
+  {
+    key: "todo",
+    label: "To do",
+    items: [
+      "Write the brief",
+      "Review the draft",
+      "Plan the week",
+      "Book the room",
+      "Order the badges",
+      "Call the printer",
+      "Draft the agenda",
+    ],
+  },
   { key: "doing", label: "Doing", items: ["Send the invoice"] },
   { key: "done", label: "Done", items: [] as string[] },
 ];
