@@ -234,8 +234,9 @@ Then `standarui add @acme/fancy-button`.
   item of `@standarui` is keyed by its bare name.
 - `.standarui/base/`: a pristine copy of each file as written, plus the saved
   `manifest.json` and `renames.json` of `@standarui`.
-- `.standarui/backup/`: created by `update --write`; one timestamped folder with
-  the files it was about to change and the previous lockfile. Git ignores it.
+- `.standarui/backup/`: created by `update --write`, and by `add --overwrite`
+  when it would lose an edit; one timestamped folder with the files it was about
+  to change and the previous lockfile. Git ignores it.
 
 `standarui diff` compares your files with their base (your edits) and the
 registry with the base (its changes), and reports API changes from the saved

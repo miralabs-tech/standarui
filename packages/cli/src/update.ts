@@ -7,6 +7,7 @@ import type { CliContext } from "./context";
 import { planDependencies } from "./dependencies";
 import {
   BASE_DIR,
+  backUp,
   createFilePlanner,
   MANIFEST_BASE,
   type PlannedFile,
@@ -17,7 +18,7 @@ import {
 } from "./files";
 import { mergeInPlace, mergesCleanly } from "./git";
 import { LOCK_FILE, readLockfile, serializeLockfile } from "./lockfile";
-import { backupDirName, classifyFile, type FileStatus } from "./plan";
+import { classifyFile, type FileStatus } from "./plan";
 import { createRegistryClient } from "./registry";
 import type { RegistryLayer } from "./registry-types";
 import { isOlder, type ResolvedItem, resolveItems } from "./resolve";
@@ -194,25 +195,19 @@ export async function runUpdate(
   }
 
   const changes = plans.flatMap((plan) => plan.changes);
-  const backupRoot = path.join(cwd, ".standarui", "backup", backupDirName(new Date()));
-  write(path.join(backupRoot, ".gitignore"), "*\n");
-  for (const change of changes) {
-    const { status, local, base } = change;
-    const modified =
+  const modified = changes.filter(
+    ({ status, local, base }) =>
       local !== undefined &&
       (status === "update" ||
         status === "added" ||
         status === "merge" ||
         (status === "conflict" && base !== undefined) ||
-        (status === "removed" && local === base));
-    if (modified) {
-      write(path.join(backupRoot, ...change.lockKey.split("/")), readFileSync(change.copy, "utf8"));
-    }
-  }
-  const lockFile = path.join(cwd, LOCK_FILE);
-  if (existsSync(lockFile)) {
-    write(path.join(backupRoot, LOCK_FILE), readFileSync(lockFile, "utf8"));
-  }
+        (status === "removed" && local === base)),
+  );
+  const backupRoot = backUp(
+    cwd,
+    modified.map(({ lockKey, copy }) => ({ lockKey, file: copy })),
+  );
 
   let conflicts = 0;
   const kept: string[] = [];
@@ -255,7 +250,7 @@ export async function runUpdate(
     write(baseManifestFile, targetApi.manifest);
     write(baseRenamesFile, targetApi.renames);
   }
-  write(lockFile, serializeLockfile(lock));
+  write(path.join(cwd, LOCK_FILE), serializeLockfile(lock));
   dependencies.apply(options.install);
 
   context.out(`Backup: ${relative(cwd, backupRoot)}`);
