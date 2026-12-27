@@ -158,7 +158,12 @@ const config: ViteUserConfig = defineConfig({
                 const session = await context.page.context().newCDPSession(context.page);
                 const types = { start: "touchStart", move: "touchMove", end: "touchEnd" } as const;
                 try {
-                  for (const step of steps) {
+                  for (const [index, step] of steps.entries()) {
+                    // Lifted while it moves, the finger starts a momentum that Chromium
+                    // never ends here, and the page ignores the wheel from then on.
+                    if (step.type === "end" && steps[index - 1]?.type === "move") {
+                      await new Promise((resolve) => setTimeout(resolve, 100));
+                    }
                     const point = { x: box.x + step.x * scale, y: box.y + step.y * scale };
                     await session.send("Input.dispatchTouchEvent", {
                       type: types[step.type],
