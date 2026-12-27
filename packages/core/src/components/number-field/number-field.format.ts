@@ -8,7 +8,14 @@ const NOISE = /[\s\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 const SAMPLES = [-1234567.5, -1, 0, 0.5, 1, 2, 3, 11, 100, 1234567.5];
 const AFFIXES: ReadonlySet<string> = new Set(["currency", "unit", "literal", "percentSign"]);
 
-const clean = (text: string): string => text.replace(NOISE, "");
+const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
+const FULL_WIDTH = /[\uff01-\uff5e]/g;
+
+// Not NFKC: it would read the superscript two of a French keyboard as a digit.
+const clean = (text: string): string =>
+  text
+    .replace(FULL_WIDTH, (glyph) => String.fromCharCode(glyph.charCodeAt(0) - 0xfee0))
+    .replace(NOISE, "");
 
 export function formatNumber(
   value: number,
@@ -33,7 +40,7 @@ function readSigns(locale: string, options: Intl.NumberFormatOptions) {
     group: sign("group", ""),
     decimal: sign("decimal", "."),
     minus: sign("minusSign", "-"),
-    digits: Array.from({ length: 10 }, (_, value) => digit.format(value)),
+    digits: Array.from({ length: 10 }, (_, value) => clean(digit.format(value))),
     affixes: [
       ...new Set(parts.filter((part) => AFFIXES.has(part.type)).map((part) => clean(part.value))),
     ]
@@ -67,6 +74,8 @@ export function parseNumber(
   signs.digits.forEach((glyph, digit) => {
     rest = rest.replaceAll(glyph, String(digit));
   });
+
+  rest = rest.replace(ARABIC_DIGITS, (glyph) => String(glyph.charCodeAt(0) & 0xf));
 
   if (decimal === "," && group !== ".") rest = rest.replaceAll(".", ",");
   if (group !== "" && !rest.includes(decimal)) {

@@ -123,6 +123,9 @@ export interface ComboboxSchema extends MachineSchema {
   computed: {
     isEditable: boolean;
   };
+  refs: {
+    openRequested: boolean;
+  };
   event:
     | { type: "CONTROL.INPUT"; text: string }
     | { type: "CONTROL.CLICK" }
@@ -145,6 +148,8 @@ export interface ComboboxSchema extends MachineSchema {
     | "setDraft"
     | "openList"
     | "closeList"
+    | "adoptOpen"
+    | "forgetOpenRequest"
     | "focusControl"
     | "settle"
     | "revert"

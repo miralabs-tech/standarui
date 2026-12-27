@@ -79,18 +79,18 @@ function settleDraft(params: Params): void {
 
   const custom = prop("allowCustomValue");
   const folded = foldText(text);
-  const match = flattenEntries(prop("options")).find(
-    (option) =>
-      option.disabled !== true &&
-      (custom ? option.label === text : foldText(option.label) === folded),
-  );
+  const enabled = flattenEntries(prop("options")).filter((option) => option.disabled !== true);
+  const match =
+    enabled.find((option) => option.label === text) ??
+    (custom ? undefined : enabled.find((option) => foldText(option.label) === folded));
   if (match !== undefined) applyValue(params, match);
   else if (custom) applyValue(params, text);
   else context.set("draft", null);
 }
 
 function openWith(params: Params, highlighted: string | null): void {
-  const { context } = params;
+  const { context, refs } = params;
+  refs.set("openRequested", true);
   context.set("query", context.get("draft") ?? "");
   context.set("highlightedValue", highlighted);
   context.set("open", true);
@@ -160,6 +160,10 @@ export const machine: Machine<ComboboxSchema> = createMachine<ComboboxSchema>({
     };
   },
 
+  refs() {
+    return { openRequested: false };
+  },
+
   computed: {
     isEditable: ({ prop }) => !prop("disabled") && !prop("readOnly"),
   },
@@ -193,13 +197,17 @@ export const machine: Machine<ComboboxSchema> = createMachine<ComboboxSchema>({
     "CONTROL.REVERT": { actions: ["revert"] },
     "VALUE.SET": { actions: ["setValue"] },
     "OPEN.SET": { actions: ["setOpen"] },
-    "OPEN.SYNC": [{ guard: "isOpen", target: "open" }, { target: "closed" }],
+    "OPEN.SYNC": [
+      { guard: "isOpen", target: "open" },
+      { target: "closed", actions: ["forgetOpenRequest"] },
+    ],
     "FORM.RESET": { actions: ["restoreInitialValue"] },
   },
 
   states: {
     closed: {
       on: {
+        "OPEN.SYNC": { guard: "isOpen", target: "open", actions: ["adoptOpen"] },
         "CONTROL.CLICK": { guard: "isEditable", actions: ["openList"] },
         "LIST.OPEN": { guard: "isEditable", actions: ["openList"] },
         "TRIGGER.CLICK": { guard: "isEditable", actions: ["openList", "focusControl"] },
@@ -244,8 +252,20 @@ export const machine: Machine<ComboboxSchema> = createMachine<ComboboxSchema>({
         moveTo(params, options, event.end === "first" ? 0 : options.length - 1);
       },
 
-      closeList({ context }) {
+      closeList({ context, refs }) {
+        refs.set("openRequested", false);
         context.set("open", false);
+      },
+
+      // Not asked for from here: the app changed `open` itself.
+      adoptOpen(params) {
+        const { context, refs } = params;
+        if (!refs.get("openRequested")) openWith(params, context.get("value"));
+        refs.set("openRequested", false);
+      },
+
+      forgetOpenRequest({ refs }) {
+        refs.set("openRequested", false);
       },
 
       focusControl({ scope }) {
