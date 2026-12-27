@@ -186,3 +186,134 @@ describe("input", () => {
     expect(harness.api().value).toBe("notes\nsecond line");
   });
 });
+
+describe("input, Enter and Escape", () => {
+  function key(node: HTMLElement, init: KeyboardEventInit): KeyboardEvent {
+    const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init });
+    node.dispatchEvent(event);
+    return event;
+  }
+
+  function touchArea(props: InputMachineProps, density: "touch" | "desktop") {
+    return mountMachine<InputSchema, Api>({
+      machine,
+      connect,
+      html: `<div data-sui-density="${density}"><textarea></textarea></div>`,
+      id: "i1",
+      props,
+      paint(host: HTMLElement, api: Api, apply: ApplyProps): void {
+        const root = host.firstElementChild as HTMLElement;
+        apply(root, api.getRootProps());
+        apply(root.children[0] as Element, api.getTextareaProps());
+      },
+    });
+  }
+
+  it("commits the value the DOM holds on a bare Enter, and keeps the form out of it", () => {
+    const onCommit = vi.fn();
+    const field = control(render({ onCommit, defaultValue: "old" }));
+    field.value = "typed";
+
+    const enter = key(field, { key: "Enter" });
+
+    expect(onCommit).toHaveBeenCalledExactlyOnceWith({ value: "typed" });
+    expect(enter.defaultPrevented).toBe(true);
+  });
+
+  it("leaves a modified Enter and a composing key to the browser", () => {
+    const onCommit = vi.fn();
+    const onCancel = vi.fn();
+    const field = control(
+      render({ onCommit, onCancel, clearOnEscape: true, defaultValue: "text" }),
+    );
+
+    for (const modifier of ["shiftKey", "ctrlKey", "altKey", "metaKey"] as const) {
+      expect(key(field, { key: "Enter", [modifier]: true }).defaultPrevented).toBe(false);
+    }
+    expect(key(field, { key: "Enter", isComposing: true }).defaultPrevented).toBe(false);
+    expect(key(field, { key: "Escape", isComposing: true }).defaultPrevented).toBe(false);
+
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(field.value).toBe("text");
+  });
+
+  it("prevents a held Enter and commits it once", () => {
+    const onCommit = vi.fn();
+    const field = control(render({ onCommit }));
+
+    key(field, { key: "Enter" });
+    const repeat = key(field, { key: "Enter", repeat: true });
+
+    expect(repeat.defaultPrevented).toBe(true);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts a new line in a textarea on touch, and commits there on a desktop", () => {
+    const onCommit = vi.fn();
+    const touch = touchArea({ onCommit }, "touch").part<HTMLTextAreaElement>("control");
+    expect(key(touch, { key: "Enter" }).defaultPrevented).toBe(false);
+    expect(onCommit).not.toHaveBeenCalled();
+    unmountAll();
+
+    const desktop = touchArea({ onCommit }, "desktop").part<HTMLTextAreaElement>("control");
+    expect(key(desktop, { key: "Enter" }).defaultPrevented).toBe(true);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it("commits a single-line control on touch too", () => {
+    const onCommit = vi.fn();
+    const harness = render({ onCommit });
+    harness.part("root").setAttribute("data-sui-density", "touch");
+
+    key(control(harness), { key: "Enter" });
+
+    expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels on Escape and keeps the key from what is around", () => {
+    const onCancel = vi.fn();
+    const field = control(render({ onCancel, defaultValue: "kept" }));
+
+    const pressed = key(field, { key: "Escape" });
+
+    expect(pressed.defaultPrevented).toBe(true);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(field.value).toBe("kept");
+  });
+
+  it("clears first under clearOnEscape, and cancels on the next Escape", () => {
+    const onCancel = vi.fn();
+    const harness = render({ onCancel, clearOnEscape: true, defaultValue: "abc" });
+    const field = control(harness);
+
+    key(field, { key: "Escape" });
+    expect(harness.api().value).toBe("");
+    expect(onCancel).not.toHaveBeenCalled();
+
+    const second = key(field, { key: "Escape" });
+    expect(second.defaultPrevented).toBe(true);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("does neither while disabled or read-only", () => {
+    for (const locked of [{ disabled: true }, { readOnly: true }]) {
+      const onCommit = vi.fn();
+      const onCancel = vi.fn();
+      const field = control(render({ ...locked, onCommit, onCancel }));
+
+      expect(key(field, { key: "Enter" }).defaultPrevented).toBe(false);
+      expect(key(field, { key: "Escape" }).defaultPrevented).toBe(false);
+      expect(onCommit).not.toHaveBeenCalled();
+      expect(onCancel).not.toHaveBeenCalled();
+      unmountAll();
+    }
+  });
+
+  it("changes nothing for a field with neither callback", () => {
+    const field = control(render({ defaultValue: "abc" }));
+
+    expect(key(field, { key: "Enter" }).defaultPrevented).toBe(false);
+    expect(key(field, { key: "Escape" }).defaultPrevented).toBe(false);
+  });
+});
