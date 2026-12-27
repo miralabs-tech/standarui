@@ -23,6 +23,7 @@ import {
   mount,
   queryPart,
   queryParts,
+  realKey,
   settle,
   unmountAll,
   waitFor,
@@ -317,5 +318,40 @@ describe("tree-view in React, on a d-pad", () => {
     expect(document.activeElement).toBe(row(container, "main"));
     await emit("moveRight");
     expect(document.activeElement?.textContent).toBe("Outside");
+  });
+});
+
+describe("tree-view rows and the focus of what they render", () => {
+  it("ignores the focus of a surface portalled from a row, not that of a control in it", async () => {
+    const { container } = mount(
+      <TreeViewRoot label="Files">
+        <TreeViewContent>
+          <TreeViewItem value="src" level={1} position={1} size={1}>
+            <TreeViewItemText>src</TreeViewItemText>
+            <button type="button" data-inner="">
+              more
+            </button>
+            <PopoverRoot defaultOpen autoFocus={false}>
+              <PopoverPortal>
+                <PopoverPositioner>
+                  <PopoverContent>
+                    <input aria-label="Name" />
+                  </PopoverContent>
+                </PopoverPositioner>
+              </PopoverPortal>
+            </PopoverRoot>
+          </TreeViewItem>
+        </TreeViewContent>
+      </TreeViewRoot>,
+    );
+    await settle();
+
+    fire(() => (document.querySelector('input[aria-label="Name"]') as HTMLElement).focus());
+    await settle();
+    expect(row(container, "src").hasAttribute("data-highlighted")).toBe(false);
+
+    fire(() => (container.querySelector("[data-inner]") as HTMLElement).focus());
+    await settle();
+    expect(row(container, "src").hasAttribute("data-highlighted")).toBe(true);
   });
 });

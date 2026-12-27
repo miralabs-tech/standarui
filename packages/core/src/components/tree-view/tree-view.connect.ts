@@ -172,6 +172,7 @@ export function connect<T extends PropTypes>(
       },
       onFocus(event) {
         if (event.defaultPrevented) return;
+        if (!contains(event.currentTarget as Element, event.target as Element)) return;
         send({ type: "ITEM.FOCUS", value: item.value });
       },
     };

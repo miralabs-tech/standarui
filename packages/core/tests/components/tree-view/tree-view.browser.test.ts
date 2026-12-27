@@ -479,6 +479,20 @@ describe("tree-view on a focused disabled row", () => {
   });
 });
 
+describe("tree-view on a gamepad, over a disabled row", () => {
+  it("toggles nothing on secondary", async () => {
+    const bus = createIntentBus();
+    const harness = scene({
+      props: { intents: bus, selectionMode: "multiple", defaultExpanded: ["src"] },
+    });
+    await enter(harness);
+    row(harness, "secret").focus();
+
+    expect(bus.dispatch({ intent: "secondary", source: "gamepad" }).consumed).toBe(false);
+    expect(harness.api().value).toEqual([]);
+  });
+});
+
 describe("tree-view on a gamepad", () => {
   function withPad(props: TreeViewMachineProps = {}): { harness: Harness; bus: IntentBus } {
     const bus = createIntentBus();

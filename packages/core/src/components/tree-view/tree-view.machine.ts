@@ -584,6 +584,7 @@ export const machine: Machine<TreeViewSchema> = createMachine<TreeViewSchema>({
 
             if (event.intent === "secondary") {
               if (!computed("multiple")) return false;
+              if (scope.getActiveElement()?.getAttribute("aria-disabled") === "true") return false;
               send({ type: "ITEM.TOGGLE" });
               return true;
             }
