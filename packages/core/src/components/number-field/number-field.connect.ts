@@ -164,7 +164,11 @@ export function connect<T extends PropTypes>(
           if (!event.defaultPrevented) send({ type: "CONTROL.FOCUS" });
         },
         onBlur(event: FocusEvent) {
-          if (!event.defaultPrevented) send({ type: "CONTROL.BLUR" });
+          if (event.defaultPrevented) return;
+          // The window lost the focus, not the field. A value held with the pad still lets go.
+          const windowOnly = scope.isActiveElement(event.currentTarget as Element | null);
+          if (windowOnly && !state.matches("engaged")) return;
+          send({ type: "CONTROL.BLUR" });
         },
       }),
 

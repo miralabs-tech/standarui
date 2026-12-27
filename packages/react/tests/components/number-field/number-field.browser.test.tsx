@@ -21,6 +21,7 @@ declare module "vitest/browser" {
       steps: readonly { type: "move" | "down" | "up"; x: number; y: number }[],
     ) => Promise<void>;
     wheel: (x: number, y: number, deltaX: number, deltaY: number) => Promise<void>;
+    takePageFocus: () => Promise<void>;
   }
 }
 
@@ -108,6 +109,31 @@ describe("number-field in React", () => {
     await typeOver(control(container), "9{Enter}");
     expect(control(container).value).toBe("5");
     expect(hidden(container).value).toBe("5");
+  });
+
+  it("keeps the typed text when the window loses the focus", async () => {
+    const onValueChange = vi.fn();
+    const { container } = mount(
+      <NumberField aria-label="Amount" min={10} onValueChange={onValueChange} />,
+    );
+    const node = control(container);
+    await typeOver(node, "1");
+    await commands.takePageFocus();
+    // No headless engine sends the blur a real window switch does, with the field still focused.
+    fire(() => {
+      node.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    });
+    await settle();
+    expect(node.value).toBe("1");
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(node);
+
+    fire(() => {
+      node.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    });
+    await settle();
+    expect(node.value).toBe("1");
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("inherits the field and takes its label", () => {
@@ -253,6 +279,29 @@ describe("number-field on a pad", () => {
     pad("back");
     expect(hidden(container).value).toBe("6");
     expect(root.hasAttribute("data-engaged")).toBe(false);
+  });
+
+  it("lets go of a held value when the window loses the focus", async () => {
+    const onValueChange = vi.fn();
+    const { container } = mount(
+      <NavProvider>
+        <Capture />
+        <NumberField aria-label="Volume" defaultValue={5} onValueChange={onValueChange} />
+      </NavProvider>,
+    );
+    await settle();
+    const root = part(container, "root");
+    fire(() => control(container).focus());
+    pad("select");
+    pad("moveUp");
+    await commands.takePageFocus();
+    fire(() => {
+      control(container).dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    });
+    await settle();
+    expect(root.hasAttribute("data-engaged")).toBe(false);
+    expect(control(container).value).toBe("6");
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith({ value: 6 });
   });
 });
 

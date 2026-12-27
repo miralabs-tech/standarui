@@ -46,6 +46,17 @@ describe("number-field format", () => {
     }
   });
 
+  it("reads digits typed from another numbering system", () => {
+    expect(parseNumber("１２", "ja")).toBe(12);
+    expect(parseNumber("－１，２３４．５", "ja")).toBe(-1234.5);
+    expect(parseNumber("＋７", "en")).toBe(7);
+    expect(parseNumber("٤٢", "en")).toBe(42);
+    expect(parseNumber("۴۲", "fr")).toBe(42);
+    expect(parseNumber("٠١٢٣٤٥٦٧٨٩", "en")).toBe(123456789);
+    expect(parseNumber("۰۱۲۳۴۵۶۷۸۹", "ar-EG")).toBe(123456789);
+    expect(parseNumber("１２", "en", { numberingSystem: "fullwide" })).toBe(12);
+  });
+
   it("takes a dot for the decimal of a comma locale that does not group with it", () => {
     expect(parseNumber("1.5", "fr")).toBe(1.5);
     expect(parseNumber("1.500", "fr")).toBe(1.5);
