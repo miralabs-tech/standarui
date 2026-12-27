@@ -427,6 +427,39 @@ describe("listbox multiple selection", () => {
     expect(harness.api().value).toEqual(["ada", "alan"]);
   });
 
+  it.each([
+    ["Shift+Down", "ArrowDown", false, ["ada", "alan"]],
+    ["Shift+PageDown", "PageDown", false, ["ada", "alan", "grace"]],
+    ["Ctrl+Shift+End", "End", true, [...ENABLED]],
+  ])(
+    "starts a %s range at the focused row when there is no anchor yet",
+    async (_, key, ctrlKey, range) => {
+      const harness = multiple();
+      await settle();
+      enter(harness);
+
+      press(key, { shiftKey: true, ctrlKey });
+      expect(harness.api().value).toEqual(range);
+    },
+  );
+
+  it("leaves the highlighted row alone on Space from a focused disabled row", async () => {
+    const harness = multiple();
+    await settle();
+    enter(harness);
+    press("ArrowDown");
+    press("ArrowDown");
+    row(harness, "edsger").focus();
+
+    expect(press(" ")).toBe(true);
+    release(" ");
+    release(" ", { shiftKey: true });
+    expect(harness.api().value).toEqual([]);
+
+    press("ArrowDown");
+    expect(focusedValue()).toBe("barbara");
+  });
+
   it("never lets a range take a disabled row", async () => {
     const harness = multiple();
     await settle();

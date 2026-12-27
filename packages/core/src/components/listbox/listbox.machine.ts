@@ -143,13 +143,19 @@ function applyHighlightTarget(
   options: { extend: boolean; quiet: boolean },
 ): void {
   const value = getItemValue(target);
+  const from = params.context.get("highlightedValue");
   commitHighlight(params, value);
   revealAndFocus(target);
 
   if (options.extend && params.computed("multiple")) {
     commitSelection(
       params,
-      extend(selectionState(params), value, orderedEnabled(params), selectionOptions(params)),
+      extend(
+        { ...selectionState(params), anchor: params.refs.get("anchor") ?? from },
+        value,
+        orderedEnabled(params),
+        selectionOptions(params),
+      ),
     );
     return;
   }
