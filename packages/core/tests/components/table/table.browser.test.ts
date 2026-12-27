@@ -8,6 +8,7 @@ import type {
   TableMachineProps,
   TableSchema,
 } from "../../../src/components/table/table.types";
+import { createIntentBus } from "../../../src/nav";
 import { type ApplyProps, type DomPropTypes, mountMachine, unmountAll } from "../harness";
 
 type Api = TableApi<DomPropTypes>;
@@ -527,6 +528,16 @@ describe("table disabled", () => {
 
     press("ArrowDown");
     expect(focused()).toBe("bravo");
+  });
+
+  it("toggles nothing on a gamepad secondary while a disabled row has the focus", async () => {
+    const bus = createIntentBus();
+    const harness = scene({ props: { intents: bus, selectionMode: "multiple" } });
+    await enter(harness);
+    part(harness, "charlie").focus();
+
+    expect(bus.dispatch({ intent: "secondary", source: "gamepad" }).consumed).toBe(false);
+    expect(harness.api().value).toEqual([]);
   });
 
   it("does nothing at all when disabled", async () => {
