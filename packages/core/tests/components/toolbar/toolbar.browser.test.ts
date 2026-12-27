@@ -512,6 +512,68 @@ describe("toolbar — the parts", () => {
     expect(document.activeElement).toBe(list[0]);
   });
 
+  it("gives the stop to another item while the current page holding it is disabled", async () => {
+    const options: { disabled?: string | undefined } = {};
+    const harness = render({}, options);
+    const list = items(harness);
+    const current = list[2] as HTMLButtonElement;
+    current.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, -1, 0]);
+    });
+
+    options.disabled = "underline";
+    current.disabled = true;
+    await vi.waitFor(() => {
+      expect(items(harness).map((item) => item.tabIndex)).toEqual([0, -1, -1]);
+    });
+    expect(document.activeElement).toBe(document.body);
+
+    options.disabled = undefined;
+    current.disabled = false;
+    await vi.waitFor(() => {
+      expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, -1, 0]);
+    });
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("moves the stop to the first enabled item when the item left behind is disabled", async () => {
+    const options: { disabled?: string | undefined } = {};
+    const harness = render({}, options);
+    const list = items(harness);
+    list[1]?.focus();
+    list[1]?.blur();
+    expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, 0, -1]);
+
+    options.disabled = "italic";
+    (list[1] as HTMLButtonElement).disabled = true;
+    await vi.waitFor(() => {
+      expect(items(harness).map((item) => item.tabIndex)).toEqual([0, -1, -1]);
+    });
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("keeps the remembered stop when another item is disabled beside a current page", async () => {
+    const options: { disabled?: string | undefined } = {};
+    const harness = render({}, options);
+    const root = harness.part("root");
+    const list = items(harness);
+    list[0]?.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+    list[1]?.focus();
+    list[1]?.blur();
+    expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, 0, -1]);
+
+    options.disabled = "underline";
+    (list[2] as HTMLButtonElement).disabled = true;
+    await new Promise<void>((resolve) => setTimeout(resolve, 50));
+
+    expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, 0, -1]);
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it("says so when the bar has no accessible name, and stays quiet when it has one", () => {
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
 
