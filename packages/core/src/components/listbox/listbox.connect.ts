@@ -265,11 +265,12 @@ export function connect<T extends PropTypes>(
         "data-empty": dataAttr(empty),
         "data-orientation": orientation,
         "data-disabled": dataAttr(disabled),
-        // A spatial zone with a memory: coming back to the list lands on the row it
-        // was left on. No trap and no declarative wrap — the wrap is `loopFocus`,
-        // which the machine owns, and a trap would silence the engine that walks the
-        // focus out of a list that has ended.
+        // A spatial zone the d-pad enters where Tab does, on the single tab stop: the
+        // selected row, else the row it was left on. No trap and no declarative wrap
+        // — the wrap is `loopFocus`, which the machine owns, and a trap would silence
+        // the engine that walks the focus out of a list that has ended.
         "data-snav": "container",
+        "data-snav-enter": "tabbable",
         onKeyDown: onContentKeyDown,
         onKeyUp: onContentKeyUp,
         onFocusOut(event) {

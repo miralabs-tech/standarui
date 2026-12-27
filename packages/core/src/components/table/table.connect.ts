@@ -326,6 +326,7 @@ export function connect<T extends PropTypes>(
         id: getBodyId(scope),
         role: "rowgroup",
         "data-snav": "container",
+        "data-snav-enter": "tabbable",
         onKeyDown: onBodyKeyDown,
         onKeyUp: onBodyKeyUp,
         onFocusOut(event) {
