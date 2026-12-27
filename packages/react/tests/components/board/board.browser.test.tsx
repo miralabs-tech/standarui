@@ -207,6 +207,17 @@ const centre = (node: Element) => {
 
 type Point = { x: number; y: number };
 
+// Engines round where the mouse lands, so a card is held to what the page was told.
+const told = { from: { x: 0, y: 0 }, to: { x: 0, y: 0 } };
+document.addEventListener("pointerdown", ({ x, y }) => Object.assign(told.from, { x, y }), true);
+document.addEventListener("pointermove", ({ x, y }) => Object.assign(told.to, { x, y }), true);
+
+const followed = (node: Element, place: DOMRect) => {
+  const box = node.getBoundingClientRect();
+  expect(box.left - place.left).toBeCloseTo(told.to.x - told.from.x, 1);
+  expect(box.top - place.top).toBeCloseTo(told.to.y - told.from.y, 1);
+};
+
 const press = (from: Point) =>
   real(() =>
     commands.mouse([
@@ -269,12 +280,14 @@ const untouched = (root: ParentNode, key: string) => {
   expect(queryPart(root, "board:root")?.hasAttribute("data-dragging")).toBe(false);
 };
 
-afterEach(() => {
+afterEach(async () => {
   onMove.mockReset();
   onCardClick.mockReset();
   onInner.mockReset();
   hush();
   unmountAll();
+  // A test that fails in the middle of a drag would leave the button down for the next one.
+  await commands.mouse([{ type: "up", x: 0, y: 0 }]);
 });
 
 describe("Board", () => {
@@ -612,6 +625,7 @@ describe("Board, with a gamepad", () => {
 describe("Board, with a mouse", () => {
   it("drags a card by its body to another column, without clicking it", async () => {
     const { container } = mount(<Tasks />);
+    const place = card(container, "a").getBoundingClientRect();
     const from = grab(container, "a");
     const over = centre(card(container, "d").querySelector("span")!);
     const to = { x: over.x, y: over.y - 4 };
@@ -627,9 +641,7 @@ describe("Board, with a mouse", () => {
     expect(column(container, "done").hasAttribute("data-over")).toBe(true);
     expect(slotAt(container)).toEqual({ column: "done", before: "d" });
     const box = dragged.getBoundingClientRect();
-    const span = centre(dragged.querySelector("span")!);
-    expect(span.x).toBeCloseTo(to.x, 0);
-    expect(span.y).toBeCloseTo(to.y, 0);
+    followed(dragged, place);
     expect(box.height).toBeCloseTo(40, 0);
     await expectNoAxeViolations(container);
     expect(onMove).not.toHaveBeenCalled();
@@ -789,6 +801,7 @@ describe("Board, with a mouse, in columns that scroll", () => {
     "shows the dragged card over another column (%s)",
     async (frame) => {
       const { container } = mount(<Tasks frame={frame} initial={long} />);
+      const place = card(container, "a").getBoundingClientRect();
       const from = grab(container, "a");
       const over = centre(card(container, "d"));
       const to = { x: over.x - 30, y: over.y - 4 };
@@ -799,8 +812,7 @@ describe("Board, with a mouse, in columns that scroll", () => {
 
       const dragged = card(container, "a");
       expect(hit(dragged)).toBe(dragged);
-      expect(centre(dragged.querySelector("span")!).x).toBeCloseTo(to.x, 0);
-      expect(centre(dragged.querySelector("span")!).y).toBeCloseTo(to.y, 0);
+      followed(dragged, place);
       await release(to);
       expect(cardsIn(container, "done")).toEqual(["a", "d"]);
     },
@@ -825,9 +837,7 @@ describe("Board, with a mouse, in columns that scroll", () => {
       expect(slot.height).toBeCloseTo(place.height, 0);
       expect(card(container, "e").getBoundingClientRect().top).toBeCloseTo(above.top, 0);
       expect(list.scrollTop).toBe(scrolled);
-      // Firefox and WebKit round where the mouse lands by up to a pixel.
-      const travelled = card(container, "f").getBoundingClientRect().left - place.left;
-      expect(Math.abs(travelled - 8)).toBeLessThan(1);
+      followed(card(container, "f"), place);
       expect(card(container, "f").getBoundingClientRect().width).toBeCloseTo(place.width, 0);
       await release({ x: from.x + 8, y: from.y });
     },
