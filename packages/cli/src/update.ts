@@ -115,12 +115,19 @@ export async function runUpdate(
   for (const entry of created) added.push(await plan(entry));
 
   const plans: ItemPlan[] = [];
-  for (const target of [...targets, ...dependencyTargets, ...added]) {
+  const planned = [...targets, ...dependencyTargets, ...added];
+  const held = new Set(planned.flatMap(({ files }) => files.map(({ lockKey }) => lockKey)));
+  for (const [key, { files }] of Object.entries(lock.items)) {
+    if (planned.some((target) => target.key === key)) continue;
+    for (const lockKey of Object.keys(files)) held.add(lockKey);
+  }
+  for (const target of planned) {
     const locked = lock.items[target.key]?.files ?? {};
     const byKey = new Map<string, PlannedFile>(target.files.map((file) => [file.lockKey, file]));
     const changes: PlannedChange[] = [];
     for (const lockKey of [...new Set([...Object.keys(locked), ...byKey.keys()])].sort()) {
       const file = byKey.get(lockKey);
+      if (file === undefined && held.has(lockKey)) continue;
       const [layer, ...rest] = lockKey.split("/");
       const copy = file?.target ?? path.join(cwd, config.dirs[layer as RegistryLayer], ...rest);
       const baseFile = file?.base ?? path.join(cwd, BASE_DIR, ...lockKey.split("/"));

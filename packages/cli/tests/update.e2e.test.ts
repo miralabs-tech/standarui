@@ -537,3 +537,71 @@ describe("a checkout with CRLF", () => {
     expect(hasBareLf(conflicted)).toBe(false);
   });
 });
+
+function moveFile(target: string, from: string, to: string, key: string): void {
+  const read = (name: string) =>
+    JSON.parse(readFileSync(path.join(target, "items", `${name}.json`), "utf8")) as {
+      version: string;
+      files: { layer: string; path: string }[];
+    };
+  const source = read(from);
+  const destination = read(to);
+  const index = source.files.findIndex((entry) => `${entry.layer}/${entry.path}` === key);
+  if (index === -1) throw new Error(`${key} is not in the ${from} item`);
+  destination.files.push(...source.files.splice(index, 1));
+  for (const [name, item] of [
+    [from, source],
+    [to, destination],
+  ] as const) {
+    item.version = NEXT;
+    writeFileSync(path.join(target, "items", `${name}.json`), json(item));
+  }
+}
+
+describe("a file moved from one item to another", () => {
+  const writeFlags = ["--write", "--no-install", "--no-typecheck"];
+  const present = (app: string, key: string): boolean[] =>
+    ["src/standarui", ".standarui/base"].map((dir) => existsSync(path.join(app, dir, key)));
+  const owners = (app: string, key: string): string[] => {
+    const lock = JSON.parse(
+      readFileSync(path.join(app, "standarui.lock.json"), "utf8"),
+    ) as Lockfile;
+    return Object.entries(lock.items)
+      .filter(([, item]) => Object.hasOwn(item.files, key))
+      .map(([name]) => name);
+  };
+  const registryWith = (name: string, from: string, to: string, key: string): string => {
+    const target = path.join(workdir, name);
+    cpSync(registry, target, { recursive: true });
+    moveFile(target, from, to, key);
+    return target;
+  };
+
+  it.each([
+    ["to an item planned after", "select", "core-base", ANATOMY],
+    ["to an item planned before", "core-base", "select", VISUALLY_HIDDEN],
+  ])("stays when it moves %s the one that lost it", async (name, from, to, key) => {
+    const slug = name.replaceAll(" ", "-");
+    const app = await createApp(slug);
+    const source = registryWith(`registry-${slug}`, from, to, key);
+    const result = await run(app, ["update", "select", ...writeFlags, "--registry", source]);
+    expect(result.err).toBe("");
+    expect(result.code).toBe(0);
+    expect(result.out).not.toMatch(/^\s+removed\s/m);
+    expect(present(app, key)).toEqual([true, true]);
+    expect(owners(app, key)).toEqual([to]);
+  });
+
+  it("stays when the item that gained it was updated first, on its own", async () => {
+    const app = await createApp("moved-in-two-steps");
+    const source = registryWith("registry-two-steps", "select", "core-base", ANATOMY);
+    const first = await run(app, ["update", "core-base", ...writeFlags, "--registry", source]);
+    expect(first.code).toBe(0);
+    const second = await run(app, ["update", "select", ...writeFlags, "--registry", source]);
+    expect(second.err).toBe("");
+    expect(second.code).toBe(0);
+    expect(second.out).not.toMatch(/^\s+removed\s/m);
+    expect(present(app, ANATOMY)).toEqual([true, true]);
+    expect(owners(app, ANATOMY)).toEqual(["core-base"]);
+  });
+});
