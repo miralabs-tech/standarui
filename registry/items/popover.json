@@ -2,7 +2,7 @@
   "$schema": "../schema.json",
   "name": "popover",
   "type": "registry:component",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "registryDependencies": [
     "core-base",
     "react-base"
