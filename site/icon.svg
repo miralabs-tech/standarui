@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>standarui</title>
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="60" y2="60">
+      <stop offset="0" stop-color="#86CFF9"/>
+      <stop offset=".55" stop-color="#6A5DF8"/>
+      <stop offset="1" stop-color="#4F40E8"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round">
+    <path d="M8 24V18A10 10 0 0 1 18 8H24"/>
+    <path d="M40 8H46A10 10 0 0 1 56 18V24"/>
+    <path d="M56 40V46A10 10 0 0 1 46 56H40"/>
+    <path d="M24 56H18A10 10 0 0 1 8 46V40"/>
+  </g>
+  <rect x="21" y="21" width="22" height="22" rx="6" fill="url(#g)"/>
+</svg>
