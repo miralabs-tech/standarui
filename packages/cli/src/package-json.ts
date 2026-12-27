@@ -70,8 +70,10 @@ export function detectInstaller(cwd: string): string {
     ["yarn.lock", "yarn"],
     ["package-lock.json", "npm"],
   ];
-  for (const [file, installer] of lockfiles) {
-    if (existsSync(path.join(cwd, file))) return installer;
+  for (let dir = cwd; ; dir = path.dirname(dir)) {
+    for (const [file, installer] of lockfiles) {
+      if (existsSync(path.join(dir, file))) return installer;
+    }
+    if (existsSync(path.join(dir, ".git")) || dir === path.dirname(dir)) return "npm";
   }
-  return "npm";
 }
