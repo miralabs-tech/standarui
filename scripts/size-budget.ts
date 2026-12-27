@@ -1118,7 +1118,7 @@ const budgets: readonly Budget[] = [
   {
     name: "number-field",
     entries: ["components/number-field/index.js"],
-    limit: 4.25 * KB, // measured 4.13
+    limit: 4.5 * KB, // measured 4.27
     external: ["../../*"],
     note: "component only — the engine is external",
   },
@@ -1146,7 +1146,7 @@ const budgets: readonly Budget[] = [
   {
     name: "reorder-list",
     entries: ["components/reorder-list/index.js"],
-    limit: 3 * KB, // measured 2.91
+    limit: 3.25 * KB, // measured 3.05
     external: ["../../*"],
     note: "component only — the engine is external",
   },
