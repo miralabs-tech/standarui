@@ -71,8 +71,8 @@
     {
       "layer": "react",
       "path": "components/board/index.ts",
-      "sha256": "c4116d5d66a8e33ed99beec632e713d5a4a4f707f40d902c980e2fbaabf38ef7",
-      "content": "export type {\n  BoardAnnounceDetails,\n  BoardMachineProps,\n  BoardMoveDetails,\n  BoardPhase,\n  BoardPosition,\n  BoardTarget,\n} from \"@standarui/core/board\";\nexport {\n  type BoardApi,\n  BoardCard,\n  type BoardCardProps,\n  BoardColumn,\n  type BoardColumnProps,\n  BoardColumnTitle,\n  BoardHandle,\n  BoardList,\n  type BoardListProps,\n  BoardRoot,\n  type BoardRootProps,\n  type UseBoardProps,\n  useBoard,\n} from \"./board\";\nexport {\n  Board,\n  type BoardComposedColumn,\n  type BoardComposedProps,\n  type BoardParts,\n} from \"./composed\";\n"
+      "sha256": "02cae672e64570c204b83a1d8be2db33fd249349d8d50d9a57934574ed2d69dc",
+      "content": "export type {\n  BoardAnnounceDetails,\n  BoardCard as BoardCardEntry,\n  BoardColumn as BoardColumnEntry,\n  BoardMachineProps,\n  BoardMoveDetails,\n  BoardPhase,\n  BoardPosition,\n  BoardTarget,\n} from \"@standarui/core/board\";\nexport {\n  type BoardApi,\n  BoardCard,\n  type BoardCardProps,\n  BoardColumn,\n  type BoardColumnProps,\n  BoardColumnTitle,\n  BoardHandle,\n  BoardList,\n  type BoardListProps,\n  BoardRoot,\n  type BoardRootProps,\n  type UseBoardProps,\n  useBoard,\n} from \"./board\";\nexport {\n  Board,\n  type BoardComposedColumn,\n  type BoardComposedProps,\n  type BoardParts,\n} from \"./composed\";\n"
     }
   ]
 }
