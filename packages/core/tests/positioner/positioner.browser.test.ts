@@ -312,10 +312,19 @@ describe("trackPosition and the visual viewport", () => {
     expect(read(floating)).toEqual({ side: "top", height: "34px" });
   });
 
+  it("keeps to it when the keyboard opens on a page the browser zoomed", () => {
+    const { anchor, floating } = scene();
+    anchor.style.top = "300px";
+    const viewport = stubVisualViewport(360 / (16 / 15));
+    viewport.scale = 16 / 15;
+    cleanups.push(trackPosition(anchor, floating, { placement: "bottom", gap: 8, padding: 8 }));
+    expect(read(floating).side).toBe("top");
+  });
+
   it("ignores it on a pinch-zoomed page, and under a boundary of the caller", () => {
     const { anchor, floating } = scene();
     anchor.style.top = "300px";
-    const viewport = stubVisualViewport(360);
+    const viewport = stubVisualViewport(document.documentElement.clientHeight / 2);
     viewport.scale = 2;
     cleanups.push(trackPosition(anchor, floating, { placement: "bottom", gap: 8, padding: 8 }));
     expect(read(floating)).toEqual({ side: "bottom", height: `${window.innerHeight - 356}px` });

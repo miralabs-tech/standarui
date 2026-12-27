@@ -46,6 +46,7 @@ export interface TrackPositionOptions extends PositionOptions {
 }
 
 const NOOP: VoidFunction = () => {};
+const KEYBOARD_MIN_HEIGHT = 100;
 
 function rectOf(node: Element): Rect {
   const { x, y, width, height } = node.getBoundingClientRect();
@@ -53,8 +54,12 @@ function rectOf(node: Element): Rect {
 }
 
 function viewportRect(win: Window): Rect {
-  // A phone keyboard shrinks the visual viewport only; under a pinch zoom it is just a lens.
-  const visual = win.visualViewport?.scale === 1 ? win.visualViewport : null;
+  // A phone keyboard shrinks the visual viewport only, even zoomed by Safari; a pinch zoom is a lens.
+  let visual = win.visualViewport;
+  if (visual != null && visual.scale !== 1) {
+    const missing = win.document.documentElement.clientHeight - visual.height * visual.scale;
+    if (missing <= KEYBOARD_MIN_HEIGHT) visual = null;
+  }
   return {
     x: 0,
     y: visual?.offsetTop ?? 0,
