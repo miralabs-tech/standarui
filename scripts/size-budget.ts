@@ -227,6 +227,7 @@ const COMPOSED_LIMITS: Readonly<Record<string, number>> = {
   skeleton: 0.25 * KB, // measured 0.24
   "icon-fill": 0.25 * KB, // measured 0.21
   "number-field": 0.5 * KB, // measured 0.27
+  editable: 0.25 * KB, // measured 0.22
   combobox: 0.75 * KB, // measured 0.58
   "command-palette": 1 * KB, // measured 0.81
   "number-ticker": 0.25 * KB, // measured 0.20
@@ -1117,6 +1118,13 @@ const budgets: readonly Budget[] = [
     note: "no machine — an anatomy and three prop getters",
   },
   {
+    name: "editable",
+    entries: ["components/editable/index.js"],
+    limit: 2.75 * KB, // measured 2.71
+    external: ["../../*"],
+    note: "component only — the engine is external",
+  },
+  {
     name: "number-field",
     entries: ["components/number-field/index.js"],
     limit: 4.5 * KB, // measured 4.27
@@ -1692,6 +1700,7 @@ const budgets: readonly Budget[] = [
     "pagination",
     { name: "icon-fill", limit: 0.5 * KB }, // measured 0.45
     { name: "number-field", limit: 1 * KB }, // measured 0.91
+    { name: "editable", limit: 1 * KB }, // measured 0.77
     { name: "combobox", limit: 2 * KB }, // measured 1.75
     { name: "command-palette", limit: 1.25 * KB }, // measured 1.00
     { name: "number-ticker", limit: 0.75 * KB }, // measured 0.61

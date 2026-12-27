@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `editable`: a text that becomes a field and back, to rename in place. It opens from the text, or from a menu or a button with `editing`. Enter and leaving the field commit, Escape cancels, a refused commit keeps the field open, and the focus goes back where it came from.
+- `input`: `onCommit` answers Enter and `onCancel` answers Escape, and neither fires while a Japanese or Chinese word is being composed. In a multi-line field Shift+Enter starts a new line, and so does Enter on a phone.
+
 ### Changed
 
 - `bar-chart`: left, right, Home, End and the d-pad go to the next group that has a bar, on the nearest series, so every bar is reached without a mouse. They used to skip the groups where the current series is missing.

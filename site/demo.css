@@ -2076,6 +2076,77 @@
   cursor: default;
 }
 
+/* Editable. */
+
+[data-demo="editable"] {
+  display: grid;
+  justify-items: start;
+  gap: var(--sui-space-3);
+  font-family: var(--sui-font-family);
+  font-size: var(--sui-font-size);
+}
+
+[data-demo="editable"] [data-demo-row] {
+  display: flex;
+  align-items: center;
+  gap: var(--sui-space-3);
+}
+
+[data-part~="editable:trigger"],
+[data-part~="editable:text"],
+[data-part~="editable:control"] {
+  height: var(--sui-control-height);
+  padding-inline: var(--sui-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--sui-radius-md);
+  font: inherit;
+}
+
+[data-part~="editable:text"] {
+  display: inline-flex;
+  align-items: center;
+}
+
+[data-part~="editable:trigger"] {
+  background: none;
+  color: var(--sui-color-fg);
+  cursor: text;
+}
+
+[data-part~="editable:trigger"]:hover:not(:disabled) {
+  border-color: var(--sui-color-border);
+}
+
+[data-part~="editable:trigger"][data-empty],
+[data-part~="editable:text"][data-empty] {
+  opacity: 0.6;
+}
+
+[data-part~="editable:control"] {
+  border-color: var(--sui-color-border);
+  background: var(--sui-color-bg);
+  color: var(--sui-color-fg);
+}
+
+[data-part~="editable:control"][aria-busy="true"] {
+  opacity: 0.6;
+}
+
+[data-part~="editable:control"][data-invalid] {
+  border-color: #b3261e;
+}
+
+[data-demo="editable"] [data-demo-row] > button:not([data-part]) {
+  height: var(--sui-control-height);
+  padding-inline: var(--sui-space-3);
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-surface);
+  color: var(--sui-color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
 /* Combobox. */
 
 [data-demo="combobox"] {

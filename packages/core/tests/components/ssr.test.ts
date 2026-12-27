@@ -57,6 +57,7 @@ import {
   machine as distributionBarMachine,
 } from "../../src/components/distribution-bar";
 import { connect as drawer, machine as drawerMachine } from "../../src/components/drawer";
+import { connect as editable, machine as editableMachine } from "../../src/components/editable";
 import { connect as emptyState } from "../../src/components/empty-state";
 import { connect as field, machine as fieldMachine } from "../../src/components/field";
 import {
@@ -219,6 +220,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
         normalize,
       ).getContentProps(),
   },
+  editable: asEntry(editableMachine, editable),
   "empty-state": asEntry(null, emptyState),
   field: asEntry(fieldMachine, field),
   "hold-button": asEntry(holdButtonMachine, holdButton),

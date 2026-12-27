@@ -161,6 +161,7 @@ import {
   DrawerPositioner,
   DrawerRoot,
 } from "../src/components/drawer";
+import { Editable } from "../src/components/editable";
 import {
   EmptyStateActions,
   EmptyStateDescription,
@@ -638,6 +639,7 @@ describe("server rendering", () => {
         <CardFooter>Updated today.</CardFooter>
       </CardRoot>,
     ],
+    ["editable", <Editable key="ed" label="Group name" defaultValue="Work" />],
     [
       "empty-state",
       <EmptyStateRoot key="es">
@@ -1655,6 +1657,19 @@ describe("server rendering", () => {
     expect(html).toMatch(/^<h2[^>]* data-split-text=""/);
     expect(html).toContain('<span data-split-text-label="">Rise into place</span>');
     expect(html.match(/data-split-text-unit=""/g)).toHaveLength(3);
+  });
+
+  it("renders an editable closed, and open under `defaultEditing`", () => {
+    const closed = renderToString(<Editable label="Group name" defaultValue="Work" />);
+    const opened = renderToString(
+      <Editable label="Group name" defaultValue="Work" defaultEditing />,
+    );
+
+    expect(closed).toContain('aria-label="Group name: Work"');
+    expect(closed).not.toContain("<input");
+    expect(opened).toContain("<input");
+    expect(opened).toContain('value="Work"');
+    expect(opened).not.toContain("<button");
   });
 
   it("renders a marquee running, its button first and its copy hidden", () => {

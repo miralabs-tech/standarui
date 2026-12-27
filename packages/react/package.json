@@ -41,6 +41,7 @@
     "./dialog": "./dist/components/dialog/index.js",
     "./distribution-bar": "./dist/components/distribution-bar/index.js",
     "./drawer": "./dist/components/drawer/index.js",
+    "./editable": "./dist/components/editable/index.js",
     "./empty-state": "./dist/components/empty-state/index.js",
     "./field": "./dist/components/field/index.js",
     "./hold-button": "./dist/components/hold-button/index.js",
