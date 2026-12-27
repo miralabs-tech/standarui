@@ -27,6 +27,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - `select` and `menu`: after a mouse click on the trigger, the focus goes to the list, so the arrow keys work.
+- `select`: a list opened with a finger no longer shows a highlighted row, which stayed on the same option whatever was tapped. `data-highlighted` comes back with the first key, gamepad or mouse move.
 - `combobox`, `select`, `menu`, `popover`, `tooltip`, `date-picker` and `color-picker`: on a phone, the surface is placed and sized above the on-screen keyboard instead of behind it. This also holds when Safari zooms the page on a field whose text is under 16px.
 - `collapsible`: an exit written as a CSS transition on the height is played, instead of the panel leaving at once.
 - `toggle-group`, `sidebar` and `listbox`: the pill no longer sits up to a pixel off a segment pressed under a sheet that scales it.

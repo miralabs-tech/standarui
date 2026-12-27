@@ -404,6 +404,33 @@ describe("select — the roving", () => {
     expect(harness.api().highlightedValue).toBeNull();
   });
 
+  it("marks no row under a finger, and the next key takes over from the chosen one", async () => {
+    const harness = scene({ props: { multiple: true, defaultValue: ["banana"] } });
+    const trigger = slot(harness, "trigger");
+    trigger.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch", isPrimary: true }),
+    );
+    trigger.click();
+    await frames();
+
+    const marked = (): string[] =>
+      ITEMS.map(({ value }) => value).filter((value) =>
+        item(harness, value).hasAttribute("data-highlighted"),
+      );
+    expect(focusedValue()).toBe("banana");
+    expect(marked()).toEqual([]);
+
+    item(harness, "banana").click();
+    await frames();
+    expect(harness.api().value).toEqual([]);
+    expect(marked()).toEqual([]);
+
+    press("ArrowDown");
+    await frames(1);
+    expect(focusedValue()).toBe("blueberry");
+    expect(marked()).toEqual(["blueberry"]);
+  });
+
   it("keeps the highlight when the pointer leaves an option that is not highlighted", async () => {
     const harness = scene();
     await openWithKeyboard(harness);
