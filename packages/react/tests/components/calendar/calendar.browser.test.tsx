@@ -185,7 +185,7 @@ describe("calendar — the grid on a page", () => {
     expect(grid.querySelector("tbody")).not.toBeNull();
     expect(queryParts(container, "week-row")[0]?.tagName).toBe("TR");
     expect(queryParts(container, "weekday")[0]?.tagName).toBe("TH");
-    expect(queryParts(container, "cell")).toHaveLength(35);
+    expect(queryParts(container, "cell")).toHaveLength(42);
     // No `role` written by hand except the one the APG spells out.
     expect(queryParts(container, "week-row")[0]?.hasAttribute("role")).toBe(false);
     expect(cell(container, "2026-04-15").getAttribute("role")).toBe("gridcell");
@@ -567,7 +567,7 @@ describe("calendar — axe", () => {
     const { container } = mount(<Dates weekNumbers />);
     await settle();
 
-    expect(queryParts(container, "week-number")).toHaveLength(5);
+    expect(queryParts(container, "week-number")).toHaveLength(6);
     await expectNoAxeViolations(container);
   });
 

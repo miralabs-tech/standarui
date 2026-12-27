@@ -181,7 +181,7 @@ describe("calendar in a document", () => {
     const grid = harness.part("grid");
 
     expect(grid.style.getPropertyValue("--sui-calendar-columns")).toBe("7");
-    expect(grid.style.getPropertyValue("--sui-calendar-rows")).toBe("5");
+    expect(grid.style.getPropertyValue("--sui-calendar-rows")).toBe("6");
   });
 });
 

@@ -80,7 +80,7 @@ export interface CalendarMachineProps {
   readonly isDateUnavailable?: ((value: DateValue) => boolean) | undefined;
   /** ISO numbering, 1 is Monday. Falls back to `Intl.Locale`'s week info. */
   readonly firstDayOfWeek?: FirstDayOfWeek | undefined;
-  /** Six rows whatever the month, so the surface stops changing height. */
+  /** Six rows whatever the month, so the surface keeps its height; `false` draws only the weeks of the month. */
   readonly fixedWeeks?: boolean | undefined;
   readonly weekNumbers?: boolean | undefined;
   readonly outsideDays?: CalendarOutsideDays | undefined;

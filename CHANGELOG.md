@@ -22,13 +22,15 @@ All notable changes to this project are documented in this file. The format foll
 - `toggle-group`: in a single-choice group, the d-pad of a gamepad now checks the segment it moves to, as the arrow keys and `radio-group` do.
 - `tooltip`: after a tooltip closes, the next one opens on the short delay for a second instead of 300 ms.
 - `input`: `data-shape` is written only when `shape` is given, so the style sheet chooses the default. A sheet that styled `[data-shape="capsule"]` as the default must now style the field without the attribute.
+- `calendar` and `date-picker`: six weeks are always shown, so the surface keeps one height from month to month. `fixedWeeks={false}` gives back the weeks of the month only.
 
 ### Fixed
 
 - `select` and `menu`: after a mouse click on the trigger, the focus goes to the list, so the arrow keys work.
-- `combobox`, `select`, `menu`, `popover`, `tooltip`, `date-picker` and `color-picker`: on a phone, the surface is placed and sized above the on-screen keyboard instead of behind it.
+- `combobox`, `select`, `menu`, `popover`, `tooltip`, `date-picker` and `color-picker`: on a phone, the surface is placed and sized above the on-screen keyboard instead of behind it. This also holds when Safari zooms the page on a field whose text is under 16px.
 - `collapsible`: an exit written as a CSS transition on the height is played, instead of the panel leaving at once.
 - `toggle-group`, `sidebar` and `listbox`: the pill no longer sits up to a pixel off a segment pressed under a sheet that scales it.
+- `toggle-group` and `tabs`: in Firefox, a strip asked to scroll while its scrollbar thumb is dragged stays where the thumb is released, instead of sliding on.
 - `drawer`, `swipe-actions`, `toast` and the other draggable surfaces: a press on a `draggable="true"` child is left to its own drag and drop.
 - `color-picker`: after a click on a channel or on the area, the focus ring shows as soon as a key moves the thumb.
 - `diff`: the API changes of the installed items are reported, as the documentation says. `diff` and `update` now include the effects and the site effects.

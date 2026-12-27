@@ -94,17 +94,38 @@ describe("the page a calendar shows", () => {
     const api = build().api();
 
     expect(api.columns).toBe(7);
-    expect(api.rows).toBe(5);
-    expect(api.cells).toHaveLength(35);
+    expect(api.rows).toBe(6);
+    expect(api.cells).toHaveLength(42);
     expect(toISO(api.cells[0] as DateValue)).toBe("2026-03-30");
-    expect(toISO(api.cells[34] as DateValue)).toBe("2026-05-03");
-    expect(api.weeks).toHaveLength(5);
+    expect(toISO(api.cells[41] as DateValue)).toBe("2026-05-10");
+    expect(api.weeks).toHaveLength(6);
     expect(api.weeks[0]).toHaveLength(7);
   });
 
+  it("keeps six rows through the twelve months of 2027 unless fixedWeeks is off", () => {
+    for (let month = 1; month <= 12; month++) {
+      const props = { defaultFocusedValue: date(2027, month, 10), firstDayOfWeek: 1 as const };
+      expect(build(props).api().rows).toBe(6);
+    }
+    const february = build({
+      defaultFocusedValue: date(2027, 2, 10),
+      firstDayOfWeek: 1,
+      fixedWeeks: false,
+    }).api();
+    expect(february.rows).toBe(4);
+  });
+
   it("fits February 2026 in four rows, and only under a Sunday start", () => {
-    const sunday = build({ defaultFocusedValue: date(2026, 2, 10), firstDayOfWeek: 7 }).api();
-    const monday = build({ defaultFocusedValue: date(2026, 2, 10), firstDayOfWeek: 1 }).api();
+    const sunday = build({
+      defaultFocusedValue: date(2026, 2, 10),
+      firstDayOfWeek: 7,
+      fixedWeeks: false,
+    }).api();
+    const monday = build({
+      defaultFocusedValue: date(2026, 2, 10),
+      firstDayOfWeek: 1,
+      fixedWeeks: false,
+    }).api();
     const fixed = build({
       defaultFocusedValue: date(2026, 2, 10),
       firstDayOfWeek: 7,
@@ -122,7 +143,7 @@ describe("the page a calendar shows", () => {
 
     expect(bare.columns).toBe(7);
     expect(numbered.columns).toBe(7);
-    expect(numbered.rows).toBe(5);
+    expect(numbered.rows).toBe(6);
     // The row header is outside the navigation collection: an arrow can never
     // land on a cell that is not a date.
     expect(numbered.getWeekNumber(0)).toBe(14);
@@ -133,7 +154,7 @@ describe("the page a calendar shows", () => {
     const props = build().api().getGridProps();
 
     expect((props.style as Record<string, string>)["--sui-calendar-columns"]).toBe("7");
-    expect((props.style as Record<string, string>)["--sui-calendar-rows"]).toBe("5");
+    expect((props.style as Record<string, string>)["--sui-calendar-rows"]).toBe("6");
   });
 
   it("marks the days that belong to the neighbouring months", () => {
@@ -268,7 +289,7 @@ describe("moving the focus", () => {
     // the week starts on Monday. Anchored anywhere else the arrow is answered by
     // `getGridNextIndex` and `stepOffPage` is never reached — which is how this
     // test passed without exercising the branch it names.
-    const harness = build({ defaultFocusedValue: date(2026, 5, 31) });
+    const harness = build({ defaultFocusedValue: date(2026, 5, 31), fixedWeeks: false });
     const cells = harness.api().cells;
     expect(toISO(cells[cells.length - 1] as DateValue)).toBe("2026-05-31");
 
@@ -558,7 +579,7 @@ describe("what a server renders", () => {
 
     expect(harness.service.status()).toBe("not-started");
     expect(api.getRootProps()["data-part"]).toBe("calendar:root");
-    expect(api.cells).toHaveLength(35);
+    expect(api.cells).toHaveLength(42);
   });
 
   it("marks no cell as today until a client has said which day it is", () => {
