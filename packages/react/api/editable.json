@@ -1,0 +1,182 @@
+[
+  {
+    "name": "EditableMachineProps",
+    "rows": [
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "editable.types.ts:15"
+      },
+      {
+        "name": "value?",
+        "type": "string",
+        "source": "editable.types.ts:16"
+      },
+      {
+        "name": "defaultValue?",
+        "type": "string",
+        "source": "editable.types.ts:17"
+      },
+      {
+        "name": "editing?",
+        "type": "boolean",
+        "source": "editable.types.ts:18"
+      },
+      {
+        "name": "defaultEditing?",
+        "type": "boolean",
+        "source": "editable.types.ts:19"
+      },
+      {
+        "name": "onEditingChange?",
+        "type": "((details: EditableEditingChangeDetails) => void)",
+        "source": "editable.types.ts:20"
+      },
+      {
+        "name": "onCommit?",
+        "type": "((details: EditableCommitDetails) => unknown)",
+        "notes": "A thenable keeps the field open until it settles; a rejection leaves it open.",
+        "source": "editable.types.ts:22"
+      },
+      {
+        "name": "label?",
+        "type": "string",
+        "notes": "Names the field, and the trigger ahead of the text it shows.",
+        "source": "editable.types.ts:24"
+      },
+      {
+        "name": "placeholder?",
+        "type": "string",
+        "source": "editable.types.ts:25"
+      },
+      {
+        "name": "maxLength?",
+        "type": "number",
+        "source": "editable.types.ts:26"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "editable.types.ts:27"
+      },
+      {
+        "name": "readOnly?",
+        "type": "boolean",
+        "source": "editable.types.ts:28"
+      },
+      {
+        "name": "invalid?",
+        "type": "boolean",
+        "source": "editable.types.ts:29"
+      },
+      {
+        "name": "describedBy?",
+        "type": "string",
+        "notes": "Ids of the text describing this control — a `field` supplies them.",
+        "source": "editable.types.ts:31"
+      },
+      {
+        "name": "intents?",
+        "type": "IntentScopeHost | null",
+        "notes": "The intent bus the gamepad's A and B arrive on. `null` disables the pad.",
+        "source": "editable.types.ts:33"
+      }
+    ]
+  },
+  {
+    "name": "EditableComposedProps",
+    "extends": "UseEditableProps, Omit<PartProps<\"div\", UseEditableProps>, \"children\">",
+    "rows": [
+      {
+        "name": "label",
+        "type": "string",
+        "source": "composed.tsx:20"
+      },
+      {
+        "name": "editOnPress?",
+        "type": "boolean",
+        "notes": "`false` shows the text without a button: the app opens the field itself.",
+        "source": "composed.tsx:22"
+      },
+      {
+        "name": "parts?",
+        "type": "EditableParts",
+        "source": "composed.tsx:23"
+      }
+    ]
+  },
+  {
+    "name": "EditableEditingChangeDetails",
+    "rows": [
+      {
+        "name": "editing",
+        "type": "boolean",
+        "source": "editable.types.ts:11"
+      }
+    ]
+  },
+  {
+    "name": "EditableCommitDetails",
+    "rows": [
+      {
+        "name": "value",
+        "type": "string",
+        "source": "editable.types.ts:7"
+      }
+    ]
+  },
+  {
+    "name": "UseEditableProps",
+    "extends": "editable.EditableMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "EditableParts",
+    "rows": [
+      {
+        "name": "trigger?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:12"
+      },
+      {
+        "name": "text?",
+        "type": "PartProps<\"span\">",
+        "source": "composed.tsx:13"
+      },
+      {
+        "name": "control?",
+        "type": "PartProps<\"input\">",
+        "source": "composed.tsx:14"
+      }
+    ]
+  },
+  {
+    "name": "EditableAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"editable:root\"]",
+        "notes": "EditableRoot",
+        "source": "editable.anatomy.ts:6"
+      },
+      {
+        "name": "trigger",
+        "type": "[data-part~=\"editable:trigger\"]",
+        "notes": "EditableTrigger",
+        "source": "editable.anatomy.ts:7"
+      },
+      {
+        "name": "text",
+        "type": "[data-part~=\"editable:text\"]",
+        "notes": "EditableText",
+        "source": "editable.anatomy.ts:8"
+      },
+      {
+        "name": "control",
+        "type": "[data-part~=\"editable:control\"]",
+        "notes": "EditableControl",
+        "source": "editable.anatomy.ts:9"
+      }
+    ]
+  }
+]

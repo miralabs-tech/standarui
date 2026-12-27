@@ -1718,6 +1718,59 @@
       ],
       "scope": "drawer"
     },
+    "editable": {
+      "aliases": {},
+      "api": "editable.json",
+      "composed": true,
+      "flows": {
+        "EditableCommitDetails": "out",
+        "EditableEditingChangeDetails": "out"
+      },
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "editable:root"
+        },
+        {
+          "key": "trigger",
+          "part": "editable:trigger"
+        },
+        {
+          "key": "text",
+          "part": "editable:text"
+        },
+        {
+          "key": "control",
+          "part": "editable:control"
+        }
+      ],
+      "props": {
+        "EditableCommitDetails": ["value"],
+        "EditableComposedProps": ["editOnPress?", "label", "parts?"],
+        "EditableEditingChangeDetails": ["editing"],
+        "EditableMachineProps": [
+          "defaultEditing?",
+          "defaultValue?",
+          "describedBy?",
+          "dir?",
+          "disabled?",
+          "editing?",
+          "intents?",
+          "invalid?",
+          "label?",
+          "maxLength?",
+          "onCommit?",
+          "onEditingChange?",
+          "placeholder?",
+          "readOnly?",
+          "value?"
+        ],
+        "EditableParts": ["control?", "text?", "trigger?"],
+        "UseEditableProps": []
+      },
+      "scope": "editable"
+    },
     "empty-state": {
       "aliases": {
         "EmptyStateVariant": "\"symbol\" | \"circle\""
@@ -1955,6 +2008,8 @@
           "invalid?",
           "maxLength?",
           "name?",
+          "onCancel?",
+          "onCommit?",
           "onValueChange?",
           "placeholder?",
           "readOnly?",

@@ -97,6 +97,10 @@
       "layer": "core",
       "path": "components/drawer/index.ts"
     },
+    "@standarui/core/editable": {
+      "layer": "core",
+      "path": "components/editable/index.ts"
+    },
     "@standarui/core/effects/clip-reveal": {
       "layer": "core",
       "path": "effects/clip-reveal.ts"
@@ -404,6 +408,10 @@
     "@standarui/react/drawer": {
       "layer": "react",
       "path": "components/drawer/index.ts"
+    },
+    "@standarui/react/editable": {
+      "layer": "react",
+      "path": "components/editable/index.ts"
     },
     "@standarui/react/empty-state": {
       "layer": "react",
@@ -836,6 +844,15 @@
         "core-base",
         "react-base",
         "dialog"
+      ],
+      "files": 9
+    },
+    {
+      "name": "editable",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
       ],
       "files": 9
     },
