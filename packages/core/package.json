@@ -1,6 +1,6 @@
 {
   "name": "@standarui/core",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Headless UI engine — state machines, focus management, ARIA, on the @standarx/nav intent layer for keyboard, gamepad and spatial navigation.",
   "license": "MIT",
   "repository": {

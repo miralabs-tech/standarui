@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-27
+
 ### Fixed
 
 - `menu` and `select`: holding the mouse button on the trigger for more than 300 ms no longer closes the surface on release. It stays open, as after a quick click.
@@ -294,7 +296,8 @@ First release. Only the CLI is published, as `@standarx/ui` (its command is `sta
 - Third-party registries by namespace, with headers that read `${VAR}` from the environment and are sent only to their own registry.
 - [docs/registry.md](./docs/registry.md): the registry format, how to declare or publish a third-party registry, the lockfile and the security notes.
 
-[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/miralabs-tech/standarui/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/miralabs-tech/standarui/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/miralabs-tech/standarui/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/miralabs-tech/standarui/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/miralabs-tech/standarui/compare/v0.9.0...v0.10.0
