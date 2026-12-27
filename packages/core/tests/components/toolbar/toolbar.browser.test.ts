@@ -461,6 +461,57 @@ describe("toolbar — the parts", () => {
     });
   });
 
+  it("drops the entry request while the current page is out of the DOM", async () => {
+    const harness = render();
+    const root = harness.part("root");
+    const list = items(harness);
+    const current = list[2] as HTMLButtonElement;
+    list[0]?.focus();
+    current.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+
+    current.remove();
+    await vi.waitFor(() => {
+      expect(root.hasAttribute("data-snav-enter")).toBe(false);
+    });
+    expect(document.activeElement).toBe(list[0]);
+
+    root.append(current);
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+    expect(document.activeElement).toBe(list[0]);
+  });
+
+  it("drops the entry request while the current page is natively disabled", async () => {
+    const options: { disabled?: string | undefined } = {};
+    const harness = render({}, options);
+    const root = harness.part("root");
+    const list = items(harness);
+    const current = list[2] as HTMLButtonElement;
+    list[0]?.focus();
+    current.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+
+    options.disabled = "underline";
+    current.disabled = true;
+    await vi.waitFor(() => {
+      expect(root.hasAttribute("data-snav-enter")).toBe(false);
+    });
+    expect(document.activeElement).toBe(list[0]);
+
+    options.disabled = undefined;
+    current.disabled = false;
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+    expect(document.activeElement).toBe(list[0]);
+  });
+
   it("says so when the bar has no accessible name, and stays quiet when it has one", () => {
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
 

@@ -534,4 +534,21 @@ describe("hydration", () => {
     const triggers = [...host.querySelectorAll<HTMLElement>('[data-part~="tabs:trigger"]')];
     expect(triggers.map((trigger) => trigger.getAttribute("tabindex"))).toEqual(["0", "-1"]);
   });
+
+  it("asks for the entry of a toolbar with a current page only after the mount", async () => {
+    const { host, html } = await hydrate(
+      <ToolbarRoot label="Sections">
+        <ToolbarItem value="home">Home</ToolbarItem>
+        <ToolbarItem value="docs" aria-current="page">
+          Docs
+        </ToolbarItem>
+      </ToolbarRoot>,
+    );
+
+    expect(html).not.toContain("data-snav-enter");
+    expect(hydrationErrors()).toEqual([]);
+
+    const root = host.querySelector<HTMLElement>('[data-part~="toolbar:root"]');
+    expect(root?.getAttribute("data-snav-enter")).toBe("tabbable");
+  });
 });

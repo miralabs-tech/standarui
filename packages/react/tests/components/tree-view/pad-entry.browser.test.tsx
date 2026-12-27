@@ -6,16 +6,25 @@ import {
   TreeViewRoot,
 } from "../../../src/components/tree-view/tree-view";
 import { focusedText, mountFromOrigin, pad } from "../../pad.harness";
-import { realKey, settle, unmountAll } from "../../render-harness";
+import { fire, realKey, settle, unmountAll } from "../../render-harness";
 
 afterEach(() => unmountAll());
 
 describe("the d-pad of the gamepad, entering a tree-view where Tab enters", () => {
   const rows = ["Alpha", "Bravo", "Charlie", "Delta", "Echo"];
 
-  function tree(defaultValue: readonly string[], onValueChange?: () => void): React.ReactNode {
+  function tree(
+    defaultValue: readonly string[],
+    onValueChange?: () => void,
+    selectionMode?: "multiple",
+  ): React.ReactNode {
     return (
-      <TreeViewRoot label="Files" defaultValue={defaultValue} onValueChange={onValueChange}>
+      <TreeViewRoot
+        label="Files"
+        defaultValue={defaultValue}
+        onValueChange={onValueChange}
+        selectionMode={selectionMode}
+      >
         <TreeViewContent>
           {rows.map((label, index) => (
             <TreeViewItem
@@ -96,5 +105,47 @@ describe("the d-pad of the gamepad, entering a tree-view where Tab enters", () =
     await realKey("{Tab}");
     await settle();
     expect(focusedText()).toBe("Echo");
+  });
+
+  it("P5: comes back to a multiple tree on the row where Tab comes back", async () => {
+    async function leaveAndComeBack(
+      enter: () => Promise<void>,
+      down: () => Promise<void>,
+      leave: (origin: HTMLElement) => Promise<void>,
+    ) {
+      const { view, origin } = await mountFromOrigin(
+        tree(["Bravo", "Delta"], undefined, "multiple"),
+        "before",
+      );
+      await enter();
+      await settle();
+      expect(focusedText()).toBe("Bravo");
+      for (let step = 0; step < 3; step += 1) {
+        await down();
+        await settle();
+      }
+      expect(focusedText()).toBe("Echo");
+      await leave(origin);
+      await settle();
+      expect(document.activeElement).toBe(origin);
+      await enter();
+      await settle();
+      const state = { focus: focusedText(), selected: selection(view.container) };
+      unmountAll();
+      return state;
+    }
+
+    const afterTab = await leaveAndComeBack(
+      () => realKey("{Tab}"),
+      () => realKey("{ArrowDown}"),
+      async (origin) => fire(() => origin.focus()),
+    );
+    const afterPad = await leaveAndComeBack(
+      () => pad("moveRight"),
+      () => pad("moveDown"),
+      () => pad("moveLeft"),
+    );
+    expect(afterPad).toEqual(afterTab);
+    expect(afterPad).toEqual({ focus: "Bravo", selected: ["Bravo", "Delta"] });
   });
 });
