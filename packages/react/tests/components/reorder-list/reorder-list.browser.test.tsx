@@ -1,4 +1,4 @@
-import { act, useState } from "react";
+import { act, type ReactNode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ReorderList } from "../../../src/components/reorder-list/composed";
 import {
@@ -178,6 +178,68 @@ describe("ReorderList", () => {
 
     await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(20));
     gesture.cancel();
+  });
+
+  it("stops scrolling where the list ended before the drag", async () => {
+    const handle = mount(<Tasks initial={["a", "b", "c", "d", "e"]} />);
+    const scroller = handle.container.querySelector(".scroller") as HTMLElement;
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    const gesture = drag(handle.container, "a", 85);
+
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(scroller.scrollTop).toBe(max);
+    gesture.cancel();
+  });
+
+  it("drags only the list nearest to the handle", () => {
+    const onOuter = vi.fn();
+    const list = (name: string, items: string[], onDrop: () => void, child?: ReactNode) => (
+      <ReorderList
+        aria-label={name}
+        items={items}
+        getKey={(item) => item}
+        getLabel={(item) => item}
+        moveUpLabel={(item) => `Move ${item} up`}
+        moveDownLabel={(item) => `Move ${item} down`}
+        onReorder={onDrop}
+      >
+        {(item) => (item === "a" && child !== undefined ? child : <span>{item}</span>)}
+      </ReorderList>
+    );
+    const handle = mount(
+      <main data-motion="reduced">
+        <style>{"li { height: auto; min-height: 40px; touch-action: none; }"}</style>
+        {list("Outer", ["a", "b"], onOuter, list("Inner", ["x", "y"], onReorder))}
+      </main>,
+    );
+    const grip = item(handle.container, "x").querySelector(
+      '[data-part~="reorder-list:handle"]',
+    ) as HTMLElement;
+    grip.style.cssText = "display: block; width: 40px; height: 40px; touch-action: none";
+
+    pointer += 1;
+    const start = grip.getBoundingClientRect().top + 5;
+    act(() => send(grip, "pointerdown", start, "touch"));
+    act(() => send(document, "pointermove", start + 6, "touch"));
+    act(() => send(document, "pointermove", start + 200, "touch"));
+
+    expect(item(handle.container, "a").hasAttribute("data-dragging")).toBe(false);
+    act(() => send(document, "pointerup", start + 200, "touch"));
+    expect(onReorder).toHaveBeenCalledTimes(1);
+    expect(onOuter).not.toHaveBeenCalled();
+  });
+
+  it("puts the item back when disabled during a drag", () => {
+    const handle = mount(<Tasks />);
+    const gesture = drag(handle.container, "a", 70);
+    handle.render(<Tasks disabled />);
+    gesture.drop();
+
+    expect(onReorder).not.toHaveBeenCalled();
+    expect(order(handle.container)).toEqual(["a", "b", "c"]);
+    expect(item(handle.container, "a").style.getPropertyValue("--sui-reorder-list-offset")).toBe(
+      "",
+    );
   });
 
   it("moves with the buttons, keeps the focus and announces", async () => {
