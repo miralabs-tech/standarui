@@ -1,0 +1,98 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  ListboxContent,
+  ListboxItem,
+  ListboxItemText,
+  ListboxRoot,
+  type ListboxRootProps,
+} from "../../../src/components/listbox/listbox";
+import { focusedText, mountFromOrigin, pad } from "../../pad.harness";
+import { realKey, settle, unmountAll } from "../../render-harness";
+
+afterEach(() => unmountAll());
+
+const LETTERS = ["A", "B", "C", "D", "E", "F"];
+
+function letters(props: Omit<ListboxRootProps, "children">): React.ReactNode {
+  return (
+    <ListboxRoot {...props}>
+      <ListboxContent aria-label="Letters">
+        {LETTERS.map((letter) => (
+          <ListboxItem key={letter} value={letter} style={{ width: 80 }}>
+            <ListboxItemText>{letter}</ListboxItemText>
+          </ListboxItem>
+        ))}
+      </ListboxContent>
+    </ListboxRoot>
+  );
+}
+
+function selected(container: HTMLElement): (string | null)[] {
+  return [...container.querySelectorAll('[aria-selected="true"]')].map((node) => node.textContent);
+}
+
+async function enterThenMoveDown(enter: () => Promise<void>): Promise<unknown> {
+  const onValueChange = vi.fn();
+  const { view } = await mountFromOrigin(letters({ defaultValue: ["E"], onValueChange }));
+  await enter();
+  await settle();
+  await pad("moveDown");
+  await settle();
+  const result = {
+    focus: focusedText(),
+    selected: selected(view.container),
+    calls: onValueChange.mock.calls,
+  };
+  unmountAll();
+  return result;
+}
+
+describe("the d-pad of the gamepad, entering a listbox where Tab enters", () => {
+  it("P1 lands on the selected option, not on the nearest one", async () => {
+    await mountFromOrigin(letters({ defaultValue: ["E"] }));
+    await pad("moveDown");
+    await settle();
+    expect(focusedText()).toBe("E");
+  });
+
+  it("P2 leaves the selection alone on entry", async () => {
+    const onValueChange = vi.fn();
+    const { view } = await mountFromOrigin(letters({ defaultValue: ["E"], onValueChange }));
+    await pad("moveDown");
+    await settle();
+    expect({ selected: selected(view.container), calls: onValueChange.mock.calls }).toEqual({
+      selected: ["E"],
+      calls: [],
+    });
+  });
+
+  it("P3 selects the same option on the next press as after entering with Tab", async () => {
+    const byTab = await enterThenMoveDown(() => realKey("{Tab}"));
+    const byPad = await enterThenMoveDown(() => pad("moveDown"));
+    expect(byPad).toEqual(byTab);
+  });
+
+  it("P4 comes back to the option it left, not to the one it first entered on", async () => {
+    const { view, origin } = await mountFromOrigin(letters({}), "before");
+    await pad("moveRight");
+    await settle();
+    await pad("moveDown");
+    await settle();
+    await pad("moveDown");
+    await settle();
+    const left = focusedText();
+    expect({ left, selected: selected(view.container) }).toEqual({ left: "C", selected: ["C"] });
+    await pad("moveLeft");
+    await settle();
+    expect(document.activeElement).toBe(origin);
+    await pad("moveRight");
+    await settle();
+    expect(focusedText()).toBe(left);
+  });
+
+  it("K1 is where a real Tab enters: the selected option", async () => {
+    await mountFromOrigin(letters({ defaultValue: ["E"] }));
+    await realKey("{Tab}");
+    expect(focusedText()).toBe("E");
+  });
+});
