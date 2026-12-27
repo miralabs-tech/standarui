@@ -1,5 +1,6 @@
 import { getTreeKeyAction } from "../../collection/tree";
 import { ariaAttr, boolAttr, dataAttr } from "../../dom/attrs";
+import { isPlainTarget } from "../../dom/control";
 import { isComposingEvent } from "../../dom/event";
 import { contains } from "../../dom/query";
 import { resolveDir } from "../../dom/text-dir";
@@ -16,6 +17,7 @@ import {
   getLabelId,
   getNoteId,
   getRootId,
+  ITEM_SELECTOR,
 } from "./tree-view.dom";
 import type { TreeViewApi, TreeViewItemProps, TreeViewSchema } from "./tree-view.types";
 
@@ -50,6 +52,9 @@ export function connect<T extends PropTypes>(
     if (isComposingEvent(event)) return;
     if (event.key === "Tab") return;
     if (event.defaultPrevented) return;
+    const target = event.target as Element;
+    // A surface opened from a row is portalled, and React bubbles its keys up to here.
+    if (!contains(event.currentTarget as Element, target) || !target.matches(ITEM_SELECTOR)) return;
 
     const { key } = event;
     const mod = event.ctrlKey || event.metaKey;
@@ -62,7 +67,9 @@ export function connect<T extends PropTypes>(
     if (key === "Enter") {
       if (mod || event.altKey || event.shiftKey) return;
       event.preventDefault();
-      if (!event.repeat) send({ type: "ITEM.ACTIVATE" });
+      if (!event.repeat && target.getAttribute("aria-disabled") !== "true") {
+        send({ type: "ITEM.ACTIVATE" });
+      }
       return;
     }
 
@@ -117,6 +124,9 @@ export function connect<T extends PropTypes>(
 
   function onContentKeyUp(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.key !== " " || event.altKey) return;
+    const target = event.target as Element;
+    if (!contains(event.currentTarget as Element, target) || !target.matches(ITEM_SELECTOR)) return;
+    if (target.getAttribute("aria-disabled") === "true") return;
     event.preventDefault();
     send(event.shiftKey ? { type: "SELECTION.EXTEND" } : { type: "ITEM.TOGGLE" });
   }
@@ -152,6 +162,7 @@ export function connect<T extends PropTypes>(
       style: { "--sui-tree-view-level": String(item.level) },
       onClick(event) {
         if (event.defaultPrevented || itemDisabled) return;
+        if (!isPlainTarget(event.target as Element, event.currentTarget as Element)) return;
         send({
           type: "ITEM.CLICK",
           value: item.value,
