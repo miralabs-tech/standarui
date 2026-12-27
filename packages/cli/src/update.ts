@@ -22,7 +22,7 @@ import { classifyFile, type FileStatus } from "./plan";
 import { createRegistryClient } from "./registry";
 import type { RegistryLayer } from "./registry-types";
 import { isOlder, type ResolvedItem, resolveItems } from "./resolve";
-import { loadTargets, lockedKeys, type TargetItem } from "./targets";
+import { heldKeys, loadTargets, lockedKeys, type TargetItem } from "./targets";
 import { solutionReferences } from "./tsconfig-paths";
 
 export interface UpdateOptions {
@@ -130,11 +130,7 @@ export async function runUpdate(
   const plans: ItemPlan[] = [];
   const owned = lockedFiles(lock);
   const planned = [...targets, ...dependencyTargets, ...added];
-  const held = new Set(planned.flatMap(({ files }) => files.map(({ lockKey }) => lockKey)));
-  for (const [key, { files }] of Object.entries(lock.items)) {
-    if (planned.some((target) => target.key === key)) continue;
-    for (const lockKey of Object.keys(files)) held.add(lockKey);
-  }
+  const held = heldKeys(lock, planned);
   for (const target of planned) {
     const locked = lock.items[target.key]?.files ?? {};
     const byKey = new Map<string, PlannedFile>(target.files.map((file) => [file.lockKey, file]));

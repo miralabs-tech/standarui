@@ -625,6 +625,34 @@ describe("a file moved from one item to another", () => {
     expect(merged).not.toContain("<<<<<<<");
   });
 
+  it("is not shown by diff as removed or added when only its owner changed", async () => {
+    const app = await createApp("moved-diff");
+    const source = registryWith("registry-moved-diff", "select", "core-base", ANATOMY);
+    const untouched = await run(app, ["diff", "--registry", source]);
+    expect(untouched.err).toBe("");
+    expect(untouched.out).toBe("No differences.");
+
+    writeFileSync(
+      anatomyOf(app),
+      `${readFileSync(anatomyOf(app), "utf8")}export const localTweak = 1;\n`,
+    );
+    bumpItem(source, "core-base", ANATOMY, ORIGINAL, UPSTREAM);
+    const changed = await run(app, ["diff", "--registry", source]);
+    expect(changed.out).not.toContain("removed upstream");
+    expect(changed.out).not.toContain("added upstream");
+    expect(changed.out.match(/^\+export const localTweak = 1;$/gm)).toHaveLength(1);
+    expect(changed.out).toContain(`+ * ${UPSTREAM}`);
+
+    const gained = await run(app, ["diff", "core-base", "--registry", source]);
+    expect(gained.out).not.toContain("added upstream");
+    expect(gained.out).toContain("+export const localTweak = 1;");
+
+    const first = await run(app, ["update", "core-base", ...writeFlags, "--registry", source]);
+    expect(first.code).toBe(0);
+    const lost = await run(app, ["diff", "select", "--registry", source]);
+    expect(lost.out).not.toContain("removed upstream");
+  });
+
   it("stays when the item that gained it was updated first, on its own", async () => {
     const app = await createApp("moved-in-two-steps");
     const source = registryWith("registry-two-steps", "select", "core-base", ANATOMY);

@@ -5,10 +5,10 @@ import { DEFAULT_REGISTRY, type StandaruiConfig } from "./config";
 import type { CliContext } from "./context";
 import { BASE_DIR, type PlannedFile, toLf } from "./files";
 import { unifiedDiff, withTempDir } from "./git";
-import { readLockfile } from "./lockfile";
+import { lockedFiles, readLockfile } from "./lockfile";
 import { createRegistryClient } from "./registry";
 import type { RegistryLayer } from "./registry-types";
-import { loadTargets, lockedKeys } from "./targets";
+import { heldKeys, loadTargets, lockedKeys } from "./targets";
 
 export interface DiffOptions {
   readonly items: readonly string[];
@@ -48,6 +48,8 @@ export async function runDiff(
   const lock = readLockfile(cwd);
   const client = createRegistryClient(context, config, options.version, options.registry);
   const targets = await loadTargets(cwd, config, client, lockedKeys(lock, options.items));
+  const owned = lockedFiles(lock);
+  const held = heldKeys(lock, targets);
   let differences = 0;
 
   for (const { key, files } of targets) {
@@ -59,13 +61,14 @@ export async function runDiff(
 
     for (const lockKey of keys) {
       const file = byKey.get(lockKey);
+      if (file === undefined && held.has(lockKey)) continue;
       const [layer, ...rest] = lockKey.split("/");
       const baseFile = path.join(cwd, BASE_DIR, ...lockKey.split("/"));
       const copy = file?.target ?? path.join(cwd, config.dirs[layer as RegistryLayer], ...rest);
       const copyLabel = relative(cwd, copy);
       const baseLabel = relative(cwd, baseFile);
       const base = readIfExists(baseFile);
-      const isLocked = Object.hasOwn(locked, lockKey);
+      const isLocked = owned.has(lockKey);
 
       if (isLocked) {
         const text = readIfExists(copy);
