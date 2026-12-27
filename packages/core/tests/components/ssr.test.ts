@@ -18,6 +18,7 @@ import { connect as accordion, machine as accordionMachine } from "../../src/com
 import { connect as avatar, machine as avatarMachine } from "../../src/components/avatar";
 import { connect as badge } from "../../src/components/badge";
 import { connect as barChart, machine as barChartMachine } from "../../src/components/bar-chart";
+import { connect as board, machine as boardMachine } from "../../src/components/board";
 import {
   connect as breadcrumb,
   machine as breadcrumbMachine,
@@ -176,6 +177,7 @@ const COMPONENTS: Readonly<Record<string, Entry>> = {
   avatar: asEntry(avatarMachine, avatar),
   badge: asEntry(null, badge),
   "bar-chart": asEntry(barChartMachine, barChart),
+  board: asEntry(boardMachine, board),
   breadcrumb: asEntry(breadcrumbMachine, breadcrumb),
   button: asEntry(buttonMachine, button),
   "check-mark": asEntry(null, checkMark),

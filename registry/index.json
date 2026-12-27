@@ -25,6 +25,10 @@
       "layer": "core",
       "path": "components/bar-chart/index.ts"
     },
+    "@standarui/core/board": {
+      "layer": "core",
+      "path": "components/board/index.ts"
+    },
     "@standarui/core/breadcrumb": {
       "layer": "core",
       "path": "components/breadcrumb/index.ts"
@@ -341,6 +345,10 @@
       "layer": "react",
       "path": "components/bar-chart/index.ts"
     },
+    "@standarui/react/board": {
+      "layer": "react",
+      "path": "components/board/index.ts"
+    },
     "@standarui/react/breadcrumb": {
       "layer": "react",
       "path": "components/breadcrumb/index.ts"
@@ -648,6 +656,15 @@
         "react-base"
       ],
       "files": 10
+    },
+    {
+      "name": "board",
+      "type": "registry:component",
+      "registryDependencies": [
+        "core-base",
+        "react-base"
+      ],
+      "files": 11
     },
     {
       "name": "breadcrumb",

@@ -248,6 +248,76 @@
       },
       "scope": "bar-chart"
     },
+    "board": {
+      "aliases": {
+        "BoardPhase": "\"lifted\" | \"moved\" | \"dropped\" | \"cancelled\""
+      },
+      "api": "board.json",
+      "channels": ["--sui-board-slot-height", "--sui-board-x", "--sui-board-y"],
+      "composed": true,
+      "flows": {
+        "BoardAnnounceDetails": "out",
+        "BoardMoveDetails": "out",
+        "BoardPhase": "out"
+      },
+      "imports": [],
+      "parts": [
+        {
+          "key": "root",
+          "part": "board:root"
+        },
+        {
+          "key": "column",
+          "part": "board:column"
+        },
+        {
+          "key": "columnTitle",
+          "part": "board:column-title"
+        },
+        {
+          "key": "list",
+          "part": "board:list"
+        },
+        {
+          "key": "card",
+          "part": "board:card"
+        },
+        {
+          "key": "handle",
+          "part": "board:handle"
+        },
+        {
+          "key": "slot",
+          "part": "board:slot"
+        },
+        {
+          "key": "glyph",
+          "part": "board:glyph"
+        }
+      ],
+      "props": {
+        "BoardAnnounceDetails": ["column", "label", "phase", "position", "total"],
+        "BoardCard": ["key", "label"],
+        "BoardColumn": ["items", "key", "label"],
+        "BoardComposedColumn": ["items", "key", "label"],
+        "BoardComposedProps": ["children?", "columns", "getKey", "getLabel", "label", "parts?"],
+        "BoardMachineProps": [
+          "announceMove?",
+          "columns",
+          "dir?",
+          "disabled?",
+          "intents?",
+          "moveLabel",
+          "onMove?"
+        ],
+        "BoardMoveDetails": ["before", "from", "key", "to"],
+        "BoardParts": ["card?", "column?", "columnTitle?", "handle?", "list?", "slot?"],
+        "BoardPhase": [],
+        "BoardPosition": ["column", "index"],
+        "UseBoardProps": []
+      },
+      "scope": "board"
+    },
     "breadcrumb": {
       "aliases": {},
       "api": "breadcrumb.json",

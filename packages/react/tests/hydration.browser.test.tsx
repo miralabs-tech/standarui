@@ -42,6 +42,7 @@ import {
 import { AvatarFallback, AvatarImage, AvatarRoot } from "../src/components/avatar";
 import { BadgeRoot } from "../src/components/badge";
 import { BarChart } from "../src/components/bar-chart";
+import { Board } from "../src/components/board";
 import { Button, ButtonRoot } from "../src/components/button";
 import { CheckMark } from "../src/components/check-mark";
 import { CheckboxControl, CheckboxRoot } from "../src/components/checkbox";
@@ -296,6 +297,15 @@ describe("hydration", () => {
         >
           {(item) => item}
         </ReorderList>
+        <Board
+          label="Tasks"
+          columns={[{ key: "todo", label: "To do", items: ["Ada"] }]}
+          getKey={(item) => item}
+          getLabel={(item) => item}
+          moveLabel={(name) => `Move ${name}`}
+        >
+          {(item) => item}
+        </Board>
         <SearchField expandable expandLabel="Search" label="Search" />
         <TreeView
           label="Files"

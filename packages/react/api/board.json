@@ -1,0 +1,338 @@
+[
+  {
+    "name": "BoardMachineProps",
+    "rows": [
+      {
+        "name": "columns",
+        "type": "readonly BoardColumn[]",
+        "notes": "In the order the app holds them.",
+        "source": "board.types.ts:46"
+      },
+      {
+        "name": "moveLabel",
+        "type": "(name: string) => string",
+        "notes": "Names the handle of a card.",
+        "source": "board.types.ts:48"
+      },
+      {
+        "name": "onMove?",
+        "type": "((details: BoardMoveDetails) => void)",
+        "source": "board.types.ts:49"
+      },
+      {
+        "name": "announceMove?",
+        "type": "((details: BoardAnnounceDetails) => string)",
+        "notes": "Announced politely during a move. Without it nothing is announced.",
+        "source": "board.types.ts:51"
+      },
+      {
+        "name": "disabled?",
+        "type": "boolean",
+        "source": "board.types.ts:52"
+      },
+      {
+        "name": "dir?",
+        "type": "Direction",
+        "source": "board.types.ts:53"
+      },
+      {
+        "name": "intents?",
+        "type": "IntentScopeHost | null",
+        "notes": "The intent bus the gamepad hold pushes its scope onto. `null` disables the pad.",
+        "source": "board.types.ts:55"
+      }
+    ]
+  },
+  {
+    "name": "BoardComposedProps",
+    "extends": "Omit<UseBoardProps, \"columns\">, Omit<PartProps<\"div\", UseBoardProps>, \"children\">",
+    "rows": [
+      {
+        "name": "label",
+        "type": "string",
+        "notes": "Names the board.",
+        "source": "composed.tsx:32"
+      },
+      {
+        "name": "columns",
+        "type": "readonly BoardComposedColumn<Item>[]",
+        "notes": "In the order the app holds them.",
+        "source": "composed.tsx:34"
+      },
+      {
+        "name": "getKey",
+        "type": "(item: Item) => string",
+        "source": "composed.tsx:35"
+      },
+      {
+        "name": "getLabel",
+        "type": "(item: Item) => string",
+        "source": "composed.tsx:36"
+      },
+      {
+        "name": "children?",
+        "type": "(item: Item) => ReactNode",
+        "source": "composed.tsx:37"
+      },
+      {
+        "name": "parts?",
+        "type": "BoardParts",
+        "source": "composed.tsx:38"
+      }
+    ]
+  },
+  {
+    "name": "BoardColumn",
+    "rows": [
+      {
+        "name": "key",
+        "type": "string",
+        "source": "board.types.ts:12"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "board.types.ts:13"
+      },
+      {
+        "name": "items",
+        "type": "readonly BoardCard[]",
+        "source": "board.types.ts:14"
+      }
+    ]
+  },
+  {
+    "name": "BoardMoveDetails",
+    "rows": [
+      {
+        "name": "key",
+        "type": "string",
+        "source": "board.types.ts:25"
+      },
+      {
+        "name": "from",
+        "type": "BoardPosition",
+        "source": "board.types.ts:26"
+      },
+      {
+        "name": "to",
+        "type": "BoardPosition",
+        "source": "board.types.ts:27"
+      },
+      {
+        "name": "before",
+        "type": "string | null",
+        "notes": "The `key` of the card it lands in front of, `null` at the end.",
+        "source": "board.types.ts:29"
+      }
+    ]
+  },
+  {
+    "name": "BoardAnnounceDetails",
+    "rows": [
+      {
+        "name": "phase",
+        "type": "BoardPhase",
+        "source": "board.types.ts:35"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "board.types.ts:36"
+      },
+      {
+        "name": "column",
+        "type": "string",
+        "notes": "The label of the column.",
+        "source": "board.types.ts:38"
+      },
+      {
+        "name": "position",
+        "type": "number",
+        "notes": "1-based.",
+        "source": "board.types.ts:40"
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "source": "board.types.ts:41"
+      }
+    ]
+  },
+  {
+    "name": "UseBoardProps",
+    "extends": "board.BoardMachineProps, MachineRuntimeProps",
+    "rows": []
+  },
+  {
+    "name": "BoardComposedColumn",
+    "rows": [
+      {
+        "name": "key",
+        "type": "string",
+        "source": "composed.tsx:23"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "composed.tsx:24"
+      },
+      {
+        "name": "items",
+        "type": "readonly Item[]",
+        "source": "composed.tsx:25"
+      }
+    ]
+  },
+  {
+    "name": "BoardParts",
+    "rows": [
+      {
+        "name": "column?",
+        "type": "PartProps<\"section\">",
+        "source": "composed.tsx:14"
+      },
+      {
+        "name": "columnTitle?",
+        "type": "PartProps<\"h3\">",
+        "source": "composed.tsx:15"
+      },
+      {
+        "name": "list?",
+        "type": "PartProps<\"ul\">",
+        "source": "composed.tsx:16"
+      },
+      {
+        "name": "card?",
+        "type": "PartProps<\"li\">",
+        "source": "composed.tsx:17"
+      },
+      {
+        "name": "handle?",
+        "type": "PartProps<\"button\">",
+        "source": "composed.tsx:18"
+      },
+      {
+        "name": "slot?",
+        "type": "PartProps<\"li\">",
+        "source": "composed.tsx:19"
+      }
+    ]
+  },
+  {
+    "name": "BoardCard",
+    "rows": [
+      {
+        "name": "key",
+        "type": "string",
+        "source": "board.types.ts:7"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "source": "board.types.ts:8"
+      }
+    ]
+  },
+  {
+    "name": "BoardPosition",
+    "rows": [
+      {
+        "name": "column",
+        "type": "string",
+        "notes": "The `key` of the column.",
+        "source": "board.types.ts:19"
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "notes": "Counted without the moved card.",
+        "source": "board.types.ts:21"
+      }
+    ]
+  },
+  {
+    "name": "BoardPhase",
+    "definition": "\"lifted\" | \"moved\" | \"dropped\" | \"cancelled\"",
+    "rows": []
+  },
+  {
+    "name": "BoardAnatomy",
+    "rows": [
+      {
+        "name": "root",
+        "type": "[data-part~=\"board:root\"]",
+        "notes": "BoardRoot",
+        "source": "board.anatomy.ts:14"
+      },
+      {
+        "name": "column",
+        "type": "[data-part~=\"board:column\"]",
+        "notes": "BoardColumn",
+        "source": "board.anatomy.ts:15"
+      },
+      {
+        "name": "columnTitle",
+        "type": "[data-part~=\"board:column-title\"]",
+        "notes": "BoardColumnTitle",
+        "source": "board.anatomy.ts:16"
+      },
+      {
+        "name": "list",
+        "type": "[data-part~=\"board:list\"]",
+        "notes": "BoardList",
+        "source": "board.anatomy.ts:17"
+      },
+      {
+        "name": "card",
+        "type": "[data-part~=\"board:card\"]",
+        "notes": "BoardCard",
+        "source": "board.anatomy.ts:18"
+      },
+      {
+        "name": "handle",
+        "type": "[data-part~=\"board:handle\"]",
+        "notes": "BoardHandle",
+        "source": "board.anatomy.ts:19"
+      },
+      {
+        "name": "slot",
+        "type": "[data-part~=\"board:slot\"]",
+        "notes": "",
+        "source": "board.anatomy.ts:20"
+      },
+      {
+        "name": "glyph",
+        "type": "[data-part~=\"board:glyph\"]",
+        "notes": "",
+        "source": "board.anatomy.ts:21"
+      }
+    ]
+  },
+  {
+    "name": "BoardCssVars",
+    "rows": [
+      {
+        "name": "--sui-board-x",
+        "type": "\"<length>\"",
+        "notes": "Horizontal distance of the card dragged by a pointer from its place.",
+        "source": "board.anatomy.ts:29",
+        "group": "written"
+      },
+      {
+        "name": "--sui-board-y",
+        "type": "\"<length>\"",
+        "notes": "Vertical distance of the card dragged by a pointer from its place.",
+        "source": "board.anatomy.ts:31",
+        "group": "written"
+      },
+      {
+        "name": "--sui-board-slot-height",
+        "type": "\"<length>\"",
+        "notes": "Height of the lifted card, on the root for the slot to read.",
+        "source": "board.anatomy.ts:33",
+        "group": "written"
+      }
+    ]
+  }
+]
