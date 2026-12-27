@@ -60,6 +60,7 @@ describe("the d-pad of the gamepad, entering a listbox where Tab enters", () => 
     const { view } = await mountFromOrigin(letters({ defaultValue: ["E"], onValueChange }));
     await pad("moveDown");
     await settle();
+    expect(document.activeElement?.getAttribute("role")).toBe("option");
     expect({ selected: selected(view.container), calls: onValueChange.mock.calls }).toEqual({
       selected: ["E"],
       calls: [],

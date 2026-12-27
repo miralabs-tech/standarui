@@ -57,6 +57,7 @@ describe("the d-pad of the gamepad, entering a radio-group where Tab enters", ()
     const { view } = await scene(onValueChange);
     await pad("moveDown");
     await settle();
+    expect(document.activeElement).toBeInstanceOf(HTMLInputElement);
     expect({ checked: checked(view.container), calls: onValueChange.mock.calls }).toEqual({
       checked: "three",
       calls: [],

@@ -87,6 +87,7 @@ describe("the d-pad of the gamepad, entering a table where Tab enters", () => {
     const onValueChange = vi.fn();
     const { view } = await mountTable({ selected: "r5", onValueChange });
     await press("moveDown");
+    expect(focused()).toMatch(/^row \d+$/);
     expect({ selected: selection(view), calls: onValueChange.mock.calls }).toEqual({
       selected: ["r5"],
       calls: [],
@@ -120,7 +121,7 @@ describe("the d-pad of the gamepad, entering a table where Tab enters", () => {
     expect(focused()).toBe("row 4");
   });
 
-  it("P5: with row checkboxes, lands where Tab lands, on the selected row", async () => {
+  it("P5: with row checkboxes, a first entry lands on the selected row, the only row the engine keeps", async () => {
     const first = await mountTable({ selected: "r5", checkboxes: true });
     await realKey("{Tab}");
     const byTab = focused();
@@ -130,6 +131,18 @@ describe("the d-pad of the gamepad, entering a table where Tab enters", () => {
     await mountTable({ selected: "r5", checkboxes: true });
     await press("moveDown");
     expect(focused()).toBe(byTab);
+  });
+
+  it("P6: with row checkboxes, comes back to the row it left", async () => {
+    const { origin } = await mountTable({ selected: "r5", checkboxes: true }, "before");
+    await press("moveRight");
+    expect(focused()).toBe("row 5");
+    await press("moveDown");
+    expect(focused()).toBe("row 6");
+    await press("moveLeft");
+    expect(document.activeElement).toBe(origin);
+    await press("moveRight");
+    expect(focused()).toBe("row 6");
   });
 
   it("K1: a real Tab from before the table lands on the selected row", async () => {

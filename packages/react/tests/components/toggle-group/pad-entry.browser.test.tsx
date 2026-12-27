@@ -74,6 +74,7 @@ describe("the d-pad of the gamepad, entering a toggle-group where Tab enters", (
     const { view } = await mountFromOrigin(views(onValueChange));
     await pad("moveDown");
     await settle();
+    expect(labels).toContain(focusedText());
     expect({ checked: checked(view.container), calls: onValueChange.mock.calls }).toEqual({
       checked: ["Board"],
       calls: [],
