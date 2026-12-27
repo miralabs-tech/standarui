@@ -152,7 +152,7 @@ export const machine: Machine<CalendarSchema> = createMachine<CalendarSchema>({
       defaultView: "day",
       views: ["day", "month", "year"],
       outsideDays: "visible",
-      fixedWeeks: false,
+      fixedWeeks: true,
       weekNumbers: false,
       readOnly: false,
       disabled: false,

@@ -22,6 +22,7 @@ All notable changes to this project are documented in this file. The format foll
 - `toggle-group`: in a single-choice group, the d-pad of a gamepad now checks the segment it moves to, as the arrow keys and `radio-group` do.
 - `tooltip`: after a tooltip closes, the next one opens on the short delay for a second instead of 300 ms.
 - `input`: `data-shape` is written only when `shape` is given, so the style sheet chooses the default. A sheet that styled `[data-shape="capsule"]` as the default must now style the field without the attribute.
+- `calendar` and `date-picker`: six weeks are always shown, so the surface keeps one height from month to month. `fixedWeeks={false}` gives back the weeks of the month only.
 
 ### Fixed
 
