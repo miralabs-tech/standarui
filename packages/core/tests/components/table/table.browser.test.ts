@@ -512,6 +512,23 @@ describe("table disabled", () => {
     expect(onAction).not.toHaveBeenCalled();
   });
 
+  it("leaves the highlighted row alone on Enter and Space from a focused disabled row", async () => {
+    const onAction = vi.fn();
+    const harness = scene({ props: { selectionMode: "multiple", onAction } });
+    await enter(harness);
+    part(harness, "charlie").focus();
+
+    press("Enter");
+    expect(press(" ")).toBe(true);
+    release(" ");
+    release(" ", { shiftKey: true });
+    expect(onAction).not.toHaveBeenCalled();
+    expect(harness.api().value).toEqual([]);
+
+    press("ArrowDown");
+    expect(focused()).toBe("bravo");
+  });
+
   it("does nothing at all when disabled", async () => {
     const onAction = vi.fn();
     const harness = scene({ props: { disabled: true, selectionMode: "multiple", onAction } });
