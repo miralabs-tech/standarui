@@ -22,10 +22,13 @@
 
 import { observeChildren, observeResize } from "../../dom/observers";
 import { resolveDir } from "../../dom/text-dir";
-import { resolveEnvironment } from "../../environment/environment";
 import { getInitialIndex, getNextIndex, getRemovalIndex } from "../../focus/roving-focus";
 import { trackInlineScrollbar } from "../../interaction/inline-scrollbar";
-import { scrollIntoInlineView, trackInlineScrollEdges } from "../../interaction/scroll-edges";
+import {
+  revealInScroller,
+  scrollIntoInlineView,
+  trackInlineScrollEdges,
+} from "../../interaction/scroll-edges";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine, MachineParams } from "../../machine/types";
 import {
@@ -444,19 +447,8 @@ export const machine: Machine<TabsSchema> = createMachine<TabsSchema>({
         const trigger = value === null ? null : getTriggerEl(scope, value);
         if (list === null || trigger === null) return;
 
-        if (prop("orientation") !== "vertical") {
-          scrollIntoInlineView(list, trigger);
-          return;
-        }
-        if (list.scrollHeight <= list.clientHeight) return;
-
-        trigger.scrollIntoView({
-          block: "nearest",
-          inline: "nearest",
-          // The same resolution order as the styles layer: attributes first, media
-          // query second, so an app pinned to `data-motion="reduced"` is obeyed.
-          behavior: resolveEnvironment(list).reducedMotion ? "auto" : "smooth",
-        });
+        const axis = prop("orientation") === "vertical" ? "block" : "inline";
+        revealInScroller(list, trigger, axis, true);
       },
     },
 

@@ -1140,3 +1140,60 @@ describe("tabs — the drawn bar", () => {
     );
   });
 });
+
+describe("tabs — a bar below the fold", () => {
+  function below(sheet = ""): void {
+    const style = document.createElement("style");
+    style.textContent = sheet;
+    const spacer = document.createElement("div");
+    spacer.style.blockSize = "3000px";
+    window.scrollTo(0, 0);
+    document.head.append(style);
+    document.body.prepend(spacer);
+    onTestFinished(() => {
+      style.remove();
+      spacer.remove();
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function expectShown(scene: Scene, value: string, axis: "inline" | "block"): void {
+    const list = scene.list().getBoundingClientRect();
+    const tab = scene.tab(value).getBoundingClientRect();
+    const [start, end] =
+      axis === "inline" ? (["left", "right"] as const) : (["top", "bottom"] as const);
+    expect(tab[start]).toBeGreaterThanOrEqual(list[start] - 1);
+    expect(tab[end]).toBeLessThanOrEqual(list[end] + 1);
+  }
+
+  it.each(["ltr", "rtl"] as const)(
+    "shows its choice without scrolling the page (%s)",
+    async (dir) => {
+      below();
+      const scene = render({ defaultValue: "settings", dir }, THREE, { narrow: true });
+      await observed();
+      expectShown(scene, "settings", "inline");
+      expect(window.scrollY).toBe(0);
+
+      scene.api().setValue("overview");
+      await observed();
+      expectShown(scene, "overview", "inline");
+      expect(window.scrollY).toBe(0);
+    },
+  );
+
+  it("does the same for a vertical list too tall for its box", async () => {
+    below(
+      `[data-slot="list"][data-orientation="vertical"] { block-size: 60px; overflow: hidden auto; }`,
+    );
+    const scene = render({ defaultValue: "settings", orientation: "vertical" });
+    await observed();
+    expectShown(scene, "settings", "block");
+    expect(window.scrollY).toBe(0);
+
+    scene.api().setValue("overview");
+    await observed();
+    expectShown(scene, "overview", "block");
+    expect(window.scrollY).toBe(0);
+  });
+});

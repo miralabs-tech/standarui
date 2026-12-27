@@ -119,13 +119,16 @@ describe("button action", () => {
     expect(button.root()["data-loading"]).toBe("");
     work.resolve();
     await flush();
-    expect(button.root()["aria-busy"]).toBeUndefined();
+    expect(button.root()["aria-busy"]).toBe("true");
+    expect(button.root()["aria-disabled"]).toBe("true");
     expect(button.root()["data-loading"]).toBe("");
     expect(button.status()).toBe("pending");
     await vi.advanceTimersByTimeAsync(399);
     expect(button.status()).toBe("pending");
     await vi.advanceTimersByTimeAsync(1);
     expect(button.root()["data-loading"]).toBeUndefined();
+    expect(button.root()["aria-busy"]).toBeUndefined();
+    expect(button.root()["aria-disabled"]).toBeUndefined();
     expect(button.status()).toBe("done");
   });
 
@@ -187,11 +190,51 @@ describe("button action", () => {
     vi.advanceTimersByTime(200);
     expect(button.root()["data-loading"]).toBe("");
     button.setProps({ loading: false });
-    expect(button.root()["aria-busy"]).toBeUndefined();
+    expect(button.root()["aria-busy"]).toBe("true");
+    expect(button.root()["aria-disabled"]).toBe("true");
     expect(button.root()["data-loading"]).toBe("");
     vi.advanceTimersByTime(400);
     expect(button.root()["data-loading"]).toBeUndefined();
+    expect(button.root()["aria-busy"]).toBeUndefined();
+    expect(button.root()["aria-disabled"]).toBeUndefined();
     expect(button.status()).toBe("idle");
+  });
+
+  it("refuses a press while the indicator is held, and takes the next one", async () => {
+    const action = vi.fn(() => new Promise<void>((resolve) => setTimeout(resolve, 250)));
+    const button = start({ action });
+    button.press();
+    await vi.advanceTimersByTimeAsync(440);
+    expect(button.root()["data-loading"]).toBe("");
+    button.press();
+    expect(action).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(160);
+    expect(button.root()["data-loading"]).toBeUndefined();
+    button.press();
+    expect(action).toHaveBeenCalledTimes(2);
+  });
+
+  it("refuses onPress while the indicator outlives the loading prop", () => {
+    const onPress = vi.fn();
+    const button = start({ loading: true, onPress });
+    vi.advanceTimersByTime(200);
+    button.setProps({ loading: false });
+    expect(button.root()["data-loading"]).toBe("");
+    button.press();
+    expect(onPress).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(400);
+    button.press();
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a press as soon as the work ends with loadingMinDuration 0", async () => {
+    const action = vi.fn(() => new Promise<void>((resolve) => setTimeout(resolve, 250)));
+    const button = start({ action, loadingMinDuration: 0 });
+    button.press();
+    await vi.advanceTimersByTimeAsync(250);
+    expect(button.root()["aria-busy"]).toBeUndefined();
+    button.press();
+    expect(action).toHaveBeenCalledTimes(2);
   });
 
   it("never shows a loading shorter than the delay", () => {

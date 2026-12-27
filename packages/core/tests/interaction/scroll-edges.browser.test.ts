@@ -10,6 +10,7 @@ import {
   hasScrollRoom,
   readInlineScrollEdges,
   readScrollEdges,
+  revealInScroller,
   scrollIntoInlineView,
   trackInlineScrollEdges,
   trackScrollEdges,
@@ -419,5 +420,109 @@ describe("scrollIntoInlineView", () => {
   it("is a no-op without a scroller", () => {
     const { items } = track(2);
     expect(() => scrollIntoInlineView(null, items[0] as HTMLElement)).not.toThrow();
+  });
+});
+
+describe("revealInScroller", () => {
+  function strip(
+    style: string,
+    options: { axis?: "inline" | "block"; dir?: "ltr" | "rtl"; count?: number; size?: number } = {},
+  ): { node: HTMLElement; items: HTMLElement[] } {
+    const { axis = "inline", dir = "ltr", count = 6, size = 60 } = options;
+    const spacer = document.createElement("div");
+    spacer.style.blockSize = "3000px";
+    const node = document.createElement("div");
+    node.dir = dir;
+    node.dataset.motion = "none";
+    const flow =
+      axis === "inline"
+        ? "inline-size: 100px; overflow: auto hidden; display: flex"
+        : "inline-size: 100px; block-size: 100px; overflow: hidden auto";
+    node.setAttribute("style", `${flow}; ${style}`);
+    const items = Array.from({ length: count }, () => {
+      const item = document.createElement("div");
+      item.setAttribute(
+        "style",
+        axis === "inline"
+          ? `flex: none; inline-size: ${size}px; block-size: 20px`
+          : `block-size: ${size}px`,
+      );
+      node.append(item);
+      return item;
+    });
+    window.scrollTo(0, 0);
+    document.body.append(spacer, node);
+    cleanups.push(() => {
+      spacer.remove();
+      node.remove();
+    });
+    return { node, items };
+  }
+
+  function expectInside(
+    node: HTMLElement,
+    target: HTMLElement,
+    axis: "inline" | "block" = "inline",
+    padding = 0,
+  ): void {
+    const port = node.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    const [start, end] =
+      axis === "inline" ? (["left", "right"] as const) : (["top", "bottom"] as const);
+    expect(box[start]).toBeGreaterThanOrEqual(port[start] + padding - 1);
+    expect(box[end]).toBeLessThanOrEqual(port[end] - padding + 1);
+  }
+
+  it.each(["ltr", "rtl"] as const)("moves the scroller and never the page (%s)", (dir) => {
+    const { node, items } = strip("", { dir });
+    const target = items[3] as HTMLElement;
+    revealInScroller(node, target, "inline", false);
+    expectInside(node, target);
+    expect(window.scrollY).toBe(0);
+
+    revealInScroller(node, items[0] as HTMLElement, "inline", false);
+    expectInside(node, items[0] as HTMLElement);
+  });
+
+  it.each(["ltr", "rtl"] as const)("stops past the scroll padding (%s)", (dir) => {
+    const { node, items } = strip("scroll-padding-inline: 20px", { dir });
+    const target = items[3] as HTMLElement;
+    revealInScroller(node, target, "inline", false);
+    expectInside(node, target, "inline", 20);
+  });
+
+  it("lets the padding give way when it leaves less room than the item needs", () => {
+    const { node, items } = strip("inline-size: 60px; scroll-padding-inline: 25px", { size: 50 });
+    const target = items[3] as HTMLElement;
+    revealInScroller(node, target, "inline", false);
+    expectInside(node, target);
+  });
+
+  it("reads the block axis", () => {
+    const { node, items } = strip("scroll-padding-block: 10px", { axis: "block", size: 40 });
+    const target = items[4] as HTMLElement;
+    revealInScroller(node, target, "block", false);
+    expectInside(node, target, "block", 10);
+    expect(window.scrollY).toBe(0);
+  });
+
+  it("measures a scaled scroller in its own pixels", () => {
+    const { node, items } = strip("transform: scale(0.5); transform-origin: 0 0");
+    const target = items[3] as HTMLElement;
+    revealInScroller(node, target, "inline", false);
+    expect(node.scrollLeft).toBeCloseTo(140, 0);
+    expectInside(node, target);
+  });
+
+  it("does not move what already fits", () => {
+    const { node, items } = strip("", { count: 1 });
+    revealInScroller(node, items[0] as HTMLElement, "inline", false);
+    expect(node.scrollLeft).toBe(0);
+    expect(window.scrollY).toBe(0);
+  });
+
+  it("is a no-op without a scroller", () => {
+    const { items } = strip("");
+    expect(() => revealInScroller(null, items[0] as HTMLElement, "inline", false)).not.toThrow();
   });
 });

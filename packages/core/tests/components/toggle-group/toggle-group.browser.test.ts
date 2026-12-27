@@ -1055,3 +1055,102 @@ describe("toggle-group on a d-pad", () => {
     expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("toggle-group — a strip narrower than its segments", () => {
+  function frames(): Promise<void> {
+    return new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  }
+
+  function mountStrip(props: ToggleGroupMachineProps): {
+    harness: ReturnType<typeof render>;
+    root: HTMLElement;
+  } {
+    const sheet = document.createElement("style");
+    sheet.textContent = `
+      [data-part~="toggle-group:root"]{display:flex;position:relative;inline-size:100px}
+      [data-part~="toggle-group:root"][data-scroll-inline]{overflow:auto hidden}
+      [data-part~="toggle-group:item"]{flex:none;box-sizing:border-box;margin:0;padding:0;border:0;block-size:30px;inline-size:50px}`;
+    const spacer = document.createElement("div");
+    spacer.style.blockSize = "3000px";
+    window.scrollTo(0, 0);
+    document.head.append(sheet);
+    document.body.prepend(spacer);
+    onTestFinished(() => {
+      sheet.remove();
+      spacer.remove();
+    });
+    const harness = render(props);
+    return { harness, root: harness.part("root") };
+  }
+
+  function overshoot(harness: ReturnType<typeof render>, index: number): number {
+    const root = harness.part("root").getBoundingClientRect();
+    const item = items(harness)[index]?.getBoundingClientRect();
+    if (item === undefined) throw new Error("no such item");
+    return Math.max(root.left - item.left, item.right - root.right);
+  }
+
+  it.each(["ltr", "rtl"] as const)(
+    "opens on its choice, moving only itself and with no animation (%s)",
+    async (dir) => {
+      const { harness } = mountStrip({ dir, defaultValue: ["month"] });
+      await frames();
+      expect(overshoot(harness, 2)).toBeLessThanOrEqual(0.5);
+      expect(window.scrollY).toBe(0);
+    },
+  );
+
+  it.each(["setValue", "controlled"] as const)(
+    "follows a choice the app makes (%s)",
+    async (how) => {
+      const { harness } = mountStrip(
+        how === "controlled" ? { value: ["day"] } : { defaultValue: ["day"] },
+      );
+      await frames();
+
+      if (how === "controlled") harness.setProps({ value: ["month"] });
+      else harness.api().setValue(["month"]);
+
+      await frames();
+      expect(window.scrollY).toBe(0);
+      window.scrollTo(0, 3000);
+      await vi.waitFor(() => expect(overshoot(harness, 2)).toBeLessThanOrEqual(0.5));
+    },
+  );
+
+  it("brings its choice back when it shrinks", async () => {
+    const { harness, root } = mountStrip({ defaultValue: ["month"] });
+    await frames();
+
+    root.style.inlineSize = "60px";
+
+    await vi.waitFor(() => {
+      expect(root.clientWidth).toBe(60);
+      expect(overshoot(harness, 2)).toBeLessThanOrEqual(0.5);
+    });
+  });
+
+  it("stays where a person left it", async () => {
+    const { harness, root } = mountStrip({ defaultValue: ["month"] });
+    await frames();
+    expect(overshoot(harness, 2)).toBeLessThanOrEqual(0.5);
+
+    root.scrollLeft = 0;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    root.dispatchEvent(new Event("scroll"));
+    await frames();
+
+    expect(root.scrollLeft).toBe(0);
+  });
+
+  it("does not move for several choices", async () => {
+    const { harness, root } = mountStrip({ multiple: true, defaultValue: ["month"] });
+    await frames();
+    harness.api().setValue(["week", "month"]);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    expect(root.scrollLeft).toBe(0);
+  });
+});
