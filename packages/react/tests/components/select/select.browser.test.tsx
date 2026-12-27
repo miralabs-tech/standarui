@@ -391,6 +391,31 @@ describe("select in React", () => {
     await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
   });
 
+  it("stays open when the button is held before it is released", async () => {
+    mount(<Demo modal={false} />);
+    await settle();
+    const trigger = queryPart(document.body, "trigger") as HTMLElement;
+
+    const box = trigger.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await commands.mouse([
+        { type: "move", x, y },
+        { type: "down", x, y },
+      ]);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await commands.mouse([{ type: "up", x, y }]);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await settle();
+
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await waitFor(() => expect(document.activeElement?.closest('[role="listbox"]')).not.toBeNull());
+  });
+
   it.each([
     ["{Tab}", true],
     ["{Tab}", false],

@@ -14,7 +14,7 @@
  * and refusing to dismiss when it is clicked in.
  */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { connect } from "../../../src/components/menu/menu.connect";
 import { machine } from "../../../src/components/menu/menu.machine";
 import type {
@@ -207,6 +207,14 @@ function frames(count = 3): Promise<void> {
       else requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+  });
+}
+
+/** Holds the blink's timer: on a loaded machine it ends before the first frame does. */
+function holdTimers(): void {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
   });
 }
 
@@ -758,6 +766,7 @@ describe("menu — selecting", () => {
     document.documentElement.setAttribute("data-motion", "full");
     const { parent } = scene();
     await openWithKeyboard(parent);
+    holdTimers();
 
     item(parent, "rename").click();
     await frames(1);
@@ -766,7 +775,8 @@ describe("menu — selecting", () => {
     expect(item(parent, "rename").getAttribute("data-highlighted-flash")).toBe("");
     expect(parent.api().open).toBe(true);
 
-    await sleep(260);
+    vi.advanceTimersByTime(150);
+    await frames(1);
     expect(parent.api().open).toBe(false);
   });
 
@@ -787,6 +797,7 @@ describe("menu — selecting", () => {
     document.documentElement.setAttribute("data-motion", "full");
     const { parent } = scene();
     await openWithKeyboard(parent);
+    holdTimers();
 
     item(parent, "rename").click();
     await frames(1);

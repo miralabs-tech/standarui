@@ -12,7 +12,7 @@
  * validation, `reset`) is the half of the component the menu does not have.
  */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { isScrollLocked } from "../../../src/a11y/scroll-lock";
 import { connect } from "../../../src/components/select/select.connect";
 import { machine } from "../../../src/components/select/select.machine";
@@ -185,6 +185,14 @@ function frames(count = 3): Promise<void> {
       else requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+  });
+}
+
+/** Holds the blink's timer: on a loaded machine it ends before the first frame does. */
+function holdTimers(): void {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
   });
 }
 
@@ -533,6 +541,7 @@ describe("select — committing", () => {
     const onValueChange = vi.fn();
     const harness = scene({ props: { onValueChange } });
     await openWithPointer(harness);
+    holdTimers();
 
     item(harness, "apple").click();
     await frames(1);
@@ -541,9 +550,9 @@ describe("select — committing", () => {
     expect(item(harness, "apple").getAttribute("data-highlighted-flash")).toBe("");
     expect(harness.api().open).toBe(true);
 
-    await vi.waitFor(() => {
-      expect(harness.api().open).toBe(false);
-    });
+    vi.advanceTimersByTime(150);
+    await frames(1);
+    expect(harness.api().open).toBe(false);
   });
 
   it("does not blink under reduced motion, and does not delay the close either", async () => {
@@ -563,6 +572,7 @@ describe("select — committing", () => {
     document.documentElement.setAttribute("data-motion", "full");
     const harness = scene();
     await openWithPointer(harness);
+    holdTimers();
 
     item(harness, "apple").click();
     await frames(1);
@@ -585,6 +595,7 @@ describe("select — committing", () => {
     const positioner = slot(harness, "positioner");
     expect(positioner.style.width).toBe("140px");
 
+    holdTimers();
     item(harness, "apple").click();
     // What the commit really does to the trigger: the caption becomes the
     // selected label and the trigger resizes under a surface that is still open

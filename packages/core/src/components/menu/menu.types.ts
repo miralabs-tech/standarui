@@ -196,6 +196,8 @@ export interface MenuSchema extends MachineSchema {
     pointerTrail: readonly MenuPoint[];
     /** Press-drag-release: the click that follows the opening press is not a toggle. */
     openedAt: number;
+    /** The opening press is still waiting for its own click. */
+    openedByPress: boolean;
     /**
      * Where the highlight goes the moment the surface exists. The keyboard asks
      * for it *before* the content is mounted, so the request has to outlive the
@@ -241,6 +243,7 @@ export interface MenuSchema extends MachineSchema {
     | { type: "PARTS.SYNC" };
   action:
     | "toggleMenu"
+    | "forgetOpeningPress"
     | "openMenu"
     | "closeMenu"
     | "closeTree"

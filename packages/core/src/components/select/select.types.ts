@@ -208,6 +208,8 @@ export interface SelectSchema extends MachineSchema {
     flashTimer: VoidFunction | null;
     /** Press-drag-release: the click that follows the opening press is not a toggle. */
     openedAt: number;
+    /** The opening press is still waiting for its own click. */
+    openedByPress: boolean;
     /** The last close asked for was `ITEM.COMMIT` — the one a held modal Tab rides on. */
     closedByCommit: boolean;
     /** The photo `FORM.RESET` restores. */
@@ -251,6 +253,7 @@ export interface SelectSchema extends MachineSchema {
   action:
     | "openSelect"
     | "closeSelect"
+    | "forgetOpeningPress"
     | "setOpen"
     | "captureFinalFocus"
     | "clearTransient"
@@ -283,6 +286,7 @@ export interface SelectSchema extends MachineSchema {
     | "shouldFlash"
     | "isTypeaheadEnabled"
     | "canDismiss"
+    | "isOpeningClick"
     | "isWithinReopenGrace";
   effect:
     | "trackEnvironment"

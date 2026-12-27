@@ -1314,6 +1314,46 @@ describe("menu in React, a real mouse press on the trigger", () => {
     },
   );
 
+  it("stays open when the button is held before it is released", async () => {
+    mount(
+      <div style={{ paddingLeft: 150, paddingTop: 300 }}>
+        <MenuRoot presentation="popup" modal={false}>
+          <MenuTrigger>Actions</MenuTrigger>
+          <MenuPortal>
+            <MenuPositioner>
+              <MenuContent>
+                <MenuItem value="open">
+                  <MenuItemText>Open</MenuItemText>
+                </MenuItem>
+              </MenuContent>
+            </MenuPositioner>
+          </MenuPortal>
+        </MenuRoot>
+      </div>,
+    );
+    await settle();
+    const trigger = queryPart(document.body, "trigger") as HTMLElement;
+
+    const box = trigger.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await commands.mouse([
+        { type: "move", x, y },
+        { type: "down", x, y },
+      ]);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await commands.mouse([{ type: "up", x, y }]);
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    await settle();
+
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await waitFor(() => expect(document.activeElement?.closest('[role="menu"]')).not.toBeNull());
+  });
+
   it.each([
     ["{Tab}", true, "After"],
     ["{Tab}", false, "After"],

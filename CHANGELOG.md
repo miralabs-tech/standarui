@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- `menu` and `select`: holding the mouse button on the trigger for more than 300 ms no longer closes the surface on release. It stays open, as after a quick click.
+
 ## [0.11.0] - 2026-12-27
 
 ### Added
