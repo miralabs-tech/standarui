@@ -30,6 +30,7 @@ All notable changes to this project are documented in this file. The format foll
 - `combobox`, `select`, `menu`, `popover`, `tooltip`, `date-picker` and `color-picker`: on a phone, the surface is placed and sized above the on-screen keyboard instead of behind it. This also holds when Safari zooms the page on a field whose text is under 16px.
 - `collapsible`: an exit written as a CSS transition on the height is played, instead of the panel leaving at once.
 - `toggle-group`, `sidebar` and `listbox`: the pill no longer sits up to a pixel off a segment pressed under a sheet that scales it.
+- `toggle-group` and `tabs`: in Firefox, a strip asked to scroll while its scrollbar thumb is dragged stays where the thumb is released, instead of sliding on.
 - `drawer`, `swipe-actions`, `toast` and the other draggable surfaces: a press on a `draggable="true"` child is left to its own drag and drop.
 - `color-picker`: after a click on a channel or on the area, the focus ring shows as soon as a key moves the thumb.
 - `diff`: the API changes of the installed items are reported, as the documentation says. `diff` and `update` now include the effects and the site effects.

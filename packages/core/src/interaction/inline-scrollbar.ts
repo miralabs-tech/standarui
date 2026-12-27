@@ -110,6 +110,7 @@ export function trackInlineScrollbar(
       onDrag: (event) => write(event.position),
       onDragEnd: (event) => {
         write(event.position);
+        haltInlineScroll(scroller);
         bar.removeAttribute("data-dragging");
       },
       onDragCancel: () => {
