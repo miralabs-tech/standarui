@@ -605,6 +605,7 @@ export const machine: Machine<ListboxSchema> = createMachine<ListboxSchema>({
               // X toggles the highlighted row without moving it (CDC §4.4). In single
               // mode it is left free for whoever else wants it.
               if (!computed("multiple")) return false;
+              if (scope.getActiveElement()?.getAttribute("aria-disabled") === "true") return false;
               send({ type: "ITEM.TOGGLE" });
               return true;
             }

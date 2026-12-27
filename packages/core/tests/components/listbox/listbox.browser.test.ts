@@ -719,6 +719,16 @@ describe("listbox on a gamepad", () => {
     expect(bus.dispatch({ intent: "moveRight", source: "gamepad" }).consumed).toBe(false);
   });
 
+  it("toggles nothing on X while a disabled row has the focus", async () => {
+    const { harness, bus } = withPad({ selectionMode: "multiple" });
+    await settle();
+    enter(harness);
+    row(harness, "edsger").focus();
+
+    expect(bus.dispatch({ intent: "secondary", source: "gamepad" }).consumed).toBe(false);
+    expect(harness.api().value).toEqual([]);
+  });
+
   it("toggles on X without moving, and only where a toggle means something", async () => {
     const { harness, bus } = withPad({ selectionMode: "multiple" });
     await settle();
