@@ -74,6 +74,33 @@ Do not set these yourself: the engine overwrites them. The other `--sui-*` names
 <section data-sui-theme="dark" data-sui-density="touch">...</section>
 ```
 
+## Sheets on a touch screen
+
+On a touch screen, `select`, `menu`, `popover`, `date-picker` and `color-picker` open as a sheet, and `dialog` too. The engine places a popup next to its trigger, but it does not place a sheet: your stylesheet does. Without a rule, the sheet opens at the end of the page, usually off the screen, and the trigger seems to do nothing.
+
+The backdrop, the positioner and the content carry `data-presentation="sheet"` then. This is enough for a select, and the other components take the same rules under their own name:
+
+```css
+[data-part~="select:backdrop"][data-presentation="sheet"] {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.4);
+}
+
+[data-part~="select:positioner"][data-presentation="sheet"] {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+}
+
+[data-part~="select:content"][data-presentation="sheet"] {
+  max-height: 80dvh;
+  overflow: auto;
+}
+```
+
+To keep the desktop form on a touch screen, pass `presentation="popup"`, or `"anchored"` for `popover` and `"center"` for `dialog`.
+
 ## Example: the demo theme
 
 The demos of this site use a small stylesheet, `site/demo.css` in the repository. It is the docs site's theme, not part of the library. It declares tokens on `:root`, each color as a light and dark pair, and a compact density, then styles each part. The system picks the side of the pair, and `data-sui-theme` forces it:
