@@ -3,7 +3,7 @@ import path from "node:path";
 import { compareApi, readBaseManifest, renderApiChanges } from "./api-changes";
 import { DEFAULT_REGISTRY, type StandaruiConfig } from "./config";
 import type { CliContext } from "./context";
-import { BASE_DIR, type PlannedFile } from "./files";
+import { BASE_DIR, type PlannedFile, toLf } from "./files";
 import { unifiedDiff, withTempDir } from "./git";
 import { readLockfile } from "./lockfile";
 import { createRegistryClient } from "./registry";
@@ -17,11 +17,26 @@ export interface DiffOptions {
 }
 
 function readIfExists(file: string): string | undefined {
-  return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+  return existsSync(file) ? toLf(readFileSync(file, "utf8")) : undefined;
 }
 
 function relative(cwd: string, file: string): string {
   return path.relative(cwd, file).split(path.sep).join("/");
+}
+
+function diffTexts(
+  before: string,
+  after: string,
+  labels: { readonly before: string; readonly after: string },
+  cwd: string,
+): string {
+  return withTempDir((dir) => {
+    const base = path.join(dir, "base");
+    const incoming = path.join(dir, "incoming");
+    writeFileSync(base, before);
+    writeFileSync(incoming, after);
+    return unifiedDiff(base, incoming, labels, cwd);
+  });
 }
 
 export async function runDiff(
@@ -56,7 +71,7 @@ export async function runDiff(
         const text = readIfExists(copy);
         if (text === undefined) local.push(`deleted locally: ${copyLabel}`);
         else if (base !== undefined && text !== base) {
-          local.push(unifiedDiff(baseFile, copy, { before: baseLabel, after: copyLabel }, cwd));
+          local.push(diffTexts(base, text, { before: baseLabel, after: copyLabel }, cwd));
         }
       }
 
@@ -64,19 +79,9 @@ export async function runDiff(
         upstream.push(`removed upstream: ${copyLabel}`);
       } else if (!isLocked) {
         upstream.push(`added upstream: ${copyLabel}`);
-      } else if (base !== undefined && base !== file.content) {
-        upstream.push(
-          withTempDir((dir) => {
-            const incoming = path.join(dir, "upstream");
-            writeFileSync(incoming, file.content);
-            return unifiedDiff(
-              baseFile,
-              incoming,
-              { before: baseLabel, after: `upstream/${lockKey}` },
-              cwd,
-            );
-          }),
-        );
+      } else if (base !== undefined && base !== toLf(file.content)) {
+        const labels = { before: baseLabel, after: `upstream/${lockKey}` };
+        upstream.push(diffTexts(base, toLf(file.content), labels, cwd));
       }
     }
 

@@ -11,7 +11,9 @@ import {
   MANIFEST_BASE,
   type PlannedFile,
   RENAMES_BASE,
+  toLf,
   write,
+  writeCopy,
 } from "./files";
 import { mergeInPlace, mergesCleanly } from "./git";
 import { LOCK_FILE, readLockfile, serializeLockfile } from "./lockfile";
@@ -49,7 +51,7 @@ interface ItemPlan {
 }
 
 function readIfExists(file: string): string | undefined {
-  return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+  return existsSync(file) ? toLf(readFileSync(file, "utf8")) : undefined;
 }
 
 function relative(cwd: string, file: string): string {
@@ -124,7 +126,7 @@ export async function runUpdate(
       const state = {
         base: Object.hasOwn(locked, lockKey) ? readIfExists(baseFile) : undefined,
         local: readIfExists(copy),
-        target: file?.content,
+        target: file === undefined ? undefined : toLf(file.content),
       };
       changes.push({
         lockKey,
@@ -203,7 +205,9 @@ export async function runUpdate(
         status === "merge" ||
         (status === "conflict" && base !== undefined) ||
         (status === "removed" && local === base));
-    if (modified) write(path.join(backupRoot, ...change.lockKey.split("/")), local);
+    if (modified) {
+      write(path.join(backupRoot, ...change.lockKey.split("/")), readFileSync(change.copy, "utf8"));
+    }
   }
   const lockFile = path.join(cwd, LOCK_FILE);
   if (existsSync(lockFile)) {
@@ -216,7 +220,7 @@ export async function runUpdate(
     const shown = relative(cwd, change.copy);
     const { status, base, local, target } = change;
     if (target !== undefined && (status === "update" || status === "added")) {
-      write(change.copy, target);
+      writeCopy(change.copy, target);
     } else if (target !== undefined && (status === "merge" || status === "conflict")) {
       if (base === undefined || local === undefined) {
         conflicts += 1;

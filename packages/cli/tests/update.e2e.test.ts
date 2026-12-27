@@ -456,3 +456,84 @@ describe("installed items ahead of the registry", () => {
     expect(add.out).not.toContain("behind the registry");
   });
 });
+
+function toCrlf(app: string): void {
+  for (const dir of ["src/standarui", ".standarui/base"].map((name) => path.join(app, name))) {
+    for (const [file, text] of Object.entries(snapshot(dir))) {
+      writeFileSync(path.join(dir, file), text.replaceAll("\r\n", "\n").replaceAll("\n", "\r\n"));
+    }
+  }
+}
+
+const hasBareLf = (text: string): boolean => /(^|[^\r])\n/.test(text);
+
+const changedLines = (text: string): string[] =>
+  text.split("\n").filter((line) => /^[+-](?![+-]{2} )/.test(line));
+
+describe("a checkout with CRLF", () => {
+  it("sees no change in untouched files", async () => {
+    const app = await createApp("crlf-untouched");
+    toCrlf(app);
+    const update = await run(app, ["update", "--registry", registry]);
+    expect(update.err).toBe("");
+    expect(update.out).toMatch(/^Plan: \d+ unchanged$/m);
+    const diff = await run(app, ["diff", "--registry", registry]);
+    expect(diff.out).toBe("No differences.");
+  });
+
+  it("diffs the edited line only, merges it and keeps CRLF", async () => {
+    const app = await createApp("crlf-merge");
+    toCrlf(app);
+    writeFileSync(
+      anatomyOf(app),
+      `${readFileSync(anatomyOf(app), "utf8")}export const localTweak = 1;\r\n`,
+    );
+
+    const diff = await run(app, ["diff", "select", "--registry", registry]);
+    expect(diff.err).toBe("");
+    expect(changedLines(diff.out)).toEqual(["+export const localTweak = 1;"]);
+
+    const result = await run(app, [
+      "update",
+      "select",
+      "--write",
+      "--no-install",
+      "--no-typecheck",
+      "--registry",
+      registryV2,
+    ]);
+    expect(result.err).toBe("");
+    expect(result.out).toMatch(
+      /merge\s+src\/standarui\/core\/components\/select\/select\.anatomy\.ts/,
+    );
+    expect(result.code).toBe(0);
+    const merged = readFileSync(anatomyOf(app), "utf8");
+    expect(merged).toContain(UPSTREAM);
+    expect(merged).toContain("export const localTweak = 1;");
+    expect(merged).not.toContain("<<<<<<<");
+    expect(hasBareLf(merged)).toBe(false);
+    const updated = readFileSync(path.join(app, "src/standarui", VISUALLY_HIDDEN), "utf8");
+    expect(updated).toContain(CORE_UPSTREAM);
+    expect(hasBareLf(updated)).toBe(false);
+  });
+
+  it("writes the conflict markers in CRLF", async () => {
+    const app = await createApp("crlf-conflict");
+    toCrlf(app);
+    writeFileSync(anatomyOf(app), readFileSync(anatomyOf(app), "utf8").replace(ORIGINAL, LOCAL));
+    const result = await run(app, [
+      "update",
+      "select",
+      "--write",
+      "--no-install",
+      "--no-typecheck",
+      "--registry",
+      registryV2,
+    ]);
+    expect(result.code).toBe(1);
+    const conflicted = readFileSync(anatomyOf(app), "utf8");
+    expect(conflicted).toContain("<<<<<<< local");
+    expect(conflicted.split("<<<<<<<")).toHaveLength(2);
+    expect(hasBareLf(conflicted)).toBe(false);
+  });
+});

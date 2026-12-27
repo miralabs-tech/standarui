@@ -245,6 +245,10 @@ merge is not clean, and moves the base forward. `standarui update <item...>` als
 takes the installed registry dependencies of those items that are older than the
 registry's.
 
+A line ending is not a change: files are compared, diffed and merged as LF text,
+so a checkout with CRLF has no edits of its own, and a copy written back by
+`update` keeps the line ending it had.
+
 ## Security notes
 
 - Paths are confined. A `files[].path` that is absolute, has a drive letter, or

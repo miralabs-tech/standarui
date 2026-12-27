@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DEFAULT_REGISTRY, type StandaruiConfig } from "./config";
 import type { RegistryClient } from "./registry";
@@ -25,6 +25,15 @@ export function sha256(text: string): string {
 export function write(file: string, content: string): void {
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, content);
+}
+
+export function toLf(text: string): string {
+  return text.replaceAll("\r\n", "\n");
+}
+
+export function writeCopy(file: string, content: string): void {
+  const crlf = existsSync(file) && readFileSync(file, "utf8").includes("\r\n");
+  write(file, crlf ? toLf(content).replaceAll("\n", "\r\n") : content);
 }
 
 export function createFilePlanner(
