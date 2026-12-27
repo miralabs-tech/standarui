@@ -605,3 +605,96 @@ describe("a file moved from one item to another", () => {
     expect(owners(app, ANATOMY)).toEqual(["core-base"]);
   });
 });
+
+interface Manifest {
+  version: string;
+  components: Record<string, { props: Record<string, string[]> }>;
+  effects: Record<string, unknown>;
+}
+
+const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, "utf8")) as T;
+
+function buildRegistryPartial(target: string): void {
+  cpSync(registryV2, target, { recursive: true });
+  bumpItem(target, "button", "core/components/button/button.machine.ts", "", "\n");
+
+  const manifestFile = path.join(target, "manifest.json");
+  const manifest = readJson<Manifest>(manifestFile);
+  const tables = manifest.components.button?.props;
+  const props = tables?.ButtonMachineProps;
+  const separator = manifest.components.separator;
+  if (tables === undefined || props === undefined || separator === undefined) {
+    throw new Error("button or separator is not in the manifest");
+  }
+  tables.ButtonMachineProps = props.map((name) => (name === "loadingText?" ? "busyText?" : name));
+  manifest.components.divider = separator;
+  delete manifest.components.separator;
+  delete manifest.effects.shake;
+  writeFileSync(manifestFile, json(manifest));
+
+  const renamesFile = path.join(target, "renames.json");
+  const renames = readJson<{ renames: unknown[] }>(renamesFile);
+  renames.renames.push(
+    {
+      since: NEXT,
+      kind: "prop",
+      component: "button",
+      table: "ButtonMachineProps",
+      from: "loadingText?",
+      to: "busyText?",
+    },
+    { since: NEXT, kind: "component", from: "separator", to: "divider" },
+  );
+  writeFileSync(renamesFile, json(renames));
+}
+
+describe("updating some items only", () => {
+  it("keeps the API changes of the others to report", async () => {
+    const app = await createApp("partial");
+    const add = await run(app, [
+      "add",
+      "button",
+      "separator",
+      "shake",
+      "--no-install",
+      "--registry",
+      registry,
+    ]);
+    expect(add.code).toBe(0);
+    const source = path.join(workdir, "registry-partial");
+    buildRegistryPartial(source);
+    const saved = () => readJson<Manifest>(path.join(app, ".standarui/base/manifest.json"));
+    const before = saved();
+    const upstream = readJson<Manifest>(path.join(source, "manifest.json"));
+    const flags = ["--write", "--no-install", "--no-typecheck", "--registry", source];
+
+    const first = await run(app, ["update", "button", ...flags]);
+    expect(first.err).toBe("");
+    expect(first.code).toBe(0);
+    expect(first.out).toContain("`loadingText` → `busyText`");
+    expect(saved().version).toBe(upstream.version);
+    expect(saved().components.button).toEqual(upstream.components.button);
+    expect(saved().components.select).toEqual(before.components.select);
+    expect(saved().components.separator).toEqual(before.components.separator);
+    expect(saved().components.divider).toBeUndefined();
+    expect(saved().effects.shake).toEqual(before.effects.shake);
+
+    const later = await run(app, ["diff", "--registry", source]);
+    expect(later.out).not.toContain("busyText");
+    expect(later.out).toContain("`cancelLabel` → `dismissLabel`");
+    expect(later.out).toContain("composant renommé : `separator` → `divider`");
+    expect(later.out).toContain("## shake\n\n- effet retiré");
+
+    const select = await run(app, ["update", "select", ...flags]);
+    expect(select.out).toContain("`cancelLabel` → `dismissLabel`");
+    const after = await run(app, ["diff", "--registry", source]);
+    expect(after.out).not.toContain("dismissLabel");
+    expect(after.out).toContain("composant renommé : `separator` → `divider`");
+
+    const all = await run(app, ["update", ...flags]);
+    expect(all.err).toBe("");
+    expect(readFileSync(path.join(app, ".standarui/base/manifest.json"), "utf8")).toBe(
+      readFileSync(path.join(source, "manifest.json"), "utf8"),
+    );
+  });
+});

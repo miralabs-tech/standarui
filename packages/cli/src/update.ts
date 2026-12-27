@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
-import { compareApi, readBaseManifest, renderApiChanges } from "./api-changes";
+import { advanceManifest, compareApi, readBaseManifest, renderApiChanges } from "./api-changes";
 import { DEFAULT_REGISTRY, type StandaruiConfig } from "./config";
 import type { CliContext } from "./context";
 import { planDependencies } from "./dependencies";
@@ -254,7 +254,13 @@ export async function runUpdate(
     };
   }
   if (targetApi !== undefined) {
-    write(baseManifestFile, targetApi.manifest);
+    const updated = new Set(plans.map(({ target }) => target.key));
+    write(
+      baseManifestFile,
+      baseManifest === undefined
+        ? targetApi.manifest
+        : advanceManifest(baseManifest, targetApi, Object.keys(lock.items), updated),
+    );
     write(baseRenamesFile, targetApi.renames);
   }
   write(path.join(cwd, LOCK_FILE), serializeLockfile(lock));

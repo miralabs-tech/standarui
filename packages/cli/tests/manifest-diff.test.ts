@@ -60,6 +60,17 @@ describe("restrictDiff", () => {
     expect(kept.components.removed).toEqual(["menu"]);
     expect(kept.breaking).toBe(true);
   });
+
+  it("reports the new name of an installed component", () => {
+    const renamed = diffManifests(
+      manifest("0.0.0", { select: ["a"] }),
+      manifest("0.0.1", { picker: ["a"] }),
+      [{ since: "0.0.1", kind: "component", from: "select", to: "picker" }],
+    );
+    expect(renderDiff(restrictDiff(renamed, new Set(["select"])))).toContain(
+      "composant renommé : `select` → `picker`",
+    );
+  });
 });
 
 describe.each(["effects", "site"] as const)("API changes of %s", (section) => {
