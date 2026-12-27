@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `board`: columns of cards, where a card moves from one column to another. A mouse drags the whole card, a finger or a pen its handle, and the keyboard and a gamepad lift it, move it and drop it. The app keeps the order: `onMove` says what was asked, once. A column that scrolls does not clip the card.
 - `editable`: a text that becomes a field and back, to rename in place. It opens from the text, or from a menu or a button with `editing`. Enter and leaving the field commit, Escape cancels, a refused commit keeps the field open, and the focus goes back where it came from.
 - `input`: `onCommit` answers Enter and `onCancel` answers Escape, and neither fires while a Japanese or Chinese word is being composed. In a multi-line field Shift+Enter starts a new line, and so does Enter on a phone.
 
