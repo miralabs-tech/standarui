@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file. The format foll
 
 - `bar-chart`: left, right, Home, End and the d-pad go to the next group that has a bar, on the nearest series, so every bar is reached without a mouse. They used to skip the groups where the current series is missing.
 - `tree-view`: a button, a link or a field inside a row keeps its own clicks and keys, as in `table`. A click on it no longer selects the row.
+- `toolbar`, `tabs`, `listbox`, `tree-view`, `table` and `calendar`: the d-pad of a gamepad enters where Tab enters, `toolbar` while one of its items is the current page. With manual activation, a tabs list now comes back to the selected tab, not to the tab that was left. In the app mode of the engine, the keyboard arrows follow the same entry rule. This needs `@standarx/nav` 0.5.0.
 
 ### Fixed
 

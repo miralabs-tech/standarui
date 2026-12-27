@@ -10,7 +10,7 @@ sidebar:
 - Node >= 20, or bun.
 - React 19.
 - TypeScript with `lib` es2023 or later. The copied code calls `findLast`, and `init` warns when your `tsconfig.json` targets less.
-- `@standarx/nav` `^0.4.1`. `init` adds it to your `package.json`.
+- `@standarx/nav` `^0.5.0`. `init` adds it to your `package.json`.
 
 ## Run the CLI
 
