@@ -91,11 +91,11 @@ describe("BarChart", () => {
     await realKey("{Tab}");
     expect(focused()).toBe("Mon, Done, 4");
     await realKey("{ArrowRight}");
-    expect(focused()).toBe("Wed, Done, 7");
+    expect(focused()).toBe("Tue, Planned, 6");
     await realKey("{Tab}");
     expect(document.activeElement?.textContent).toBe("after");
     await realKey("{Shift>}{Tab}{/Shift}");
-    expect(focused()).toBe("Wed, Done, 7");
+    expect(focused()).toBe("Tue, Planned, 6");
   });
 
   it("walks groups and series over missing bars without wrapping", async () => {
@@ -436,8 +436,8 @@ describe("BarChart", () => {
     };
 
     await press("moveRight");
-    expect(focused()).toBe("Wed, Done, 7");
-    await press("moveDown");
+    expect(focused()).toBe("Tue, Planned, 6");
+    await press("moveRight");
     expect(focused()).toBe("Wed, Planned, 0");
     await press("moveDown");
     await waitFor(() => expect(document.activeElement?.textContent).toBe("after"));
