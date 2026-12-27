@@ -792,3 +792,32 @@ describe("the d-pad of the gamepad, entering a bar where Tab enters", () => {
     expect(focusedText()).toBe("Library");
   });
 });
+
+describe("the real Tab key on a tab list, under the nav provider", () => {
+  it("goes through the list with Tab and Shift+Tab, and keeps the selection", async () => {
+    const onValueChange = vi.fn();
+    const { origin } = await mountFromOrigin(
+      <>
+        <TabsRoot activationMode="automatic" defaultValue="Two" onValueChange={onValueChange}>
+          <TabsList aria-label="Numbers">
+            {["One", "Two", "Three"].map((label) => (
+              <TabsTrigger key={label} value={label}>
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </TabsRoot>
+        <button type="button">After</button>
+      </>,
+    );
+    const visited: (string | null | undefined)[] = [];
+    for (const key of ["{Tab}", "{Tab}", "{Shift>}{Tab}{/Shift}", "{Shift>}{Tab}{/Shift}"]) {
+      await realKey(key);
+      visited.push(focusedText());
+    }
+    expect({ visited, calls: onValueChange.mock.calls }).toEqual({
+      visited: ["Two", "After", "Two", origin.textContent],
+      calls: [],
+    });
+  });
+});

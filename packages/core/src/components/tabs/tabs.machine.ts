@@ -556,6 +556,7 @@ export const machine: Machine<TabsSchema> = createMachine<TabsSchema>({
             // A nested `tabs` wins, whatever order the two mounted in — the tree
             // decides, not the scope stack. See `ownsFocus`.
             if (prop("disabled") || !ownsFocus(scope)) return false;
+            if (event.source === "keyboard") return "native";
             send({ type: event.intent === "tabNext" ? "LIST.NEXT" : "LIST.PREV" });
             return true;
           },

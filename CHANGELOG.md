@@ -26,6 +26,7 @@ All notable changes to this project are documented in this file. The format foll
 - `diff` and `update`: the new name of an installed component is reported.
 - `add` and `update`: in a package of a monorepo, the package manager is the one of the nearest lock file above it.
 - The headers of a registry are no longer sent to another host after a redirect, and a header value never appears in an error.
+- `tabs`: under the nav provider, Tab and Shift+Tab leave the tab list again instead of stepping through its tabs.
 - `combobox`: the empty message waits for `busy` to end, instead of saying there is no result during the search.
 - `combobox`: leaving the field chooses the option whose label is exactly the text, before one that differs by an accent.
 - `combobox`: a list reopened by the `open` prop shows every option, not the previous search.
