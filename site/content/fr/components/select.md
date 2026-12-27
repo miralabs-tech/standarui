@@ -32,6 +32,21 @@ Avec `multiple`, la valeur est un tableau de chaînes, chaque ligne choisie port
 - En présentation en feuille, le bouton d'annulation ne fait que fermer, puisque chaque choix est déjà appliqué : libellez-le « Terminé ».
 - Avec `name`, le formulaire soumet toutes les valeurs choisies.
 
+## La liste fermée
+
+La liste reste dans la page quand elle est fermée, pour que le déclencheur y lise le libellé choisi. C'est votre feuille de style qui la cache :
+
+```css
+[data-part~="select:backdrop"][data-state="closed"],
+[data-part~="select:positioner"][data-state="closed"] {
+  display: none;
+}
+```
+
+Avec `keepMounted={false}`, la liste n'est dans la page que lorsqu'elle est ouverte, et la règle est inutile.
+
+Sur un écran tactile, la liste s'ouvre en feuille, que votre feuille de style place : voir [Les feuilles sur un écran tactile](../start/theming.md#les-feuilles-sur-un-ecran-tactile).
+
 ## Props
 
 ```props select

@@ -74,6 +74,33 @@ Ne les définissez pas vous-même : le moteur les réécrit. Les autres noms `--
 <section data-sui-theme="dark" data-sui-density="touch">...</section>
 ```
 
+## Les feuilles sur un écran tactile
+
+Sur un écran tactile, `select`, `menu`, `popover`, `date-picker` et `color-picker` s'ouvrent en feuille, et `dialog` aussi. Le moteur place un popup à côté de son déclencheur, mais il ne place pas une feuille : c'est votre feuille de style qui le fait. Sans règle, la surface s'ouvre à la fin de la page, le plus souvent hors de l'écran, et le déclencheur semble ne rien faire.
+
+Le fond, le positionneur et le contenu portent alors `data-presentation="sheet"`. Ceci suffit pour un select, et les autres composants prennent les mêmes règles sous leur propre nom :
+
+```css
+[data-part~="select:backdrop"][data-presentation="sheet"] {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.4);
+}
+
+[data-part~="select:positioner"][data-presentation="sheet"] {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+}
+
+[data-part~="select:content"][data-presentation="sheet"] {
+  max-height: 80dvh;
+  overflow: auto;
+}
+```
+
+Pour garder la forme de bureau sur un écran tactile, passez `presentation="popup"`, ou `"anchored"` pour `popover` et `"center"` pour `dialog`.
+
 ## Exemple : le thème des démos
 
 Les démos de ce site utilisent une petite feuille de style, `site/demo.css` dans le dépôt. C'est le thème du site de docs, pas une partie de la bibliothèque. Elle déclare des jetons sur `:root`, chaque couleur en paire claire et sombre, et une densité compacte, puis style chaque partie. Le système choisit le côté de la paire, et `data-sui-theme` le force :

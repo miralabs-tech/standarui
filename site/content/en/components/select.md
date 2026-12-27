@@ -32,6 +32,21 @@ With `multiple`, the value is an array of strings, each chosen row carries a che
 - In the sheet presentation the cancel button only closes, since each choice is already applied: label it "Done".
 - With `name`, the form submits every chosen value.
 
+## The closed list
+
+The list stays in the page while it is closed, so that the trigger can read the chosen label from it. Your stylesheet hides it:
+
+```css
+[data-part~="select:backdrop"][data-state="closed"],
+[data-part~="select:positioner"][data-state="closed"] {
+  display: none;
+}
+```
+
+With `keepMounted={false}`, the list is in the page only while it is open, and the rule is not needed.
+
+On a touch screen the list opens as a sheet, which your stylesheet places: see [Sheets on a touch screen](../start/theming.md#sheets-on-a-touch-screen).
+
 ## Props
 
 ```props select
