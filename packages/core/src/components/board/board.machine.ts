@@ -190,11 +190,12 @@ export const machine: Machine<BoardSchema> = createMachine<BoardSchema>({
       },
 
       cancel(params) {
-        const { context, refs, scope } = params;
+        const { context, refs, scope, state } = params;
         const move = context.get("move");
         if (move === null) return;
         context.set("move", null);
-        refs.get("cancelDrag")?.();
+        // Leaving the keyboard lift, a press may already be armed for the next drag.
+        if (state.previous() === "dragging") refs.get("cancelDrag")?.();
         getRootEl(scope)?.style.removeProperty(SLOT_HEIGHT);
         announce(params, "cancelled", move, move.from);
       },

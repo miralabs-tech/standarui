@@ -649,6 +649,22 @@ describe("Board, with a mouse", () => {
     expect(document.activeElement).toBe(handleOf(container, "b"));
   });
 
+  it("drags another card while one is lifted with the keyboard", async () => {
+    const { container } = mount(<Tasks />);
+    focus(container, "a");
+    await realKey(" ");
+    const from = grab(container, "c");
+    const to = centre(column(container, "doing").querySelector("ul")!);
+
+    await press(from);
+    await travel(to);
+
+    expect(card(container, "a").hasAttribute("data-lifted")).toBe(false);
+    expect(card(container, "c").getAttribute("data-lifted")).toBe("pointer");
+    await release(to);
+    expect(cardsIn(container, "doing")).toEqual(["c"]);
+  });
+
   it("moves down and up in its column", async () => {
     const { container } = mount(<Tasks />);
     const from = grab(container, "a");
