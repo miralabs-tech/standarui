@@ -9,9 +9,13 @@ const SAMPLES = [-1234567.5, -1, 0, 0.5, 1, 2, 3, 11, 100, 1234567.5];
 const AFFIXES: ReadonlySet<string> = new Set(["currency", "unit", "literal", "percentSign"]);
 
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
+const FULL_WIDTH = /[\uff01-\uff5e]/g;
 
-// NFKC folds full-width forms; the locale's own signs go through it too, to stay comparable.
-const clean = (text: string): string => text.normalize("NFKC").replace(NOISE, "");
+// Not NFKC: it would read the superscript two of a French keyboard as a digit.
+const clean = (text: string): string =>
+  text
+    .replace(FULL_WIDTH, (glyph) => String.fromCharCode(glyph.charCodeAt(0) - 0xfee0))
+    .replace(NOISE, "");
 
 export function formatNumber(
   value: number,

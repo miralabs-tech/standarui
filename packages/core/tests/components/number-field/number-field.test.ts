@@ -57,6 +57,12 @@ describe("number-field format", () => {
     expect(parseNumber("１２", "en", { numberingSystem: "fullwide" })).toBe(12);
   });
 
+  it("does not take a superscript or a fraction for a digit", () => {
+    for (const text of ["²15", "5²", "1½", "①"]) {
+      expect(parseNumber(text, "fr"), text).toBeUndefined();
+    }
+  });
+
   it("takes a dot for the decimal of a comma locale that does not group with it", () => {
     expect(parseNumber("1.5", "fr")).toBe(1.5);
     expect(parseNumber("1.500", "fr")).toBe(1.5);
