@@ -176,11 +176,29 @@ export async function expectNoAxeViolations(node: Element): Promise<void> {
   expect(danglingIdRefsIn(node)).toEqual([]);
 }
 
-/** Two animation frames: what a focus trap's activation waits before it places the focus. */
-export function twoFrames(): Promise<void> {
-  return new Promise((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-  );
+/**
+ * Two animation frames: what a focus trap's activation waits before it places the focus.
+ *
+ * On a loaded machine, Playwright's WebKit can hold a requested frame back for
+ * seconds while timers still run, until something on the page needs painting. The
+ * pixel gives it that, and shows up only once a frame is late.
+ */
+export async function twoFrames(): Promise<void> {
+  const pixel = document.createElement("div");
+  pixel.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none";
+  let painted = 0;
+  const repaint = setInterval(() => {
+    pixel.style.background = painted++ % 2 === 0 ? "black" : "white";
+    if (!pixel.isConnected) document.documentElement.append(pixel);
+  }, 100);
+  try {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  } finally {
+    clearInterval(repaint);
+    pixel.remove();
+  }
 }
 
 /**
