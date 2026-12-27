@@ -37,6 +37,8 @@ function Sizes(props: {
   readonly onValueChange?: (details: { value: string | null }) => void;
   readonly disabled?: boolean;
   readonly readOnly?: boolean;
+  readonly orientation?: RadioGroupRootProps["orientation"];
+  readonly dir?: RadioGroupRootProps["dir"];
   readonly intents?: RadioGroupRootProps["intents"];
 }): React.ReactNode {
   return (
@@ -297,6 +299,7 @@ describe("RadioGroupRoot — real keys in the spatial engine's app mode", () => 
   beforeEach(() => {
     sheet = document.createElement("style");
     sheet.textContent = `[data-part~="radio-group:root"] { display: grid; gap: 8px; inline-size: 200px; }
+      [data-part~="radio-group:root"][data-orientation="horizontal"] { display: flex; inline-size: 400px; }
       [data-part~="radio-group:item"] { display: block; position: relative; block-size: 24px; }`;
     document.head.append(sheet);
   });
@@ -387,6 +390,40 @@ describe("RadioGroupRoot — real keys in the spatial engine's app mode", () => 
     expect(list.map((radio) => radio.checked)).toEqual([false, false, true]);
     expect(onValueChange).not.toHaveBeenCalled();
   });
+
+  /** With nothing beyond the group, the browser's own wrap would check the other end. */
+  it.each([
+    ["vertical", "ltr", "{ArrowUp}", "small", 0],
+    ["vertical", "ltr", "{ArrowDown}", "large", 2],
+    ["horizontal", "ltr", "{ArrowLeft}", "small", 0],
+    ["horizontal", "ltr", "{ArrowRight}", "large", 2],
+    ["horizontal", "rtl", "{ArrowRight}", "small", 0],
+    ["horizontal", "rtl", "{ArrowLeft}", "large", 2],
+  ] as const)(
+    "keeps the value at the end of a lone %s %s group on %s",
+    async (orientation, dir, key, value, index) => {
+      const onValueChange = vi.fn();
+      mount(
+        <NavProvider plugins={APP}>
+          <Sizes
+            orientation={orientation}
+            dir={dir}
+            defaultValue={value}
+            onValueChange={onValueChange}
+          />
+        </NavProvider>,
+      );
+      await settle();
+      const list = inputs(document.body);
+      fire(() => list[index]?.focus());
+      await waitFor(() => expect(document.activeElement).toBe(list[index]));
+
+      await realKey(key);
+
+      expect(snapshot(list)).toEqual({ focused: index, checked: index });
+      expect(onValueChange).not.toHaveBeenCalled();
+    },
+  );
 
   it("leaves the off-axis arrow to the engine, which carries the focus out", async () => {
     const onValueChange = vi.fn();
