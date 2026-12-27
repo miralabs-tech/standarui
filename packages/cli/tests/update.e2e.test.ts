@@ -593,6 +593,38 @@ describe("a file moved from one item to another", () => {
     expect(owners(app, key)).toEqual([to]);
   });
 
+  const movedAndChanged = async (name: string) => {
+    const app = await createApp(name);
+    const source = registryWith(`registry-${name}`, "select", "core-base", ANATOMY);
+    bumpItem(source, "core-base", ANATOMY, ORIGINAL, UPSTREAM);
+    return { app, source };
+  };
+
+  it("is updated when it changed upstream and was not edited", async () => {
+    const { app, source } = await movedAndChanged("moved-changed");
+    const result = await run(app, ["update", "select", ...writeFlags, "--registry", source]);
+    expect(result.err).toBe("");
+    expect(result.out).toMatch(/^\s+update\s+\S+select\.anatomy\.ts$/m);
+    expect(result.code).toBe(0);
+    expect(readFileSync(anatomyOf(app), "utf8")).toContain(UPSTREAM);
+  });
+
+  it("is merged when it was edited and changed elsewhere upstream", async () => {
+    const { app, source } = await movedAndChanged("moved-edited");
+    writeFileSync(
+      anatomyOf(app),
+      `${readFileSync(anatomyOf(app), "utf8")}export const localTweak = 1;\n`,
+    );
+    const result = await run(app, ["update", "select", ...writeFlags, "--registry", source]);
+    expect(result.err).toBe("");
+    expect(result.out).toMatch(/^\s+merge\s+\S+select\.anatomy\.ts$/m);
+    expect(result.code).toBe(0);
+    const merged = readFileSync(anatomyOf(app), "utf8");
+    expect(merged).toContain(UPSTREAM);
+    expect(merged).toContain("export const localTweak = 1;");
+    expect(merged).not.toContain("<<<<<<<");
+  });
+
   it("stays when the item that gained it was updated first, on its own", async () => {
     const app = await createApp("moved-in-two-steps");
     const source = registryWith("registry-two-steps", "select", "core-base", ANATOMY);

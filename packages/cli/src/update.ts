@@ -17,7 +17,7 @@ import {
   writeCopy,
 } from "./files";
 import { mergeInPlace, mergesCleanly } from "./git";
-import { LOCK_FILE, readLockfile, serializeLockfile } from "./lockfile";
+import { LOCK_FILE, lockedFiles, readLockfile, serializeLockfile } from "./lockfile";
 import { classifyFile, type FileStatus } from "./plan";
 import { createRegistryClient } from "./registry";
 import type { RegistryLayer } from "./registry-types";
@@ -128,6 +128,7 @@ export async function runUpdate(
   for (const entry of created) added.push(await plan(entry));
 
   const plans: ItemPlan[] = [];
+  const owned = lockedFiles(lock);
   const planned = [...targets, ...dependencyTargets, ...added];
   const held = new Set(planned.flatMap(({ files }) => files.map(({ lockKey }) => lockKey)));
   for (const [key, { files }] of Object.entries(lock.items)) {
@@ -145,7 +146,7 @@ export async function runUpdate(
       const copy = file?.target ?? path.join(cwd, config.dirs[layer as RegistryLayer], ...rest);
       const baseFile = file?.base ?? path.join(cwd, BASE_DIR, ...lockKey.split("/"));
       const state = {
-        base: Object.hasOwn(locked, lockKey) ? readIfExists(baseFile) : undefined,
+        base: owned.has(lockKey) ? readIfExists(baseFile) : undefined,
         local: readIfExists(copy),
         target: file === undefined ? undefined : toLf(file.content),
       };
