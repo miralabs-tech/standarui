@@ -2,7 +2,7 @@
   "$schema": "../schema.json",
   "name": "scroll-reveal",
   "type": "registry:site",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "registryDependencies": [
     "site-base"
   ],
