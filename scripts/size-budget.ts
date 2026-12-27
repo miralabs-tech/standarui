@@ -640,7 +640,7 @@ const budgets: readonly Budget[] = [
     // and the `trackScrollbar` effect) measured 3.26 kB (3 340 B); raised to 3.5 — R138.
     name: "toggle-group",
     entries: ["components/toggle-group/index.js"],
-    limit: 3.75 * KB, // measured 3.67 on 2026-12-26 (the d-pad checks as it moves)
+    limit: 4 * KB, // measured 3.83 on 2026-12-27 (the choice brought into view)
     external: ["../../*"],
     note: "component only — the engine is external",
   },
@@ -703,7 +703,7 @@ const budgets: readonly Budget[] = [
     // measured 1.00 kB (1 027 B, over 1 024); raised to 1.25 — R138.
     name: "scroll edges",
     entries: ["interaction/scroll-edges.js"],
-    limit: 1.25 * KB,
+    limit: 1.5 * KB, // measured 1.44 on 2026-12-27 (`revealInScroller`)
     external: ["../*"],
     note: "two consumers now (menu, select) — budgeted so it cannot hide",
   },
