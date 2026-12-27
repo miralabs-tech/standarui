@@ -337,6 +337,13 @@ describe("tree-view multiple selection", () => {
     expect(harness.api().value).toEqual(["src", "lib", "main", "docs", "empty", "readme"]);
   });
 
+  it("starts a Shift range at the focused row when there is no anchor yet", async () => {
+    const harness = scene({ props });
+    await enter(harness);
+    press("ArrowDown", { shiftKey: true });
+    expect(harness.api().value).toEqual(["src", "lib"]);
+  });
+
   it("only changes the selection on a Ctrl or Shift click", async () => {
     const onAction = vi.fn();
     const harness = scene({ props: { ...props, onAction } });
@@ -446,6 +453,43 @@ describe("tree-view disabled", () => {
     expect(off.api().expanded).toEqual([]);
     expect(off.api().value).toEqual([]);
     expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("tree-view on a focused disabled row", () => {
+  it("leaves the highlighted row alone on Enter and Space", async () => {
+    const onAction = vi.fn();
+    const harness = scene({
+      props: { selectionMode: "multiple", defaultExpanded: ["src"], onAction },
+    });
+    await enter(harness);
+    press("ArrowDown", { ctrlKey: true });
+    press("ArrowDown", { ctrlKey: true });
+    row(harness, "secret").focus();
+
+    press("Enter");
+    expect(press(" ")).toBe(true);
+    release(" ");
+    release(" ", { shiftKey: true });
+    expect(onAction).not.toHaveBeenCalled();
+    expect(harness.api().value).toEqual([]);
+
+    press("ArrowDown");
+    expect(focused()).toBe("docs");
+  });
+});
+
+describe("tree-view on a gamepad, over a disabled row", () => {
+  it("toggles nothing on secondary", async () => {
+    const bus = createIntentBus();
+    const harness = scene({
+      props: { intents: bus, selectionMode: "multiple", defaultExpanded: ["src"] },
+    });
+    await enter(harness);
+    row(harness, "secret").focus();
+
+    expect(bus.dispatch({ intent: "secondary", source: "gamepad" }).consumed).toBe(false);
+    expect(harness.api().value).toEqual([]);
   });
 });
 

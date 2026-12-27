@@ -1,5 +1,6 @@
 import { getTreeKeyAction } from "../../collection/tree";
 import { ariaAttr, boolAttr, dataAttr } from "../../dom/attrs";
+import { isPlainTarget } from "../../dom/control";
 import { isComposingEvent, isModifiedEvent } from "../../dom/event";
 import { contains } from "../../dom/query";
 import { resolveDir } from "../../dom/text-dir";
@@ -15,7 +16,6 @@ import {
   getGridId,
   getRootId,
   getRowId,
-  isPlainTarget,
   isRowEl,
   ownsArrowKeys,
 } from "./table.dom";
@@ -100,7 +100,9 @@ export function connect<T extends PropTypes>(
     if (key === "Enter") {
       if (mod || event.altKey || event.shiftKey) return;
       event.preventDefault();
-      if (!event.repeat) send({ type: "ROW.ACTIVATE" });
+      if (!event.repeat && target.getAttribute("aria-disabled") !== "true") {
+        send({ type: "ROW.ACTIVATE" });
+      }
       return;
     }
 
@@ -152,7 +154,8 @@ export function connect<T extends PropTypes>(
 
   function onBodyKeyUp(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.key !== " " || event.altKey) return;
-    if (!isRowEl(event.target as Element)) return;
+    const target = event.target as Element;
+    if (!isRowEl(target) || target.getAttribute("aria-disabled") === "true") return;
     event.preventDefault();
     send(event.shiftKey ? { type: "SELECTION.EXTEND" } : { type: "ROW.TOGGLE" });
   }

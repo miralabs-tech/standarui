@@ -539,6 +539,88 @@ describe.skipIf(cannotDraw)("image sphere", () => {
     expect(said.mock.calls[0]?.[0]).toContain('crossorigin="anonymous"');
   });
 
+  it("shows the list when a lost context is not restored in time", async () => {
+    const at = await scene();
+    const gl = at.canvas.getContext("webgl2") as WebGL2RenderingContext;
+    const loss = gl.getExtension("WEBGL_lose_context") as WEBGL_lose_context;
+    const lose = async (): Promise<void> => {
+      const lost = new Promise((resolve) =>
+        at.canvas.addEventListener("webglcontextlost", resolve, { once: true }),
+      );
+      loss.loseContext();
+      await lost;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    };
+    await lose();
+    loss.restoreContext();
+    await waitFor(() => expect(gl.isContextLost()).toBe(false));
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    expect(at.root.getAttribute("data-image-sphere")).toBe("sphere");
+    await lose();
+    await waitFor(() => expect(at.root.getAttribute("data-image-sphere")).toBe("list"));
+    expectList(at);
+  });
+
+  it("waits for the page to be shown before it gives a lost context up", async () => {
+    const at = await scene();
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const gl = at.canvas.getContext("webgl2") as WebGL2RenderingContext;
+    (gl.getExtension("WEBGL_lose_context") as WEBGL_lose_context).loseContext();
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    expect(at.root.getAttribute("data-image-sphere")).toBe("sphere");
+    hidden.mockReturnValue(false);
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    expect(at.root.getAttribute("data-image-sphere")).toBe("list");
+  });
+
+  it.each(["before", "after"])(
+    "goes back to the list when a crossorigin image is refused %s the canvas",
+    async (when) => {
+      const said = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const node = frame(
+        <ImageSphere label="Projects" prevLabel="Previous" nextLabel="Next">
+          <img src={picture("red")} alt="" />
+          <img
+            src={when === "before" ? "data:image/png;base64,AAAA" : picture("blue")}
+            crossOrigin="anonymous"
+            alt=""
+          />
+        </ImageSphere>,
+      );
+      const container = document.createElement("div");
+      document.body.append(container);
+      container.innerHTML = renderToString(node);
+      const at = parts(container);
+      const image = at.list.querySelectorAll("img")[1] as HTMLImageElement;
+      await waitFor(() => expect(image.complete).toBe(true));
+      let root: ReturnType<typeof hydrateRoot> | undefined;
+      fire(() => {
+        root = hydrateRoot(container, node);
+      });
+      if (when === "after") {
+        expect(at.root.getAttribute("data-image-sphere")).toBe("sphere");
+        image.src = "data:image/png;base64,AAAA";
+      }
+      await waitFor(() => expect(at.root.getAttribute("data-image-sphere")).toBe("list"));
+      expect(said).toHaveBeenCalledOnce();
+      expect(said.mock.calls[0]?.[0]).toContain("data:image/png;base64,AAAA");
+      expect(said.mock.calls[0]?.[0]).toContain('crossorigin="anonymous"');
+      fire(() => root?.unmount());
+    },
+  );
+
+  it("keeps drawing when a broken image has no crossorigin", async () => {
+    const at = await scene();
+    const image = at.list.querySelectorAll("img")[1] as HTMLImageElement;
+    const failed = new Promise((resolve) =>
+      image.addEventListener("error", resolve, { once: true }),
+    );
+    image.src = "data:image/png;base64,AAAA";
+    await failed;
+    await settle();
+    expect(at.root.getAttribute("data-image-sphere")).toBe("sphere");
+  });
+
   it("draws again after a lost context", async () => {
     const at = await scene();
     const gl = at.canvas.getContext("webgl2") as WebGL2RenderingContext;

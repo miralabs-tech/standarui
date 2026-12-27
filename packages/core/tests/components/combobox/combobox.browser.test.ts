@@ -199,6 +199,65 @@ describe("combobox in a page", () => {
     expect(harness.api().open).toBe(false);
   });
 
+  it("commits the exact label on blur before one that only folds to it", () => {
+    const options = [
+      { value: "1", label: "Pêcheur" },
+      { value: "2", label: "Pécheur" },
+    ];
+    const harness = render({ options });
+    type(harness, "Pécheur");
+    control(harness).blur();
+    expect(submitted(harness)).toBe("2");
+
+    type(harness, "pecheur");
+    control(harness).blur();
+    expect(submitted(harness)).toBe("1");
+  });
+
+  it("shows everything again when the app reopens it", async () => {
+    const onQueryChange = vi.fn();
+    const harness = render({ open: false, onQueryChange });
+    harness.setProps({ open: true });
+    await tick();
+    expect(onQueryChange).not.toHaveBeenCalled();
+
+    type(harness, "jap");
+    press(harness, "Enter");
+    harness.setProps({ open: false });
+    await tick();
+    expect(harness.api().count).toBe(1);
+
+    harness.setProps({ open: true });
+    await tick();
+    expect(harness.api().count).toBe(5);
+    expect(active(harness)).toBe("jp");
+    expect(onQueryChange).toHaveBeenLastCalledWith({ query: "" });
+  });
+
+  it("keeps the query and the highlight of a list the person opened", async () => {
+    const harness = render({
+      open: false,
+      onOpenChange: ({ open }) => queueMicrotask(() => harness.setProps({ open })),
+    });
+    type(harness, "o");
+    await tick();
+    expect(harness.api().open).toBe(true);
+    expect(harness.api().query).toBe("o");
+    expect(active(harness)).toBe("re");
+
+    press(harness, "Tab");
+    await tick();
+    control(harness).value = "";
+    control(harness).dispatchEvent(new Event("input", { bubbles: true }));
+    await tick();
+    harness.api().setOpen(false);
+    await tick();
+    press(harness, "ArrowUp");
+    await tick();
+    expect(harness.api().open).toBe(true);
+    expect(active(harness)).toBe("jp");
+  });
+
   it("gives null on Enter after emptying rather than the first option", () => {
     const onValueChange = vi.fn();
     const harness = render({ defaultValue: "jp", onValueChange });

@@ -17,6 +17,16 @@ describe("icon-fill", () => {
     });
   });
 
+  it("counts NaN as the minimum", () => {
+    const root = connect({ value: Number.NaN, label: "Used" }, plainNormalizer).getRootProps();
+
+    expect(root).toMatchObject({
+      "aria-valuenow": 0,
+      "aria-valuetext": "0%",
+      style: { "--sui-icon-fill": "0%" },
+    });
+  });
+
   it("clamps to its range", () => {
     expect(connect({ value: 9, label: "a", max: 5 }, plainNormalizer).percent).toBe(100);
   });

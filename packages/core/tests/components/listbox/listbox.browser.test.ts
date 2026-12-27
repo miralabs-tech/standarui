@@ -427,6 +427,39 @@ describe("listbox multiple selection", () => {
     expect(harness.api().value).toEqual(["ada", "alan"]);
   });
 
+  it.each([
+    ["Shift+Down", "ArrowDown", false, ["ada", "alan"]],
+    ["Shift+PageDown", "PageDown", false, ["ada", "alan", "grace"]],
+    ["Ctrl+Shift+End", "End", true, [...ENABLED]],
+  ])(
+    "starts a %s range at the focused row when there is no anchor yet",
+    async (_, key, ctrlKey, range) => {
+      const harness = multiple();
+      await settle();
+      enter(harness);
+
+      press(key, { shiftKey: true, ctrlKey });
+      expect(harness.api().value).toEqual(range);
+    },
+  );
+
+  it("leaves the highlighted row alone on Space from a focused disabled row", async () => {
+    const harness = multiple();
+    await settle();
+    enter(harness);
+    press("ArrowDown");
+    press("ArrowDown");
+    row(harness, "edsger").focus();
+
+    expect(press(" ")).toBe(true);
+    release(" ");
+    release(" ", { shiftKey: true });
+    expect(harness.api().value).toEqual([]);
+
+    press("ArrowDown");
+    expect(focusedValue()).toBe("barbara");
+  });
+
   it("never lets a range take a disabled row", async () => {
     const harness = multiple();
     await settle();
@@ -684,6 +717,16 @@ describe("listbox on a gamepad", () => {
     expect(focusedValue()).toBe("barbara");
     // The orthogonal axis is never claimed either — a sideways press leaves.
     expect(bus.dispatch({ intent: "moveRight", source: "gamepad" }).consumed).toBe(false);
+  });
+
+  it("toggles nothing on X while a disabled row has the focus", async () => {
+    const { harness, bus } = withPad({ selectionMode: "multiple" });
+    await settle();
+    enter(harness);
+    row(harness, "edsger").focus();
+
+    expect(bus.dispatch({ intent: "secondary", source: "gamepad" }).consumed).toBe(false);
+    expect(harness.api().value).toEqual([]);
   });
 
   it("toggles on X without moving, and only where a toggle means something", async () => {

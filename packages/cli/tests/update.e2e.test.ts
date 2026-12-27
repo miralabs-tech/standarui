@@ -8,6 +8,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -454,5 +455,348 @@ describe("installed items ahead of the registry", () => {
     expect(add.err).toBe("");
     expect(add.code).toBe(0);
     expect(add.out).not.toContain("behind the registry");
+  });
+});
+
+function toCrlf(app: string): void {
+  for (const dir of ["src/standarui", ".standarui/base"].map((name) => path.join(app, name))) {
+    for (const [file, text] of Object.entries(snapshot(dir))) {
+      writeFileSync(path.join(dir, file), text.replaceAll("\r\n", "\n").replaceAll("\n", "\r\n"));
+    }
+  }
+}
+
+const hasBareLf = (text: string): boolean => /(^|[^\r])\n/.test(text);
+
+const changedLines = (text: string): string[] =>
+  text.split("\n").filter((line) => /^[+-](?![+-]{2} )/.test(line));
+
+describe("a checkout with CRLF", () => {
+  it("sees no change in untouched files", async () => {
+    const app = await createApp("crlf-untouched");
+    toCrlf(app);
+    const update = await run(app, ["update", "--registry", registry]);
+    expect(update.err).toBe("");
+    expect(update.out).toMatch(/^Plan: \d+ unchanged$/m);
+    const diff = await run(app, ["diff", "--registry", registry]);
+    expect(diff.out).toBe("No differences.");
+  });
+
+  it("diffs the edited line only, merges it and keeps CRLF", async () => {
+    const app = await createApp("crlf-merge");
+    toCrlf(app);
+    writeFileSync(
+      anatomyOf(app),
+      `${readFileSync(anatomyOf(app), "utf8")}export const localTweak = 1;\r\n`,
+    );
+
+    const diff = await run(app, ["diff", "select", "--registry", registry]);
+    expect(diff.err).toBe("");
+    expect(changedLines(diff.out)).toEqual(["+export const localTweak = 1;"]);
+
+    const result = await run(app, [
+      "update",
+      "select",
+      "--write",
+      "--no-install",
+      "--no-typecheck",
+      "--registry",
+      registryV2,
+    ]);
+    expect(result.err).toBe("");
+    expect(result.out).toMatch(
+      /merge\s+src\/standarui\/core\/components\/select\/select\.anatomy\.ts/,
+    );
+    expect(result.code).toBe(0);
+    const merged = readFileSync(anatomyOf(app), "utf8");
+    expect(merged).toContain(UPSTREAM);
+    expect(merged).toContain("export const localTweak = 1;");
+    expect(merged).not.toContain("<<<<<<<");
+    expect(hasBareLf(merged)).toBe(false);
+    const updated = readFileSync(path.join(app, "src/standarui", VISUALLY_HIDDEN), "utf8");
+    expect(updated).toContain(CORE_UPSTREAM);
+    expect(hasBareLf(updated)).toBe(false);
+  });
+
+  it("writes the conflict markers in CRLF", async () => {
+    const app = await createApp("crlf-conflict");
+    toCrlf(app);
+    writeFileSync(anatomyOf(app), readFileSync(anatomyOf(app), "utf8").replace(ORIGINAL, LOCAL));
+    const result = await run(app, [
+      "update",
+      "select",
+      "--write",
+      "--no-install",
+      "--no-typecheck",
+      "--registry",
+      registryV2,
+    ]);
+    expect(result.code).toBe(1);
+    const conflicted = readFileSync(anatomyOf(app), "utf8");
+    expect(conflicted).toContain("<<<<<<< local");
+    expect(conflicted.split("<<<<<<<")).toHaveLength(2);
+    expect(hasBareLf(conflicted)).toBe(false);
+  });
+});
+
+function moveFile(target: string, from: string, to: string, key: string): void {
+  const read = (name: string) =>
+    JSON.parse(readFileSync(path.join(target, "items", `${name}.json`), "utf8")) as {
+      version: string;
+      files: { layer: string; path: string }[];
+    };
+  const source = read(from);
+  const destination = read(to);
+  const index = source.files.findIndex((entry) => `${entry.layer}/${entry.path}` === key);
+  if (index === -1) throw new Error(`${key} is not in the ${from} item`);
+  destination.files.push(...source.files.splice(index, 1));
+  for (const [name, item] of [
+    [from, source],
+    [to, destination],
+  ] as const) {
+    item.version = NEXT;
+    writeFileSync(path.join(target, "items", `${name}.json`), json(item));
+  }
+}
+
+describe("a file moved from one item to another", () => {
+  const writeFlags = ["--write", "--no-install", "--no-typecheck"];
+  const present = (app: string, key: string): boolean[] =>
+    ["src/standarui", ".standarui/base"].map((dir) => existsSync(path.join(app, dir, key)));
+  const owners = (app: string, key: string): string[] => {
+    const lock = JSON.parse(
+      readFileSync(path.join(app, "standarui.lock.json"), "utf8"),
+    ) as Lockfile;
+    return Object.entries(lock.items)
+      .filter(([, item]) => Object.hasOwn(item.files, key))
+      .map(([name]) => name);
+  };
+  const registryWith = (name: string, from: string, to: string, key: string): string => {
+    const target = path.join(workdir, name);
+    cpSync(registry, target, { recursive: true });
+    moveFile(target, from, to, key);
+    return target;
+  };
+
+  it.each([
+    ["to an item planned after", "select", "core-base", ANATOMY],
+    ["to an item planned before", "core-base", "select", VISUALLY_HIDDEN],
+  ])("stays when it moves %s the one that lost it", async (name, from, to, key) => {
+    const slug = name.replaceAll(" ", "-");
+    const app = await createApp(slug);
+    const source = registryWith(`registry-${slug}`, from, to, key);
+    const result = await run(app, ["update", "select", ...writeFlags, "--registry", source]);
+    expect(result.err).toBe("");
+    expect(result.code).toBe(0);
+    expect(result.out).not.toMatch(/^\s+removed\s/m);
+    expect(present(app, key)).toEqual([true, true]);
+    expect(owners(app, key)).toEqual([to]);
+  });
+
+  const movedAndChanged = async (name: string) => {
+    const app = await createApp(name);
+    const source = registryWith(`registry-${name}`, "select", "core-base", ANATOMY);
+    bumpItem(source, "core-base", ANATOMY, ORIGINAL, UPSTREAM);
+    return { app, source };
+  };
+
+  it("is updated when it changed upstream and was not edited", async () => {
+    const { app, source } = await movedAndChanged("moved-changed");
+    const result = await run(app, ["update", "select", ...writeFlags, "--registry", source]);
+    expect(result.err).toBe("");
+    expect(result.out).toMatch(/^\s+update\s+\S+select\.anatomy\.ts$/m);
+    expect(result.code).toBe(0);
+    expect(readFileSync(anatomyOf(app), "utf8")).toContain(UPSTREAM);
+  });
+
+  it("is merged when it was edited and changed elsewhere upstream", async () => {
+    const { app, source } = await movedAndChanged("moved-edited");
+    writeFileSync(
+      anatomyOf(app),
+      `${readFileSync(anatomyOf(app), "utf8")}export const localTweak = 1;\n`,
+    );
+    const result = await run(app, ["update", "select", ...writeFlags, "--registry", source]);
+    expect(result.err).toBe("");
+    expect(result.out).toMatch(/^\s+merge\s+\S+select\.anatomy\.ts$/m);
+    expect(result.code).toBe(0);
+    const merged = readFileSync(anatomyOf(app), "utf8");
+    expect(merged).toContain(UPSTREAM);
+    expect(merged).toContain("export const localTweak = 1;");
+    expect(merged).not.toContain("<<<<<<<");
+  });
+
+  it("is not shown by diff as removed or added when only its owner changed", async () => {
+    const app = await createApp("moved-diff");
+    const source = registryWith("registry-moved-diff", "select", "core-base", ANATOMY);
+    const untouched = await run(app, ["diff", "--registry", source]);
+    expect(untouched.err).toBe("");
+    expect(untouched.out).toBe("No differences.");
+
+    writeFileSync(
+      anatomyOf(app),
+      `${readFileSync(anatomyOf(app), "utf8")}export const localTweak = 1;\n`,
+    );
+    bumpItem(source, "core-base", ANATOMY, ORIGINAL, UPSTREAM);
+    const changed = await run(app, ["diff", "--registry", source]);
+    expect(changed.out).not.toContain("removed upstream");
+    expect(changed.out).not.toContain("added upstream");
+    expect(changed.out.match(/^\+export const localTweak = 1;$/gm)).toHaveLength(1);
+    expect(changed.out).toContain(`+ * ${UPSTREAM}`);
+
+    const gained = await run(app, ["diff", "core-base", "--registry", source]);
+    expect(gained.out).not.toContain("added upstream");
+    expect(gained.out).toContain("+export const localTweak = 1;");
+
+    const first = await run(app, ["update", "core-base", ...writeFlags, "--registry", source]);
+    expect(first.code).toBe(0);
+    const lost = await run(app, ["diff", "select", "--registry", source]);
+    expect(lost.out).not.toContain("removed upstream");
+  });
+
+  it("stays when the item that gained it was updated first, on its own", async () => {
+    const app = await createApp("moved-in-two-steps");
+    const source = registryWith("registry-two-steps", "select", "core-base", ANATOMY);
+    const first = await run(app, ["update", "core-base", ...writeFlags, "--registry", source]);
+    expect(first.code).toBe(0);
+    const second = await run(app, ["update", "select", ...writeFlags, "--registry", source]);
+    expect(second.err).toBe("");
+    expect(second.code).toBe(0);
+    expect(second.out).not.toMatch(/^\s+removed\s/m);
+    expect(present(app, ANATOMY)).toEqual([true, true]);
+    expect(owners(app, ANATOMY)).toEqual(["core-base"]);
+  });
+});
+
+interface Manifest {
+  version: string;
+  components: Record<string, { props: Record<string, string[]> }>;
+  effects: Record<string, unknown>;
+}
+
+const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, "utf8")) as T;
+
+function buildRegistryPartial(target: string): void {
+  cpSync(registryV2, target, { recursive: true });
+  bumpItem(target, "button", "core/components/button/button.machine.ts", "", "\n");
+
+  const manifestFile = path.join(target, "manifest.json");
+  const manifest = readJson<Manifest>(manifestFile);
+  const tables = manifest.components.button?.props;
+  const props = tables?.ButtonMachineProps;
+  const separator = manifest.components.separator;
+  if (tables === undefined || props === undefined || separator === undefined) {
+    throw new Error("button or separator is not in the manifest");
+  }
+  tables.ButtonMachineProps = props.map((name) => (name === "loadingText?" ? "busyText?" : name));
+  manifest.components.divider = separator;
+  delete manifest.components.separator;
+  delete manifest.effects.shake;
+  writeFileSync(manifestFile, json(manifest));
+
+  const renamesFile = path.join(target, "renames.json");
+  const renames = readJson<{ renames: unknown[] }>(renamesFile);
+  renames.renames.push(
+    {
+      since: NEXT,
+      kind: "prop",
+      component: "button",
+      table: "ButtonMachineProps",
+      from: "loadingText?",
+      to: "busyText?",
+    },
+    { since: NEXT, kind: "component", from: "separator", to: "divider" },
+  );
+  writeFileSync(renamesFile, json(renames));
+}
+
+describe("updating some items only", () => {
+  it("keeps the API changes of the others to report", async () => {
+    const app = await createApp("partial");
+    const add = await run(app, [
+      "add",
+      "button",
+      "separator",
+      "shake",
+      "--no-install",
+      "--registry",
+      registry,
+    ]);
+    expect(add.code).toBe(0);
+    const source = path.join(workdir, "registry-partial");
+    buildRegistryPartial(source);
+    const saved = () => readJson<Manifest>(path.join(app, ".standarui/base/manifest.json"));
+    const before = saved();
+    const upstream = readJson<Manifest>(path.join(source, "manifest.json"));
+    const flags = ["--write", "--no-install", "--no-typecheck", "--registry", source];
+
+    const first = await run(app, ["update", "button", ...flags]);
+    expect(first.err).toBe("");
+    expect(first.code).toBe(0);
+    expect(first.out).toContain("`loadingText` → `busyText`");
+    expect(saved().version).toBe(upstream.version);
+    expect(saved().components.button).toEqual(upstream.components.button);
+    expect(saved().components.select).toEqual(before.components.select);
+    expect(saved().components.separator).toEqual(before.components.separator);
+    expect(saved().components.divider).toBeUndefined();
+    expect(saved().effects.shake).toEqual(before.effects.shake);
+
+    const later = await run(app, ["diff", "--registry", source]);
+    expect(later.out).not.toContain("busyText");
+    expect(later.out).toContain("`cancelLabel` → `dismissLabel`");
+    expect(later.out).toContain("composant renommé : `separator` → `divider`");
+    expect(later.out).toContain("## shake\n\n- effet retiré");
+
+    const select = await run(app, ["update", "select", ...flags]);
+    expect(select.out).toContain("`cancelLabel` → `dismissLabel`");
+    const after = await run(app, ["diff", "--registry", source]);
+    expect(after.out).not.toContain("dismissLabel");
+    expect(after.out).toContain("composant renommé : `separator` → `divider`");
+
+    const all = await run(app, ["update", ...flags]);
+    expect(all.err).toBe("");
+    expect(readFileSync(path.join(app, ".standarui/base/manifest.json"), "utf8")).toBe(
+      readFileSync(path.join(source, "manifest.json"), "utf8"),
+    );
+  });
+});
+
+describe("the typecheck after writing", () => {
+  const write = (app: string) =>
+    run(app, ["update", "select", "--write", "--no-install", "--registry", registryV2]);
+
+  const splitTsconfig = (app: string): void => {
+    renameSync(path.join(app, "tsconfig.json"), path.join(app, "tsconfig.app.json"));
+    writeFileSync(
+      path.join(app, "tsconfig.json"),
+      `{
+  // Solution style, as Vite creates it.
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, /* more to come */],
+}
+`,
+    );
+  };
+
+  it("checks the referenced projects of a solution tsconfig", async () => {
+    const app = await createApp("solution");
+    splitTsconfig(app);
+    const clean = await write(app);
+    expect(clean.out).toContain("Typecheck passed.");
+    expect(clean.code).toBe(0);
+
+    writeFileSync(path.join(app, "src", "broken.ts"), 'export const broken: number = "no";\n');
+    const broken = await write(app);
+    expect(broken.out).toContain("Typecheck failed");
+    expect(broken.out).toContain("broken.ts");
+    expect(broken.code).toBe(1);
+  });
+
+  it("finds a typescript hoisted to a parent folder", async () => {
+    const app = await createApp("hoisted/apps/web");
+    renameSync(path.join(app, "node_modules"), path.join(workdir, "hoisted", "node_modules"));
+    const result = await write(app);
+    expect(result.err).toBe("");
+    expect(result.out).toContain("Typecheck passed.");
+    expect(result.code).toBe(0);
   });
 });

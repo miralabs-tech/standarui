@@ -9,8 +9,6 @@ const ROOT_SELECTOR = '[data-part~="table:root"]';
 const HEADER_SELECTOR = '[data-part~="table:header"]';
 const COLUMN_HEADER_SELECTOR = '[data-part~="table:column-header"]';
 export const ROW_SELECTOR = '[data-part~="table:row"]';
-const CONTROL_SELECTOR =
-  "a, button, input, select, textarea, label, summary, [contenteditable], [tabindex]";
 const ARROW_KEY_SELECTOR =
   'select, input:not([type="checkbox"], [type="button"], [type="submit"], [type="reset"])';
 
@@ -50,11 +48,6 @@ export function ownsFocus(scope: Scope): boolean {
 
 export function isRowEl(target: Element): boolean {
   return target.matches(ROW_SELECTOR);
-}
-
-/** The event reached the row or plain content of a cell, not a control. */
-export function isPlainTarget(target: Element, row: Element): boolean {
-  return contains(row, target) && target.closest(CONTROL_SELECTOR) === row;
 }
 
 export function ownsArrowKeys(target: Element): boolean {

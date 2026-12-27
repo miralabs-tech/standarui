@@ -234,8 +234,9 @@ Then `standarui add @acme/fancy-button`.
   item of `@standarui` is keyed by its bare name.
 - `.standarui/base/`: a pristine copy of each file as written, plus the saved
   `manifest.json` and `renames.json` of `@standarui`.
-- `.standarui/backup/`: created by `update --write`; one timestamped folder with
-  the files it was about to change and the previous lockfile. Git ignores it.
+- `.standarui/backup/`: created by `update --write`, and by `add --overwrite`
+  when it would lose an edit; one timestamped folder with the files it was about
+  to change and the previous lockfile. Git ignores it.
 
 `standarui diff` compares your files with their base (your edits) and the
 registry with the base (its changes), and reports API changes from the saved
@@ -244,6 +245,10 @@ with `--write` it backs up first, merges, writes conflict markers where the
 merge is not clean, and moves the base forward. `standarui update <item...>` also
 takes the installed registry dependencies of those items that are older than the
 registry's.
+
+A line ending is not a change: files are compared, diffed and merged as LF text,
+so a checkout with CRLF has no edits of its own, and a copy written back by
+`update` keeps the line ending it had.
 
 ## Security notes
 

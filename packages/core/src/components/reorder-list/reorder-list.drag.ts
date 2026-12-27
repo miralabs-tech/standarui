@@ -66,6 +66,7 @@ interface Drag {
   readonly rects: readonly ReorderRect[];
   readonly scroller: Element | null;
   readonly scrolled: number;
+  readonly maxScroll: number;
   readonly startY: number;
   pointerY: number;
   to: number;
@@ -105,7 +106,7 @@ export function trackReorderDrag(
     const step = drag.pointerY < top + EDGE ? -SPEED : drag.pointerY > bottom - EDGE ? SPEED : 0;
     if (step === 0) return;
     const before = scroller.scrollTop;
-    scroller.scrollTop = before + step;
+    scroller.scrollTop = before + Math.min(step, Math.max(0, drag.maxScroll - before));
     if (scroller.scrollTop !== before) paint();
   };
 
@@ -139,8 +140,8 @@ export function trackReorderDrag(
         const handle = (event.target as Element | null)?.closest(
           '[data-part~="reorder-list:handle"]',
         );
-        const item = handle?.closest<HTMLElement>(`[data-reorder-list="${root.id}"]`);
-        const key = item?.dataset.key;
+        const item = handle?.closest<HTMLElement>("[data-reorder-list]");
+        const key = item?.dataset.reorderList === root.id ? item.dataset.key : undefined;
         pressed = key === undefined ? null : { key, y: event.clientY };
         return pressed !== null;
       },
@@ -162,11 +163,16 @@ export function trackReorderDrag(
           }),
           scroller,
           scrolled: scroller?.scrollTop ?? 0,
+          maxScroll: (scroller?.scrollHeight ?? 0) - (scroller?.clientHeight ?? 0),
           startY: y,
           pointerY: originalEvent.clientY,
           to: from,
         };
         root.setAttribute("data-dragging", "");
+        // Firefox's scroll anchoring follows the translated item and scrolls on its own.
+        const anchored = scroller as HTMLElement | null;
+        const overflowAnchor = anchored?.style.getPropertyValue("overflow-anchor") ?? "";
+        anchored?.style.setProperty("overflow-anchor", "none");
         own.setAttribute("data-dragging", "");
 
         const offKey = addDomEvent(
@@ -191,6 +197,7 @@ export function trackReorderDrag(
           offKey();
           offScroll();
           win?.cancelAnimationFrame(frame);
+          anchored?.style.setProperty("overflow-anchor", overflowAnchor);
           stopWatching = () => {};
         };
         paint();

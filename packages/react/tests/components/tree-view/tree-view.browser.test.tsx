@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  PopoverContent,
+  PopoverPortal,
+  PopoverPositioner,
+  PopoverRoot,
+} from "../../../src/components/popover";
 import { TreeView, type TreeViewEntry } from "../../../src/components/tree-view/composed";
 import {
   TreeViewContent,
@@ -17,6 +23,7 @@ import {
   mount,
   queryPart,
   queryParts,
+  realKey,
   settle,
   unmountAll,
   waitFor,
@@ -65,6 +72,56 @@ describe("tree-view in React", () => {
     expect(indicator?.hasAttribute("data-branch")).toBe(true);
     expect(indicator?.hasAttribute("data-expanded")).toBe(false);
     expect(container.querySelectorAll("[data-scroll-edge]")).toHaveLength(2);
+  });
+
+  it("leaves the keys and clicks of a control in a row, or portalled from it, alone", async () => {
+    const onAction = vi.fn();
+    const onValueChange = vi.fn();
+    const { container } = mount(
+      <TreeViewRoot label="Files" onAction={onAction} onValueChange={onValueChange}>
+        <TreeViewContent>
+          <TreeViewItem value="src" level={1} position={1} size={1}>
+            <TreeViewItemText>src</TreeViewItemText>
+            <button type="button" data-inner="">
+              more
+            </button>
+            <PopoverRoot defaultOpen>
+              <PopoverPortal>
+                <PopoverPositioner>
+                  <PopoverContent>
+                    <input aria-label="Name" />
+                  </PopoverContent>
+                </PopoverPositioner>
+              </PopoverPortal>
+            </PopoverRoot>
+          </TreeViewItem>
+        </TreeViewContent>
+      </TreeViewRoot>,
+    );
+    await settle();
+    const field = document.querySelector('input[aria-label="Name"]') as HTMLInputElement;
+    const button = container.querySelector("[data-inner]") as HTMLButtonElement;
+
+    const taken: string[] = [];
+    for (const node of [field, button]) {
+      for (const key of ["a", " ", "Enter", "ArrowDown", "Home"]) {
+        const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+        fire(() => {
+          node.dispatchEvent(event);
+        });
+        if (event.defaultPrevented) taken.push(key);
+      }
+      fire(() => {
+        node.dispatchEvent(
+          new KeyboardEvent("keyup", { key: " ", bubbles: true, cancelable: true }),
+        );
+      });
+      fire(() => node.click());
+    }
+
+    expect(taken).toEqual([]);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onAction).not.toHaveBeenCalled();
   });
 
   it("renders the composed tree and opens a branch", async () => {
@@ -261,5 +318,40 @@ describe("tree-view in React, on a d-pad", () => {
     expect(document.activeElement).toBe(row(container, "main"));
     await emit("moveRight");
     expect(document.activeElement?.textContent).toBe("Outside");
+  });
+});
+
+describe("tree-view rows and the focus of what they render", () => {
+  it("ignores the focus of a surface portalled from a row, not that of a control in it", async () => {
+    const { container } = mount(
+      <TreeViewRoot label="Files">
+        <TreeViewContent>
+          <TreeViewItem value="src" level={1} position={1} size={1}>
+            <TreeViewItemText>src</TreeViewItemText>
+            <button type="button" data-inner="">
+              more
+            </button>
+            <PopoverRoot defaultOpen autoFocus={false}>
+              <PopoverPortal>
+                <PopoverPositioner>
+                  <PopoverContent>
+                    <input aria-label="Name" />
+                  </PopoverContent>
+                </PopoverPositioner>
+              </PopoverPortal>
+            </PopoverRoot>
+          </TreeViewItem>
+        </TreeViewContent>
+      </TreeViewRoot>,
+    );
+    await settle();
+
+    fire(() => (document.querySelector('input[aria-label="Name"]') as HTMLElement).focus());
+    await settle();
+    expect(row(container, "src").hasAttribute("data-highlighted")).toBe(false);
+
+    fire(() => (container.querySelector("[data-inner]") as HTMLElement).focus());
+    await settle();
+    expect(row(container, "src").hasAttribute("data-highlighted")).toBe(true);
   });
 });

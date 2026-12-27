@@ -4,6 +4,43 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `editable`: a text that becomes a field and back, to rename in place. It opens from the text, or from a menu or a button with `editing`. Enter and leaving the field commit, Escape cancels, a refused commit keeps the field open, and the focus goes back where it came from.
+- `input`: `onCommit` answers Enter and `onCancel` answers Escape, and neither fires while a Japanese or Chinese word is being composed. In a multi-line field Shift+Enter starts a new line, and so does Enter on a phone.
+
+### Changed
+
+- `bar-chart`: left, right, Home, End and the d-pad go to the next group that has a bar, on the nearest series, so every bar is reached without a mouse. They used to skip the groups where the current series is missing.
+- `tree-view`: a button, a link or a field inside a row keeps its own clicks and keys, as in `table`. A click on it no longer selects the row.
+
+### Fixed
+
+- `update` and `diff`: a checkout with Windows line endings is no longer taken for a change. An edited file is merged instead of being written full of conflict markers, and keeps its line endings.
+- `add --overwrite`: an edited file is copied to `.standarui/backup/` before it is replaced, and named in the output.
+- `update`: a file that moves from one item to another is no longer deleted.
+- `update`: updating some items no longer hides the API changes of the others from the next update.
+- `update`: the typecheck covers the projects of a solution `tsconfig.json`, such as Vite's, and finds a `typescript` installed at the root of a monorepo. It used to pass, or be skipped, without checking anything.
+- `diff` and `update`: the new name of an installed component is reported.
+- `add` and `update`: in a package of a monorepo, the package manager is the one of the nearest lock file above it.
+- The headers of a registry are no longer sent to another host after a redirect, and a header value never appears in an error.
+- `combobox`: the empty message waits for `busy` to end, instead of saying there is no result during the search.
+- `combobox`: leaving the field chooses the option whose label is exactly the text, before one that differs by an accent.
+- `combobox`: a list reopened by the `open` prop shows every option, not the previous search.
+- `number-field`: switching to another window or tab no longer commits a half typed number.
+- `number-field`: full-width and Arabic digits are read in every locale.
+- `table`, `tree-view` and `listbox`: on a disabled row that has the focus, Enter, Space and the gamepad no longer act on another row.
+- `tree-view` and `listbox`: the first Shift and arrow selects the row it starts from too.
+- `tree-view`: a popover or a dialog opened from a row no longer loses its keys, its clicks and its focus to the tree.
+- `reorder-list`: holding an item at the edge stops scrolling at the end of the list.
+- `reorder-list`: dragging an item of a list nested in another one moves that item alone.
+- `reorder-list`: a list disabled during a drag puts the item back.
+- `swipe-actions`: `onOpenChange` is called once per change, not again when an open row settles.
+- `bar-chart`: the tooltip closes, and `onActiveChange` reports it, when the bar being read leaves the data.
+- `number-ticker`: turning `announce` on gives the current value to a screen reader, not the first one.
+- `meter`, `progress` and `icon-fill`: a value that is not a number, such as `0 / 0`, counts as the minimum instead of writing `NaN`.
+- `image-sphere` and `image-tunnel`: when the browser takes the graphics context away and does not give it back, or a server refuses an image, the images are shown as a list. They used to stay invisible.
+
 ## [0.10.1] - 2026-12-27
 
 ### Fixed

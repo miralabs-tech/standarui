@@ -26,8 +26,12 @@ export function moveBar(
   } else {
     const step = move === "prevGroup" || move === "last" ? -1 : 1;
     const start = move === "first" ? 0 : move === "last" ? groups - 1 : from.index + step;
+    // The series of each group, the nearest to the current one first, the lower one on a tie.
+    const order = props.series
+      .map((_, series) => series)
+      .sort((a, b) => Math.abs(a - from.series) - Math.abs(b - from.series));
     for (let i = start; i >= 0 && i < groups; i += step) {
-      candidates.push({ index: i, series: from.series });
+      for (const series of order) candidates.push({ index: i, series });
     }
   }
   const found = candidates.find((bar) => readValue(props, bar) !== null) ?? null;

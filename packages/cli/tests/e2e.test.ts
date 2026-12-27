@@ -155,6 +155,47 @@ describe("init then add against the committed registry", () => {
     expect(read(file)).toBe(original);
   });
 
+  it("backs up what --overwrite would lose, and names it", async () => {
+    const edited = "src/standarui/core/a11y/visually-hidden.ts";
+    const unbased = "src/standarui/core/a11y/scroll-lock.ts";
+    const backups = path.join(app, ".standarui/backup");
+    rmSync(backups, { recursive: true, force: true });
+    const lockBefore = read("standarui.lock.json");
+    writeFileSync(path.join(app, edited), "export const mine = 1;\n");
+    writeFileSync(path.join(app, unbased), "export const alsoMine = 1;\n");
+    rmSync(path.join(app, ".standarui/base/core/a11y/scroll-lock.ts"));
+    logs.length = 0;
+    expect(
+      await run(["add", "select", "--overwrite", "--no-install", "--registry", registry]),
+    ).toBe(0);
+
+    const folders = readdirSync(backups);
+    expect(folders).toHaveLength(1);
+    const backup = `.standarui/backup/${folders[0]}`;
+    expect(walk(path.join(app, backup))).toHaveLength(4);
+    expect(read(`${backup}/core/a11y/visually-hidden.ts`)).toBe("export const mine = 1;\n");
+    expect(read(`${backup}/core/a11y/scroll-lock.ts`)).toBe("export const alsoMine = 1;\n");
+    expect(read(`${backup}/standarui.lock.json`)).toBe(lockBefore);
+    expect(read(`${backup}/.gitignore`)).toBe("*\n");
+    const out = logs.join("\n");
+    expect(out).toContain(`Backup: ${backup}`);
+    expect(out).toContain(edited);
+    expect(out).toContain(unbased);
+  });
+
+  it("makes no backup when --overwrite loses nothing", async () => {
+    const file = "src/standarui/core/a11y/visually-hidden.ts";
+    const backups = path.join(app, ".standarui/backup");
+    rmSync(backups, { recursive: true, force: true });
+    writeFileSync(path.join(app, file), read(file).replaceAll("\n", "\r\n"));
+    logs.length = 0;
+    expect(
+      await run(["add", "select", "--overwrite", "--no-install", "--registry", registry]),
+    ).toBe(0);
+    expect(existsSync(backups)).toBe(false);
+    expect(logs.join("\n")).not.toContain("Backup");
+  });
+
   it("refuses to overwrite a file it did not write, with exit 1", async () => {
     const target = path.join(app, "src/standarui/core/components/button/button.machine.ts");
     mkdirSync(path.dirname(target), { recursive: true });

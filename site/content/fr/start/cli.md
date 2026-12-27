@@ -20,7 +20,7 @@ Chaque commande sort avec 0 en cas de succès et 1 en cas d'erreur. `update` sor
 
 `standarui add <item...>` copie les items et ceux dont ils dépendent (`dialog` apporte `alert-dialog`). Au moins un nom est requis. Un item déjà installé reste tel quel ; si le registre en propose une version plus récente, `add` le signale et vous donne la commande `update` à lancer.
 
-- `--overwrite` : remplace les fichiers et items déjà présents.
+- `--overwrite` : remplace les fichiers et items déjà présents. Ce que vous perdriez, un fichier qui diffère à la fois du nouveau texte et de sa base, est d'abord sauvegardé et nommé dans la sortie.
 - `--registry <source>` : URL de base ou dossier de registre local remplaçant `@standarui`.
 - `--no-install` : ne lance pas le gestionnaire de paquets.
 
@@ -45,7 +45,7 @@ Un nom nu (`select`) est un item de `@standarui`. `@acme/fancy-button` est l'ite
 
 - `standarui.lock.json` : chaque item copié, sa source et sa version, et le sha256 de chaque fichier tel qu'écrit.
 - `.standarui/base/` : une copie intacte de chaque fichier écrit, base d'une mise à jour ultérieure, avec les `manifest.json` et `renames.json` enregistrés.
-- `.standarui/backup/` : créé par `update --write`, un dossier horodaté avec les fichiers sur le point d'être modifiés et l'ancien lockfile. Git l'ignore.
+- `.standarui/backup/` : créé par `update --write`, et par `add --overwrite` quand une de vos modifications serait perdue : un dossier horodaté avec les fichiers sur le point d'être modifiés et l'ancien lockfile. Git l'ignore.
 
 `diff` compare votre fichier à sa base (vos modifications) et le registre à la base (ses changements). `update` fusionne les trois.
 

@@ -145,6 +145,7 @@ export function connect<T extends PropTypes>(
    */
   function onContentKeyUp(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.key !== " " || event.altKey) return;
+    if ((event.target as Element).getAttribute("aria-disabled") === "true") return;
     event.preventDefault();
     // Shift+Space extends the range from the anchor; Ctrl+Space is the toggle's
     // documented alias, so it takes the same path as a bare Space.

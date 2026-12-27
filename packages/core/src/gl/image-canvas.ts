@@ -1,5 +1,8 @@
 import { addDomEvent } from "../dom/event";
+import { timeout } from "../dom/raf";
 import { warn } from "../utils/invariant";
+
+const RESTORE_MS = 2000;
 
 export interface ImageFrame {
   readonly gl: WebGL2RenderingContext;
@@ -63,6 +66,8 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
   let height = 0;
   let visible = false;
   let frame = 0;
+  let destroyed = false;
+  let cancelRestore: VoidFunction | undefined;
 
   const setup = (): void => {
     textures.clear();
@@ -112,6 +117,18 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
     return texture;
   };
 
+  const fail = (image: HTMLImageElement): void => {
+    warn(
+      true,
+      `WebGL cannot read ${image.currentSrc}: an image of another origin needs crossorigin="anonymous" and a server that allows it`,
+    );
+    onFail();
+  };
+
+  const refused = (image: HTMLImageElement): void => {
+    if (!destroyed && images.includes(image) && image.hasAttribute("crossorigin")) fail(image);
+  };
+
   const draw = (now: number): boolean => {
     if (width === 0 || height === 0 || gl.isContextLost()) return false;
     const ratio = view.devicePixelRatio;
@@ -148,11 +165,7 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
       },
     });
     if (unread === undefined) return more;
-    warn(
-      true,
-      `WebGL cannot read ${unread.currentSrc}: an image of another origin needs crossorigin="anonymous" and a server that allows it`,
-    );
-    onFail();
+    fail(unread);
     return false;
   };
 
@@ -164,8 +177,21 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
     });
   };
 
-  const lost = (event: Event): void => event.preventDefault();
+  // A hidden page can lose its context until it is shown again.
+  const awaitRestore = (): void => {
+    cancelRestore = timeout(
+      view,
+      () => (canvas.ownerDocument.hidden ? awaitRestore() : onFail()),
+      RESTORE_MS,
+    );
+  };
+  const lost = (event: Event): void => {
+    event.preventDefault();
+    cancelRestore?.();
+    awaitRestore();
+  };
   const restored = (): void => {
+    cancelRestore?.();
     setup();
     paint();
   };
@@ -195,6 +221,9 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
       },
       { capture: true },
     ),
+    addDomEvent(list, "error", (event) => refused(event.target as HTMLImageElement), {
+      capture: true,
+    }),
   ];
 
   return {
@@ -205,11 +234,19 @@ export function createImageCanvas(options: ImageCanvasOptions): ImageCanvas | un
     update() {
       images = Array.from(list.children, (item) => item.querySelector("img"));
       for (const image of [...textures.keys()]) if (!images.includes(image)) forget(image);
+      for (const image of images) {
+        // It may have failed before the listener was there. An image with no size can still decode.
+        if (image?.complete && image.naturalWidth === 0 && image.currentSrc !== "") {
+          image.decode().catch(() => refused(image));
+        }
+      }
       paint();
     },
     paint,
     destroy() {
       visible = false;
+      destroyed = true;
+      cancelRestore?.();
       view.cancelAnimationFrame(frame);
       resize.disconnect();
       intersection.disconnect();
