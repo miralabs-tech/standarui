@@ -1674,6 +1674,107 @@
   touch-action: none;
 }
 
+@property --sui-board-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sui-board-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+[data-demo="board"] {
+  width: min(42rem, 100%);
+  font-family: var(--sui-font-family);
+  font-size: var(--sui-font-size);
+}
+
+[data-demo="board"] [data-part~="board:root"] {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sui-space-2);
+  overflow-x: auto;
+}
+
+[data-demo="board"] [data-part~="board:column"] {
+  display: flex;
+  flex: 1 0 11rem;
+  flex-direction: column;
+  padding: var(--sui-space-2);
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-surface);
+}
+
+[data-demo="board"] [data-part~="board:column"][data-over] {
+  border-color: var(--sui-color-accent);
+}
+
+[data-demo="board"] [data-part~="board:column-title"] {
+  margin: 0 0 var(--sui-space-2);
+  color: var(--sui-color-fg);
+  font-size: inherit;
+}
+
+[data-demo="board"] [data-part~="board:list"] {
+  flex: 1;
+  min-height: 6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-demo="board"] [data-part~="board:card"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sui-space-2);
+  margin: 0 0 var(--sui-space-2);
+  padding: var(--sui-space-2);
+  border: 1px solid var(--sui-color-border);
+  border-radius: var(--sui-radius-md);
+  background: var(--sui-color-bg);
+  color: var(--sui-color-fg);
+  cursor: grab;
+  translate: var(--sui-board-x) var(--sui-board-y);
+  user-select: none;
+}
+
+[data-demo="board"] [data-part~="board:card"][data-lifted] {
+  z-index: 1;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+[data-demo="board"] [data-part~="board:card"][data-lifted="pointer"] {
+  margin-bottom: calc(-1 * var(--sui-board-slot-height));
+  cursor: grabbing;
+}
+
+[data-demo="board"] [data-part~="board:slot"] {
+  box-sizing: border-box;
+  height: var(--sui-board-slot-height);
+  margin: 0 0 var(--sui-space-2);
+  border: 2px dashed var(--sui-color-accent);
+  border-radius: var(--sui-radius-md);
+}
+
+[data-demo="board"] [data-part~="board:handle"] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--sui-control-height);
+  height: var(--sui-control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--sui-radius-md);
+  background: none;
+  color: var(--sui-color-muted);
+  cursor: grab;
+}
+
 [data-demo="search-field"] [data-part~="search-field:root"] {
   display: flex;
   align-items: center;
