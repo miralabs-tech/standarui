@@ -86,14 +86,40 @@ describe("bar-chart without a DOM", () => {
     }
   });
 
+  it("reaches every bar when the series never share a group", () => {
+    const data = [
+      { day: "Mon", done: 4, planned: null },
+      { day: "Tue", done: null, planned: 6 },
+      { day: "Wed", done: 7, planned: null },
+      { day: "Thu", done: null, planned: 2 },
+    ];
+    const walk = (from: { index: number; series: number }, move: "nextGroup" | "prevGroup") => {
+      const seen = [from];
+      for (let next = moveBar({ data, series: SERIES }, from, move); next !== null; ) {
+        seen.push(next);
+        next = moveBar({ data, series: SERIES }, next, move);
+      }
+      return seen;
+    };
+    const bars = [
+      { index: 0, series: 0 },
+      { index: 1, series: 1 },
+      { index: 2, series: 0 },
+      { index: 3, series: 1 },
+    ];
+
+    expect(walk({ index: 0, series: 0 }, "nextGroup")).toEqual(bars);
+    expect(walk({ index: 3, series: 1 }, "prevGroup")).toEqual([...bars].reverse());
+  });
+
   it("walks over missing bars without wrapping", () => {
     const shape = { data: DATA, series: SERIES };
 
-    expect(moveBar(shape, { index: 0, series: 0 }, "nextGroup")).toEqual({ index: 2, series: 0 });
+    expect(moveBar(shape, { index: 0, series: 0 }, "nextGroup")).toEqual({ index: 1, series: 1 });
     expect(moveBar(shape, { index: 2, series: 0 }, "nextGroup")).toBeNull();
     expect(moveBar(shape, { index: 0, series: 0 }, "prevGroup")).toBeNull();
     expect(moveBar(shape, { index: 1, series: 1 }, "prevSeries")).toBeNull();
-    expect(moveBar(shape, { index: 0, series: 1 }, "last")).toEqual({ index: 1, series: 1 });
+    expect(moveBar(shape, { index: 0, series: 1 }, "last")).toEqual({ index: 2, series: 0 });
     expect(moveBar(shape, { index: 0, series: 0 }, "first")).toBeNull();
   });
 });
