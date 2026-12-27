@@ -54,6 +54,7 @@ All notable changes to this project are documented in this file. The format foll
 - `select`, `menu`, `popover`, `date-picker`, `color-picker` and `dialog`: the backdrop of a surface mounted open inside a modal dialog is no longer inert, and a touch on it closes that surface alone, not the one holding it.
 - `date-picker`: clearing a date from the keyboard leaves the focus on the trigger instead of losing it on the page.
 - `slider` and `splitter`: a value held with a gamepad is kept, and the end of the change reported, when the focus leaves it without A or B. The splitter used to go back to its starting size.
+- `radio-group`: in the app mode of the spatial engine, an arrow key at the end of a group with nothing beyond it keeps the value, instead of checking the radio at the other end. This needs `@standarx/nav` 0.4.3 or later.
 - `slider`, `date-field`, `date-picker` and `color-picker`: in the app mode of the spatial engine, the arrow keys now change a date segment, a color channel or the color area, and an arrow with nothing to do moves the focus on, so a slider no longer holds a remote.
 - `slider` and `splitter`: after a click, the focus ring now shows as soon as a key moves the thumb or resizes the panel.
 - `slider` and `splitter`: in the app mode of the spatial engine, the arrow keys move the thumb or resize the panel again instead of moving the focus away.
