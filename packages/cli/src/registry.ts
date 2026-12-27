@@ -220,7 +220,13 @@ export function createRegistryClient(
     try {
       response = await fetchRetrying(context.fetch, target.url, headers);
     } catch (error) {
-      throw new CliError(`cannot reach ${target.url}: ${(error as Error).message}`);
+      let reason = (error as Error).message;
+      for (const value of Object.values(headers)) {
+        // fetch quotes a refused value trimmed of its surrounding blanks.
+        const secret = value.trim();
+        if (secret !== "") reason = reason.replaceAll(secret, "***");
+      }
+      throw new CliError(`cannot reach ${target.url}: ${reason}`);
     }
     if (!response.ok) {
       throw new CliError(`registry answered ${response.status} for ${target.url}`);

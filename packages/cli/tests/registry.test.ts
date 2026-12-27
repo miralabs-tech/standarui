@@ -92,6 +92,35 @@ describe("createRegistryClient", () => {
   });
 });
 
+describe("a header value that cannot be sent", () => {
+  it("is not printed, and the error still names the URL", async () => {
+    const context: CliContext = {
+      cwd: process.cwd(),
+      env: { ACME_TOKEN: "first-half\nsecond-half\n" },
+      fetch,
+      out: () => {},
+      err: () => {},
+    };
+    const config = {
+      ...defaultConfig(),
+      registries: {
+        "@acme": {
+          url: "http://127.0.0.1:9/r/{name}.json",
+          headers: { Authorization: `Bearer ${placeholder("ACME_TOKEN")}` },
+        },
+      },
+    };
+    const client = createRegistryClient(context, config, "0.0.0", undefined);
+    const message = await client.loadItem("@acme", "card").then(
+      () => "",
+      (error: Error) => error.message,
+    );
+    expect(message).toContain("cannot reach http://127.0.0.1:9/r/card.json");
+    expect(message).not.toContain("first-half");
+    expect(message).not.toContain("second-half");
+  });
+});
+
 describe("parseRef", () => {
   it("sends a bare name to the parent and @ns/name to its registry", () => {
     expect(parseRef("select", "@standarui")).toEqual({ registry: "@standarui", name: "select" });
