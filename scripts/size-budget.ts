@@ -1190,7 +1190,7 @@ const budgets: readonly Budget[] = [
   {
     name: "tree-view",
     entries: ["components/tree-view/index.js"],
-    limit: 5.75 * KB, // measured 5.56
+    limit: 6 * KB, // measured 5.75 on 2026-12-27 (the d-pad enters where Tab does)
     external: ["../../*"],
     note: "component only — the engine is external",
   },
