@@ -825,7 +825,9 @@ describe("Board, with a mouse, in columns that scroll", () => {
       expect(slot.height).toBeCloseTo(place.height, 0);
       expect(card(container, "e").getBoundingClientRect().top).toBeCloseTo(above.top, 0);
       expect(list.scrollTop).toBe(scrolled);
-      expect(card(container, "f").getBoundingClientRect().left).toBeCloseTo(place.left + 8, 0);
+      // Firefox and WebKit round where the mouse lands by up to a pixel.
+      const travelled = card(container, "f").getBoundingClientRect().left - place.left;
+      expect(Math.abs(travelled - 8)).toBeLessThan(1);
       expect(card(container, "f").getBoundingClientRect().width).toBeCloseTo(place.width, 0);
       await release({ x: from.x + 8, y: from.y });
     },
