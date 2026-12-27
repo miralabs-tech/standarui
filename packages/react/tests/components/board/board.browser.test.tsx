@@ -1,6 +1,6 @@
 import { createInputSystem, type InputSystem } from "@standarx/nav";
 import { spatialPlugin } from "@standarx/nav/spatial";
-import { act, type ReactNode, useState } from "react";
+import { act, type CSSProperties, type ReactNode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 import { Board } from "../../../src/components/board/composed";
@@ -50,12 +50,23 @@ const SHEET = `
   [data-part~="board:card"][data-lifted="pointer"] {
     position: relative;
     z-index: 1;
-    margin-bottom: calc(-1 * var(--sui-board-slot-height));
   }
   [data-part~="board:slot"] { height: var(--sui-board-slot-height); }
   [data-part~="board:handle"] { width: 30px; padding: 0; }
   .scroller { height: 120px; overflow-y: auto; }
   .narrow { width: 200px; overflow-x: auto; }
+  .lists [data-part~="board:list"] { height: 100px; overflow-y: auto; }
+  .sections [data-part~="board:column"] { height: 130px; overflow-y: auto; }
+  .glass [data-part~="board:column"] {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+  .glass [data-part~="board:column"]:has([data-lifted="pointer"]) {
+    position: relative;
+    z-index: 1;
+  }
+  [data-part~="board:card"] input { width: 40px; }
+  .spaced [data-part~="board:card"], .spaced [data-part~="board:slot"] { margin-bottom: 8px; }
 `;
 
 type Columns = { key: string; label: string; items: string[] }[];
@@ -90,14 +101,18 @@ function Tasks({
   dir,
   frame,
   intents,
+  content,
+  cardStyle,
 }: {
   readonly initial?: Columns;
   readonly disabled?: boolean;
   readonly apply?: "refused" | "later";
   readonly motion?: "full" | undefined;
   readonly dir?: "rtl";
-  readonly frame?: "scroller" | "narrow";
+  readonly frame?: string | undefined;
   readonly intents?: InputSystem;
+  readonly content?: ReactNode;
+  readonly cardStyle?: CSSProperties;
 }) {
   const [columns, setColumns] = useState(initial);
   change = setColumns;
@@ -119,7 +134,7 @@ function Tasks({
           announceMove={({ phase, label, column, position, total }) =>
             `${phase} ${label}: ${column} ${position}/${total}`
           }
-          parts={{ card: { onClick: onCardClick } }}
+          parts={{ card: { onClick: onCardClick, style: cardStyle } }}
           onMove={(details) => {
             onMove(details);
             const next = () =>
@@ -131,9 +146,11 @@ function Tasks({
           {(item) => (
             <>
               <span>{item}</span>
-              <button type="button" data-inner={item} onClick={onInner}>
-                x
-              </button>
+              {content ?? (
+                <button type="button" data-inner={item} onClick={onInner}>
+                  x
+                </button>
+              )}
             </>
           )}
         </Board>
@@ -755,6 +772,168 @@ describe("Board, with a mouse", () => {
   });
 });
 
+describe("Board, with a mouse, in columns that scroll", () => {
+  const long: Columns = [
+    { key: "todo", label: "To do", items: ["a", "b", "c", "e", "f"] },
+    { key: "doing", label: "Doing", items: [] },
+    { key: "done", label: "Done", items: ["d"] },
+  ];
+  const listOf = (root: ParentNode, key: string) =>
+    column(root, key).querySelector("ul") as HTMLElement;
+  const hit = (node: HTMLElement) => {
+    const at = centre(node);
+    return document.elementFromPoint(at.x, at.y)?.closest("li[data-key]");
+  };
+
+  it.each(["lists", "sections", "lists glass"])(
+    "shows the dragged card over another column (%s)",
+    async (frame) => {
+      const { container } = mount(<Tasks frame={frame} initial={long} />);
+      const from = grab(container, "a");
+      const over = centre(card(container, "d"));
+      const to = { x: over.x - 30, y: over.y - 4 };
+
+      await press(from);
+      await travel({ x: from.x + 8, y: from.y });
+      await travel(to);
+
+      const dragged = card(container, "a");
+      expect(hit(dragged)).toBe(dragged);
+      expect(centre(dragged.querySelector("span")!).x).toBeCloseTo(to.x, 0);
+      expect(centre(dragged.querySelector("span")!).y).toBeCloseTo(to.y, 0);
+      await release(to);
+      expect(cardsIn(container, "done")).toEqual(["a", "d"]);
+    },
+  );
+
+  it.each([undefined, "lists"])(
+    "leaves the slot at the card's own place at the lift (%s)",
+    async (frame) => {
+      const { container } = mount(<Tasks frame={frame} initial={long} />);
+      const list = listOf(container, "todo");
+      list.scrollTop = list.scrollHeight;
+      const scrolled = list.scrollTop;
+      const place = card(container, "f").getBoundingClientRect();
+      const above = card(container, "e").getBoundingClientRect();
+      const from = grab(container, "f");
+
+      await press(from);
+      await travel({ x: from.x + 8, y: from.y });
+
+      const slot = (queryPart(container, "board:slot") as HTMLElement).getBoundingClientRect();
+      expect(slot.top).toBeCloseTo(place.top, 0);
+      expect(slot.height).toBeCloseTo(place.height, 0);
+      expect(card(container, "e").getBoundingClientRect().top).toBeCloseTo(above.top, 0);
+      expect(list.scrollTop).toBe(scrolled);
+      expect(card(container, "f").getBoundingClientRect().left).toBeCloseTo(place.left + 8, 0);
+      expect(card(container, "f").getBoundingClientRect().width).toBeCloseTo(place.width, 0);
+      await release({ x: from.x + 8, y: from.y });
+    },
+  );
+
+  const inline = (node: HTMLElement) =>
+    [
+      "position",
+      "left",
+      "top",
+      "width",
+      "height",
+      "box-sizing",
+      "margin-top",
+      "margin-right",
+      "margin-bottom",
+      "margin-left",
+    ].map((name) => node.style.getPropertyValue(name));
+
+  it.each(["a drop", "a drop in place", "Escape", "the card leaving", "an unmount"])(
+    "gives the card its inline styles back after %s",
+    async (how) => {
+      const handle = mount(<Tasks cardStyle={{ width: "100px", marginLeft: "3px" }} />);
+      const node = card(handle.container, "a");
+      const before = inline(node);
+      const from = grab(handle.container, "a");
+      const away = centre(column(handle.container, "doing").querySelector("ul")!);
+      const to = how === "a drop in place" ? { x: from.x + 8, y: from.y } : away;
+
+      await press(from);
+      await travel({ x: from.x + 8, y: from.y });
+      await travel(to);
+      expect(node.style.position).toBe("fixed");
+
+      if (how === "Escape") await realKey("{Escape}");
+      if (how === "the card leaving") act(() => change(moved(START, "a", "nowhere", null)));
+      if (how === "an unmount") handle.unmount();
+      await release(to);
+
+      expect(inline(node)).toEqual(before);
+    },
+  );
+
+  it("glides from where it was released when it goes back under its own slot", async () => {
+    const { container } = mount(<Tasks motion="full" frame="spaced" />);
+    const from = grab(container, "c");
+    const to = { x: from.x + 20, y: centre(card(container, "a")).y - 6 };
+
+    await press(from);
+    await travel({ x: from.x + 8, y: from.y });
+    await travel(to);
+    expect(slotAt(container)?.before).toBe("a");
+    const released = card(container, "c").getBoundingClientRect();
+    await realKey("{Escape}");
+
+    const node = card(container, "c");
+    expect(node.getAnimations().length).toBeGreaterThan(0);
+    for (const animation of node.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+    expect(node.getBoundingClientRect().left).toBeCloseTo(released.left, 0);
+    expect(node.getBoundingClientRect().top).toBeCloseTo(released.top, 0);
+    await release(to);
+  });
+
+  it.each([
+    [
+      "a link",
+      <a key="c" href="#card">
+        go
+      </a>,
+    ],
+    ["a field", <input key="c" aria-label="Note" />],
+    [
+      "a label",
+      <label key="c" htmlFor="none">
+        tag
+      </label>,
+    ],
+    [
+      "an element with a tabindex",
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the control under test
+      <span key="c" tabIndex={0}>
+        tab
+      </span>,
+    ],
+    [
+      "an editable element",
+      <span key="c" contentEditable suppressContentEditableWarning>
+        edit
+      </span>,
+    ],
+  ])("does not drag from %s inside the card", async (_name, content) => {
+    const { container } = mount(<Tasks content={content} />);
+    const control = card(container, "a").lastElementChild!;
+    const from = centre(control);
+    const to = centre(column(container, "doing").querySelector("ul")!);
+
+    await press(from);
+    await travel(to);
+
+    untouched(container, "a");
+    await release(to);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+});
+
 describe("Board, with a finger", () => {
   it.skipIf(server.browser !== "chromium")("drags by the handle only", async () => {
     const { container } = mount(<Tasks />);
@@ -867,6 +1046,23 @@ describe("Board, during a drag", () => {
     await pause(800);
     expect(max).toBeGreaterThan(0);
     expect(scroller.scrollLeft).toBe(max);
+    expect(slotAt(container)?.column).toBe("done");
+    gesture.cancel();
+  });
+
+  it("scrolls the board sideways in RTL, towards its end on the left", async () => {
+    const { container } = mount(<Tasks frame="narrow" dir="rtl" />);
+    const scroller = container.querySelector(".narrow") as HTMLElement;
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    const box = scroller.getBoundingClientRect();
+    const gesture = synthetic(container, "a", {
+      x: box.left + 5,
+      y: centre(card(container, "a")).y,
+    });
+
+    await pause(800);
+    expect(max).toBeGreaterThan(0);
+    expect(scroller.scrollLeft).toBe(-max);
     expect(slotAt(container)?.column).toBe("done");
     gesture.cancel();
   });
