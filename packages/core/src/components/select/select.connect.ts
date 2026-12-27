@@ -218,7 +218,8 @@ export function connect<T extends PropTypes, M extends boolean = false>(
       "data-value": item.value,
       "data-label": item.label,
       "data-state": selected ? "checked" : "unchecked",
-      "data-highlighted": dataAttr(highlighted),
+      // A finger has no position between two taps: painting one reads as a choice.
+      "data-highlighted": dataAttr(highlighted && focusSource !== "touch"),
       "data-disabled": dataAttr(itemDisabled),
       "data-highlighted-flash": dataAttr(flashingValue === item.value),
       "data-focus-source": highlighted ? (focusSource ?? undefined) : undefined,
