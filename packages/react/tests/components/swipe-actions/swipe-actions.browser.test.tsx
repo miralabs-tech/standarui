@@ -127,6 +127,28 @@ describe("SwipeActions", () => {
     await expectNoAxeViolations(handle.container);
   });
 
+  it("says it opened once per change of side", async () => {
+    const onOpenChange = vi.fn();
+    const handle = mount(<Rows onOpenChange={onOpenChange} />);
+    const [row] = rowsOf(handle.container) as [HTMLElement];
+    await swipe(row, -60);
+
+    await swipe(row, -20);
+    expect(offsetOf(row)).toBe("-80px");
+
+    pointer += 1;
+    const content = queryPart(row, "content") as HTMLElement;
+    act(() => send(content, "pointerdown", 150, "touch"));
+    act(() => send(document, "pointermove", 130, "touch"));
+    act(() => send(document, "pointercancel", 130, "touch"));
+    expect(offsetOf(row)).toBe("-80px");
+    expect(onOpenChange.mock.calls).toEqual([[{ open: true, side: "end" }]]);
+
+    await swipe(row, 220);
+    expect(onOpenChange).toHaveBeenLastCalledWith({ open: true, side: "start" });
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
+  });
+
   it("settles back short of 45 %, and ignores a mouse", async () => {
     const handle = mount(<Rows />);
     const [row] = rowsOf(handle.container) as [HTMLElement];
