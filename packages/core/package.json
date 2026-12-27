@@ -21,6 +21,7 @@
     "./avatar": "./dist/components/avatar/index.js",
     "./badge": "./dist/components/badge/index.js",
     "./bar-chart": "./dist/components/bar-chart/index.js",
+    "./board": "./dist/components/board/index.js",
     "./breadcrumb": "./dist/components/breadcrumb/index.js",
     "./button": "./dist/components/button/index.js",
     "./calendar": "./dist/components/calendar/index.js",

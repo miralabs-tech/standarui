@@ -39,6 +39,7 @@ import {
 import { AvatarFallback, AvatarImage, AvatarRoot } from "../src/components/avatar";
 import { BadgeRoot } from "../src/components/badge";
 import { BarChart } from "../src/components/bar-chart";
+import { Board } from "../src/components/board";
 import {
   BreadcrumbEllipsis,
   BreadcrumbEllipsisTrigger,
@@ -698,6 +699,17 @@ describe("server rendering", () => {
         getLabel={(item) => item}
         moveUpLabel={(name) => `Move ${name} up`}
         moveDownLabel={(name) => `Move ${name} down`}
+      />,
+    ],
+    [
+      "board",
+      <Board
+        key="bd"
+        label="Tasks"
+        columns={[{ key: "todo", label: "To do", items: ["Ada"] }]}
+        getKey={(item) => item}
+        getLabel={(item) => item}
+        moveLabel={(name) => `Move ${name}`}
       />,
     ],
     ["swipe-actions", <SwipeActions key="sa" menuLabel="Actions" actions={[]} />],
