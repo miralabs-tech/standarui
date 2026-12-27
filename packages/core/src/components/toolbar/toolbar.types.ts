@@ -46,6 +46,8 @@ export interface ToolbarSchema extends MachineSchema {
     focusedValue: string | null;
     /** The modality the focus arrived under, held until it leaves. */
     focusSource: InputModality | null;
+    /** Whether an item is the current page, published for `connect`. */
+    hasCurrentPage: boolean;
   };
   event:
     | { type: "ITEM.FOCUS"; value: string }

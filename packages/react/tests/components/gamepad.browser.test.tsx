@@ -496,7 +496,7 @@ describe("the d-pad of the gamepad, entering a bar where Tab enters", () => {
   const pages = ["Home", "Search", "Library", "Profile"];
   const plain = ["One", "Two", "Three", "Four"];
 
-  function links(current: string): React.ReactNode {
+  function links(current: string, trailing?: React.ReactNode): React.ReactNode {
     return (
       <ToolbarRoot label="Sections">
         {pages.map((page) => (
@@ -511,7 +511,32 @@ describe("the d-pad of the gamepad, entering a bar where Tab enters", () => {
             }
           />
         ))}
+        {trailing}
       </ToolbarRoot>
+    );
+  }
+
+  function inHeader(bar: React.ReactNode): React.ReactNode {
+    return <header data-snav="container">{bar}</header>;
+  }
+
+  const help = (
+    <button type="button" style={cell}>
+      Help
+    </button>
+  );
+
+  function controlledTabs(value: string, onValueChange: () => void): React.ReactNode {
+    return (
+      <TabsRoot activationMode="automatic" value={value} onValueChange={onValueChange}>
+        <TabsList aria-label="Numbers">
+          {["One", "Two", "Three"].map((label) => (
+            <TabsTrigger key={label} value={label} style={cell}>
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </TabsRoot>
     );
   }
 
@@ -627,5 +652,107 @@ describe("the d-pad of the gamepad, entering a bar where Tab enters", () => {
       selected: view.container.querySelector('[aria-selected="true"]')?.textContent,
       calls: onValueChange.mock.calls,
     }).toEqual({ focus: "Three", selected: "Three", calls: [] });
+  });
+
+  it("lands on the item it left in a toolbar whose page did not change", async () => {
+    const { view, origin } = await mountFromOrigin(links("Library"));
+    await pad("moveDown");
+    await reach(view.container, "Search");
+    await pad("moveUp");
+    expect(document.activeElement).toBe(origin);
+    await pad("moveDown");
+    expect(focusedText()).toBe("Search");
+  });
+
+  it("is where Tab enters a toolbar whose page did not change", async () => {
+    const { origin } = await mountFromOrigin(links("Library"));
+    await realKey("{Tab}");
+    await realKey("{ArrowLeft}");
+    expect(focusedText()).toBe("Search");
+    await realKey("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(origin);
+    await realKey("{Tab}");
+    expect(focusedText()).toBe("Search");
+  });
+
+  it("lands on the new current page of a toolbar inside a parent zone it had left", async () => {
+    const { view, origin } = await mountFromOrigin(inHeader(links("Library")));
+    await pad("moveDown");
+    await reach(view.container, "Search");
+    await pad("moveUp");
+    expect(document.activeElement).toBe(origin);
+
+    view.render(padScene(inHeader(links("Profile"))));
+    await settle();
+    await pad("moveDown");
+    expect(focusedText()).toBe("Profile");
+  });
+
+  it("is where Tab enters a toolbar inside a parent zone whose page changed outside", async () => {
+    const { view, origin } = await mountFromOrigin(inHeader(links("Library")));
+    await realKey("{Tab}");
+    await realKey("{ArrowLeft}");
+    expect(focusedText()).toBe("Search");
+    await realKey("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(origin);
+
+    view.render(padScene(inHeader(links("Profile"))));
+    await settle();
+    await realKey("{Tab}");
+    expect(focusedText()).toBe("Profile");
+  });
+
+  it("lands on the selected tab inside a parent zone after its value changed outside", async () => {
+    const onValueChange = vi.fn();
+    const { view, origin } = await mountFromOrigin(
+      inHeader(controlledTabs("Three", onValueChange)),
+    );
+    await pad("moveDown");
+    expect(focusedText()).toBe("Three");
+    await pad("moveUp");
+    expect(document.activeElement).toBe(origin);
+
+    view.render(padScene(inHeader(controlledTabs("One", onValueChange))));
+    await settle();
+    await pad("moveDown");
+    await settle();
+    expect({
+      focus: focusedText(),
+      selected: view.container.querySelector('[aria-selected="true"]')?.textContent,
+      calls: onValueChange.mock.calls,
+    }).toEqual({ focus: "One", selected: "One", calls: [] });
+  });
+
+  it("is where Tab enters a tab list inside a parent zone after its value changed outside", async () => {
+    const onValueChange = vi.fn();
+    const { view, origin } = await mountFromOrigin(
+      inHeader(controlledTabs("Three", onValueChange)),
+    );
+    await realKey("{Tab}");
+    expect(focusedText()).toBe("Three");
+    fire(() => origin.focus());
+    await settle();
+    expect(document.activeElement).toBe(origin);
+
+    view.render(padScene(inHeader(controlledTabs("One", onValueChange))));
+    await settle();
+    await realKey("{Tab}");
+    expect({
+      focus: focusedText(),
+      selected: view.container.querySelector('[aria-selected="true"]')?.textContent,
+      calls: onValueChange.mock.calls,
+    }).toEqual({ focus: "One", selected: "One", calls: [] });
+  });
+
+  it("lands on the current page of a toolbar holding a tab stop after its items", async () => {
+    await mountFromOrigin(links("Library", help), "above-end");
+    await pad("moveDown");
+    expect(focusedText()).toBe("Library");
+  });
+
+  it("is where Tab enters a toolbar holding a tab stop after its items", async () => {
+    await mountFromOrigin(links("Library", help), "above-end");
+    await realKey("{Tab}");
+    expect(focusedText()).toBe("Library");
   });
 });

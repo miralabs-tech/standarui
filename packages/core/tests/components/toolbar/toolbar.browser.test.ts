@@ -437,10 +437,28 @@ describe("toolbar — the parts", () => {
     expect(root.getAttribute("aria-label")).toBe("Formatting");
     expect(root.getAttribute("data-orientation")).toBe("horizontal");
     expect(root.hasAttribute("aria-orientation")).toBe(false);
-    // One spatial zone, entered on the control the user left (the engine's
-    // default `last` strategy), and no wrap so the d-pad can leave the bar.
+    // One spatial zone, entered on the control the user left while no item is the
+    // current page (the engine's default `last` strategy), and no wrap so the
+    // d-pad can leave the bar.
     expect(root.getAttribute("data-snav")).toBe("container");
     expect(root.hasAttribute("data-snav-wrap")).toBe(false);
+  });
+
+  it("asks for the entry on its tab stop only while an item is the current page", async () => {
+    const harness = render();
+    const root = harness.part("root");
+    const list = items(harness);
+    expect(root.hasAttribute("data-snav-enter")).toBe(false);
+
+    list[2]?.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+
+    list[2]?.removeAttribute("aria-current");
+    await vi.waitFor(() => {
+      expect(root.hasAttribute("data-snav-enter")).toBe(false);
+    });
   });
 
   it("says so when the bar has no accessible name, and stays quiet when it has one", () => {

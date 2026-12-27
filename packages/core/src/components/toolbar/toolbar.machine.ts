@@ -45,6 +45,7 @@ export const machine: Machine<ToolbarSchema> = createMachine<ToolbarSchema>({
       tabbableValue: bindable<string | null>(() => ({ defaultValue: null })),
       focusedValue: bindable<string | null>(() => ({ defaultValue: null })),
       focusSource: bindable<InputModality | null>(() => ({ defaultValue: null })),
+      hasCurrentPage: bindable<boolean>(() => ({ defaultValue: false })),
     };
   },
 
@@ -147,6 +148,7 @@ export const machine: Machine<ToolbarSchema> = createMachine<ToolbarSchema>({
       // `getRemovalIndex` belongs to the transient collections (a menu), not to a
       // bar that is part of the page.
       syncItems({ context, scope }) {
+        context.set("hasCurrentPage", getCurrentValue(scope) !== null);
         const items = getItemEls(scope);
         const values = getItemValues(scope);
         const isDisabled = (index: number): boolean =>
@@ -171,6 +173,7 @@ export const machine: Machine<ToolbarSchema> = createMachine<ToolbarSchema>({
       // is the focused item and stays there; a re-render on the same page never gets
       // here, so the memory of where the user left the bar survives it.
       followCurrentPage({ context, scope }) {
+        context.set("hasCurrentPage", getCurrentValue(scope) !== null);
         if (context.get("focusedValue") !== null) return;
         const current = getCurrentValue(scope);
         if (current !== null) context.set("tabbableValue", current);
