@@ -70,6 +70,15 @@ describe("number-ticker without a DOM", () => {
     expect(ticker.api().text).toBe("2");
   });
 
+  it("announces the current value once announce is switched on", () => {
+    const ticker = start({ value: 10, announce: false });
+
+    ticker.setProps({ value: 50 });
+    ticker.setProps({ announce: true });
+
+    expect(ticker.api().text).toBe("50");
+  });
+
   it("is a live region only when asked", () => {
     expect(start({ value: 1 }).api().getValueProps()["aria-live"]).toBeUndefined();
     expect(start({ value: 1, announce: true }).api().getValueProps()["aria-live"]).toBe("polite");
