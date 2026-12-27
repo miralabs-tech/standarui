@@ -552,9 +552,12 @@ describe("the d-pad of the gamepad, entering a bar where Tab enters", () => {
     );
   }
 
-  function tabs(onValueChange: () => void): React.ReactNode {
+  function tabs(
+    onValueChange: () => void,
+    activationMode: "automatic" | "manual" = "automatic",
+  ): React.ReactNode {
     return (
-      <TabsRoot activationMode="automatic" defaultValue="Three" onValueChange={onValueChange}>
+      <TabsRoot activationMode={activationMode} defaultValue="Three" onValueChange={onValueChange}>
         <TabsList aria-label="Numbers">
           {["One", "Two", "Three"].map((label) => (
             <TabsTrigger key={label} value={label} style={cell}>
@@ -742,6 +745,39 @@ describe("the d-pad of the gamepad, entering a bar where Tab enters", () => {
       selected: view.container.querySelector('[aria-selected="true"]')?.textContent,
       calls: onValueChange.mock.calls,
     }).toEqual({ focus: "One", selected: "One", calls: [] });
+  });
+
+  it("comes back to the selected tab of a manual list it had left from another tab", async () => {
+    const onValueChange = vi.fn();
+    const { origin } = await mountFromOrigin(tabs(onValueChange, "manual"));
+    await pad("moveDown");
+    await pad("moveLeft");
+    await pad("moveLeft");
+    expect(focusedText()).toBe("One");
+    await pad("moveUp");
+    expect(document.activeElement).toBe(origin);
+    await pad("moveDown");
+    await settle();
+    expect({ focus: focusedText(), calls: onValueChange.mock.calls }).toEqual({
+      focus: "Three",
+      calls: [],
+    });
+  });
+
+  it("is where Tab enters a manual tab list it had left from another tab", async () => {
+    const onValueChange = vi.fn();
+    const { origin } = await mountFromOrigin(tabs(onValueChange, "manual"));
+    await realKey("{Tab}");
+    await realKey("{ArrowLeft}");
+    await realKey("{ArrowLeft}");
+    expect(focusedText()).toBe("One");
+    fire(() => origin.focus());
+    await settle();
+    await realKey("{Tab}");
+    expect({ focus: focusedText(), calls: onValueChange.mock.calls }).toEqual({
+      focus: "Three",
+      calls: [],
+    });
   });
 
   it("lands on the current page of a toolbar holding a tab stop after its items", async () => {

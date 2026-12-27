@@ -7,7 +7,7 @@ import {
   type ListboxRootProps,
 } from "../../../src/components/listbox/listbox";
 import { focusedText, mountFromOrigin, pad } from "../../pad.harness";
-import { realKey, settle, unmountAll } from "../../render-harness";
+import { fire, realKey, settle, unmountAll } from "../../render-harness";
 
 afterEach(() => unmountAll());
 
@@ -95,5 +95,51 @@ describe("the d-pad of the gamepad, entering a listbox where Tab enters", () => 
     await mountFromOrigin(letters({ defaultValue: ["E"] }));
     await realKey("{Tab}");
     expect(focusedText()).toBe("E");
+  });
+
+  it("P5 comes back to the first selected option of a multiple listbox, not to the one it left", async () => {
+    const onValueChange = vi.fn();
+    const { view, origin } = await mountFromOrigin(
+      letters({ selectionMode: "multiple", defaultValue: ["B", "D"], onValueChange }),
+      "before",
+    );
+    await pad("moveRight");
+    await settle();
+    expect(focusedText()).toBe("B");
+    for (let step = 0; step < 3; step += 1) {
+      await pad("moveDown");
+      await settle();
+    }
+    expect(focusedText()).toBe("E");
+    await pad("moveLeft");
+    await settle();
+    expect(document.activeElement).toBe(origin);
+    await pad("moveRight");
+    await settle();
+    expect({
+      focus: focusedText(),
+      selected: selected(view.container),
+      calls: onValueChange.mock.calls,
+    }).toEqual({ focus: "B", selected: ["B", "D"], calls: [] });
+  });
+
+  it("K2 is where a real Tab enters a multiple listbox it had left from another option", async () => {
+    const onValueChange = vi.fn();
+    const { view, origin } = await mountFromOrigin(
+      letters({ selectionMode: "multiple", defaultValue: ["B", "D"], onValueChange }),
+      "before",
+    );
+    await realKey("{Tab}");
+    expect(focusedText()).toBe("B");
+    for (let step = 0; step < 3; step += 1) await realKey("{ArrowDown}");
+    expect(focusedText()).toBe("E");
+    fire(() => origin.focus());
+    await settle();
+    await realKey("{Tab}");
+    expect({
+      focus: focusedText(),
+      selected: selected(view.container),
+      calls: onValueChange.mock.calls,
+    }).toEqual({ focus: "B", selected: ["B", "D"], calls: [] });
   });
 });
