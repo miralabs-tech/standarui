@@ -307,6 +307,31 @@ describe("select — controlled and uncontrolled", () => {
     expect(harness.service.state.get()).toBe("closed");
   });
 
+  it("holds the select open for a release that comes late", () => {
+    vi.useFakeTimers();
+    const harness = run();
+
+    harness.service.send({ type: "TRIGGER.POINTERDOWN" });
+    vi.advanceTimersByTime(1000);
+    harness.service.send({ type: "TRIGGER.CLICK" });
+    expect(harness.service.state.get()).toBe("open");
+
+    harness.service.send({ type: "TRIGGER.POINTERDOWN" });
+    harness.service.send({ type: "TRIGGER.CLICK" });
+    expect(harness.service.state.get()).toBe("closed");
+  });
+
+  it("does not let a press dragged off the trigger eat the next click", () => {
+    vi.useFakeTimers();
+    const harness = run();
+
+    harness.service.send({ type: "TRIGGER.POINTERDOWN" });
+    vi.advanceTimersByTime(1000);
+    harness.service.send({ type: "TRIGGER.POINTERDOWN" });
+    harness.service.send({ type: "TRIGGER.CLICK" });
+    expect(harness.service.state.get()).toBe("closed");
+  });
+
   it("remembers where the keyboard asked the highlight to land before there was one", () => {
     const harness = run();
     harness.service.send({ type: "TRIGGER.KEYDOWN", action: "last" });

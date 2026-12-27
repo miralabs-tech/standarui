@@ -533,13 +533,13 @@
         "name": "id",
         "type": "string",
         "notes": "Ties the group to its label. Any stable string the consumer owns.",
-        "source": "select.types.ts:315"
+        "source": "select.types.ts:319"
       },
       {
         "name": "label?",
         "type": "boolean",
         "notes": "The group renders an `itemGroupLabel` part — wires `aria-labelledby`. Declared, never assumed: written blind, the attribute is a dead IDREF *and* no accessible name at once (same shape as `MenuItemGroupProps.label`).",
-        "source": "select.types.ts:321"
+        "source": "select.types.ts:325"
       }
     ]
   },

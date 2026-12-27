@@ -585,15 +585,21 @@ describe("select — committing", () => {
     const positioner = slot(harness, "positioner");
     expect(positioner.style.width).toBe("140px");
 
-    item(harness, "apple").click();
-    // What the commit really does to the trigger: the caption becomes the
-    // selected label and the trigger resizes under a surface that is still open
-    // and fully opaque. Filmed as an 82px jump one frame before the fade.
-    slot(harness, "trigger").style.width = "60px";
-    await frames(3);
+    // The blink's timer is held: on a loaded machine it ends before the frames do.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      item(harness, "apple").click();
+      // What the commit really does to the trigger: the caption becomes the
+      // selected label and the trigger resizes under a surface that is still open
+      // and fully opaque. Filmed as an 82px jump one frame before the fade.
+      slot(harness, "trigger").style.width = "60px";
+      await frames(3);
 
-    expect(harness.api().open).toBe(true);
-    expect(positioner.style.width).toBe("140px");
+      expect(harness.api().open).toBe(true);
+      expect(positioner.style.width).toBe("140px");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("goes on tracking the trigger when the commit leaves the surface open", async () => {

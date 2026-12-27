@@ -364,6 +364,39 @@ describe("menu — controlled and uncontrolled", () => {
     }
   });
 
+  it("holds the menu open for a release that comes late", () => {
+    vi.useFakeTimers();
+    try {
+      const harness = run();
+
+      harness.service.send({ type: "TRIGGER.POINTERDOWN" });
+      vi.advanceTimersByTime(1000);
+      harness.service.send({ type: "TRIGGER.CLICK" });
+      expect(harness.service.state.get()).toBe("open");
+
+      harness.service.send({ type: "TRIGGER.POINTERDOWN" });
+      harness.service.send({ type: "TRIGGER.CLICK" });
+      expect(harness.service.state.get()).toBe("closed");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not let a press dragged off the trigger eat the next click", () => {
+    vi.useFakeTimers();
+    try {
+      const harness = run();
+
+      harness.service.send({ type: "TRIGGER.POINTERDOWN" });
+      vi.advanceTimersByTime(1000);
+      harness.service.send({ type: "TRIGGER.POINTERDOWN" });
+      harness.service.send({ type: "TRIGGER.CLICK" });
+      expect(harness.service.state.get()).toBe("closed");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("remembers where the keyboard asked the highlight to land before there was one", () => {
     // The content is not mounted when the key is pressed, so the request has to
     // outlive the event that made it — `highlightInitial` honours it on entry.

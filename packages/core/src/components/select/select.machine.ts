@@ -76,9 +76,9 @@ const POSITION_STYLES = ["position", "top", "left", "transform", "width"] as con
 const FLASH_DURATION_MS = 150;
 
 /**
- * How long after an opening press a click on the same trigger is *not* a toggle.
- * Press-drag-release: the pointer goes down, the select opens, and the release
- * that follows on the trigger must leave it open.
+ * How long after an opening a click on the same trigger is *not* a toggle. The
+ * click of the opening press is recognised on its own, however late it comes; this
+ * grace is what is left for the second click of a double click.
  */
 const REOPEN_GRACE_MS = 300;
 
@@ -206,6 +206,7 @@ function openSurface(params: Params): void {
   const { context, refs, event } = params;
   if (event.type === "TRIGGER.KEYDOWN") refs.set("pendingHighlight", event.action);
   refs.set("openedAt", Date.now());
+  refs.set("openedByPress", event.type === "TRIGGER.POINTERDOWN");
   context.set("open", true);
 }
 
@@ -353,6 +354,7 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
       pendingHighlight: null,
       flashTimer: null,
       openedAt: 0,
+      openedByPress: false,
       closedByCommit: false,
       // `??` would fold an explicitly controlled `null` onto the default.
       initialValue: controlled === undefined ? prop("defaultValue") : controlled,
@@ -454,7 +456,12 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
       ],
       on: {
         // The release of the press that opened it is not a toggle.
-        "TRIGGER.CLICK": [{ guard: "isWithinReopenGrace" }, { actions: ["closeSelect"] }],
+        "TRIGGER.CLICK": [
+          { guard: "isOpeningClick", actions: ["forgetOpeningPress"] },
+          { guard: "isWithinReopenGrace" },
+          { actions: ["closeSelect"] },
+        ],
+        "TRIGGER.POINTERDOWN": { actions: ["forgetOpeningPress"] },
         "ITEM.POINTERMOVE": {
           guard: "isItemEnabled",
           actions: ["highlightItem", "focusHighlighted"],
@@ -527,6 +534,8 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
 
       isTypeaheadEnabled: ({ prop }) => prop("typeahead") && !prop("disabled"),
 
+      isOpeningClick: ({ refs }) => refs.get("openedByPress"),
+
       isWithinReopenGrace({ refs }) {
         const openedAt = refs.get("openedAt");
         return openedAt !== 0 && Date.now() - openedAt < REOPEN_GRACE_MS;
@@ -535,6 +544,10 @@ export const machine: Machine<SelectSchema> = createMachine<SelectSchema>({
 
     actions: {
       openSelect: openSurface,
+
+      forgetOpeningPress({ refs }) {
+        refs.set("openedByPress", false);
+      },
 
       closeSelect({ context, refs, event }) {
         refs.set("closedByCommit", event.type === "ITEM.COMMIT");

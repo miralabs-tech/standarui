@@ -89,9 +89,9 @@ const POSITION_STYLES = ["position", "top", "left", "transform", "width"] as con
 const FLASH_DURATION_MS = 150;
 
 /**
- * How long after an opening press a click on the same trigger is *not* a toggle.
- * Press-drag-release: the pointer goes down, the menu opens, and the release that
- * follows on the trigger must leave it open.
+ * How long after an opening a click on the same trigger is *not* a toggle. The
+ * click of the opening press is recognised on its own, however late it comes; this
+ * grace is what is left for the second click of a double click.
  */
 const REOPEN_GRACE_MS = 300;
 
@@ -198,6 +198,7 @@ function openSurface(params: Params): void {
     refs.set("anchorPoint", null);
   }
   refs.set("openedAt", Date.now());
+  refs.set("openedByPress", event.type === "TRIGGER.POINTERDOWN");
   context.set("open", true);
 }
 
@@ -378,6 +379,7 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
       flashTimer: null,
       pointerTrail: [],
       openedAt: 0,
+      openedByPress: false,
       pendingHighlight: null,
     };
   },
@@ -414,7 +416,10 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
     // must not refresh `openedAt`. Refreshing it put every second click inside the
     // press-drag-release grace, and a menu button that could not be closed by the
     // button is not a menu button (APG).
-    "TRIGGER.POINTERDOWN": [{ guard: "isOpen" }, { guard: "isEnabled", actions: ["openMenu"] }],
+    "TRIGGER.POINTERDOWN": [
+      { guard: "isOpen", actions: ["forgetOpeningPress"] },
+      { guard: "isEnabled", actions: ["openMenu"] },
+    ],
     "TRIGGER.KEYDOWN": { guard: "isEnabled", actions: ["openMenu"] },
     "TRIGGER.CONTEXTMENU": { guard: "isEnabled", actions: ["setAnchorPoint", "openMenu"] },
     "TRIGGER.LONGPRESS": { guard: "isEnabled", actions: ["setAnchorPoint", "openMenu"] },
@@ -587,9 +592,9 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
 
     actions: {
       /**
-       * The disclosure. `openedAt` is what makes press-drag-release work: the
-       * click that lands on the trigger right after the press that opened the menu
-       * is the *release*, not a second press, and closing there would make a menu
+       * The disclosure. `openedByPress` is what makes press-drag-release work: the
+       * click that lands on the trigger after the press that opened the menu is
+       * the *release*, not a second press, and closing there would make a menu
        * impossible to open with a normal click.
        */
       toggleMenu(params) {
@@ -598,12 +603,20 @@ export const machine: Machine<MenuSchema> = createMachine<MenuSchema>({
           openSurface(params);
           return;
         }
+        if (refs.get("openedByPress")) {
+          refs.set("openedByPress", false);
+          return;
+        }
         const openedAt = refs.get("openedAt");
         if (openedAt !== 0 && Date.now() - openedAt < REOPEN_GRACE_MS) return;
         context.set("open", false);
       },
 
       openMenu: openSurface,
+
+      forgetOpeningPress({ refs }) {
+        refs.set("openedByPress", false);
+      },
 
       /** This level only. `TREE.CLOSE` is the one that walks up. */
       closeMenu({ context }) {

@@ -1,7 +1,7 @@
 import { createInputSystem, type InputSystem } from "@standarx/nav";
 import { spatialPlugin } from "@standarx/nav/spatial";
 import { act, type CSSProperties, type ReactNode, useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 import { Board } from "../../../src/components/board/composed";
 import {
@@ -181,6 +181,20 @@ const slotAt = (root: ParentNode) => {
 const said = () => document.querySelector('[data-sui-live-region="polite"]')?.textContent;
 const hush = () => document.querySelector('[data-sui-live-region="polite"]')?.replaceChildren();
 const pause = (ms = 80) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+
+// Paused at birth: a loaded machine can look only after the glide has ended.
+function holdAnimations(): void {
+  const animate = Element.prototype.animate;
+  const spy = vi.spyOn(Element.prototype, "animate").mockImplementation(function (
+    this: Element,
+    ...args
+  ) {
+    const animation = animate.apply(this, args);
+    animation.pause();
+    return animation;
+  });
+  onTestFinished(() => spy.mockRestore());
+}
 
 function focus(root: ParentNode, key: string): HTMLButtonElement {
   const handle = handleOf(root, key);
@@ -759,6 +773,7 @@ describe("Board, with a mouse", () => {
   });
 
   it("glides from where it was released", async () => {
+    holdAnimations();
     const { container } = mount(<Tasks motion="full" />);
     const from = grab(container, "a");
     const middle = centre(column(container, "doing").querySelector("ul")!);
@@ -882,6 +897,7 @@ describe("Board, with a mouse, in columns that scroll", () => {
   );
 
   it("glides from where it was released when it goes back under its own slot", async () => {
+    holdAnimations();
     const { container } = mount(<Tasks motion="full" frame="spaced" />);
     const from = grab(container, "c");
     const to = { x: from.x + 20, y: centre(card(container, "a")).y - 6 };
@@ -1032,6 +1048,13 @@ describe("Board, during a drag", () => {
 
   const column5 = [{ key: "todo", label: "To do", items: ["a", "b", "c", "e", "f", "g"] }];
 
+  // One step per animation frame: no fixed duration covers a slow machine.
+  async function settlesAt(read: () => number, end: number): Promise<void> {
+    await waitFor(() => expect(read()).toBe(end));
+    await pause();
+    expect(read()).toBe(end);
+  }
+
   it("scrolls the column's scroller, no further than where it could go", async () => {
     const { container } = mount(<Tasks frame="scroller" initial={column5} />);
     const scroller = container.querySelector(".scroller") as HTMLElement;
@@ -1040,8 +1063,7 @@ describe("Board, during a drag", () => {
     const gesture = synthetic(container, "a", { x: box.left + 40, y: box.bottom - 5 });
 
     expect(scroller.style.overflowAnchor ?? "none").toBe("none");
-    await pause(800);
-    expect(scroller.scrollTop).toBe(max);
+    await settlesAt(() => scroller.scrollTop, max);
     gesture.cancel();
   });
 
@@ -1055,9 +1077,9 @@ describe("Board, during a drag", () => {
       y: centre(card(container, "a")).y,
     });
 
-    await pause(800);
     expect(max).toBeGreaterThan(0);
-    expect(scroller.scrollLeft).toBe(max);
+    await waitFor(() => expect(slotAt(container)?.column).toBe("done"));
+    await settlesAt(() => scroller.scrollLeft, max);
     expect(slotAt(container)?.column).toBe("done");
     gesture.cancel();
   });
@@ -1072,9 +1094,9 @@ describe("Board, during a drag", () => {
       y: centre(card(container, "a")).y,
     });
 
-    await pause(800);
     expect(max).toBeGreaterThan(0);
-    expect(scroller.scrollLeft).toBe(-max);
+    await waitFor(() => expect(slotAt(container)?.column).toBe("done"));
+    await settlesAt(() => scroller.scrollLeft, -max);
     expect(slotAt(container)?.column).toBe("done");
     gesture.cancel();
   });

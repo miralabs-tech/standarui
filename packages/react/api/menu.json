@@ -532,18 +532,18 @@
         "name": "id",
         "type": "string",
         "notes": "Ties the group to its label. Any stable string the consumer owns.",
-        "source": "menu.types.ts:333"
+        "source": "menu.types.ts:336"
       },
       {
         "name": "label?",
         "type": "boolean",
         "notes": "The group renders an `itemGroupLabel` part — wires `aria-labelledby`. Same shape as `MenuItemProps.description` and declared for the same reason: `connect` is pure, so it cannot look for the label. Written unconditionally the attribute is worse than absent — the group ends with no accessible name *and* a dangling IDREF, which axe reports as `incomplete` rather than a violation, so no test catches it.",
-        "source": "menu.types.ts:342"
+        "source": "menu.types.ts:345"
       },
       {
         "name": "orientation?",
         "type": "\"vertical\" | \"horizontal\"",
-        "source": "menu.types.ts:343"
+        "source": "menu.types.ts:346"
       }
     ]
   },
