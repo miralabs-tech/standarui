@@ -8,6 +8,7 @@ import type {
   TableMachineProps,
   TableSchema,
 } from "../../../src/components/table/table.types";
+import { createIntentBus } from "../../../src/nav";
 import { type ApplyProps, type DomPropTypes, mountMachine, unmountAll } from "../harness";
 
 type Api = TableApi<DomPropTypes>;
@@ -510,6 +511,33 @@ describe("table disabled", () => {
     doubleClick(part(harness, "charlie"));
     expect(harness.api().value).toEqual([]);
     expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it("leaves the highlighted row alone on Enter and Space from a focused disabled row", async () => {
+    const onAction = vi.fn();
+    const harness = scene({ props: { selectionMode: "multiple", onAction } });
+    await enter(harness);
+    part(harness, "charlie").focus();
+
+    press("Enter");
+    expect(press(" ")).toBe(true);
+    release(" ");
+    release(" ", { shiftKey: true });
+    expect(onAction).not.toHaveBeenCalled();
+    expect(harness.api().value).toEqual([]);
+
+    press("ArrowDown");
+    expect(focused()).toBe("bravo");
+  });
+
+  it("toggles nothing on a gamepad secondary while a disabled row has the focus", async () => {
+    const bus = createIntentBus();
+    const harness = scene({ props: { intents: bus, selectionMode: "multiple" } });
+    await enter(harness);
+    part(harness, "charlie").focus();
+
+    expect(bus.dispatch({ intent: "secondary", source: "gamepad" }).consumed).toBe(false);
+    expect(harness.api().value).toEqual([]);
   });
 
   it("does nothing at all when disabled", async () => {

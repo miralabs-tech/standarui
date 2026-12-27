@@ -51,6 +51,7 @@ export interface SwipeActionsSchema extends MachineSchema {
     | "rescueFocus"
     | "select"
     | "announceOpen";
+  guard: "isSameSide";
   effect: "trackSwipe" | "trackDismiss" | "trackScroll" | "trackOthers";
 }
 

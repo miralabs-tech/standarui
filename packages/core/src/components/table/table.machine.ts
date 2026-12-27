@@ -544,6 +544,7 @@ export const machine: Machine<TableSchema> = createMachine<TableSchema>({
             }
             if (intent === "secondary") {
               if (prop("selectionMode") === "none") return false;
+              if (scope.getActiveElement()?.getAttribute("aria-disabled") === "true") return false;
               if (!event.repeat) send({ type: "ROW.TOGGLE" });
               return true;
             }

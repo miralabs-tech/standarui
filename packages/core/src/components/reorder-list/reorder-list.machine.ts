@@ -124,6 +124,10 @@ export const machine: Machine<ReorderListSchema> = createMachine<ReorderListSche
         const controller = trackReorderDrag(root, {
           isDisabled: () => prop("disabled"),
           onDrop({ key, from, to, tops }) {
+            if (prop("disabled")) {
+              glide(root, tops, key);
+              return;
+            }
             refs.set("pending", { key, to, button: null, tops });
             reorder(params, key, from, to);
           },
