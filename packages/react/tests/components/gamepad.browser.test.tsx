@@ -37,12 +37,14 @@ import {
   SwitchLabel,
   SwitchRoot,
 } from "../../src/components/switch/switch";
+import { TabsList, TabsRoot, TabsTrigger } from "../../src/components/tabs/tabs";
 import { ToggleGroup } from "../../src/components/toggle-group/composed";
 import {
   ToggleGroupItem,
   ToggleGroupLabel,
   ToggleGroupRoot,
 } from "../../src/components/toggle-group/toggle-group";
+import { ToolbarItem, ToolbarRoot } from "../../src/components/toolbar/toolbar";
 import type { InputSystem } from "../../src/nav";
 import { NavProvider, spatialPlugin, useInputSystem } from "../../src/nav";
 import { fire, mount, queryPart, queryParts, realKey, settle, unmountAll } from "../render-harness";
@@ -485,5 +487,193 @@ describe("the gamepad's d-pad, through a visually hidden input", () => {
       </SwitchRoot>,
       "hidden-input",
     );
+  });
+});
+
+describe("the d-pad of the gamepad, entering a bar where Tab enters", () => {
+  const cell = { display: "inline-block", width: 80 };
+  const pages = ["Home", "Search", "Library", "Profile"];
+  const plain = ["One", "Two", "Three", "Four"];
+
+  function pad(intent: "moveDown" | "moveUp" | "moveLeft" | "moveRight"): Promise<void> {
+    fire(() => {
+      input?.emit({ intent, source: "gamepad" });
+    });
+    return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
+
+  function links(current: string): React.ReactNode {
+    return (
+      <ToolbarRoot label="Sections">
+        {pages.map((page) => (
+          <ToolbarItem
+            key={page}
+            value={page}
+            style={cell}
+            render={
+              <a href={`#${page}`} aria-current={current === page ? "page" : undefined}>
+                {page}
+              </a>
+            }
+          />
+        ))}
+      </ToolbarRoot>
+    );
+  }
+
+  function buttons(): React.ReactNode {
+    return (
+      <ToolbarRoot label="Actions">
+        {plain.map((label) => (
+          <ToolbarItem key={label} value={label} style={cell}>
+            {label}
+          </ToolbarItem>
+        ))}
+      </ToolbarRoot>
+    );
+  }
+
+  function tabs(onValueChange: () => void): React.ReactNode {
+    return (
+      <TabsRoot activationMode="automatic" defaultValue="Three" onValueChange={onValueChange}>
+        <TabsList aria-label="Numbers">
+          {["One", "Two", "Three"].map((label) => (
+            <TabsTrigger key={label} value={label} style={cell}>
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </TabsRoot>
+    );
+  }
+
+  function scene(
+    bar: React.ReactNode,
+    above: "flex-start" | "flex-end" = "flex-start",
+  ): React.ReactNode {
+    return (
+      <NavProvider plugins={spatial}>
+        <Capture />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: above,
+            gap: 16,
+            width: "max-content",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <ButtonRoot data-testid="before" style={cell}>
+            Before
+          </ButtonRoot>
+          <div>{bar}</div>
+        </div>
+      </NavProvider>
+    );
+  }
+
+  async function fromAbove(bar: React.ReactNode, above?: "flex-start" | "flex-end") {
+    const view = mount(scene(bar, above));
+    await settle();
+    const before = view.container.querySelector<HTMLElement>('[data-testid="before"]');
+    if (before === null) throw new Error("no origin");
+    if (!document.hasFocus()) window.focus();
+    fire(() => before.focus());
+    await settle();
+    expect(document.activeElement).toBe(before);
+    return { view, before };
+  }
+
+  function focused(): string | null | undefined {
+    return document.activeElement?.textContent;
+  }
+
+  async function reach(container: HTMLElement, label: string): Promise<void> {
+    const target = queryParts(container, "item").find((item) => item.textContent === label);
+    if (target === undefined) throw new Error(`no item "${label}"`);
+    for (let step = 0; step < 4 && document.activeElement !== target; step += 1) {
+      const from = document.activeElement?.getBoundingClientRect().x ?? 0;
+      await pad(from < target.getBoundingClientRect().x ? "moveRight" : "moveLeft");
+    }
+    expect(focused()).toBe(label);
+  }
+
+  it("lands on the current page of a toolbar", async () => {
+    await fromAbove(links("Library"));
+    await pad("moveDown");
+    expect(focused()).toBe("Library");
+  });
+
+  it("lands on the new current page of a toolbar it had left from another item", async () => {
+    const { view, before } = await fromAbove(links("Library"));
+    await pad("moveDown");
+    await reach(view.container, "Search");
+    await pad("moveUp");
+    expect(document.activeElement).toBe(before);
+
+    view.render(scene(links("Profile")));
+    await settle();
+    await pad("moveDown");
+    expect(focused()).toBe("Profile");
+  });
+
+  it("lands on the selected tab and leaves the selection alone", async () => {
+    const onValueChange = vi.fn();
+    const { view } = await fromAbove(tabs(onValueChange));
+    await pad("moveDown");
+    await settle();
+    expect({
+      focus: focused(),
+      selected: view.container.querySelector('[aria-selected="true"]')?.textContent,
+      calls: onValueChange.mock.calls,
+    }).toEqual({ focus: "Three", selected: "Three", calls: [] });
+  });
+
+  it("lands on the nearest item of a toolbar with no current page, never visited", async () => {
+    await fromAbove(buttons(), "flex-end");
+    await pad("moveDown");
+    expect(focused()).toBe("Four");
+  });
+
+  it("lands on the item it left in a toolbar with no current page", async () => {
+    const { view, before } = await fromAbove(buttons());
+    await pad("moveDown");
+    await reach(view.container, "Three");
+    await pad("moveUp");
+    expect(document.activeElement).toBe(before);
+    await pad("moveDown");
+    expect(focused()).toBe("Three");
+  });
+
+  it("is where Tab enters a toolbar with a current page", async () => {
+    await fromAbove(links("Library"));
+    await realKey("{Tab}");
+    expect(focused()).toBe("Library");
+  });
+
+  it("is where Tab enters a toolbar whose page changed while the focus was outside", async () => {
+    const { view, before } = await fromAbove(links("Library"));
+    await realKey("{Tab}");
+    await realKey("{ArrowLeft}");
+    expect(focused()).toBe("Search");
+    await realKey("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(before);
+
+    view.render(scene(links("Profile")));
+    await settle();
+    await realKey("{Tab}");
+    expect(focused()).toBe("Profile");
+  });
+
+  it("is where Tab enters a tab list, and the selection stays", async () => {
+    const onValueChange = vi.fn();
+    const { view } = await fromAbove(tabs(onValueChange));
+    await realKey("{Tab}");
+    expect({
+      focus: focused(),
+      selected: view.container.querySelector('[aria-selected="true"]')?.textContent,
+      calls: onValueChange.mock.calls,
+    }).toEqual({ focus: "Three", selected: "Three", calls: [] });
   });
 });
