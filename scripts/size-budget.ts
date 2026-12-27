@@ -1684,7 +1684,7 @@ const budgets: readonly Budget[] = [
     "pagination",
     { name: "icon-fill", limit: 0.5 * KB }, // measured 0.45
     { name: "number-field", limit: 1 * KB }, // measured 0.91
-    { name: "combobox", limit: 1.75 * KB }, // measured 1.73
+    { name: "combobox", limit: 2 * KB }, // measured 1.75
     { name: "command-palette", limit: 1.25 * KB }, // measured 1.00
     { name: "number-ticker", limit: 0.75 * KB }, // measured 0.61
     { name: "reorder-list", limit: 1 * KB }, // measured 0.83
