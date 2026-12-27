@@ -37,6 +37,26 @@ export function expandHeaders(
 
 const RETRY_DELAYS = [300, 1000];
 const RETRIED_STATUS = new Set([502, 503, 504]);
+const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
+const MAX_REDIRECTS = 10;
+
+async function fetchFollowing(
+  fetcher: typeof fetch,
+  url: string,
+  headers: Record<string, string>,
+): Promise<Response> {
+  let current = new URL(url);
+  let sent = headers;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    const response = await fetcher(current.href, { headers: sent, redirect: "manual" });
+    const location = response.headers.get("location");
+    if (!REDIRECT_STATUS.has(response.status) || location === null) return response;
+    const next = new URL(location, current);
+    if (next.origin !== current.origin) sent = {};
+    current = next;
+  }
+  throw new Error("too many redirects");
+}
 
 async function fetchRetrying(
   fetcher: typeof fetch,
@@ -45,12 +65,12 @@ async function fetchRetrying(
 ): Promise<Response> {
   for (const delay of RETRY_DELAYS) {
     try {
-      const response = await fetcher(url, { headers });
+      const response = await fetchFollowing(fetcher, url, headers);
       if (!RETRIED_STATUS.has(response.status)) return response;
     } catch {}
     await new Promise((resolve) => setTimeout(resolve, delay));
   }
-  return fetcher(url, { headers });
+  return fetchFollowing(fetcher, url, headers);
 }
 
 function place(spec: string, cwd: string): Place {
@@ -200,7 +220,13 @@ export function createRegistryClient(
     try {
       response = await fetchRetrying(context.fetch, target.url, headers);
     } catch (error) {
-      throw new CliError(`cannot reach ${target.url}: ${(error as Error).message}`);
+      let reason = (error as Error).message;
+      for (const value of Object.values(headers)) {
+        // fetch quotes a refused value trimmed of its surrounding blanks.
+        const secret = value.trim();
+        if (secret !== "") reason = reason.replaceAll(secret, "***");
+      }
+      throw new CliError(`cannot reach ${target.url}: ${reason}`);
     }
     if (!response.ok) {
       throw new CliError(`registry answered ${response.status} for ${target.url}`);

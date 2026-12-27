@@ -46,6 +46,19 @@ describe("progress without a DOM", () => {
     expect(root["aria-valuetext"]).toBeUndefined();
   });
 
+  it("counts NaN as the minimum", () => {
+    const root = build({ value: Number.NaN }).api().getRootProps();
+    const raw = build({ value: Number.NaN, min: 2, max: 8, formatOptions: {} })
+      .api()
+      .getRootProps();
+
+    expect(root["aria-valuenow"]).toBe(0);
+    expect(root["aria-valuetext"]).toBe("0%");
+    expect(root.style).toEqual({ "--sui-progress-percent": "0%" });
+    expect(raw["aria-valuenow"]).toBe(2);
+    expect(raw["aria-valuetext"]).toBe("2");
+  });
+
   it("maps the percentage against a non-default range", () => {
     const api = build({ defaultValue: 5, min: 0, max: 20 }).api();
 

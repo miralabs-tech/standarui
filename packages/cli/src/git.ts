@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { CliError } from "./errors";
+import { toLf, writeCopy } from "./files";
 
 interface GitResult {
   readonly status: number | null;
@@ -68,21 +69,26 @@ function mergeFile(args: readonly string[], cwd: string): number {
   return status;
 }
 
-export function mergesCleanly(local: string, base: string, target: string): boolean {
-  return withTempDir((dir) => {
-    const files = [local, base, target].map((text, index) => {
-      const file = path.join(dir, String(index));
-      writeFileSync(file, text);
-      return file;
-    });
-    return mergeFile(["-p", ...files], dir) === 0;
+function writeInputs(dir: string, texts: readonly string[]): string[] {
+  return texts.map((text, index) => {
+    const file = path.join(dir, String(index));
+    writeFileSync(file, toLf(text));
+    return file;
   });
+}
+
+export function mergesCleanly(local: string, base: string, target: string): boolean {
+  return withTempDir(
+    (dir) => mergeFile(["-p", ...writeInputs(dir, [local, base, target])], dir) === 0,
+  );
 }
 
 export function mergeInPlace(localFile: string, baseFile: string, target: string): number {
   return withTempDir((dir) => {
-    const file = path.join(dir, "upstream");
-    writeFileSync(file, target);
-    return mergeFile([localFile, baseFile, file], dir);
+    const local = readFileSync(localFile, "utf8");
+    const files = writeInputs(dir, [local, readFileSync(baseFile, "utf8"), target]);
+    const conflicts = mergeFile(files, dir);
+    writeCopy(localFile, readFileSync(files[0] as string, "utf8"));
+    return conflicts;
   });
 }

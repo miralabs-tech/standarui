@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { DEFAULT_REGISTRY, type StandaruiConfig } from "./config";
 import type { CliContext } from "./context";
@@ -6,10 +6,12 @@ import { planDependencies } from "./dependencies";
 import { CliError } from "./errors";
 import {
   BASE_DIR,
+  backUp,
   createFilePlanner,
   MANIFEST_BASE,
   type PlannedFile,
   RENAMES_BASE,
+  toLf,
   write,
 } from "./files";
 import { LOCK_FILE, lockedFiles, readLockfile, serializeLockfile } from "./lockfile";
@@ -21,6 +23,13 @@ export interface InstallOptions {
   readonly install: boolean;
   readonly registry: string | undefined;
   readonly version: string;
+}
+
+function losesEdits(file: PlannedFile): boolean {
+  if (!existsSync(file.target)) return false;
+  const local = toLf(readFileSync(file.target, "utf8"));
+  if (local === toLf(file.content)) return false;
+  return !existsSync(file.base) || local !== toLf(readFileSync(file.base, "utf8"));
 }
 
 export async function installItems(
@@ -87,6 +96,15 @@ export async function installItems(
       ? await client.loadApi(DEFAULT_REGISTRY)
       : undefined;
 
+  const lost = options.overwrite ? [...planned.values()].flat().filter(losesEdits) : [];
+  const backup =
+    lost.length === 0
+      ? undefined
+      : backUp(
+          cwd,
+          lost.map(({ lockKey, target }) => ({ lockKey, file: target })),
+        );
+
   let fileCount = 0;
   for (const { key, ref, item } of resolved) {
     const locked: Record<string, string> = {};
@@ -118,6 +136,13 @@ export async function installItems(
   if (styles.length > 0) {
     context.out("Styles files copied (import them in your app):");
     for (const file of styles) context.out(`  ${file}`);
+  }
+  if (backup !== undefined) {
+    context.out(`Backup: ${path.relative(cwd, backup).split(path.sep).join("/")}`);
+    for (const { target } of lost) {
+      const shown = path.relative(cwd, target).split(path.sep).join("/");
+      context.out(`  replaced, your version is in the backup: ${shown}`);
+    }
   }
   reportStale();
 }

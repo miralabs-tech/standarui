@@ -20,7 +20,7 @@ Every command exits 0 on success and 1 on an error. `update` also exits 1 when f
 
 `standarui add <item...>` copies the items and the items they depend on (`dialog` brings `alert-dialog`). At least one name is required. An item already installed is left as it is; when the registry has a newer version of it, `add` names it and prints the `update` command.
 
-- `--overwrite`: replace files and items already present.
+- `--overwrite`: replace files and items already present. What it would lose, a file that differs from both the new text and its base, is backed up first and named in the output.
 - `--registry <source>`: base URL or local registry folder replacing `@standarui`.
 - `--no-install`: do not run the package manager.
 
@@ -45,7 +45,7 @@ A bare name (`select`) is an item of `@standarui`. `@acme/fancy-button` is the i
 
 - `standarui.lock.json`: every copied item, its source and version, and the sha256 of each file as written.
 - `.standarui/base/`: a pristine copy of each written file, the base of a later update, plus the saved `manifest.json` and `renames.json`.
-- `.standarui/backup/`: created by `update --write`, one timestamped folder with the files it was about to change and the previous lockfile. Git ignores it.
+- `.standarui/backup/`: created by `update --write`, and by `add --overwrite` when it would lose an edit: one timestamped folder with the files it was about to change and the previous lockfile. Git ignores it.
 
 `diff` compares your file with its base (your edits) and the registry with the base (its changes). `update` merges the three.
 

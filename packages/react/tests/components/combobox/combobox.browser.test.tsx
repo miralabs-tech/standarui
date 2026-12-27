@@ -254,6 +254,18 @@ describe("combobox in React", () => {
     expect(document.activeElement).toBe(control());
   });
 
+  it("does not say nothing was found while the app is searching", async () => {
+    const view = (busy: boolean) => (
+      <Combobox aria-label="Country" filter={null} busy={busy} options={[]} />
+    );
+    const { render } = mount(view(true));
+    await typeOver("a");
+    expect(queryPart(document.body, "combobox:empty")).toBeNull();
+    render(view(false));
+    await settle();
+    expect(queryPart(document.body, "combobox:empty")).not.toBeNull();
+  });
+
   it("takes the field's label, state and description", () => {
     mount(
       <FieldRoot invalid readOnly>

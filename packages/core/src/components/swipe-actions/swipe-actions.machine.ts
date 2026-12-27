@@ -56,7 +56,10 @@ export const machine: Machine<SwipeActionsSchema> = createMachine<SwipeActionsSc
     open: {
       effects: ["trackDismiss", "trackScroll", "trackOthers"],
       on: {
-        "SIDE.OPEN": { actions: ["setSide", "rest", "notifyOpen"] },
+        "SIDE.OPEN": [
+          { guard: "isSameSide", actions: ["rest"] },
+          { actions: ["setSide", "rest", "notifyOpen"] },
+        ],
         "SIDE.CLOSE": {
           target: "closed",
           actions: ["rescueFocus", "clearSide", "rest", "notifyClose"],
@@ -70,6 +73,11 @@ export const machine: Machine<SwipeActionsSchema> = createMachine<SwipeActionsSc
   },
 
   implementations: {
+    guards: {
+      isSameSide: ({ context, event }) =>
+        event.type === "SIDE.OPEN" && event.side === context.get("side"),
+    },
+
     actions: {
       setSide({ context, event }) {
         if (event.type === "SIDE.OPEN") context.set("side", event.side);

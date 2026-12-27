@@ -90,6 +90,7 @@ export const machine: Machine<NumberTickerSchema> = createMachine<NumberTickerSc
         if (!reformatted && Object.is(value, previous)) return;
         refs.set("value", value);
         refs.set("format", format);
+        if (!prop("announce")) context.set("rested", value);
         context.set("immediate", reformatted || resolveEnvironment(getRootEl(scope)).reducedMotion);
         context.set("direction", reformatted ? null : value > previous ? "up" : "down");
       },

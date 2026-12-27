@@ -59,7 +59,8 @@ export function connect<T extends PropTypes>(
         // says the work has not started.
         "aria-valuemin": indeterminate ? undefined : prop("min"),
         "aria-valuemax": indeterminate ? undefined : prop("max"),
-        "aria-valuenow": indeterminate || value === null ? undefined : value,
+        "aria-valuenow":
+          indeterminate || value === null ? undefined : Number.isNaN(value) ? prop("min") : value,
         "aria-valuetext": indeterminate ? undefined : computed("valueAsText"),
         "data-indeterminate": dataAttr(indeterminate),
         style: { "--sui-progress-percent": percent === null ? "0%" : `${percent}%` },

@@ -15,8 +15,10 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { defaultConfig } from "../src/config";
 import type { Lockfile } from "../src/lockfile";
 import { main } from "../src/main";
+import { createRegistryClient } from "../src/registry";
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -317,5 +319,81 @@ describe("a third-party item with a styles file", () => {
     expect(merged).toContain("/* local header */");
     expect(merged).toContain("/* v2 footer */");
     expect(merged).not.toContain("<<<<<<<");
+  });
+});
+
+describe("a registry that redirects", () => {
+  const seen: [string, string | string[] | undefined][] = [];
+  const servers: Server[] = [];
+  let origin = "";
+
+  const listen = async (answer: (url: string) => string): Promise<string> => {
+    let name = "";
+    const redirecting = createServer((request, response) => {
+      const url = request.url ?? "";
+      seen.push([`${name}${url}`, request.headers["x-api-key"]]);
+      const location = answer(url);
+      if (location === "") response.writeHead(200).end(JSON.stringify({ name: "card", files: [] }));
+      else response.writeHead(302, { location }).end();
+    });
+    servers.push(redirecting);
+    await new Promise<void>((resolve) => redirecting.listen(0, "127.0.0.1", resolve));
+    name = `${(redirecting.address() as AddressInfo).port}`;
+    return `http://127.0.0.1:${name}`;
+  };
+
+  const load = (item: string) => {
+    const config = {
+      ...defaultConfig(),
+      registries: {
+        "@acme": {
+          url: `${origin}/r/{name}.json`,
+          headers: { "X-Api-Key": ["$", "{ACME_TOKEN}"].join("") },
+        },
+      },
+    };
+    const context = {
+      cwd: process.cwd(),
+      env: { ACME_TOKEN: TOKEN },
+      fetch,
+      out: () => {},
+      err: () => {},
+    };
+    return createRegistryClient(context, config, "0.0.0", undefined).loadItem("@acme", item);
+  };
+
+  let other = "";
+
+  beforeAll(async () => {
+    other = await listen((url) => (url === "/away.json" ? `${origin}/back.json` : ""));
+    origin = await listen((url) => {
+      if (url === "/r/card.json") return "/moved.json";
+      if (url === "/moved.json") return `${other}/away.json`;
+      return url === "/r/loop.json" ? "/r/loop.json" : "";
+    });
+  });
+
+  afterAll(async () => {
+    for (const redirecting of servers) {
+      await new Promise<void>((resolve) => redirecting.close(() => resolve()));
+    }
+  });
+
+  it("keeps the headers on its origin and drops them for good once it leaves", async () => {
+    seen.length = 0;
+    expect((await load("card")).name).toBe("card");
+    const port = (url: string): string => new URL(url).port;
+    expect(seen).toEqual([
+      [`${port(origin)}/r/card.json`, TOKEN],
+      [`${port(origin)}/moved.json`, TOKEN],
+      [`${port(other)}/away.json`, undefined],
+      [`${port(origin)}/back.json`, undefined],
+    ]);
+  });
+
+  it("stops after 10 redirects", async () => {
+    seen.length = 0;
+    await expect(load("loop")).rejects.toThrow(/cannot reach .*loop\.json: too many redirects/);
+    expect(seen).toHaveLength(3 * 11);
   });
 });

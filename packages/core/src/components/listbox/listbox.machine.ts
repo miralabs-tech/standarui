@@ -143,13 +143,19 @@ function applyHighlightTarget(
   options: { extend: boolean; quiet: boolean },
 ): void {
   const value = getItemValue(target);
+  const from = params.context.get("highlightedValue");
   commitHighlight(params, value);
   revealAndFocus(target);
 
   if (options.extend && params.computed("multiple")) {
     commitSelection(
       params,
-      extend(selectionState(params), value, orderedEnabled(params), selectionOptions(params)),
+      extend(
+        { ...selectionState(params), anchor: params.refs.get("anchor") ?? from },
+        value,
+        orderedEnabled(params),
+        selectionOptions(params),
+      ),
     );
     return;
   }
@@ -599,6 +605,7 @@ export const machine: Machine<ListboxSchema> = createMachine<ListboxSchema>({
               // X toggles the highlighted row without moving it (CDC §4.4). In single
               // mode it is left free for whoever else wants it.
               if (!computed("multiple")) return false;
+              if (scope.getActiveElement()?.getAttribute("aria-disabled") === "true") return false;
               send({ type: "ITEM.TOGGLE" });
               return true;
             }

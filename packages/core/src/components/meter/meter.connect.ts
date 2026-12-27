@@ -1,14 +1,11 @@
 import { dataAttr } from "../../dom/attrs";
 import type { NormalizeProps, PropTypes } from "../../machine/prop-types";
 import type { Service } from "../../machine/types";
+import { clampLevel } from "../../utils/level";
 import { parts } from "./meter.anatomy";
 import { getArcGeometry, type MeterArcOptions } from "./meter.arc";
 import { getLabelId, getRootId, getValueTextId } from "./meter.dom";
 import type { MeterApi, MeterSchema, MeterSegmentOptions } from "./meter.types";
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
 
 export function connect<T extends PropTypes>(
   service: Service<MeterSchema>,
@@ -43,7 +40,7 @@ export function connect<T extends PropTypes>(
   };
 
   const litCount = (segments: number): number => {
-    const current = clamp(value, prop("min"), prop("max"));
+    const current = clampLevel(value, prop("min"), prop("max"));
     let lit = Math.round((percent / 100) * segments);
     if (current > prop("min")) lit = Math.max(lit, 1);
     if (current < prop("max")) lit = Math.min(lit, segments - 1);
@@ -83,7 +80,7 @@ export function connect<T extends PropTypes>(
         // Always present — a meter has no indeterminate state to drop them for.
         "aria-valuemin": prop("min"),
         "aria-valuemax": prop("max"),
-        "aria-valuenow": clamp(value, prop("min"), prop("max")),
+        "aria-valuenow": clampLevel(value, prop("min"), prop("max")),
         "aria-valuetext": valueAsAnnouncedText,
         style: { "--sui-meter-percent": `${percent}%` },
       }),

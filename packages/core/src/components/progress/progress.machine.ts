@@ -12,12 +12,9 @@
 import { observeChildren } from "../../dom/observers";
 import { createMachine } from "../../machine/create-machine";
 import type { Machine } from "../../machine/types";
+import { clampLevel } from "../../utils/level";
 import { getRootEl, hasLabel } from "./progress.dom";
 import type { ProgressSchema, ProgressState } from "./progress.types";
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
 
 export const machine: Machine<ProgressSchema> = createMachine<ProgressSchema>({
   props({ props }) {
@@ -52,7 +49,7 @@ export const machine: Machine<ProgressSchema> = createMachine<ProgressSchema>({
       const min = prop("min");
       const max = prop("max");
       if (max <= min) return 100;
-      return ((clamp(value, min, max) - min) / (max - min)) * 100;
+      return ((clampLevel(value, min, max) - min) / (max - min)) * 100;
     },
 
     state({ context, prop }): ProgressState {
@@ -71,7 +68,7 @@ export const machine: Machine<ProgressSchema> = createMachine<ProgressSchema>({
       // the 43 % it happens to represent.
       const isPercent = options.style === "percent";
       return new Intl.NumberFormat(prop("locale"), options).format(
-        isPercent ? percent / 100 : value,
+        isPercent ? percent / 100 : Number.isNaN(value) ? prop("min") : value,
       );
     },
   },
@@ -103,7 +100,7 @@ export const machine: Machine<ProgressSchema> = createMachine<ProgressSchema>({
       setValue({ context, event, prop }) {
         if (event.type !== "VALUE.SET") return;
         const next = event.value;
-        context.set("value", next === null ? null : clamp(next, prop("min"), prop("max")));
+        context.set("value", next === null ? null : clampLevel(next, prop("min"), prop("max")));
       },
       syncParts({ context, scope }) {
         context.set("hasLabel", hasLabel(scope));

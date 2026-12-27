@@ -343,5 +343,5 @@ export function ComboboxEmpty(props: PartProps<"div">): ReactNode {
     children,
   });
 
-  return api.count > 0 ? null : element;
+  return api.count > 0 || api.busy ? null : element;
 }
