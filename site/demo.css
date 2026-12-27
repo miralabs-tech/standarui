@@ -151,6 +151,11 @@
   color: var(--sui-color-muted);
 }
 
+[data-part~="select:backdrop"][data-state="closed"],
+[data-part~="select:positioner"][data-state="closed"] {
+  display: none;
+}
+
 [data-part~="select:content"],
 [data-part~="menu:content"] {
   min-width: var(--sui-anchor-width);

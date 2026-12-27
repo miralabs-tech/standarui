@@ -6,7 +6,7 @@ import { Dialog } from "../../src/components/dialog/composed";
 import { Menu } from "../../src/components/menu/composed";
 import { Popover } from "../../src/components/popover/composed";
 import { Select } from "../../src/components/select/composed";
-import { fire, mount, settle, unmountAll, waitFor } from "../render-harness";
+import { fire, mount, realKey, settle, unmountAll, waitFor } from "../render-harness";
 
 const ROWS = [
   { value: "one", label: "One" },
@@ -25,10 +25,15 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-sui-density");
 });
 
-// The engine leaves a sheet's place to the stylesheet: with none it opens at the end of the page.
-describe("the demo stylesheet on a touch screen", () => {
-  it.each(SURFACES)("opens the sheet of %s on the screen", async (name, surface) => {
-    document.documentElement.setAttribute("data-sui-density", "touch");
+function shown(name: string): boolean {
+  const content = document.querySelector<HTMLElement>(`[data-part~="${name}:content"]`);
+  return content?.checkVisibility({ visibilityProperty: true }) ?? false;
+}
+
+// The engine leaves to the stylesheet the place of a sheet, and hiding a list that stays mounted.
+describe.each(["touch", "desktop"])("the demo stylesheet at the %s density", (density) => {
+  it.each(SURFACES)("shows %s on the screen, and only while it is open", async (name, surface) => {
+    document.documentElement.setAttribute("data-sui-density", density);
     mount(
       <>
         {surface}
@@ -36,16 +41,21 @@ describe("the demo stylesheet on a touch screen", () => {
       </>,
     );
     await settle();
+    expect(shown(name)).toBe(false);
 
     fire(() => document.querySelector<HTMLElement>(`[data-part~="${name}:trigger"]`)?.click());
 
+    await waitFor(() => expect(shown(name)).toBe(true));
     const content = document.querySelector<HTMLElement>(`[data-part~="${name}:content"]`);
-    await waitFor(() => expect(content?.dataset["state"]).toBe("open"));
-    expect(content?.dataset["presentation"]).toBe("sheet");
+    expect(content?.dataset["presentation"] === "sheet").toBe(density === "touch");
     expect(window.scrollY).toBe(0);
     const box = content?.getBoundingClientRect();
     expect(box?.height).toBeGreaterThan(0);
     expect(box?.top).toBeGreaterThanOrEqual(0);
     expect(box?.bottom).toBeLessThanOrEqual(window.innerHeight);
+
+    await waitFor(() => expect(content?.contains(document.activeElement)).toBe(true));
+    await realKey("{Escape}");
+    await waitFor(() => expect(shown(name)).toBe(false));
   });
 });
