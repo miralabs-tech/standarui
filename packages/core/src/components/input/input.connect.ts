@@ -1,4 +1,6 @@
 import { ariaAttr, dataAttr } from "../../dom/attrs";
+import { getFieldKey } from "../../dom/event";
+import { resolveEnvironment } from "../../environment/environment";
 import type { NormalizeProps, PropTypes } from "../../machine/prop-types";
 import type { Service } from "../../machine/types";
 import { isFocusVisibleModality } from "../../nav";
@@ -70,13 +72,31 @@ export function connect<T extends PropTypes>(
       if (target !== null) send({ type: "VALUE.SET", value: target.value });
     },
     onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.key !== "Escape" || !prop("clearOnEscape")) return;
+      if (event.defaultPrevented) return;
+      const field = event.currentTarget as HTMLInputElement | HTMLTextAreaElement;
+      const key = getFieldKey(event);
+      const onCommit = prop("onCommit");
+      const onCancel = prop("onCancel");
+
+      if (key === "commit") {
+        if (onCommit === undefined || disabled || readOnly) return;
+        if (field.localName === "textarea" && resolveEnvironment(field).density === "touch") return;
+        event.preventDefault();
+        if (!event.repeat) onCommit({ value: field.value });
+        return;
+      }
+      if (event.key !== "Escape" || (onCancel !== undefined && key === null)) return;
       // Only when there is something to clear: otherwise Escape belongs to
       // whatever is above — a popover, a dialog — and swallowing it here would
       // leave the user unable to close it from inside the field.
-      if (value === "") return;
+      if (prop("clearOnEscape") && field.value !== "") {
+        event.preventDefault();
+        send({ type: "VALUE.CLEAR" });
+        return;
+      }
+      if (onCancel === undefined || disabled || readOnly) return;
       event.preventDefault();
-      send({ type: "VALUE.CLEAR" });
+      onCancel();
     },
     onFocus(event: FocusEvent) {
       if (event.defaultPrevented) return;

@@ -41,6 +41,8 @@ const MACHINE_PROPS = [
   "clearOnEscape",
   "defaultMasked",
   "onValueChange",
+  "onCommit",
+  "onCancel",
 ] as const;
 
 export interface InputRootProps extends UseInputProps, PartProps<"div", UseInputProps> {}

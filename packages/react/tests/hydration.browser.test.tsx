@@ -53,6 +53,7 @@ import {
 import { Combobox } from "../src/components/combobox";
 import { CommandPalette } from "../src/components/command-palette";
 import { DistributionBar } from "../src/components/distribution-bar";
+import { Editable } from "../src/components/editable";
 import { HoldButton } from "../src/components/hold-button";
 import { IconFill } from "../src/components/icon-fill";
 import { IconSwap } from "../src/components/icon-swap";
@@ -265,6 +266,8 @@ describe("hydration", () => {
           stateText={(state) => state}
         />
         <NumberField aria-label="Price" locale="de" name="price" defaultValue={1234.5} />
+        <Editable label="Group name" defaultValue="Work" />
+        <Editable label="Project name" defaultValue="Alpha" defaultEditing />
         <Combobox
           aria-label="Country"
           name="country"

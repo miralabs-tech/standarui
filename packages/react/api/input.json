@@ -99,6 +99,18 @@
         "name": "onValueChange?",
         "type": "((details: InputValueChangeDetails) => void)",
         "source": "input.types.ts:40"
+      },
+      {
+        "name": "onCommit?",
+        "type": "((details: InputValueChangeDetails) => void)",
+        "notes": "Enter. A textarea on touch starts a new line instead.",
+        "source": "input.types.ts:42"
+      },
+      {
+        "name": "onCancel?",
+        "type": "(() => void)",
+        "notes": "Escape; under `clearOnEscape`, once there is nothing left to clear.",
+        "source": "input.types.ts:44"
       }
     ]
   },

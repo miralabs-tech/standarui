@@ -30,6 +30,12 @@ export function isModifiedEvent(event: MouseEvent | KeyboardEvent): boolean {
   return event.ctrlKey || event.metaKey || event.altKey || event.shiftKey;
 }
 
+export function getFieldKey(event: KeyboardEvent): "commit" | "cancel" | null {
+  if (isComposingEvent(event)) return null;
+  if (event.key === "Escape") return "cancel";
+  return event.key === "Enter" && !isModifiedEvent(event) ? "commit" : null;
+}
+
 /** A left-button, unmodified press — the only kind that activates a control. */
 export function isPrimaryPointer(event: PointerEvent | MouseEvent): boolean {
   return event.button === 0 && !event.ctrlKey;

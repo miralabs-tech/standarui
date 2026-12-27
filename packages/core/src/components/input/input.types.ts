@@ -38,6 +38,10 @@ export interface InputMachineProps {
   /** Starts masked when the type is `password`; the trigger flips it. */
   readonly defaultMasked?: boolean | undefined;
   readonly onValueChange?: ((details: InputValueChangeDetails) => void) | undefined;
+  /** Enter. A textarea on touch starts a new line instead. */
+  readonly onCommit?: ((details: InputValueChangeDetails) => void) | undefined;
+  /** Escape; under `clearOnEscape`, once there is nothing left to clear. */
+  readonly onCancel?: (() => void) | undefined;
 }
 
 export interface ResolvedInputMachineProps extends InputMachineProps {
