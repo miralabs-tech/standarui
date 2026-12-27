@@ -14,6 +14,8 @@ All notable changes to this project are documented in this file. The format foll
 
 - `bar-chart`: left, right, Home, End and the d-pad go to the next group that has a bar, on the nearest series, so every bar is reached without a mouse. They used to skip the groups where the current series is missing.
 - `tree-view`: a button, a link or a field inside a row keeps its own clicks and keys, as in `table`. A click on it no longer selects the row.
+- `toolbar`, `tabs`, `listbox`, `tree-view`, `table` and `calendar`: the d-pad of a gamepad enters where Tab enters, `toolbar` while one of its items is the current page. With manual activation, a tabs list now comes back to the selected tab, not to the tab that was left. In multiple mode, `listbox` and `tree-view` now come back to the first selected option or row, not to the one that was left. In the app mode of the engine, the keyboard arrows follow the same entry rule. This needs `@standarx/nav` 0.5.0.
+- `radio-group` and `toggle-group`: the d-pad of a gamepad keeps the entry of today in this version, on the nearest item.
 
 ### Fixed
 
@@ -25,6 +27,8 @@ All notable changes to this project are documented in this file. The format foll
 - `diff` and `update`: the new name of an installed component is reported.
 - `add` and `update`: in a package of a monorepo, the package manager is the one of the nearest lock file above it.
 - The headers of a registry are no longer sent to another host after a redirect, and a header value never appears in an error.
+- `tabs`: under the nav provider, Tab and Shift+Tab leave the tab list again instead of stepping through its tabs.
+- `toolbar`: a toolbar keeps a tab stop when the item that holds it, or the current page, becomes disabled.
 - `combobox`: the empty message waits for `busy` to end, instead of saying there is no result during the search.
 - `combobox`: leaving the field chooses the option whose label is exactly the text, before one that differs by an accent.
 - `combobox`: a list reopened by the `open` prop shows every option, not the previous search.

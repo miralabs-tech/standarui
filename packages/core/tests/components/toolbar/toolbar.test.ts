@@ -104,6 +104,7 @@ describe("toolbar without a DOM", () => {
     // A spatial wrap at the edge would make the bar impossible to leave with a
     // d-pad; `loopFocus` is a keyboard politeness and stops at the keyboard.
     expect(root["data-snav-wrap"]).toBeUndefined();
+    expect(root["data-snav-enter"]).toBeUndefined();
   });
 
   it("rules across the bar, not along it", () => {

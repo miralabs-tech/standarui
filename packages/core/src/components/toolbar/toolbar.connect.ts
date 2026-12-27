@@ -46,12 +46,13 @@ export function connect<T extends PropTypes>(
         // implicit value of `aria-orientation` on a toolbar.
         "aria-orientation": orientation === "vertical" ? "vertical" : undefined,
         "data-orientation": orientation,
-        // One spatial zone on its own axis. The engine's default entry strategy
-        // (`last`, geometric fallback) coincides with the keyboard memory below,
-        // so the d-pad and Tab come back to the same control for free. No
-        // `data-snav-wrap`: a spatial wrap at the edge would make the bar
-        // impossible to *leave* with a d-pad.
+        // One spatial zone on its own axis. While an item is the current page the
+        // d-pad enters on the tab stop, as Tab does; otherwise the engine's default
+        // entry applies (`last`, geometric fallback). No `data-snav-wrap`: a
+        // spatial wrap at the edge would make the bar impossible to *leave* with a
+        // d-pad.
         "data-snav": "container",
+        "data-snav-enter": context.get("hasCurrentPage") ? "tabbable" : undefined,
       }),
 
     getGroupProps: (): T["element"] =>

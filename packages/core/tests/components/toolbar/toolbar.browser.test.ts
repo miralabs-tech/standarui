@@ -437,10 +437,141 @@ describe("toolbar — the parts", () => {
     expect(root.getAttribute("aria-label")).toBe("Formatting");
     expect(root.getAttribute("data-orientation")).toBe("horizontal");
     expect(root.hasAttribute("aria-orientation")).toBe(false);
-    // One spatial zone, entered on the control the user left (the engine's
-    // default `last` strategy), and no wrap so the d-pad can leave the bar.
+    // One spatial zone, entered on the control the user left while no item is the
+    // current page (the engine's default `last` strategy), and no wrap so the
+    // d-pad can leave the bar.
     expect(root.getAttribute("data-snav")).toBe("container");
     expect(root.hasAttribute("data-snav-wrap")).toBe(false);
+  });
+
+  it("asks for the entry on its tab stop only while an item is the current page", async () => {
+    const harness = render();
+    const root = harness.part("root");
+    const list = items(harness);
+    expect(root.hasAttribute("data-snav-enter")).toBe(false);
+
+    list[2]?.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+
+    list[2]?.removeAttribute("aria-current");
+    await vi.waitFor(() => {
+      expect(root.hasAttribute("data-snav-enter")).toBe(false);
+    });
+  });
+
+  it("drops the entry request while the current page is out of the DOM", async () => {
+    const harness = render();
+    const root = harness.part("root");
+    const list = items(harness);
+    const current = list[2] as HTMLButtonElement;
+    list[0]?.focus();
+    current.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+
+    current.remove();
+    await vi.waitFor(() => {
+      expect(root.hasAttribute("data-snav-enter")).toBe(false);
+    });
+    expect(document.activeElement).toBe(list[0]);
+
+    root.append(current);
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+    expect(document.activeElement).toBe(list[0]);
+  });
+
+  it("drops the entry request while the current page is natively disabled", async () => {
+    const options: { disabled?: string | undefined } = {};
+    const harness = render({}, options);
+    const root = harness.part("root");
+    const list = items(harness);
+    const current = list[2] as HTMLButtonElement;
+    list[0]?.focus();
+    current.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+
+    options.disabled = "underline";
+    current.disabled = true;
+    await vi.waitFor(() => {
+      expect(root.hasAttribute("data-snav-enter")).toBe(false);
+    });
+    expect(document.activeElement).toBe(list[0]);
+
+    options.disabled = undefined;
+    current.disabled = false;
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+    expect(document.activeElement).toBe(list[0]);
+  });
+
+  it("gives the stop to another item while the current page holding it is disabled", async () => {
+    const options: { disabled?: string | undefined } = {};
+    const harness = render({}, options);
+    const list = items(harness);
+    const current = list[2] as HTMLButtonElement;
+    current.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, -1, 0]);
+    });
+
+    options.disabled = "underline";
+    current.disabled = true;
+    await vi.waitFor(() => {
+      expect(items(harness).map((item) => item.tabIndex)).toEqual([0, -1, -1]);
+    });
+    expect(document.activeElement).toBe(document.body);
+
+    options.disabled = undefined;
+    current.disabled = false;
+    await vi.waitFor(() => {
+      expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, -1, 0]);
+    });
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("moves the stop to the first enabled item when the item left behind is disabled", async () => {
+    const options: { disabled?: string | undefined } = {};
+    const harness = render({}, options);
+    const list = items(harness);
+    list[1]?.focus();
+    list[1]?.blur();
+    expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, 0, -1]);
+
+    options.disabled = "italic";
+    (list[1] as HTMLButtonElement).disabled = true;
+    await vi.waitFor(() => {
+      expect(items(harness).map((item) => item.tabIndex)).toEqual([0, -1, -1]);
+    });
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("keeps the remembered stop when another item is disabled beside a current page", async () => {
+    const options: { disabled?: string | undefined } = {};
+    const harness = render({}, options);
+    const root = harness.part("root");
+    const list = items(harness);
+    list[0]?.setAttribute("aria-current", "page");
+    await vi.waitFor(() => {
+      expect(root.getAttribute("data-snav-enter")).toBe("tabbable");
+    });
+    list[1]?.focus();
+    list[1]?.blur();
+    expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, 0, -1]);
+
+    options.disabled = "underline";
+    (list[2] as HTMLButtonElement).disabled = true;
+    await new Promise<void>((resolve) => setTimeout(resolve, 50));
+
+    expect(items(harness).map((item) => item.tabIndex)).toEqual([-1, 0, -1]);
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("says so when the bar has no accessible name, and stays quiet when it has one", () => {

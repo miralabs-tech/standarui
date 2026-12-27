@@ -103,9 +103,10 @@ export function connect<T extends PropTypes>(
         "aria-describedby": prop("describedBy"),
         "data-orientation": orientation,
         "data-disabled": dataAttr(disabled),
-        // Coming back to the bar lands on the tab that was left (default entry
-        // strategy `last`, geometric fallback).
+        // The d-pad enters on the single tab stop, the selected tab, as Tab does,
+        // and not on the tab that was left.
         "data-snav": "container",
+        "data-snav-enter": "tabbable",
         style: {
           // Kept for the equal-column presentations and for reading parity with
           // `toggle-group` — but they do not place this indicator. Tabs are as wide

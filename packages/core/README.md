@@ -1,6 +1,6 @@
 # @standarui/core
 
-Headless engine of standarui: pure TypeScript state machines, focus management, APG-complete ARIA, built on `@standarx/nav` for its intent layer (arrow keys and d-pad produce the same events), spatial navigation and modality. That package is its one runtime requirement, a peer at `^0.4.1`. ESM-only, server-renderable, one subpath per component.
+Headless engine of standarui: pure TypeScript state machines, focus management, APG-complete ARIA, built on `@standarx/nav` for its intent layer (arrow keys and d-pad produce the same events), spatial navigation and modality. That package is its one runtime requirement, a peer at `^0.5.0`. ESM-only, server-renderable, one subpath per component.
 
 Not published to npm: the [`standarui` CLI](../cli/README.md) copies this code into an app (`standarui init`, then `standarui add <component>`).
 

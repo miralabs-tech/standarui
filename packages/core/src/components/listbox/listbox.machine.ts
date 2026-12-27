@@ -310,7 +310,7 @@ export const machine: Machine<ListboxSchema> = createMachine<ListboxSchema>({
 
       /**
        * The highlight is deliberately kept: it is the memory the tab stop comes back
-       * to, and the same row the spatial zone's `last` entry strategy points at.
+       * to when nothing is selected, and the d-pad enters on that tab stop.
        */
       clearFocusSource({ context, refs, scope }) {
         context.set("focusSource", null);

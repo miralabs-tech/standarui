@@ -306,6 +306,7 @@ export function connect<T extends PropTypes>(
         "data-week-numbers": dataAttr(weekNumbers),
         "data-outside-days": outsideDays,
         "data-snav": "container",
+        "data-snav-enter": "tabbable",
         style: {
           "--sui-calendar-columns": String(columns),
           "--sui-calendar-rows": String(rows),

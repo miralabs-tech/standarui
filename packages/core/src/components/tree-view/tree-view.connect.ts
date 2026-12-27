@@ -241,6 +241,7 @@ export function connect<T extends PropTypes>(
         "data-empty": dataAttr(empty),
         "data-disabled": dataAttr(disabled),
         "data-snav": "container",
+        "data-snav-enter": "tabbable",
         onKeyDown: onContentKeyDown,
         onKeyUp: onContentKeyUp,
         onFocusOut(event) {

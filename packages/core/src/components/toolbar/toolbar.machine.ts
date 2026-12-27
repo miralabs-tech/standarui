@@ -45,6 +45,7 @@ export const machine: Machine<ToolbarSchema> = createMachine<ToolbarSchema>({
       tabbableValue: bindable<string | null>(() => ({ defaultValue: null })),
       focusedValue: bindable<string | null>(() => ({ defaultValue: null })),
       focusSource: bindable<InputModality | null>(() => ({ defaultValue: null })),
+      hasCurrentPage: bindable<boolean>(() => ({ defaultValue: false })),
     };
   },
 
@@ -147,6 +148,7 @@ export const machine: Machine<ToolbarSchema> = createMachine<ToolbarSchema>({
       // `getRemovalIndex` belongs to the transient collections (a menu), not to a
       // bar that is part of the page.
       syncItems({ context, scope }) {
+        context.set("hasCurrentPage", getCurrentValue(scope) !== null);
         const items = getItemEls(scope);
         const values = getItemValues(scope);
         const isDisabled = (index: number): boolean =>
@@ -171,6 +173,7 @@ export const machine: Machine<ToolbarSchema> = createMachine<ToolbarSchema>({
       // is the focused item and stays there; a re-render on the same page never gets
       // here, so the memory of where the user left the bar survives it.
       followCurrentPage({ context, scope }) {
+        context.set("hasCurrentPage", getCurrentValue(scope) !== null);
         if (context.get("focusedValue") !== null) return;
         const current = getCurrentValue(scope);
         if (current !== null) context.set("tabbableValue", current);
@@ -216,16 +219,19 @@ unnamed bars on a page cannot be told apart.`,
           getRootEl(scope),
           (_root, records) => {
             send({ type: "ITEMS.SYNC" });
-            const moved = records.some(
-              (record) =>
-                record.type === "attributes" &&
-                record.target.nodeType === 1 &&
-                (record.target as Element).matches('[data-part~="toolbar:item"]') &&
-                record.oldValue !== (record.target as Element).getAttribute("aria-current"),
-            );
+            const moved = records.some((record) => {
+              if (record.type !== "attributes" || record.target.nodeType !== 1) return false;
+              const item = record.target as Element;
+              if (!item.matches('[data-part~="toolbar:item"]')) return false;
+              const current = item.getAttribute("aria-current");
+              if (record.attributeName === "aria-current") return record.oldValue !== current;
+              return (
+                current === "page" && (record.oldValue === null) === item.hasAttribute("disabled")
+              );
+            });
             if (moved) send({ type: "ITEMS.CURRENT" });
           },
-          ["aria-current"],
+          ["aria-current", "disabled"],
         );
       },
     },

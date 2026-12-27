@@ -97,6 +97,7 @@ describe("tabs without a DOM", () => {
     expect(list["aria-orientation"]).toBe("horizontal");
     expect(list["data-orientation"]).toBe("horizontal");
     expect(list["data-snav"]).toBe("container");
+    expect(list["data-snav-enter"]).toBe("tabbable");
     // Omitted unless asked for: the root inherits its direction.
     expect(api.getRootProps().dir).toBeUndefined();
 
