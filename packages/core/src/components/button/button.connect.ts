@@ -25,7 +25,7 @@ export function connect<T extends PropTypes>(
   const { context, prop, state, send, scope } = service;
 
   const disabled = prop("disabled");
-  const loading = prop("loading") || context.get("working");
+  const loading = prop("loading") || context.get("working") || context.get("indicator");
   const status = context.get("status");
   // `loadingDelay: 0` has to be true of the server render too, before any effect runs.
   const indicator = context.get("indicator") || (prop("loading") && prop("loadingDelay") <= 0);

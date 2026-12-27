@@ -107,7 +107,7 @@ export interface ButtonSchema extends MachineSchema {
 
 export interface ButtonApi<T extends PropTypes = PropTypes> {
   readonly disabled: boolean;
-  /** True while `loading` is on or an `action` has not settled. */
+  /** True while `loading` is on, an `action` has not settled or the indicator still shows. */
   readonly loading: boolean;
   /** Where the current `action` stands; `loading` alone leaves it `idle`. */
   readonly status: ButtonStatus;

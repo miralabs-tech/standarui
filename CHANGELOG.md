@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- `button`: a press is refused as long as the loading indicator shows, so an action cannot run twice. `aria-busy`, `aria-disabled` and `api.loading` last as long as the indicator.
+
 ## [0.10.0] - 2026-12-27
 
 ### Added

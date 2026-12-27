@@ -33,8 +33,12 @@ function windowOf({ scope }: Params): Window | null {
   return getRootEl(scope)?.ownerDocument?.defaultView ?? null;
 }
 
-function isBusy({ prop, context }: Params): boolean {
+function isWorking({ prop, context }: Params): boolean {
   return prop("loading") || context.get("working");
+}
+
+function isBusy(params: Params): boolean {
+  return isWorking(params) || params.context.get("indicator");
 }
 
 function announce({ scope }: Params, text: string | undefined): void {
@@ -51,7 +55,7 @@ function syncIndicator(params: Params): void {
   const { context, prop, refs, send } = params;
   const deferral = refs.get("deferral");
   if (deferral === undefined) return;
-  const busy = isBusy(params);
+  const busy = isWorking(params);
   if (busy) {
     deferral.start(windowOf(params), {
       delay: prop("loadingDelay"),

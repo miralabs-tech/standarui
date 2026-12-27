@@ -1,6 +1,18 @@
+import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { commands } from "vitest/browser";
 import { Button } from "../../../src/components/button/composed";
-import { expectNoAxeViolations, mount, queryPart, realKey, unmountAll } from "../../render-harness";
+import type { InputSystem } from "../../../src/nav";
+import { NavProvider, useInputSystem } from "../../../src/nav";
+import {
+  expectNoAxeViolations,
+  fire,
+  mount,
+  queryPart,
+  realKey,
+  settle,
+  unmountAll,
+} from "../../render-harness";
 
 const SHEET = `
   [data-part~="button:root"] { display: inline-grid; position: relative; }
@@ -51,6 +63,45 @@ function root(container: HTMLElement): HTMLButtonElement {
 }
 
 const status = (node: HTMLElement): string | null => node.getAttribute("data-status");
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    mouse: (
+      steps: readonly { type: "move" | "down" | "up"; x: number; y: number }[],
+    ) => Promise<void>;
+  }
+}
+
+async function click(node: HTMLElement): Promise<void> {
+  const box = node.getBoundingClientRect();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await commands.mouse([
+    { type: "move", x, y },
+    { type: "down", x, y },
+    { type: "up", x, y },
+  ]);
+}
+
+const HELD = 10_000;
+
+/** Ends the work and leaves the button on its indicator, held long enough for a slow machine. */
+async function endWork(node: HTMLElement, work: ReturnType<typeof deferred>): Promise<void> {
+  await vi.waitFor(() => expect(node.hasAttribute("data-loading")).toBe(true));
+  work.resolve();
+  await sleep(20);
+  expect(node.hasAttribute("data-loading")).toBe(true);
+}
+
+let input: InputSystem | null = null;
+
+function Capture(): React.ReactNode {
+  const system = useInputSystem();
+  useEffect(() => {
+    input = system;
+  }, [system]);
+  return null;
+}
 
 describe("Button action", () => {
   it("never shows the indicator for a 50 ms action", async () => {
@@ -171,5 +222,85 @@ describe("Button action", () => {
     root(handle.container).click();
     window.removeEventListener("click", listen);
     expect(clicks).toEqual([false, true]);
+  });
+
+  it.each([
+    ["a mouse click", (node: HTMLElement) => click(node)],
+    ["Enter", () => realKey("{Enter}")],
+    ["Space", () => realKey(" ")],
+  ])("refuses %s while the indicator is held", async (_, activate) => {
+    const work = deferred();
+    const action = vi.fn(() => work.promise);
+    const { container } = mount(
+      <Button action={action} loadingMinDuration={HELD}>
+        Save
+      </Button>,
+    );
+    const node = root(container);
+    node.focus();
+    await activate(node);
+    expect(action).toHaveBeenCalledTimes(1);
+    await endWork(node, work);
+    await activate(node);
+    expect(action).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses the gamepad while the indicator is held", async () => {
+    const work = deferred();
+    const action = vi.fn(() => work.promise);
+    const { container } = mount(
+      <NavProvider>
+        <Capture />
+        <Button action={action} loadingMinDuration={HELD}>
+          Save
+        </Button>
+      </NavProvider>,
+    );
+    await settle();
+    const node = root(container);
+    fire(() => node.focus());
+    const pressA = (): void =>
+      fire(() => {
+        input?.emit({ intent: "select", source: "gamepad" });
+      });
+    pressA();
+    expect(action).toHaveBeenCalledTimes(1);
+    await endWork(node, work);
+    pressA();
+    expect(action).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not submit its form again while the indicator is held", async () => {
+    const work = deferred();
+    const submit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const { container } = mount(
+      <form onSubmit={submit}>
+        <Button type="submit" action={() => work.promise} loadingMinDuration={HELD}>
+          Send
+        </Button>
+      </form>,
+    );
+    const node = root(container);
+    await click(node);
+    expect(submit).toHaveBeenCalledTimes(1);
+    await endWork(node, work);
+    await click(node);
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a click on a substituted root while the indicator is held", async () => {
+    const work = deferred();
+    const action = vi.fn(() => work.promise);
+    const { container } = mount(
+      <Button nativeButton={false} render={<div />} action={action} loadingMinDuration={HELD}>
+        Save
+      </Button>,
+    );
+    const node = root(container);
+    await click(node);
+    expect(action).toHaveBeenCalledTimes(1);
+    await endWork(node, work);
+    await click(node);
+    expect(action).toHaveBeenCalledTimes(1);
   });
 });
