@@ -15,6 +15,17 @@ Importing it on both pages, of the same origin, is all there is to do.
 
 The browser reads the sheet when the new page is first shown, so serve it with a cache lifetime, as the hashed files of a build usually are. Otherwise the page just changes.
 
+If you cannot set the cache of your host, also write the rule in the `<head>` of each page: the browser reads it with the page, without waiting for the sheet. Keep the sheet, which holds the duration, the reduced motion and the scrollbar.
+
+```html
+<style>
+  @view-transition {
+    navigation: auto;
+    types: sui-page;
+  }
+</style>
+```
+
 Add it with `standarui add page-transition`.
 
 This documentation imports it, so follow a link of the menu to see it.
@@ -43,7 +54,7 @@ For a change inside one page, see [Morph View](../effects/morph-view.md).
 
 ## Turning it off for one page
 
-Add this to the page, outside any `@layer`. A navigation from or to that page just changes the page.
+Add this to the page, outside any `@layer`. A navigation from or to that page just changes the page. If the `<head>` of the page already has the `navigation: auto` rule, put this one after it: the last one wins.
 
 ```css
 @view-transition {

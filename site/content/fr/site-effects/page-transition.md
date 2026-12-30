@@ -15,6 +15,17 @@ L'importer sur les deux pages, de même origine, est tout ce qu'il y a à faire.
 
 Le navigateur lit la feuille au premier affichage de la nouvelle page : servez-la avec une durée de cache, comme le sont d'ordinaire les fichiers à empreinte d'un build. Sinon la page change simplement.
 
+Si vous ne pouvez pas régler le cache de votre hébergeur, écrivez aussi la règle dans le `<head>` de chaque page : le navigateur la lit avec la page, sans attendre la feuille. Gardez la feuille, qui porte la durée, le mouvement réduit et la barre de défilement.
+
+```html
+<style>
+  @view-transition {
+    navigation: auto;
+    types: sui-page;
+  }
+</style>
+```
+
 Ajoutez-la avec `standarui add page-transition`.
 
 Cette documentation l'importe : suivez un lien du menu pour la voir.
@@ -43,7 +54,7 @@ Pour un changement à l'intérieur d'une page, voir [Morph View](../effects/morp
 
 ## La couper pour une page
 
-Ajoutez ceci à la page, en dehors de tout `@layer`. Une navigation depuis ou vers cette page change simplement de page.
+Ajoutez ceci à la page, en dehors de tout `@layer`. Une navigation depuis ou vers cette page change simplement de page. Si le `<head>` de la page porte déjà la règle `navigation: auto`, placez celle-ci après : la dernière l'emporte.
 
 ```css
 @view-transition {
